@@ -20,13 +20,32 @@ import 'app/app_shell.dart';
 import 'core/database/database_helper.dart';
 import 'core/theme/app_colors.dart';
 import 'core/theme/app_theme.dart';
+import 'core/utils/app_logger.dart';
 import 'core/utils/formatters.dart';
+import 'core/utils/window_placement.dart';
 
 /// اللغة الوحيدة المدعومة: العربية — مصر
 const Locale kArabicEgypt = Locale('ar', 'EG');
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  // ---------------------------------------------------------------------------
+  // 0) سجل الأخطاء على القرص + التقاط أي خطأ غير معالَج
+  // ---------------------------------------------------------------------------
+  await AppLogger.init();
+  FlutterError.onError = (details) {
+    AppLogger.error(
+      'خطأ واجهة: ${details.library ?? ''}',
+      details.exception,
+      details.stack,
+    );
+    FlutterError.presentError(details);
+  };
+  WidgetsBinding.instance.platformDispatcher.onError = (error, stack) {
+    AppLogger.error('خطأ غير معالَج', error, stack);
+    return true; // تم التعامل معه — لا نُسقط التطبيق
+  };
 
   // ---------------------------------------------------------------------------
   // 1) إعداد اللغة العربية لحزمة intl (أسماء الأيام والشهور بالعربية)
@@ -42,17 +61,23 @@ Future<void> main() async {
   // 2) إعداد نافذة سطح المكتب
   // ---------------------------------------------------------------------------
   await windowManager.ensureInitialized();
-  const windowOptions = WindowOptions(
+  final placement = await WindowPlacement.load();
+  final windowOptions = WindowOptions(
     title: 'صيدليتي — إدارة الصيدلية ونقاط البيع',
-    size: Size(1440, 900),
-    minimumSize: Size(1180, 720),
-    center: true,
+    size: placement?.bounds.size ?? WindowPlacement.defaultSize,
+    minimumSize: WindowPlacement.minimumSize,
+    center: placement == null,
     backgroundColor: AppColors.background,
     titleBarStyle: TitleBarStyle.normal,
   );
   windowManager.waitUntilReadyToShow(windowOptions, () async {
+    if (placement != null) {
+      await windowManager.setBounds(placement.bounds);
+      if (placement.maximized) await windowManager.maximize();
+    }
     // زر الإغلاق يمر عبر AppShell.onWindowClose (تأكيد السلة + إغلاق القاعدة بأمان)
     await windowManager.setPreventClose(true);
+    WindowPlacement.attach();
     await windowManager.show();
     await windowManager.focus();
   });
@@ -72,6 +97,7 @@ Future<void> main() async {
     Fmt.useArabicDigits = settings['use_arabic_digits'] == '1';
     unawaited(DatabaseHelper.instance.autoBackupIfDue());
   } catch (e, st) {
+    AppLogger.error('تعذر تهيئة قاعدة البيانات', e, st);
     debugPrint('❌ تعذر تهيئة قاعدة البيانات: $e\n$st');
   }
 
@@ -103,13 +129,18 @@ class PharmacyApp extends StatelessWidget {
 
       // ---------------- فرض RTL على كل الشاشات والحوارات ----------------
       builder: (context, child) {
+        final media = MediaQuery.of(context);
         return Directionality(
           textDirection: TextDirection.rtl,
           child: MediaQuery(
-            // تثبيت حجم الخط لضمان ثبات تخطيط شاشة الكاشير
-            data: MediaQuery.of(
-              context,
-            ).copyWith(textScaler: const TextScaler.linear(1.0)),
+            // نحترم تكبير الخط من نظام التشغيل (إتاحة) بحدٍّ أقصى يحمي تخطيط
+            // شاشة الكاشير — بدلًا من تثبيته على 1.0 سابقًا.
+            data: media.copyWith(
+              textScaler: media.textScaler.clamp(
+                minScaleFactor: 1.0,
+                maxScaleFactor: 1.2,
+              ),
+            ),
             child: child ?? const SizedBox.shrink(),
           ),
         );
