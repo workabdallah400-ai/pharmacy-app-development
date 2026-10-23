@@ -10,6 +10,7 @@ import 'widgets/overview_tab.dart';
 import 'widgets/products_tab.dart';
 import 'widgets/returns_tab.dart';
 import 'widgets/stock_tab.dart';
+import 'widgets/tax_tab.dart';
 
 /// شاشة التقارير والإحصائيات
 class ReportsScreen extends StatelessWidget {
@@ -18,7 +19,7 @@ class ReportsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return const DefaultTabController(
-      length: 4,
+      length: 5,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -53,6 +54,10 @@ class ReportsScreen extends StatelessWidget {
                   icon: Icon(Icons.assignment_return_outlined, size: 20),
                   text: 'المرتجعات',
                 ),
+                Tab(
+                  icon: Icon(Icons.account_balance_outlined, size: 20),
+                  text: 'التقرير الضريبي',
+                ),
               ],
             ),
           ),
@@ -68,6 +73,7 @@ class ReportsScreen extends StatelessWidget {
                 ProductsTab(),
                 StockTab(),
                 ReturnsTab(),
+                TaxTab(),
               ],
             ),
           ),

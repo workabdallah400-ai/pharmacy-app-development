@@ -100,6 +100,7 @@ erDiagram
 | `test/inventory_test.dart` | الباركود، الصلاحية، الهامش، حالة الرصيد |
 | `test/sales_returns_test.dart` | الاسترداد التراكمي وتوزيع خصم الفاتورة |
 | `test/reports_shifts_test.dart` | السلاسل الزمنية، الدرج، الفئات النقدية |
+| `test/tax_report_test.dart` | حساب الضريبة شامل/غير شامل والجمع الشهري |
 | `test/integration/database_flow_test.dart` | SQLite حقيقي: FEFO، Rollback، الترحيل، الاستعادة |
 | `test/widgets_test.dart` | دخان الواجهات (تفتح الشاشات الرئيسية بلا استثناءات) |
 

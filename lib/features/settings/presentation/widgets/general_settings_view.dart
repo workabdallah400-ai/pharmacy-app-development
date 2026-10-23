@@ -323,14 +323,29 @@ class _PreferencesFormState extends ConsumerState<_PreferencesForm> {
   late String _format = widget.initial['receipt_format'] ?? 'roll80';
   late bool _arabicDigits = widget.initial['use_arabic_digits'] == '1';
   late bool _autoBackup = (widget.initial['auto_backup'] ?? '1') == '1';
+  late bool _taxInclusive = (widget.initial['tax_inclusive'] ?? '1') == '1';
+  late final TextEditingController _taxRate = TextEditingController(
+    text: (((int.tryParse(widget.initial['tax_rate_bp'] ?? '') ?? 1400)) / 100)
+        .toStringAsFixed(2)
+        .replaceFirst(RegExp(r'\.00$'), ''),
+  );
   bool _saving = false;
 
   static const _expiryOptions = [30, 60, 90, 120, 180];
   static const _windowOptions = [3, 7, 14, 30, 60];
 
+  @override
+  void dispose() {
+    _taxRate.dispose();
+    super.dispose();
+  }
+
   Future<void> _save() async {
     setState(() => _saving = true);
     try {
+      final percent =
+          double.tryParse(_taxRate.text.trim().replaceAll(',', '.')) ?? 14;
+      final rateBp = (percent * 100).round().clamp(0, 10000);
       await ref.read(settingsActionsProvider).save({
         'near_expiry_days': '$_nearExpiry',
         'return_window_days': '$_returnWindow',
@@ -339,6 +354,8 @@ class _PreferencesFormState extends ConsumerState<_PreferencesForm> {
         'receipt_format': _format,
         'use_arabic_digits': _arabicDigits ? '1' : '0',
         'auto_backup': _autoBackup ? '1' : '0',
+        'tax_rate_bp': '$rateBp',
+        'tax_inclusive': _taxInclusive ? '1' : '0',
       });
       if (mounted) {
         showAppSnack(
@@ -458,6 +475,42 @@ class _PreferencesFormState extends ConsumerState<_PreferencesForm> {
                   items: _dayItems(_windowOptions, _returnWindow),
                   onChanged: (v) =>
                       setState(() => _returnWindow = v ?? _returnWindow),
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 16),
+        SectionCard(
+          title: 'الضرائب',
+          icon: Icons.account_balance_outlined,
+          subtitle: 'تُستخدم في التقرير الضريبي (التقارير ← التقرير الضريبي)',
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: TextField(
+                  controller: _taxRate,
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  decoration: const InputDecoration(
+                    labelText: 'نسبة ضريبة القيمة المضافة %',
+                    helperText:
+                        'مثال: 14 — اتركها 0 إن كانت الصيدلية غير مسجلة',
+                    suffixText: '%',
+                  ),
+                ),
+              ),
+              const SizedBox(width: 16),
+              Expanded(
+                child: SwitchListTile(
+                  value: _taxInclusive,
+                  onChanged: (v) => setState(() => _taxInclusive = v),
+                  title: const Text('أسعار البيع تشمل الضريبة'),
+                  subtitle: const Text(
+                    'الشائع في التجزئة — إن أغلقتها تُضاف الضريبة على الأسعار',
+                  ),
                 ),
               ),
             ],

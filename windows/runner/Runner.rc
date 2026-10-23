@@ -89,13 +89,13 @@ BEGIN
     BEGIN
         BLOCK "040904e4"
         BEGIN
-            VALUE "CompanyName", "com.saidaliti" "\0"
-            VALUE "FileDescription", "pharmacy_pos" "\0"
+            VALUE "CompanyName", "Saidaliti" "\0"
+            VALUE "FileDescription", "Saidaliti - Pharmacy Management and Point of Sale" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
             VALUE "InternalName", "pharmacy_pos" "\0"
-            VALUE "LegalCopyright", "Copyright (C) 2026 com.saidaliti. All rights reserved." "\0"
+            VALUE "LegalCopyright", "Copyright (C) 2026 Saidaliti. All rights reserved." "\0"
             VALUE "OriginalFilename", "pharmacy_pos.exe" "\0"
-            VALUE "ProductName", "pharmacy_pos" "\0"
+            VALUE "ProductName", "Saidaliti Pharmacy POS" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END
