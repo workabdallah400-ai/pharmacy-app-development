@@ -1,0 +1,19 @@
+* text=auto eol=lf
+
+*.dart   text eol=lf
+*.md     text eol=lf
+*.yml    text eol=lf
+*.yaml   text eol=lf
+*.iss    text eol=lf
+*.ps1    text eol=crlf
+*.bat    text eol=crlf
+*.cmd    text eol=crlf
+
+*.png    binary
+*.jpg    binary
+*.ico    binary
+*.ttf    binary
+*.otf    binary
+*.db     binary
+*.pdf    binary
+*.exe    binary
