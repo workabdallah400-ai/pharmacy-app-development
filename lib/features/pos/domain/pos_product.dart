@@ -1,0 +1,108 @@
+import 'dart:math' as math;
+
+import 'package:flutter/painting.dart';
+
+import '../../../core/theme/app_colors.dart';
+import '../../../core/utils/formatters.dart';
+
+/// صنف كما يظهر في شاشة الكاشير (من العرض v_product_stock)
+class PosProduct {
+  const PosProduct({
+    required this.id,
+    required this.name,
+    required this.unitName,
+    required this.perUnit,
+    required this.sellPricePiasters,
+    required this.sellableQuantity,
+    this.genericName,
+    this.barcode,
+    this.manufacturer,
+    this.categoryId,
+    this.categoryName,
+    this.categoryColorIndex,
+    this.subUnitName,
+    this.allowSubUnitSale = false,
+    this.reorderLevel = 0,
+    this.requiresPrescription = false,
+    this.nearestExpiry,
+  });
+
+  factory PosProduct.fromRow(Map<String, Object?> r) {
+    int asInt(String key) => (r[key] as num?)?.toInt() ?? 0;
+
+    return PosProduct(
+      id: asInt('id'),
+      name: (r['name'] as String?) ?? '',
+      genericName: r['generic_name'] as String?,
+      barcode: r['barcode'] as String?,
+      manufacturer: r['manufacturer'] as String?,
+      categoryId: (r['category_id'] as num?)?.toInt(),
+      categoryName: r['category_name'] as String?,
+      categoryColorIndex: (r['category_color'] as num?)?.toInt(),
+      unitName: (r['unit_name'] as String?) ?? 'وحدة',
+      subUnitName: r['sub_unit_name'] as String?,
+      perUnit: math.max(1, asInt('sub_units_per_unit')),
+      sellPricePiasters: asInt('sell_price_piasters'),
+      allowSubUnitSale: asInt('allow_sub_unit_sale') == 1,
+      sellableQuantity: asInt('sellable_quantity'),
+      reorderLevel: asInt('reorder_level'),
+      requiresPrescription: asInt('requires_prescription') == 1,
+      nearestExpiry: r['nearest_expiry'] as String?,
+    );
+  }
+
+  final int id;
+  final String name;
+  final String? genericName;
+  final String? barcode;
+  final String? manufacturer;
+  final int? categoryId;
+  final String? categoryName;
+  final int? categoryColorIndex;
+
+  /// الوحدة الكبرى (علبة) والصغرى (شريط)
+  final String unitName;
+  final String? subUnitName;
+
+  /// عدد الوحدات الصغرى في الوحدة الكبرى
+  final int perUnit;
+
+  /// سعر الجمهور للوحدة الكبرى بالقرش
+  final int sellPricePiasters;
+  final bool allowSubUnitSale;
+
+  /// الرصيد الصالح للبيع (غير منتهي) بالوحدة الصغرى
+  final int sellableQuantity;
+  final int reorderLevel;
+  final bool requiresPrescription;
+
+  /// أقرب تاريخ انتهاء لتشغيلة صالحة (YYYY-MM-DD)
+  final String? nearestExpiry;
+
+  /// هل يمكن البيع بالوحدة الصغرى (الشريط)؟
+  bool get canSellSubUnit =>
+      allowSubUnitSale && perUnit > 1 && subUnitName != null;
+
+  /// سعر الوحدة الصغرى = سعر العلبة ÷ عدد الشرائط (مقرّب لأقرب قرش)
+  int get subUnitPricePiasters =>
+      perUnit <= 1 ? sellPricePiasters : (sellPricePiasters / perUnit).round();
+
+  bool get isOutOfStock => sellableQuantity <= 0;
+
+  int? get daysToNearestExpiry =>
+      nearestExpiry == null ? null : Fmt.daysUntil(nearestExpiry!);
+
+  Color get categoryColor {
+    const palette = AppColors.categoryPalette;
+    final i = categoryColorIndex ?? 0;
+    return palette[i.abs() % palette.length];
+  }
+
+  /// عرض كمية بالوحدتين: "3 علبة + 1 شريط"
+  String formatQuantity(int subUnits) => Fmt.quantity(
+    subUnits,
+    perUnit: perUnit,
+    unitName: unitName,
+    subUnitName: subUnitName,
+  );
+}

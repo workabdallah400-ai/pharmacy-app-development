@@ -1,0 +1,374 @@
+/// مخطط قاعدة البيانات (SQLite)
+///
+/// قواعد التصميم:
+/// - جميع المبالغ المالية مخزنة كأعداد صحيحة بالـ "قرش" (1 جنيه = 100 قرش)
+///   لتجنب أخطاء الكسور العشرية في الحسابات.
+/// - جميع الكميات في جدول التشغيلات (batches) مخزنة بـ "الوحدة الصغرى"
+///   (مثلاً: الشريط)، ويتم التحويل للوحدة الكبرى (العلبة) عبر
+///   products.sub_units_per_unit
+/// - التواريخ بصيغة ISO-8601 نصية: YYYY-MM-DD أو YYYY-MM-DD HH:MM:SS
+abstract final class DbSchema {
+  /// v1: الإصدار الأول
+  /// v2: دعم خصم الأصناف (sale_items.discount_piasters + sales.items_discount_piasters)
+  /// v3: المرتجعات (returns + return_items + sales.returned_piasters)
+  /// v4: الورديات وحركات النقدية بالدرج (shifts + cash_movements)
+  /// v5: ربط الفواتير والمرتجعات بالوردية (shift_id) + لقطة تكلفة البند وقت البيع
+  ///     + فهارس الأداء للتقارير
+  ///
+  /// ⚠️ قواعد كتابة الترحيلات (تُنفذ أيضاً عند الإنشاء الجديد — يجب أن تكون آمنة للتكرار):
+  ///   - CREATE TABLE/INDEX دائماً مع IF NOT EXISTS
+  ///   - ALTER TABLE ... ADD COLUMN يتخطاها المنفذ تلقائياً إن كان العمود موجوداً
+  ///   - INSERT دائماً OR IGNORE ، و UPDATE للتعبئة يجب أن يكون شرطياً (WHERE ... IS NULL)
+  ///   - لا تعدّل أبداً ترحيلاً سبق إصداره — أضف إصداراً جديداً
+  static const int version = 5;
+
+  /// ترحيلات الإصدارات — المفتاح = رقم الإصدار الجديد
+  static const Map<int, List<String>> migrations = {
+    2: [
+      'ALTER TABLE sale_items ADD COLUMN discount_piasters INTEGER NOT NULL DEFAULT 0',
+      'ALTER TABLE sales ADD COLUMN items_discount_piasters INTEGER NOT NULL DEFAULT 0',
+    ],
+    3: [
+      'ALTER TABLE sales ADD COLUMN returned_piasters INTEGER NOT NULL DEFAULT 0',
+      _createReturns,
+      _createReturnItems,
+      ..._returnsIndexes,
+      "INSERT OR IGNORE INTO settings (key, value) VALUES ('return_window_days', '14')",
+    ],
+    4: [
+      _createShifts,
+      _createCashMovements,
+      ..._shiftsIndexes,
+      "INSERT OR IGNORE INTO settings (key, value) VALUES ('require_open_shift', '1')",
+      "INSERT OR IGNORE INTO settings (key, value) VALUES ('receipt_format', 'roll80')",
+      "INSERT OR IGNORE INTO settings (key, value) VALUES ('auto_print_after_sale', '0')",
+      "INSERT OR IGNORE INTO settings (key, value) VALUES ('auto_backup', '1')",
+      "INSERT OR IGNORE INTO settings (key, value) VALUES ('tax_number', '')",
+      "INSERT OR IGNORE INTO settings (key, value) VALUES ('commercial_register', '')",
+    ],
+    5: [
+      // ربط مباشر بالوردية بدل المطابقة بالوقت (التوقيت الصيفي في مصر يكرر ساعة كل أكتوبر)
+      'ALTER TABLE sales ADD COLUMN shift_id INTEGER',
+      'ALTER TABLE returns ADD COLUMN shift_id INTEGER',
+      // تكلفة البند وقت البيع (إعادة استلام نفس التشغيلة بتكلفة جديدة لا تغيّر أرباح الماضي)
+      'ALTER TABLE sale_items ADD COLUMN cost_piasters INTEGER',
+      // تعبئة البيانات القديمة (أفضل تقدير بالوقت — مرة واحدة فقط)
+      '''
+      UPDATE sales SET shift_id = (
+        SELECT sh.id FROM shifts sh
+        WHERE sales.created_at >= sh.opened_at
+          AND sales.created_at <= COALESCE(sh.closed_at, '9999-12-31 23:59:59')
+        ORDER BY sh.id DESC LIMIT 1)
+      WHERE shift_id IS NULL
+      ''',
+      '''
+      UPDATE returns SET shift_id = (
+        SELECT sh.id FROM shifts sh
+        WHERE returns.created_at >= sh.opened_at
+          AND returns.created_at <= COALESCE(sh.closed_at, '9999-12-31 23:59:59')
+        ORDER BY sh.id DESC LIMIT 1)
+      WHERE shift_id IS NULL
+      ''',
+      '''
+      UPDATE sale_items SET cost_piasters = (
+        SELECT CAST(ROUND(sale_items.quantity * 1.0 * b.cost_piasters / MAX(p.sub_units_per_unit, 1)) AS INTEGER)
+        FROM batches b JOIN products p ON p.id = b.product_id
+        WHERE b.id = sale_items.batch_id)
+      WHERE cost_piasters IS NULL
+      ''',
+      'CREATE INDEX IF NOT EXISTS idx_sales_shift         ON sales(shift_id)',
+      'CREATE INDEX IF NOT EXISTS idx_returns_shift       ON returns(shift_id)',
+      // فهارس تعبيرية تطابق date(created_at) في استعلامات التقارير حرفياً
+      'CREATE INDEX IF NOT EXISTS idx_sales_day           ON sales(date(created_at))',
+      'CREATE INDEX IF NOT EXISTS idx_returns_day         ON returns(date(created_at))',
+      'CREATE INDEX IF NOT EXISTS idx_sale_items_product  ON sale_items(product_id)',
+      'CREATE INDEX IF NOT EXISTS idx_sale_items_batch    ON sale_items(batch_id)',
+      'CREATE INDEX IF NOT EXISTS idx_return_items_product ON return_items(product_id)',
+    ],
+  };
+
+  static const String shifts = 'shifts';
+  static const String cashMovements = 'cash_movements';
+
+  /// الورديات — وردية واحدة مفتوحة فقط في أي وقت (فهرس فريد جزئي)
+  static const String _createShifts =
+      '''
+    CREATE TABLE IF NOT EXISTS $shifts (
+      id                     INTEGER PRIMARY KEY AUTOINCREMENT,
+      shift_number           TEXT    NOT NULL UNIQUE,          -- SH-20250115-01
+      cashier_name           TEXT    NOT NULL,
+      opened_at              TEXT    NOT NULL,
+      closed_at              TEXT,
+      opening_cash_piasters  INTEGER NOT NULL DEFAULT 0 CHECK (opening_cash_piasters >= 0),
+      expected_cash_piasters INTEGER,
+      counted_cash_piasters  INTEGER,
+      difference_piasters    INTEGER,                          -- موجب = زيادة ، سالب = عجز
+      sales_piasters         INTEGER,                          -- لقطة عند الإغلاق
+      refunds_piasters       INTEGER,
+      invoices_count         INTEGER,
+      notes                  TEXT,
+      status                 TEXT    NOT NULL DEFAULT 'open' CHECK (status IN ('open','closed'))
+    )
+  ''';
+
+  /// الإيداعات والمسحوبات النقدية أثناء الوردية (فكة، مصروفات، دفع لمورد ...)
+  static const String _createCashMovements =
+      '''
+    CREATE TABLE IF NOT EXISTS $cashMovements (
+      id               INTEGER PRIMARY KEY AUTOINCREMENT,
+      shift_id         INTEGER NOT NULL REFERENCES $shifts(id) ON DELETE CASCADE,
+      type             TEXT    NOT NULL CHECK (type IN ('in','out')),
+      amount_piasters  INTEGER NOT NULL CHECK (amount_piasters > 0),
+      reason           TEXT    NOT NULL,
+      created_at       TEXT    NOT NULL DEFAULT (datetime('now','localtime'))
+    )
+  ''';
+
+  static const List<String> _shiftsIndexes = [
+    "CREATE UNIQUE INDEX IF NOT EXISTS idx_shifts_single_open ON $shifts(status) WHERE status = 'open'",
+    'CREATE INDEX IF NOT EXISTS idx_shifts_opened        ON $shifts(opened_at)',
+    'CREATE INDEX IF NOT EXISTS idx_cash_movements_shift ON $cashMovements(shift_id)',
+  ];
+
+  static const String returns = 'returns';
+  static const String returnItems = 'return_items';
+
+  /// إيصالات المرتجع — كل مرتجع مرتبط بفاتورة بيع أصلية
+  static const String _createReturns =
+      '''
+    CREATE TABLE IF NOT EXISTS $returns (
+      id               INTEGER PRIMARY KEY AUTOINCREMENT,
+      return_number    TEXT    NOT NULL UNIQUE,              -- RET-20250115-0001
+      sale_id          INTEGER NOT NULL REFERENCES $sales(id),
+      refund_piasters  INTEGER NOT NULL CHECK (refund_piasters >= 0),
+      refund_method    TEXT    NOT NULL DEFAULT 'cash'
+                       CHECK (refund_method IN ('cash','card','wallet')),
+      reason           TEXT,
+      notes            TEXT,
+      created_at       TEXT    NOT NULL DEFAULT (datetime('now','localtime'))
+    )
+  ''';
+
+  /// بنود المرتجع — مرتبطة ببند البيع (وبالتالي بالتشغيلة الأصلية)
+  static const String _createReturnItems =
+      '''
+    CREATE TABLE IF NOT EXISTS $returnItems (
+      id               INTEGER PRIMARY KEY AUTOINCREMENT,
+      return_id        INTEGER NOT NULL REFERENCES $returns(id) ON DELETE CASCADE,
+      sale_item_id     INTEGER NOT NULL REFERENCES $saleItems(id),
+      product_id       INTEGER NOT NULL REFERENCES $products(id),
+      batch_id         INTEGER NOT NULL REFERENCES $batches(id),
+      quantity         INTEGER NOT NULL CHECK (quantity > 0),   -- بالوحدة الصغرى
+      refund_piasters  INTEGER NOT NULL,
+      restocked        INTEGER NOT NULL DEFAULT 1                -- 0 = تالف لم يُعد للمخزون
+    )
+  ''';
+
+  static const List<String> _returnsIndexes = [
+    'CREATE INDEX IF NOT EXISTS idx_returns_sale        ON $returns(sale_id)',
+    'CREATE INDEX IF NOT EXISTS idx_returns_created     ON $returns(created_at)',
+    'CREATE INDEX IF NOT EXISTS idx_return_items_line   ON $returnItems(sale_item_id)',
+    'CREATE INDEX IF NOT EXISTS idx_return_items_return ON $returnItems(return_id)',
+  ];
+
+  // ---------------------------------------------------------------------------
+  // أسماء الجداول
+  // ---------------------------------------------------------------------------
+  static const String categories = 'categories';
+  static const String units = 'units';
+  static const String suppliers = 'suppliers';
+  static const String products = 'products';
+  static const String batches = 'batches';
+  static const String sales = 'sales';
+  static const String saleItems = 'sale_items';
+  static const String stockMovements = 'stock_movements';
+  static const String settings = 'settings';
+  static const String vProductStock = 'v_product_stock';
+
+  // ---------------------------------------------------------------------------
+  // جمل الإنشاء — تنفذ بالترتيب
+  // ---------------------------------------------------------------------------
+  static const List<String> createStatements = [
+    // التصنيفات الدوائية
+    '''
+    CREATE TABLE $categories (
+      id          INTEGER PRIMARY KEY AUTOINCREMENT,
+      name        TEXT    NOT NULL UNIQUE,
+      color       INTEGER,
+      sort_order  INTEGER NOT NULL DEFAULT 0,
+      created_at  TEXT    NOT NULL DEFAULT (datetime('now','localtime'))
+    )
+    ''',
+
+    // وحدات القياس (علبة، شريط، أمبول، زجاجة ...)
+    '''
+    CREATE TABLE $units (
+      id      INTEGER PRIMARY KEY AUTOINCREMENT,
+      name    TEXT NOT NULL UNIQUE
+    )
+    ''',
+
+    // الموردين / شركات التوزيع
+    '''
+    CREATE TABLE $suppliers (
+      id          INTEGER PRIMARY KEY AUTOINCREMENT,
+      name        TEXT NOT NULL UNIQUE,
+      phone       TEXT,
+      address     TEXT,
+      created_at  TEXT NOT NULL DEFAULT (datetime('now','localtime'))
+    )
+    ''',
+
+    // الأصناف
+    '''
+    CREATE TABLE $products (
+      id                     INTEGER PRIMARY KEY AUTOINCREMENT,
+      barcode                TEXT UNIQUE,
+      name                   TEXT    NOT NULL,              -- الاسم التجاري
+      generic_name           TEXT,                          -- المادة الفعالة
+      manufacturer           TEXT,                          -- الشركة المنتجة
+      category_id            INTEGER REFERENCES $categories(id) ON DELETE SET NULL,
+      unit_id                INTEGER NOT NULL REFERENCES $units(id),  -- الوحدة الكبرى
+      sub_unit_id            INTEGER REFERENCES $units(id),           -- الوحدة الصغرى
+      sub_units_per_unit     INTEGER NOT NULL DEFAULT 1 CHECK (sub_units_per_unit >= 1),
+      sell_price_piasters    INTEGER NOT NULL DEFAULT 0 CHECK (sell_price_piasters >= 0),
+      allow_sub_unit_sale    INTEGER NOT NULL DEFAULT 0,    -- السماح ببيع الشريط
+      reorder_level          INTEGER NOT NULL DEFAULT 0,    -- حد إعادة الطلب (بالوحدة الصغرى)
+      requires_prescription  INTEGER NOT NULL DEFAULT 0,    -- يصرف بروشتة
+      is_active              INTEGER NOT NULL DEFAULT 1,
+      created_at             TEXT NOT NULL DEFAULT (datetime('now','localtime')),
+      updated_at             TEXT NOT NULL DEFAULT (datetime('now','localtime'))
+    )
+    ''',
+
+    // التشغيلات (الدفعات) — أساس منطق FEFO
+    '''
+    CREATE TABLE $batches (
+      id                INTEGER PRIMARY KEY AUTOINCREMENT,
+      product_id        INTEGER NOT NULL REFERENCES $products(id) ON DELETE CASCADE,
+      supplier_id       INTEGER REFERENCES $suppliers(id) ON DELETE SET NULL,
+      batch_number      TEXT    NOT NULL,
+      expiry_date       TEXT    NOT NULL,                     -- YYYY-MM-DD
+      quantity          INTEGER NOT NULL DEFAULT 0 CHECK (quantity >= 0),  -- بالوحدة الصغرى
+      initial_quantity  INTEGER NOT NULL DEFAULT 0,
+      cost_piasters     INTEGER NOT NULL DEFAULT 0,           -- تكلفة الوحدة الكبرى
+      received_at       TEXT    NOT NULL DEFAULT (date('now','localtime')),
+      UNIQUE (product_id, batch_number)
+    )
+    ''',
+
+    // فواتير البيع
+    '''
+    CREATE TABLE $sales (
+      id                 INTEGER PRIMARY KEY AUTOINCREMENT,
+      invoice_number     TEXT    NOT NULL UNIQUE,
+      subtotal_piasters  INTEGER NOT NULL,                 -- الإجمالي قبل أي خصم
+      items_discount_piasters INTEGER NOT NULL DEFAULT 0,  -- مجموع خصومات الأصناف
+      discount_piasters  INTEGER NOT NULL DEFAULT 0,       -- خصم الفاتورة الإضافي
+      total_piasters     INTEGER NOT NULL,
+      paid_piasters      INTEGER NOT NULL,
+      change_piasters    INTEGER NOT NULL DEFAULT 0,
+      returned_piasters  INTEGER NOT NULL DEFAULT 0,       -- مجموع ما رُدّ للعميل
+      payment_method     TEXT    NOT NULL DEFAULT 'cash'
+                         CHECK (payment_method IN ('cash','card','wallet')),
+      customer_name      TEXT,
+      notes              TEXT,
+      status             TEXT    NOT NULL DEFAULT 'completed'
+                         CHECK (status IN ('completed','returned')),
+      created_at         TEXT    NOT NULL DEFAULT (datetime('now','localtime'))
+    )
+    ''',
+
+    // بنود الفاتورة — بند لكل تشغيلة تم الصرف منها
+    '''
+    CREATE TABLE $saleItems (
+      id                   INTEGER PRIMARY KEY AUTOINCREMENT,
+      sale_id              INTEGER NOT NULL REFERENCES $sales(id) ON DELETE CASCADE,
+      product_id           INTEGER NOT NULL REFERENCES $products(id),
+      batch_id             INTEGER NOT NULL REFERENCES $batches(id),
+      quantity             INTEGER NOT NULL CHECK (quantity > 0),   -- بالوحدة الصغرى
+      unit_price_piasters  INTEGER NOT NULL,                        -- سعر الوحدة الصغرى
+      discount_piasters    INTEGER NOT NULL DEFAULT 0,              -- نصيب البند من خصم الصنف
+      line_total_piasters  INTEGER NOT NULL                         -- الصافي بعد الخصم
+    )
+    ''',
+
+    // المرتجعات (v3)
+    _createReturns,
+    _createReturnItems,
+    ..._returnsIndexes,
+
+    // الورديات (v4)
+    _createShifts,
+    _createCashMovements,
+    ..._shiftsIndexes,
+
+    // حركات المخزون (سجل تدقيق كامل)
+    '''
+    CREATE TABLE $stockMovements (
+      id          INTEGER PRIMARY KEY AUTOINCREMENT,
+      product_id  INTEGER NOT NULL REFERENCES $products(id) ON DELETE CASCADE,
+      batch_id    INTEGER REFERENCES $batches(id) ON DELETE SET NULL,
+      type        TEXT    NOT NULL
+                  CHECK (type IN ('purchase','sale','return','adjustment','expired')),
+      quantity    INTEGER NOT NULL,          -- موجب = وارد ، سالب = صادر
+      reference   TEXT,
+      created_at  TEXT    NOT NULL DEFAULT (datetime('now','localtime'))
+    )
+    ''',
+
+    // الإعدادات العامة (اسم الصيدلية، العنوان ...)
+    '''
+    CREATE TABLE $settings (
+      key    TEXT PRIMARY KEY,
+      value  TEXT
+    )
+    ''',
+
+    // ---------------- الفهارس ----------------
+    'CREATE INDEX idx_products_name     ON $products(name)',
+    'CREATE INDEX idx_products_generic  ON $products(generic_name)',
+    'CREATE INDEX idx_products_category ON $products(category_id)',
+    // فهرس FEFO: يسرّع جلب التشغيلات حسب أقرب تاريخ انتهاء
+    'CREATE INDEX idx_batches_fefo      ON $batches(product_id, expiry_date) WHERE quantity > 0',
+    'CREATE INDEX idx_batches_expiry    ON $batches(expiry_date)',
+    'CREATE INDEX idx_sales_created     ON $sales(created_at)',
+    'CREATE INDEX idx_sale_items_sale   ON $saleItems(sale_id)',
+    'CREATE INDEX idx_movements_product ON $stockMovements(product_id, created_at)',
+
+    // ---------------- Trigger: تحديث updated_at تلقائياً ----------------
+    '''
+    CREATE TRIGGER trg_products_updated
+    AFTER UPDATE ON $products
+    FOR EACH ROW WHEN NEW.updated_at = OLD.updated_at
+    BEGIN
+      UPDATE $products SET updated_at = datetime('now','localtime') WHERE id = NEW.id;
+    END
+    ''',
+
+    // ---------------- View: رصيد الأصناف المجمّع ----------------
+    '''
+    CREATE VIEW $vProductStock AS
+    SELECT
+      p.*,
+      c.name  AS category_name,
+      c.color AS category_color,
+      u.name  AS unit_name,
+      su.name AS sub_unit_name,
+      COALESCE(SUM(CASE WHEN b.expiry_date >= date('now','localtime') THEN b.quantity END), 0)
+        AS sellable_quantity,
+      COALESCE(SUM(CASE WHEN b.expiry_date <  date('now','localtime') THEN b.quantity END), 0)
+        AS expired_quantity,
+      MIN(CASE WHEN b.quantity > 0 AND b.expiry_date >= date('now','localtime')
+               THEN b.expiry_date END)
+        AS nearest_expiry,
+      COUNT(CASE WHEN b.quantity > 0 THEN 1 END) AS active_batches
+    FROM $products p
+    LEFT JOIN $categories c ON c.id  = p.category_id
+    LEFT JOIN $units      u ON u.id  = p.unit_id
+    LEFT JOIN $units     su ON su.id = p.sub_unit_id
+    LEFT JOIN $batches    b ON b.product_id = p.id
+    GROUP BY p.id
+    ''',
+  ];
+}

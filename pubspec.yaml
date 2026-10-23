@@ -1,0 +1,50 @@
+name: pharmacy_pos
+description: "صيدليتي — نظام إدارة الصيدليات ونقاط البيع لسطح المكتب (Windows / Linux / macOS)"
+publish_to: "none"
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.9.0
+  # 3.35+ مطلوب لخاصية DropdownButtonFormField.initialValue
+  flutter: ">=3.35.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+
+  # إدارة الحالة — Riverpod 3
+  flutter_riverpod: ^3.0.0
+
+  # قاعدة البيانات المحلية لسطح المكتب (SQLite عبر FFI)
+  sqflite_common_ffi: ^2.3.6
+  # يضمّن مكتبة sqlite3 الأصلية مع التطبيق (sqlite3.dll على ويندوز)
+  sqlite3_flutter_libs: ^0.5.32
+
+  # المسارات ومجلدات النظام
+  path: ^1.9.0
+  path_provider: ^2.1.5
+  intl: any
+  window_manager: ^0.5.0
+  pdf: ^3.11.3
+  printing: ^5.14.2
+  file_selector: ^1.0.3
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+
+  fonts:
+    - family: Cairo
+      fonts:
+        - asset: assets/fonts/Cairo-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Cairo-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Cairo-Bold.ttf
+          weight: 700

@@ -1,0 +1,1402 @@
+// =============================================================================
+//  DatabaseHelper — طبقة الوصول لقاعدة بيانات SQLite المحلية
+//  تعمل بالكامل دون اتصال (Offline) عبر sqflite_common_ffi على
+//  Windows / Linux / macOS
+// =============================================================================
+
+import 'dart:async';
+import 'dart:io';
+import 'dart:math' as math;
+
+import 'package:flutter/foundation.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+
+import '../utils/money_math.dart';
+import 'db_models.dart';
+import 'db_schema.dart';
+import 'seed_data.dart';
+
+export 'db_models.dart';
+
+/// فلاتر شاشة المخزون
+enum InventoryFilter {
+  all('الكل'),
+  lowStock('رصيد منخفض'),
+  nearExpiry('قارب على الانتهاء'),
+  expired('يحتوي تشغيلات منتهية'),
+  outOfStock('نفد من المخزون');
+
+  const InventoryFilter(this.label);
+  final String label;
+}
+
+class DatabaseHelper {
+  DatabaseHelper._() : _pathOverride = null;
+
+  /// للاختبارات فقط: قاعدة بيانات في مسار محدد (بدون path_provider)
+  @visibleForTesting
+  DatabaseHelper.withPath(String path) : _pathOverride = path;
+
+  /// نسخة وحيدة (Singleton) على مستوى التطبيق
+  static final DatabaseHelper instance = DatabaseHelper._();
+
+  static const String _dbFileName = 'pharmacy_pos.db';
+
+  /// إدراج أصناف تجريبية عند أول تشغيل:
+  /// - افتراضياً في وضع التطوير فقط (kDebugMode) ← نسخة الإنتاج تبدأ فارغة
+  /// - للتحكم يدوياً: flutter run --dart-define=SEED_DEMO=true|false
+  static bool seedDemoData = const bool.fromEnvironment(
+    'SEED_DEMO',
+    defaultValue: kDebugMode,
+  );
+
+  final String? _pathOverride;
+  Database? _db;
+  Future<Database>? _opening;
+
+  /// أثناء الاستعادة: أي طلب لقاعدة البيانات ينتظر حتى تنتهي
+  /// (يمنع مزوداً من إعادة فتح الملف أثناء استبداله)
+  Completer<void>? _maintenance;
+
+  // ===========================================================================
+  //  الاتصال والتهيئة
+  // ===========================================================================
+
+  /// الحصول على قاعدة البيانات (تُفتح مرة واحدة فقط حتى مع الطلبات المتزامنة)
+  Future<Database> get database async {
+    while (_maintenance != null) {
+      await _maintenance!.future;
+    }
+    final db = _db;
+    if (db != null && db.isOpen) return db;
+    _opening ??= _open();
+    try {
+      _db = await _opening!;
+      return _db!;
+    } finally {
+      _opening = null;
+    }
+  }
+
+  /// مسار ملف قاعدة البيانات داخل مجلد بيانات التطبيق
+  /// Windows: C:\Users\<user>\AppData\Roaming\<company>\pharmacy_pos\database
+  Future<String> get databasePath async {
+    final override = _pathOverride;
+    if (override != null) {
+      await Directory(p.dirname(override)).create(recursive: true);
+      return override;
+    }
+    final supportDir = await getApplicationSupportDirectory();
+    final dbDir = Directory(p.join(supportDir.path, 'database'));
+    if (!await dbDir.exists()) {
+      await dbDir.create(recursive: true);
+    }
+    return p.join(dbDir.path, _dbFileName);
+  }
+
+  Future<Database> _open() async {
+    // تهيئة محرك SQLite عبر FFI (ضروري لسطح المكتب)
+    sqfliteFfiInit();
+
+    final path = await databasePath;
+    debugPrint('📦 قاعدة البيانات: $path');
+
+    // قبل أي ترحيل: رفض النسخ الأحدث + نسخة أمان تلقائية
+    await _guardAndBackupBeforeMigration(path);
+
+    return databaseFactoryFfi.openDatabase(
+      path,
+      options: OpenDatabaseOptions(
+        version: DbSchema.version,
+        onConfigure: _onConfigure,
+        onCreate: _onCreate,
+        onUpgrade: _onUpgrade,
+      ),
+    );
+  }
+
+  /// يفحص إصدار الملف قبل فتحه بالإصدار الحالي:
+  /// - إصدار أحدث من البرنامج ← رسالة واضحة بدل تلف صامت (onDowngrade)
+  /// - إصدار أقدم ← نسخة احتياطية كاملة قبل الترحيل (VACUUM INTO يشمل محتوى WAL)
+  Future<void> _guardAndBackupBeforeMigration(String path) async {
+    if (!await File(path).exists()) return;
+    final probe = await databaseFactoryFfi.openDatabase(
+      path,
+      options: OpenDatabaseOptions(singleInstance: false),
+    );
+    try {
+      final version = await probe.getVersion();
+      if (version > DbSchema.version) {
+        throw UnsupportedError(
+          'قاعدة البيانات من إصدار أحدث من البرنامج ($version > ${DbSchema.version}). '
+          'يرجى تحديث البرنامج — لم يتم تعديل أي بيانات.',
+        );
+      }
+      if (version > 0 && version < DbSchema.version) {
+        final dir = await backupsDirectory;
+        final target = p.join(
+          dir,
+          'pharmacy_before_migration_v${version}_${_stamp(DateTime.now())}.db',
+        );
+        await probe.execute('VACUUM INTO ?', [target]);
+        debugPrint('🛟 نسخة أمان قبل الترحيل من v$version: $target');
+      }
+    } finally {
+      await probe.close();
+    }
+  }
+
+  Future<void> _onConfigure(Database db) async {
+    // تفعيل المفاتيح الأجنبية + وضع WAL لأداء أفضل وأمان ضد انقطاع الكهرباء
+    await db.execute('PRAGMA foreign_keys = ON');
+    await db.rawQuery('PRAGMA journal_mode = WAL');
+    await db.execute('PRAGMA synchronous = NORMAL');
+    await db.execute('PRAGMA temp_store = MEMORY');
+    await db.execute('PRAGMA busy_timeout = 5000');
+  }
+
+  /// إنشاء جديد = المخطط الأساسي + البيانات الافتراضية + كل الترحيلات (بشكل آمن للتكرار)
+  /// ← يضمن أن قاعدة جديدة وقاعدة مُرحّلة لهما نفس المخطط بالضبط.
+  ///
+  /// ⚠️ sqflite تستدعي onCreate/onUpgrade **داخل Transaction خاصة بها** (مع ضبط user_version)
+  /// ← لا نفتح db.transaction متداخلة هنا (قد تفشل بـ "cannot start a transaction within
+  /// a transaction")، وأي خطأ يُلغي كل شيء ويبقى الإصدار القديم كما هو.
+  Future<void> _onCreate(Database db, int version) async {
+    for (final sql in DbSchema.createStatements) {
+      await db.execute(sql);
+    }
+    await SeedData.insertDefaults(db);
+    if (seedDemoData) {
+      await SeedData.insertDemoProducts(db);
+    }
+    for (var v = 2; v <= version; v++) {
+      for (final sql in DbSchema.migrations[v] ?? const <String>[]) {
+        await _runMigrationStatement(db, sql);
+      }
+    }
+  }
+
+  /// تشغيل الترحيلات بالتسلسل من الإصدار القديم إلى الجديد
+  /// (داخل Transaction الفتح الخاصة بـ sqflite — أي خطأ ← Rollback كامل + نسخة الأمان موجودة)
+  Future<void> _onUpgrade(Database db, int oldVersion, int newVersion) async {
+    for (var v = oldVersion + 1; v <= newVersion; v++) {
+      for (final sql in DbSchema.migrations[v] ?? const <String>[]) {
+        await _runMigrationStatement(db, sql);
+      }
+    }
+  }
+
+  static final RegExp _addColumnRe = RegExp(
+    r'^\s*ALTER\s+TABLE\s+(\w+)\s+ADD\s+COLUMN\s+(\w+)',
+    caseSensitive: false,
+  );
+
+  /// تنفيذ آمن للتكرار: ADD COLUMN يُتخطى إن كان العمود موجوداً
+  /// (CREATE ... IF NOT EXISTS و INSERT OR IGNORE آمنة بطبيعتها)
+  Future<void> _runMigrationStatement(DatabaseExecutor txn, String sql) async {
+    final m = _addColumnRe.firstMatch(sql);
+    if (m != null) {
+      final cols = await txn.rawQuery('PRAGMA table_info(${m.group(1)})');
+      if (cols.any((c) => c['name'] == m.group(2))) return;
+    }
+    await txn.execute(sql);
+  }
+
+  Future<void> close() async {
+    final db = _db;
+    _db = null;
+    if (db == null || !db.isOpen) return;
+    try {
+      // تحسين خطط الاستعلام + دمج ملف WAL قبل الإغلاق (ملف واحد نظيف للنسخ اليدوي)
+      await db.execute('PRAGMA optimize');
+      await db.rawQuery('PRAGMA wal_checkpoint(TRUNCATE)');
+    } catch (_) {
+      // الإغلاق يجب ألا يفشل بسبب التحسين
+    }
+    await db.close();
+  }
+
+  /// نسخة احتياطية كاملة ومضغوطة لملف خارجي (يتطلب SQLite 3.27+)
+  Future<void> backupTo(String destinationPath) async {
+    final db = await database;
+    final file = File(destinationPath);
+    if (await file.exists()) await file.delete();
+    await db.execute('VACUUM INTO ?', [destinationPath]);
+  }
+
+  /// مجلد النسخ الاحتياطية — بجوار مجلد قاعدة البيانات: `<support>/backups`
+  /// (مشتق من مسار القاعدة ← لا يحتاج path_provider ويعمل في الاختبارات)
+  Future<String> get backupsDirectory async {
+    final dbPath = await databasePath;
+    final dir = Directory(p.join(p.dirname(p.dirname(dbPath)), 'backups'));
+    if (!await dir.exists()) await dir.create(recursive: true);
+    return dir.path;
+  }
+
+  static Future<void> _deleteDbFiles(String path) async {
+    for (final suffix in const ['', '-wal', '-shm', '-journal']) {
+      final f = File('$path$suffix');
+      if (await f.exists()) await f.delete();
+    }
+  }
+
+  static String _stamp(DateTime n) {
+    String two(int v) => v.toString().padLeft(2, '0');
+    return '${n.year}${two(n.month)}${two(n.day)}_${two(n.hour)}${two(n.minute)}${two(n.second)}';
+  }
+
+  /// نسخة احتياطية داخل مجلد النسخ: `pharmacy_<prefix>_20250115_213000.db`
+  Future<String> createBackup({String prefix = 'manual'}) async {
+    final dir = await backupsDirectory;
+    final path = p.join(dir, 'pharmacy_${prefix}_${_stamp(DateTime.now())}.db');
+    await backupTo(path);
+    return path;
+  }
+
+  /// قائمة النسخ المحفوظة (الأحدث أولاً)
+  Future<List<({String path, DateTime modified, int size})>>
+  listBackups() async {
+    final dir = Directory(await backupsDirectory);
+    final files = <({String path, DateTime modified, int size})>[];
+    await for (final e in dir.list()) {
+      if (e is File && e.path.toLowerCase().endsWith('.db')) {
+        final stat = await e.stat();
+        files.add((path: e.path, modified: stat.modified, size: stat.size));
+      }
+    }
+    files.sort((a, b) => b.modified.compareTo(a.modified));
+    return files;
+  }
+
+  /// نسخة احتياطية تلقائية مرة واحدة يومياً عند التشغيل (مع الاحتفاظ بآخر [keep] نسخ)
+  Future<String?> autoBackupIfDue({int keep = 7}) async {
+    try {
+      final settings = await getSettings();
+      if ((settings['auto_backup'] ?? '1') != '1') return null;
+      if (settings['last_auto_backup'] == today) return null;
+      final path = await createBackup(prefix: 'auto');
+      await setSetting('last_auto_backup', today);
+      final autos = (await listBackups())
+          .where((f) => p.basename(f.path).startsWith('pharmacy_auto_'))
+          .toList();
+      for (final old in autos.skip(keep)) {
+        await File(old.path).delete();
+      }
+      return path;
+    } catch (e) {
+      debugPrint('⚠️ فشل النسخ الاحتياطي التلقائي: $e');
+      return null;
+    }
+  }
+
+  /// استعادة قاعدة البيانات من ملف نسخة احتياطية:
+  /// 1) التحقق أن الملف قاعدة بيانات صيدليتي صالحة
+  /// 2) حفظ نسخة أمان من البيانات الحالية
+  /// 3) إغلاق القاعدة واستبدال الملف ثم إعادة الفتح (مع الترحيل لأحدث إصدار)
+  ///
+  /// ضمانات الأمان:
+  /// - الفحص يتم على نسخة مؤقتة (ملف المستخدم الأصلي لا يُلمس أبداً)
+  /// - رفض الملفات التالفة (quick_check) أو من إصدار أحدث من البرنامج
+  /// - الاستبدال تحت قفل صيانة: أي مزود يطلب القاعدة ينتظر بدل أن يعيد فتح ملف يُستبدل
+  /// - إن فشل الفتح بعد الاستبدال ← رجوع تلقائي لنسخة الأمان
+  Future<void> restoreFrom(String sourcePath) async {
+    final source = File(sourcePath);
+    if (!await source.exists()) {
+      throw ArgumentError('ملف النسخة الاحتياطية غير موجود');
+    }
+    final target = await databasePath;
+    if (p.equals(
+      p.normalize(source.absolute.path),
+      p.normalize(File(target).absolute.path),
+    )) {
+      throw ArgumentError(
+        'لا يمكن الاستعادة من ملف قاعدة البيانات الحالية نفسه',
+      );
+    }
+
+    // ---------------- 1) فحص نسخة مؤقتة ----------------
+    sqfliteFfiInit();
+    final staging = '$target.restore_tmp';
+    await _deleteDbFiles(staging);
+    await source.copy(staging);
+
+    final probe = await databaseFactoryFfi.openDatabase(
+      staging,
+      options: OpenDatabaseOptions(singleInstance: false),
+    );
+    try {
+      final check = await probe.rawQuery('PRAGMA quick_check');
+      if (check.isEmpty || check.first.values.first != 'ok') {
+        throw ArgumentError('ملف النسخة الاحتياطية تالف ولا يمكن استعادته');
+      }
+      final rows = await probe.rawQuery(
+        "SELECT name FROM sqlite_master WHERE type = 'table' "
+        "AND name IN ('products', 'batches', 'sales', 'settings')",
+      );
+      final version = await probe.getVersion();
+      if (rows.length < 4 || version < 1) {
+        throw ArgumentError('الملف المختار ليس نسخة احتياطية صالحة من صيدليتي');
+      }
+      if (version > DbSchema.version) {
+        throw ArgumentError(
+          'النسخة من إصدار أحدث من البرنامج — يرجى تحديث البرنامج أولاً',
+        );
+      }
+      // ملف واحد مستقل (بدون WAL) قبل نقله
+      await probe.rawQuery('PRAGMA journal_mode = DELETE');
+    } catch (_) {
+      await probe.close();
+      await _deleteDbFiles(staging);
+      rethrow;
+    }
+    await probe.close();
+
+    // ---------------- 2) نسخة أمان من البيانات الحالية ----------------
+    final safety = await createBackup(prefix: 'before_restore');
+
+    // ---------------- 3) الاستبدال تحت قفل الصيانة ----------------
+    final lock = Completer<void>();
+    _maintenance = lock;
+    try {
+      await close();
+      await _deleteDbFiles(target);
+      await File(staging).rename(target);
+      _db = await _open(); // يُرحّل النسخ القديمة تلقائياً لأحدث إصدار
+    } catch (e) {
+      debugPrint('⚠️ فشل الفتح بعد الاستعادة — الرجوع لنسخة الأمان: $e');
+      try {
+        await close();
+        await _deleteDbFiles(target);
+        await File(safety).copy(target);
+        _db = await _open();
+      } catch (rollbackError) {
+        debugPrint(
+          '❌ فشل الرجوع لنسخة الأمان: $rollbackError — النسخة محفوظة في: $safety',
+        );
+      }
+      rethrow;
+    } finally {
+      _maintenance = null;
+      lock.complete();
+    }
+  }
+
+  /// أعداد السجلات الرئيسية (شاشة حول البرنامج)
+  Future<Map<String, int>> databaseCounts() async {
+    final db = await database;
+    Future<int> count(String table) async {
+      final rows = await db.rawQuery('SELECT COUNT(*) AS c FROM $table');
+      return (rows.first['c'] as num?)?.toInt() ?? 0;
+    }
+
+    return {
+      'products': await count(DbSchema.products),
+      'batches': await count(DbSchema.batches),
+      'sales': await count(DbSchema.sales),
+      'returns': await count(DbSchema.returns),
+      'shifts': await count(DbSchema.shifts),
+    };
+  }
+
+  // ===========================================================================
+  //  أدوات مساعدة
+  // ===========================================================================
+
+  static String isoDate(DateTime d) =>
+      '${d.year.toString().padLeft(4, '0')}-'
+      '${d.month.toString().padLeft(2, '0')}-'
+      '${d.day.toString().padLeft(2, '0')}';
+
+  static String get today => isoDate(DateTime.now());
+
+  // ===========================================================================
+  //  الإعدادات
+  // ===========================================================================
+
+  Future<Map<String, String>> getSettings() async {
+    final db = await database;
+    final rows = await db.query(DbSchema.settings);
+    return {
+      for (final r in rows) r['key'] as String: (r['value'] as String?) ?? '',
+    };
+  }
+
+  Future<void> setSetting(String key, String value) async {
+    final db = await database;
+    await db.insert(DbSchema.settings, {
+      'key': key,
+      'value': value,
+    }, conflictAlgorithm: ConflictAlgorithm.replace);
+  }
+
+  // ===========================================================================
+  //  الجداول المرجعية
+  // ===========================================================================
+
+  Future<List<Map<String, Object?>>> getCategories() async {
+    final db = await database;
+    return db.query(DbSchema.categories, orderBy: 'sort_order, name');
+  }
+
+  Future<List<Map<String, Object?>>> getUnits() async {
+    final db = await database;
+    return db.query(DbSchema.units, orderBy: 'id');
+  }
+
+  Future<List<Map<String, Object?>>> getSuppliers() async {
+    final db = await database;
+    return db.query(DbSchema.suppliers, orderBy: 'name');
+  }
+
+  // ===========================================================================
+  //  الأصناف
+  // ===========================================================================
+
+  /// بحث سريع لشاشة الكاشير: بالاسم التجاري أو المادة الفعالة أو الباركود
+  Future<List<Map<String, Object?>>> searchProducts(
+    String query, {
+    int? categoryId,
+    int limit = 60,
+  }) async {
+    final db = await database;
+    final q = query.trim();
+    final like = '%$q%';
+    final args = <Object?>[];
+    final where = StringBuffer('is_active = 1');
+
+    if (q.isNotEmpty) {
+      where.write(' AND (name LIKE ? OR generic_name LIKE ? OR barcode = ?)');
+      args.addAll([like, like, q]);
+    }
+    if (categoryId != null) {
+      where.write(' AND category_id = ?');
+      args.add(categoryId);
+    }
+
+    return db.rawQuery(
+      '''
+      SELECT * FROM ${DbSchema.vProductStock}
+      WHERE $where
+      ORDER BY
+        CASE WHEN barcode = ? THEN 0 WHEN name LIKE ? THEN 1 ELSE 2 END,
+        sellable_quantity = 0,
+        name
+      LIMIT ?
+      ''',
+      [...args, q, '$q%', limit],
+    );
+  }
+
+  /// جلب صنف بالباركود (قارئ الباركود في الكاشير)
+  Future<Map<String, Object?>?> findByBarcode(String barcode) async {
+    final db = await database;
+    final rows = await db.query(
+      DbSchema.vProductStock,
+      where: 'barcode = ? AND is_active = 1',
+      whereArgs: [barcode.trim()],
+      limit: 1,
+    );
+    return rows.isEmpty ? null : rows.first;
+  }
+
+  /// بيانات شاشة المخزون مع الفلاتر
+  Future<List<Map<String, Object?>>> getInventory({
+    InventoryFilter filter = InventoryFilter.all,
+    String search = '',
+    int? categoryId,
+    int nearExpiryDays = 90,
+    bool includeInactive = false,
+  }) async {
+    final db = await database;
+    final where = <String>['1 = 1'];
+    final args = <Object?>[];
+
+    if (!includeInactive) where.add('is_active = 1');
+
+    if (search.trim().isNotEmpty) {
+      final like = '%${search.trim()}%';
+      where.add(
+        '(name LIKE ? OR generic_name LIKE ? OR barcode LIKE ? OR manufacturer LIKE ?)',
+      );
+      args.addAll([like, like, like, like]);
+    }
+    if (categoryId != null) {
+      where.add('category_id = ?');
+      args.add(categoryId);
+    }
+
+    switch (filter) {
+      case InventoryFilter.all:
+        break;
+      case InventoryFilter.lowStock:
+        where.add(
+          'sellable_quantity > 0 AND sellable_quantity <= reorder_level',
+        );
+      case InventoryFilter.nearExpiry:
+        where.add('nearest_expiry IS NOT NULL AND nearest_expiry <= ?');
+        args.add(isoDate(DateTime.now().add(Duration(days: nearExpiryDays))));
+      case InventoryFilter.expired:
+        where.add('expired_quantity > 0');
+      case InventoryFilter.outOfStock:
+        where.add('sellable_quantity = 0');
+    }
+
+    return db.query(
+      DbSchema.vProductStock,
+      where: where.join(' AND '),
+      whereArgs: args,
+      orderBy: 'name',
+    );
+  }
+
+  /// صنف واحد من العرض المجمّع (لتحديث لوحة التفاصيل)
+  Future<Map<String, Object?>?> getProductStock(int id) async {
+    final db = await database;
+    final rows = await db.query(
+      DbSchema.vProductStock,
+      where: 'id = ?',
+      whereArgs: [id],
+      limit: 1,
+    );
+    return rows.isEmpty ? null : rows.first;
+  }
+
+  /// هل الباركود مستخدم لصنف آخر؟
+  Future<bool> barcodeExists(String barcode, {int? excludeProductId}) async {
+    final code = barcode.trim();
+    if (code.isEmpty) return false;
+    final db = await database;
+    final rows = await db.query(
+      DbSchema.products,
+      columns: ['id'],
+      where: excludeProductId == null
+          ? 'barcode = ?'
+          : 'barcode = ? AND id != ?',
+      whereArgs: excludeProductId == null ? [code] : [code, excludeProductId],
+      limit: 1,
+    );
+    return rows.isNotEmpty;
+  }
+
+  Future<int> insertProduct(Map<String, Object?> values) async {
+    final db = await database;
+    return db.insert(DbSchema.products, _cleanProduct(values));
+  }
+
+  /// إنشاء صنف جديد مع رصيد افتتاحي اختياري — في Transaction واحدة
+  Future<int> createProduct(
+    Map<String, Object?> values, {
+    OpeningBatch? openingBatch,
+  }) async {
+    final db = await database;
+    return db.transaction((txn) async {
+      final productId = await txn.insert(
+        DbSchema.products,
+        _cleanProduct(values),
+      );
+      if (openingBatch != null && openingBatch.quantity > 0) {
+        await _upsertBatchTxn(
+          txn,
+          productId: productId,
+          batchNumber: openingBatch.batchNumber,
+          expiryDate: openingBatch.expiryDate,
+          quantity: openingBatch.quantity,
+          costPiasters: openingBatch.costPiasters,
+          supplierId: openingBatch.supplierId,
+          reference: 'رصيد افتتاحي',
+        );
+      }
+      return productId;
+    });
+  }
+
+  Future<int> updateProduct(int id, Map<String, Object?> values) async {
+    final db = await database;
+    return db.update(
+      DbSchema.products,
+      _cleanProduct(values),
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+  }
+
+  /// الباركود الفارغ يُخزن NULL (لأن العمود UNIQUE) + تحديث updated_at
+  Map<String, Object?> _cleanProduct(Map<String, Object?> values) {
+    final out = Map<String, Object?>.from(values);
+    if (out.containsKey('barcode')) {
+      final code = (out['barcode'] as String?)?.trim() ?? '';
+      out['barcode'] = code.isEmpty ? null : code;
+    }
+    for (final key in const ['generic_name', 'manufacturer']) {
+      if (out.containsKey(key)) {
+        final v = (out[key] as String?)?.trim() ?? '';
+        out[key] = v.isEmpty ? null : v;
+      }
+    }
+    out['updated_at'] = DateTime.now()
+        .toIso8601String()
+        .replaceFirst('T', ' ')
+        .substring(0, 19);
+    return out;
+  }
+
+  Future<void> setProductActive(int id, {required bool active}) =>
+      updateProduct(id, {'is_active': active ? 1 : 0});
+
+  // ===========================================================================
+  //  التشغيلات (Batches) و FEFO
+  // ===========================================================================
+
+  /// تشغيلات صنف مرتبة FEFO (الأقرب انتهاءً أولاً)
+  Future<List<Map<String, Object?>>> getBatchesForProduct(
+    int productId, {
+    bool includeEmpty = false,
+  }) async {
+    final db = await database;
+    return db.rawQuery(
+      '''
+      SELECT b.*, s.name AS supplier_name,
+             (b.expiry_date < date('now','localtime')) AS is_expired
+      FROM ${DbSchema.batches} b
+      LEFT JOIN ${DbSchema.suppliers} s ON s.id = b.supplier_id
+      WHERE b.product_id = ? ${includeEmpty ? '' : 'AND b.quantity > 0'}
+      ORDER BY b.expiry_date ASC, b.id ASC
+      ''',
+      [productId],
+    );
+  }
+
+  /// استلام بضاعة: إضافة تشغيلة جديدة أو زيادة رصيد تشغيلة موجودة
+  /// [quantity] بالوحدة الصغرى
+  Future<int> receiveBatch({
+    required int productId,
+    required String batchNumber,
+    required DateTime expiryDate,
+    required int quantity,
+    required int costPiasters,
+    int? supplierId,
+    String? reference,
+  }) async {
+    if (quantity <= 0) {
+      throw ArgumentError('الكمية المستلمة يجب أن تكون أكبر من صفر');
+    }
+    final db = await database;
+    return db.transaction(
+      (txn) => _upsertBatchTxn(
+        txn,
+        productId: productId,
+        batchNumber: batchNumber,
+        expiryDate: expiryDate,
+        quantity: quantity,
+        costPiasters: costPiasters,
+        supplierId: supplierId,
+        reference: reference,
+      ),
+    );
+  }
+
+  /// إضافة/دمج تشغيلة + تسجيل حركة الوارد (داخل Transaction قائمة)
+  Future<int> _upsertBatchTxn(
+    Transaction txn, {
+    required int productId,
+    required String batchNumber,
+    required DateTime expiryDate,
+    required int quantity,
+    required int costPiasters,
+    int? supplierId,
+    String? reference,
+  }) async {
+    {
+      await txn.rawInsert(
+        '''
+        INSERT INTO ${DbSchema.batches}
+          (product_id, supplier_id, batch_number, expiry_date,
+           quantity, initial_quantity, cost_piasters)
+        VALUES (?, ?, ?, ?, ?, ?, ?)
+        ON CONFLICT (product_id, batch_number) DO UPDATE SET
+          quantity         = quantity + excluded.quantity,
+          initial_quantity = initial_quantity + excluded.quantity,
+          cost_piasters    = excluded.cost_piasters,
+          expiry_date      = excluded.expiry_date
+        ''',
+        [
+          productId,
+          supplierId,
+          batchNumber.trim(),
+          isoDate(expiryDate),
+          quantity,
+          quantity,
+          costPiasters,
+        ],
+      );
+
+      final row = await txn.query(
+        DbSchema.batches,
+        columns: ['id'],
+        where: 'product_id = ? AND batch_number = ?',
+        whereArgs: [productId, batchNumber.trim()],
+        limit: 1,
+      );
+      final batchId = row.first['id'] as int;
+
+      await txn.insert(DbSchema.stockMovements, {
+        'product_id': productId,
+        'batch_id': batchId,
+        'type': 'purchase',
+        'quantity': quantity,
+        'reference': reference ?? 'استلام تشغيلة $batchNumber',
+      });
+      return batchId;
+    }
+  }
+
+  /// البحث عن تشغيلة برقمها (للتنبيه عند الاستلام على تشغيلة موجودة)
+  Future<Map<String, Object?>?> findBatch(
+    int productId,
+    String batchNumber,
+  ) async {
+    final db = await database;
+    final rows = await db.query(
+      DbSchema.batches,
+      where: 'product_id = ? AND batch_number = ?',
+      whereArgs: [productId, batchNumber.trim()],
+      limit: 1,
+    );
+    return rows.isEmpty ? null : rows.first;
+  }
+
+  /// جرد / تسوية رصيد تشغيلة إلى [newQuantity] (بالوحدة الصغرى)
+  /// يُسجَّل الفرق كحركة "adjustment" (موجب = زيادة، سالب = عجز)
+  Future<int> adjustBatchQuantity(
+    int batchId, {
+    required int newQuantity,
+    required String reason,
+  }) async {
+    if (newQuantity < 0) {
+      throw ArgumentError('الرصيد لا يمكن أن يكون سالباً');
+    }
+    final db = await database;
+    return db.transaction((txn) async {
+      final rows = await txn.query(
+        DbSchema.batches,
+        where: 'id = ?',
+        whereArgs: [batchId],
+        limit: 1,
+      );
+      if (rows.isEmpty) throw StateError('التشغيلة غير موجودة');
+      final current = rows.first['quantity'] as int;
+      final diff = newQuantity - current;
+      if (diff == 0) return 0;
+
+      await txn.update(
+        DbSchema.batches,
+        {'quantity': newQuantity},
+        where: 'id = ?',
+        whereArgs: [batchId],
+      );
+      await txn.insert(DbSchema.stockMovements, {
+        'product_id': rows.first['product_id'],
+        'batch_id': batchId,
+        'type': 'adjustment',
+        'quantity': diff,
+        'reference': reason.trim().isEmpty ? 'تسوية جرد' : reason.trim(),
+      });
+      return diff;
+    });
+  }
+
+  /// تعديل بيانات تشغيلة (رقم، صلاحية، تكلفة، مورد) دون المساس بالرصيد
+  Future<void> updateBatchInfo(
+    int batchId, {
+    required String batchNumber,
+    required DateTime expiryDate,
+    required int costPiasters,
+    int? supplierId,
+  }) async {
+    final db = await database;
+    await db.update(
+      DbSchema.batches,
+      {
+        'batch_number': batchNumber.trim(),
+        'expiry_date': isoDate(expiryDate),
+        'cost_piasters': costPiasters,
+        'supplier_id': supplierId,
+      },
+      where: 'id = ?',
+      whereArgs: [batchId],
+    );
+  }
+
+  /// سجل حركات المخزون لصنف (الأحدث أولاً)
+  Future<List<Map<String, Object?>>> getMovements(
+    int productId, {
+    int limit = 100,
+  }) async {
+    final db = await database;
+    return db.rawQuery(
+      '''
+      SELECT m.*, b.batch_number
+      FROM ${DbSchema.stockMovements} m
+      LEFT JOIN ${DbSchema.batches} b ON b.id = m.batch_id
+      WHERE m.product_id = ?
+      ORDER BY m.id DESC
+      LIMIT ?
+      ''',
+      [productId, limit],
+    );
+  }
+
+  /// ⭐ منطق FEFO (First-Expired, First-Out)
+  /// يحدد الكمية المطلوب صرفها من كل تشغيلة صالحة، بدءاً بالأقرب انتهاءً.
+  /// التشغيلات المنتهية لا تُصرف أبداً.
+  /// يمكن تمريره داخل Transaction لضمان التناسق.
+  Future<List<FefoAllocation>> allocateFefo(
+    DatabaseExecutor executor, {
+    required int productId,
+    required int quantity,
+    String productName = '',
+  }) async {
+    final rows = await executor.query(
+      DbSchema.batches,
+      columns: ['id', 'batch_number', 'expiry_date', 'quantity'],
+      where: 'product_id = ? AND quantity > 0 AND expiry_date >= ?',
+      whereArgs: [productId, today],
+      orderBy: 'expiry_date ASC, id ASC',
+    );
+
+    var remaining = quantity;
+    final allocations = <FefoAllocation>[];
+
+    for (final r in rows) {
+      if (remaining <= 0) break;
+      final available = r['quantity'] as int;
+      final take = math.min(remaining, available);
+      allocations.add(
+        FefoAllocation(
+          batchId: r['id'] as int,
+          batchNumber: r['batch_number'] as String,
+          expiryDate: r['expiry_date'] as String,
+          quantity: take,
+        ),
+      );
+      remaining -= take;
+    }
+
+    if (remaining > 0) {
+      throw InsufficientStockException(
+        productId: productId,
+        productName: productName,
+        requested: quantity,
+        available: quantity - remaining,
+      );
+    }
+    return allocations;
+  }
+
+  /// التشغيلات التي ستنتهي خلال [withinDays] يوماً (تقرير قرب الانتهاء)
+  Future<List<Map<String, Object?>>> getExpiringBatches({
+    int withinDays = 90,
+  }) async {
+    final db = await database;
+    return db.rawQuery(
+      '''
+      SELECT b.*, p.name AS product_name, p.sub_units_per_unit,
+             CAST(julianday(b.expiry_date) - julianday(date('now','localtime')) AS INTEGER)
+               AS days_left
+      FROM ${DbSchema.batches} b
+      JOIN ${DbSchema.products} p ON p.id = b.product_id
+      WHERE b.quantity > 0 AND b.expiry_date <= ?
+      ORDER BY b.expiry_date ASC
+      ''',
+      [isoDate(DateTime.now().add(Duration(days: withinDays)))],
+    );
+  }
+
+  /// إعدام تشغيلة منتهية (تصفير الرصيد مع تسجيل الحركة)
+  Future<void> writeOffBatch(int batchId, {String? reason}) async {
+    final db = await database;
+    await db.transaction((txn) async {
+      final rows = await txn.query(
+        DbSchema.batches,
+        where: 'id = ?',
+        whereArgs: [batchId],
+        limit: 1,
+      );
+      if (rows.isEmpty) return;
+      final qty = rows.first['quantity'] as int;
+      if (qty == 0) return;
+      await txn.update(
+        DbSchema.batches,
+        {'quantity': 0},
+        where: 'id = ?',
+        whereArgs: [batchId],
+      );
+      await txn.insert(DbSchema.stockMovements, {
+        'product_id': rows.first['product_id'],
+        'batch_id': batchId,
+        'type': 'expired',
+        'quantity': -qty,
+        'reference': reason ?? 'إعدام تشغيلة منتهية الصلاحية',
+      });
+    });
+  }
+
+  // ===========================================================================
+  //  الكتالوج: التصنيفات والموردين وإحصائيات المخزون
+  // ===========================================================================
+
+  /// التصنيفات مع عدد الأصناف النشطة في كل تصنيف
+  Future<List<Map<String, Object?>>> getCategoriesWithCounts() async {
+    final db = await database;
+    return db.rawQuery('''
+      SELECT c.*, COUNT(p.id) AS products_count
+      FROM ${DbSchema.categories} c
+      LEFT JOIN ${DbSchema.products} p ON p.category_id = c.id AND p.is_active = 1
+      GROUP BY c.id
+      ORDER BY c.sort_order, c.name
+    ''');
+  }
+
+  Future<bool> categoryNameExists(String name, {int? excludeId}) async {
+    final db = await database;
+    final rows = await db.query(
+      DbSchema.categories,
+      columns: ['id'],
+      where: excludeId == null ? 'name = ?' : 'name = ? AND id != ?',
+      whereArgs: excludeId == null ? [name.trim()] : [name.trim(), excludeId],
+      limit: 1,
+    );
+    return rows.isNotEmpty;
+  }
+
+  Future<int> insertCategory(String name, {required int colorIndex}) async {
+    final db = await database;
+    final rows = await db.rawQuery(
+      'SELECT COALESCE(MAX(sort_order), -1) + 1 AS next FROM ${DbSchema.categories}',
+    );
+    return db.insert(DbSchema.categories, {
+      'name': name.trim(),
+      'color': colorIndex,
+      'sort_order': (rows.first['next'] as int?) ?? 0,
+    });
+  }
+
+  Future<void> updateCategory(
+    int id, {
+    required String name,
+    required int colorIndex,
+  }) async {
+    final db = await database;
+    await db.update(
+      DbSchema.categories,
+      {'name': name.trim(), 'color': colorIndex},
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+  }
+
+  /// حذف تصنيف — الأصناف المرتبطة تصبح "بدون تصنيف" (ON DELETE SET NULL)
+  Future<void> deleteCategory(int id) async {
+    final db = await database;
+    await db.delete(DbSchema.categories, where: 'id = ?', whereArgs: [id]);
+  }
+
+  /// تحريك تصنيف لأعلى/لأسفل في الترتيب
+  Future<void> reorderCategories(List<int> orderedIds) async {
+    final db = await database;
+    await db.transaction((txn) async {
+      final batch = txn.batch();
+      for (var i = 0; i < orderedIds.length; i++) {
+        batch.update(
+          DbSchema.categories,
+          {'sort_order': i},
+          where: 'id = ?',
+          whereArgs: [orderedIds[i]],
+        );
+      }
+      await batch.commit(noResult: true);
+    });
+  }
+
+  Future<int> insertSupplier(String name, {String? phone}) async {
+    final db = await database;
+    return db
+        .insert(DbSchema.suppliers, {
+          'name': name.trim(),
+          'phone': (phone?.trim().isEmpty ?? true) ? null : phone!.trim(),
+        }, conflictAlgorithm: ConflictAlgorithm.ignore)
+        .then((id) async {
+          if (id != 0) return id;
+          // موجود مسبقاً بنفس الاسم — نرجع معرّفه
+          final rows = await db.query(
+            DbSchema.suppliers,
+            columns: ['id'],
+            where: 'name = ?',
+            whereArgs: [name.trim()],
+            limit: 1,
+          );
+          return rows.first['id'] as int;
+        });
+  }
+
+  /// إحصائيات لوحة المخزون (كل القيم المالية بالقرش)
+  Future<InventoryStats> inventoryStats({int nearExpiryDays = 90}) async {
+    final db = await database;
+    final limit = isoDate(DateTime.now().add(Duration(days: nearExpiryDays)));
+
+    final batchRows = await db.rawQuery(
+      '''
+      SELECT
+        COALESCE(SUM(CASE WHEN b.expiry_date >= date('now','localtime')
+          THEN b.quantity * 1.0 * b.cost_piasters / p.sub_units_per_unit END), 0) AS cost_value,
+        COALESCE(SUM(CASE WHEN b.expiry_date >= date('now','localtime')
+          THEN b.quantity * 1.0 * p.sell_price_piasters / p.sub_units_per_unit END), 0) AS retail_value,
+        COUNT(CASE WHEN b.expiry_date >= date('now','localtime') AND b.expiry_date <= ? THEN 1 END)
+          AS near_expiry_batches,
+        COUNT(CASE WHEN b.expiry_date < date('now','localtime') THEN 1 END) AS expired_batches,
+        COALESCE(SUM(CASE WHEN b.expiry_date < date('now','localtime')
+          THEN b.quantity * 1.0 * b.cost_piasters / p.sub_units_per_unit END), 0) AS expired_value
+      FROM ${DbSchema.batches} b
+      JOIN ${DbSchema.products} p ON p.id = b.product_id
+      WHERE b.quantity > 0 AND p.is_active = 1
+      ''',
+      [limit],
+    );
+
+    final productRows = await db.rawQuery('''
+      SELECT
+        COUNT(*) AS active_products,
+        COUNT(CASE WHEN sellable_quantity = 0 THEN 1 END) AS out_of_stock,
+        COUNT(CASE WHEN sellable_quantity > 0 AND sellable_quantity <= reorder_level THEN 1 END)
+          AS low_stock
+      FROM ${DbSchema.vProductStock}
+      WHERE is_active = 1
+    ''');
+
+    final b = batchRows.first;
+    final p = productRows.first;
+    int n(Object? v) => (v as num?)?.round() ?? 0;
+
+    return InventoryStats(
+      activeProducts: n(p['active_products']),
+      outOfStock: n(p['out_of_stock']),
+      lowStock: n(p['low_stock']),
+      nearExpiryBatches: n(b['near_expiry_batches']),
+      expiredBatches: n(b['expired_batches']),
+      costValuePiasters: n(b['cost_value']),
+      retailValuePiasters: n(b['retail_value']),
+      expiredValuePiasters: n(b['expired_value']),
+    );
+  }
+
+  // ===========================================================================
+  //  المبيعات (الكاشير)
+  // ===========================================================================
+
+  /// ⭐ إتمام عملية البيع — كل الخطوات داخل Transaction واحدة:
+  /// 1) التحقق من السلة والمبلغ المدفوع
+  /// 2) إنشاء الفاتورة برقم تسلسلي يومي
+  /// 3) تخصيص الكميات من التشغيلات بمنطق FEFO
+  /// 4) خصم الأرصدة + تسجيل البنود + تسجيل حركات المخزون
+  /// أي خطأ يلغي العملية بالكامل (Rollback) ولا يتأثر المخزون.
+  ///
+  /// الحسابات (كلها بالقرش):
+  ///   subtotal        = Σ إجمالي البنود قبل الخصم
+  ///   itemsDiscount   = Σ خصومات الأصناف
+  ///   invoiceDiscount = خصم الفاتورة (يُطبق بعد خصم الأصناف)
+  ///   total           = subtotal − itemsDiscount − invoiceDiscount
+  /// تُعاد الحسابات هنا دائماً ولا نعتمد على أرقام الواجهة.
+  Future<SaleResult> checkout({
+    required List<CheckoutLine> lines,
+    required int paidPiasters,
+    int invoiceDiscountPiasters = 0,
+    PaymentMethod paymentMethod = PaymentMethod.cash,
+    String? customerName,
+    String? notes,
+    bool requireOpenShift = false,
+  }) async {
+    // ---------------- 1) التحقق ----------------
+    if (lines.isEmpty) {
+      throw const CheckoutException('السلة فارغة — أضف صنفاً واحداً على الأقل');
+    }
+    for (final l in lines) {
+      if (l.quantity <= 0) {
+        throw CheckoutException('كمية غير صالحة للصنف "${l.productName}"');
+      }
+      if (l.grossPiasters < 0 ||
+          l.discountPiasters < 0 ||
+          l.discountPiasters > l.grossPiasters) {
+        throw CheckoutException('قيمة خصم غير صالحة للصنف "${l.productName}"');
+      }
+    }
+
+    final subtotal = lines.fold<int>(0, (s, l) => s + l.grossPiasters);
+    final itemsDiscount = lines.fold<int>(0, (s, l) => s + l.discountPiasters);
+    final afterItems = subtotal - itemsDiscount;
+    final invoiceDiscount = math.min(
+      math.max(invoiceDiscountPiasters, 0),
+      afterItems,
+    );
+    final total = afterItems - invoiceDiscount;
+
+    if (paymentMethod == PaymentMethod.cash && paidPiasters < total) {
+      throw const CheckoutException('المبلغ المدفوع أقل من إجمالي الفاتورة');
+    }
+    final paid = paymentMethod == PaymentMethod.cash ? paidPiasters : total;
+    final change = paid - total;
+    final cleanCustomer = (customerName?.trim().isEmpty ?? true)
+        ? null
+        : customerName!.trim();
+
+    final db = await database;
+    return db.transaction((txn) async {
+      // ---------------- 2) الوردية + حالة الأصناف (داخل الـ Transaction) ----------------
+      // التحقق هنا وليس في الواجهة فقط: الواجهة قد تكون قديمة (وردية أُغلقت، صنف أُوقف)
+      final shiftId = await openShiftId(txn);
+      if (requireOpenShift && shiftId == null) {
+        throw const CheckoutException(
+          'لا توجد وردية مفتوحة — افتح وردية ثم أعد المحاولة',
+        );
+      }
+      final perUnitByProduct = <int, int>{};
+      for (final productId in {for (final l in lines) l.productId}) {
+        final rows = await txn.query(
+          DbSchema.products,
+          columns: ['name', 'is_active', 'sub_units_per_unit'],
+          where: 'id = ?',
+          whereArgs: [productId],
+          limit: 1,
+        );
+        if (rows.isEmpty) {
+          throw const CheckoutException('صنف غير موجود في قاعدة البيانات');
+        }
+        if ((rows.first['is_active'] as int? ?? 0) != 1) {
+          throw CheckoutException(
+            'الصنف "${rows.first['name']}" موقوف — احذفه من السلة',
+          );
+        }
+        perUnitByProduct[productId] = math.max(
+          1,
+          (rows.first['sub_units_per_unit'] as int?) ?? 1,
+        );
+      }
+
+      // ---------------- 3) رأس الفاتورة ----------------
+      final invoiceNumber = await _nextInvoiceNumber(txn);
+
+      final saleId = await txn.insert(DbSchema.sales, {
+        'shift_id': shiftId,
+        'invoice_number': invoiceNumber,
+        'subtotal_piasters': subtotal,
+        'items_discount_piasters': itemsDiscount,
+        'discount_piasters': invoiceDiscount,
+        'total_piasters': total,
+        'paid_piasters': paid,
+        'change_piasters': change,
+        'payment_method': paymentMethod.code,
+        'customer_name': cleanCustomer,
+        'notes': notes,
+      });
+
+      final allAllocations = <int, List<FefoAllocation>>{};
+
+      for (final line in lines) {
+        // ---------------- 3) تخصيص FEFO ----------------
+        // داخل نفس الـ Transaction: إن تكرر الصنف في سطرين (علبة + شريط)
+        // فالسطر الثاني يرى الأرصدة بعد خصم الأول.
+        final allocations = await allocateFefo(
+          txn,
+          productId: line.productId,
+          quantity: line.quantity,
+          productName: line.productName,
+        );
+
+        // توزيع إجمالي البند وخصمه على التشغيلات بالتناسب مع الكمية
+        final weights = [for (final a in allocations) a.quantity];
+        final grossParts = splitProportionally(line.grossPiasters, weights);
+        final discountParts = splitProportionally(
+          line.discountPiasters,
+          weights,
+        );
+
+        // ---------------- 4) الخصم من الأرصدة والتسجيل ----------------
+        for (var i = 0; i < allocations.length; i++) {
+          final a = allocations[i];
+          final updated = await txn.rawUpdate(
+            'UPDATE ${DbSchema.batches} SET quantity = quantity - ? '
+            'WHERE id = ? AND quantity >= ?',
+            [a.quantity, a.batchId, a.quantity],
+          );
+          if (updated != 1) {
+            // حماية إضافية في حال تعديل الرصيد من نافذة أخرى
+            throw InsufficientStockException(
+              productId: line.productId,
+              productName: line.productName,
+              requested: line.quantity,
+              available: 0,
+            );
+          }
+          // لقطة التكلفة وقت البيع (تكلفة التشغيلة للوحدة الكبرى ÷ عدد الصغرى × الكمية)
+          final costRow = await txn.query(
+            DbSchema.batches,
+            columns: ['cost_piasters'],
+            where: 'id = ?',
+            whereArgs: [a.batchId],
+            limit: 1,
+          );
+          final unitCost = (costRow.first['cost_piasters'] as int?) ?? 0;
+          await txn.insert(DbSchema.saleItems, {
+            'sale_id': saleId,
+            'product_id': line.productId,
+            'batch_id': a.batchId,
+            'quantity': a.quantity,
+            'unit_price_piasters': line.unitPricePiasters,
+            'discount_piasters': discountParts[i],
+            'line_total_piasters': grossParts[i] - discountParts[i],
+            'cost_piasters':
+                (a.quantity * unitCost / perUnitByProduct[line.productId]!)
+                    .round(),
+          });
+          await txn.insert(DbSchema.stockMovements, {
+            'product_id': line.productId,
+            'batch_id': a.batchId,
+            'type': 'sale',
+            'quantity': -a.quantity,
+            'reference': invoiceNumber,
+          });
+        }
+        (allAllocations[line.productId] ??= []).addAll(allocations);
+      }
+
+      return SaleResult(
+        saleId: saleId,
+        invoiceNumber: invoiceNumber,
+        createdAt: DateTime.now(),
+        paymentMethod: paymentMethod,
+        subtotalPiasters: subtotal,
+        itemsDiscountPiasters: itemsDiscount,
+        invoiceDiscountPiasters: invoiceDiscount,
+        totalPiasters: total,
+        paidPiasters: paid,
+        changePiasters: change,
+        allocations: allAllocations,
+      );
+    });
+  }
+
+  /// توزيع مبلغ صحيح (بالقرش) على أجزاء بالتناسب مع الأوزان
+  /// مع ضمان أن مجموع الأجزاء = المبلغ بالضبط (الفرق يُضاف للجزء الأخير).
+  static List<int> splitProportionally(int amount, List<int> weights) =>
+      MoneyMath.splitProportionally(amount, weights);
+
+  /// رقم فاتورة تسلسلي يومي بالشكل: INV-20250115-0007
+  Future<String> _nextInvoiceNumber(DatabaseExecutor ex) => nextDailyNumber(
+    ex,
+    table: DbSchema.sales,
+    column: 'invoice_number',
+    code: 'INV',
+    width: 4,
+  );
+
+  /// الرقم التسلسلي اليومي التالي لمستند (فاتورة/مرتجع/وردية).
+  /// يعتمد على أكبر رقم مستخدم (MAX) وليس العدد (COUNT) ← لا تكرار حتى لو وُجدت فجوات.
+  static Future<String> nextDailyNumber(
+    DatabaseExecutor ex, {
+    required String table,
+    required String column,
+    required String code,
+    required int width,
+  }) async {
+    final prefix = '$code-${today.replaceAll('-', '')}-';
+    final rows = await ex.rawQuery(
+      'SELECT MAX(CAST(substr($column, ?) AS INTEGER)) AS m FROM $table WHERE $column LIKE ?',
+      [prefix.length + 1, '$prefix%'],
+    );
+    final next = ((rows.first['m'] as num?)?.toInt() ?? 0) + 1;
+    return '$prefix${next.toString().padLeft(width, '0')}';
+  }
+
+  /// معرّف الوردية المفتوحة حالياً (null = لا توجد)
+  static Future<int?> openShiftId(DatabaseExecutor ex) async {
+    final rows = await ex.query(
+      DbSchema.shifts,
+      columns: ['id'],
+      where: "status = 'open'",
+      limit: 1,
+    );
+    return rows.isEmpty ? null : rows.first['id'] as int?;
+  }
+
+  /// هل للصنف تشغيلات أو مبيعات؟ (يمنع تغيير معامل الوحدات بعد وجود أرصدة)
+  Future<bool> productHasHistory(int productId) async {
+    final db = await database;
+    final rows = await db.rawQuery(
+      '''
+      SELECT EXISTS(SELECT 1 FROM ${DbSchema.batches} WHERE product_id = ?)
+          OR EXISTS(SELECT 1 FROM ${DbSchema.saleItems} WHERE product_id = ?) AS h
+      ''',
+      [productId, productId],
+    );
+    return ((rows.first['h'] as num?) ?? 0) != 0;
+  }
+
+  /// بيانات حديثة لمجموعة أصناف (لمزامنة سلة الكاشير بعد أي تغيير في المخزون)
+  Future<List<Map<String, Object?>>> getProductsStock(Iterable<int> ids) async {
+    final list = ids.toSet().toList();
+    if (list.isEmpty) return const [];
+    final db = await database;
+    return db.query(
+      DbSchema.vProductStock,
+      where: 'id IN (${List.filled(list.length, '?').join(',')})',
+      whereArgs: list,
+    );
+  }
+
+  /// فواتير يوم معين (افتراضياً اليوم)
+  Future<List<Map<String, Object?>>> getSales({DateTime? day}) async {
+    final db = await database;
+    return db.query(
+      DbSchema.sales,
+      where: 'date(created_at) = ?',
+      whereArgs: [isoDate(day ?? DateTime.now())],
+      orderBy: 'id DESC',
+    );
+  }
+
+  /// بنود فاتورة مع أسماء الأصناف وأرقام التشغيلات
+  Future<List<Map<String, Object?>>> getSaleItems(int saleId) async {
+    final db = await database;
+    return db.rawQuery(
+      '''
+      SELECT si.*, p.name AS product_name, b.batch_number, b.expiry_date
+      FROM ${DbSchema.saleItems} si
+      JOIN ${DbSchema.products} p ON p.id = si.product_id
+      JOIN ${DbSchema.batches}  b ON b.id = si.batch_id
+      WHERE si.sale_id = ?
+      ORDER BY si.id
+      ''',
+      [saleId],
+    );
+  }
+
+  /// ملخص مبيعات اليوم (للوحة الكاشير)
+  Future<({int invoices, int totalPiasters})> todaySummary() async {
+    final db = await database;
+    // الإجمالي صافٍ: مبيعات اليوم − مرتجعات اليوم (المرتجع يُحسب في يوم حدوثه)
+    final rows = await db.rawQuery('''
+      SELECT
+        (SELECT COUNT(*) FROM ${DbSchema.sales}
+          WHERE date(created_at) = date('now','localtime')) AS invoices,
+        (SELECT COALESCE(SUM(total_piasters), 0) FROM ${DbSchema.sales}
+          WHERE date(created_at) = date('now','localtime'))
+        - (SELECT COALESCE(SUM(refund_piasters), 0) FROM ${DbSchema.returns}
+          WHERE date(created_at) = date('now','localtime')) AS total
+      ''');
+    return (
+      invoices: (rows.first['invoices'] as int?) ?? 0,
+      totalPiasters: (rows.first['total'] as int?) ?? 0,
+    );
+  }
+}

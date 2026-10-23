@@ -1,0 +1,694 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../../core/database/db_models.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/formatters.dart';
+import '../../application/inventory_actions.dart';
+import '../../application/inventory_providers.dart';
+import '../../domain/inventory_models.dart';
+import '../../domain/inventory_utils.dart';
+import 'form_fields.dart';
+
+/// حوار إضافة / تعديل صنف — يُرجع معرّف الصنف المحفوظ أو null عند الإلغاء
+Future<int?> showProductFormDialog(
+  BuildContext context, {
+  InventoryItem? product,
+}) {
+  return showDialog<int>(
+    context: context,
+    barrierDismissible: false,
+    builder: (_) => _ProductFormDialog(product: product),
+  );
+}
+
+class _ProductFormDialog extends ConsumerStatefulWidget {
+  const _ProductFormDialog({this.product});
+  final InventoryItem? product;
+
+  @override
+  ConsumerState<_ProductFormDialog> createState() => _ProductFormDialogState();
+}
+
+class _ProductFormDialogState extends ConsumerState<_ProductFormDialog> {
+  final _formKey = GlobalKey<FormState>();
+
+  late final TextEditingController _name;
+  late final TextEditingController _generic;
+  late final TextEditingController _manufacturer;
+  late final TextEditingController _barcode;
+  late final TextEditingController _perUnit;
+  late final TextEditingController _price;
+  late final TextEditingController _reorder;
+
+  int? _categoryId;
+  int? _unitId;
+  int? _subUnitId;
+  bool _allowSubSale = true;
+  bool _rx = false;
+  bool _active = true;
+
+  // ---------------- الرصيد الافتتاحي (للأصناف الجديدة فقط) ----------------
+  bool _withOpening = false;
+  final _openBatch = TextEditingController(
+    text: InventoryUtils.openingBatchNumber(),
+  );
+  final _openUnits = TextEditingController();
+  final _openSubUnits = TextEditingController();
+  final _openCost = TextEditingController();
+  DateTime _openExpiry = InventoryUtils.endOfMonth(
+    DateTime.now().year + 2,
+    DateTime.now().month,
+  );
+  int? _openSupplierId;
+
+  bool _saving = false;
+  String? _error;
+
+  bool get _isNew => widget.product == null;
+
+  @override
+  void initState() {
+    super.initState();
+    final p = widget.product;
+    _name = TextEditingController(text: p?.name ?? '');
+    _generic = TextEditingController(text: p?.genericName ?? '');
+    _manufacturer = TextEditingController(text: p?.manufacturer ?? '');
+    _barcode = TextEditingController(text: p?.barcode ?? '');
+    _perUnit = TextEditingController(text: '${p?.perUnit ?? 1}');
+    _price = TextEditingController(
+      text: p == null ? '' : Fmt.editableAmount(p.sellPricePiasters),
+    );
+    _reorder = TextEditingController(
+      text: p == null ? '0' : '${(p.reorderLevel / p.perUnit).ceil()}',
+    );
+    _categoryId = p?.categoryId;
+    _unitId = p?.unitId;
+    _subUnitId = p?.hasSubUnit == true ? p!.subUnitId : null;
+    _allowSubSale = p?.allowSubUnitSale ?? true;
+    _rx = p?.requiresPrescription ?? false;
+    _active = p?.isActive ?? true;
+  }
+
+  @override
+  void dispose() {
+    for (final c in [
+      _name,
+      _generic,
+      _manufacturer,
+      _barcode,
+      _perUnit,
+      _price,
+      _reorder,
+      _openBatch,
+      _openUnits,
+      _openSubUnits,
+      _openCost,
+    ]) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  // ---------------------------------------------------------------------------
+  //  قيم محسوبة
+  // ---------------------------------------------------------------------------
+
+  int get _perUnitValue =>
+      _subUnitId == null ? 1 : (Fmt.parseInt(_perUnit.text) ?? 1);
+  int get _pricePiasters => Fmt.parseEgp(_price.text);
+
+  String _unitName(InventoryLookups l, int? id) =>
+      l.units.where((u) => u.id == id).map((u) => u.name).firstOrNull ?? 'وحدة';
+
+  // ---------------------------------------------------------------------------
+  //  الحفظ
+  // ---------------------------------------------------------------------------
+
+  Future<void> _save() async {
+    if (_saving) return;
+    setState(() => _error = null);
+    if (!(_formKey.currentState?.validate() ?? false)) return;
+
+    final per = _perUnitValue;
+    final draft = ProductDraft(
+      id: widget.product?.id,
+      name: _name.text,
+      genericName: _generic.text,
+      manufacturer: _manufacturer.text,
+      barcode: _barcode.text,
+      categoryId: _categoryId,
+      unitId: _unitId!,
+      subUnitId: _subUnitId,
+      perUnit: per,
+      sellPricePiasters: _pricePiasters,
+      allowSubUnitSale: _allowSubSale,
+      reorderLevel: (Fmt.parseInt(_reorder.text) ?? 0) * per,
+      requiresPrescription: _rx,
+      isActive: _active,
+    );
+
+    OpeningBatch? opening;
+    if (_isNew && _withOpening) {
+      final qty = DualQuantityField.total(
+        units: _openUnits,
+        subUnits: _openSubUnits,
+        perUnit: per,
+      );
+      if (qty <= 0) {
+        setState(() => _error = 'أدخل كمية الرصيد الافتتاحي أو ألغِ تفعيله');
+        return;
+      }
+      if (Fmt.daysUntil(DateFormatIso.of(_openExpiry)) < 0) {
+        setState(() => _error = 'لا يمكن إدخال رصيد افتتاحي منتهي الصلاحية');
+        return;
+      }
+      opening = OpeningBatch(
+        batchNumber: _openBatch.text.trim(),
+        expiryDate: _openExpiry,
+        quantity: qty,
+        costPiasters: Fmt.parseEgp(_openCost.text),
+        supplierId: _openSupplierId,
+      );
+    }
+
+    setState(() => _saving = true);
+    try {
+      final id = await ref
+          .read(inventoryActionsProvider)
+          .saveProduct(draft, openingBatch: opening);
+      if (mounted) Navigator.of(context).pop(id);
+    } on InventoryValidationException catch (e) {
+      if (mounted) setState(() => _error = e.message);
+    } catch (e) {
+      if (mounted) setState(() => _error = 'تعذر حفظ الصنف: $e');
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  //  الواجهة
+  // ---------------------------------------------------------------------------
+
+  @override
+  Widget build(BuildContext context) {
+    final lookups = ref.watch(inventoryLookupsProvider).value;
+    final nearDays = ref.watch(nearExpiryDaysProvider);
+
+    return CallbackShortcuts(
+      bindings: {
+        const SingleActivator(LogicalKeyboardKey.keyS, control: true): _save,
+        const SingleActivator(LogicalKeyboardKey.escape): () {
+          if (!_saving) Navigator.of(context).pop();
+        },
+      },
+      child: AlertDialog(
+        titlePadding: const EdgeInsets.fromLTRB(24, 20, 24, 0),
+        title: Row(
+          children: [
+            Icon(
+              _isNew ? Icons.add_box_outlined : Icons.edit_note,
+              color: AppColors.primary,
+            ),
+            const SizedBox(width: 10),
+            Text(_isNew ? 'إضافة صنف جديد' : 'تعديل صنف'),
+            if (!_isNew) ...[
+              const SizedBox(width: 10),
+              Flexible(
+                child: Text(
+                  widget.product!.name,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+              ),
+            ],
+          ],
+        ),
+        content: SizedBox(
+          width: 780,
+          child: lookups == null
+              ? const SizedBox(
+                  height: 200,
+                  child: Center(child: CircularProgressIndicator()),
+                )
+              : Form(
+                  key: _formKey,
+                  child: SingleChildScrollView(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        ..._basicSection(lookups),
+                        ..._unitsSection(lookups),
+                        ..._alertsSection(lookups),
+                        if (_isNew) ..._openingSection(lookups, nearDays),
+                        if (_error != null) FormErrorBox(_error!),
+                      ],
+                    ),
+                  ),
+                ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: _saving ? null : () => Navigator.of(context).pop(),
+            child: const Text('إلغاء (Esc)'),
+          ),
+          FilledButton.icon(
+            onPressed: _saving || lookups == null ? null : _save,
+            icon: _saving
+                ? const SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: AppColors.onPrimary,
+                    ),
+                  )
+                : const Icon(Icons.save_outlined),
+            label: Text(_saving ? 'جارِ الحفظ...' : 'حفظ الصنف (Ctrl+S)'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ---------------- البيانات الأساسية ----------------
+  List<Widget> _basicSection(InventoryLookups l) => [
+    const FormSectionTitle(
+      'البيانات الأساسية',
+      icon: Icons.medication_outlined,
+    ),
+    Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(
+          flex: 3,
+          child: TextFormField(
+            controller: _name,
+            autofocus: _isNew,
+            decoration: const InputDecoration(
+              labelText: 'الاسم التجاري *',
+              hintText: 'مثال: بانادول اكسترا 24 قرص',
+            ),
+            validator: (v) =>
+                (v?.trim().isEmpty ?? true) ? 'اسم الصنف مطلوب' : null,
+          ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          flex: 2,
+          child: TextFormField(
+            controller: _generic,
+            decoration: const InputDecoration(
+              labelText: 'المادة الفعالة',
+              hintText: 'مثال: باراسيتامول',
+            ),
+          ),
+        ),
+      ],
+    ),
+    const SizedBox(height: 12),
+    Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(
+          child: TextFormField(
+            controller: _barcode,
+            textDirection: TextDirection.ltr,
+            inputFormatters: [
+              FilteringTextInputFormatter.allow(RegExp(r'[0-9A-Za-z\-]')),
+            ],
+            decoration: InputDecoration(
+              labelText: 'الباركود',
+              hintText: 'امسح الباركود أو أنشئ واحداً',
+              prefixIcon: const Icon(Icons.qr_code_2),
+              suffixIcon: IconButton(
+                tooltip: 'إنشاء باركود داخلي (EAN-13)',
+                icon: const Icon(Icons.auto_awesome, color: AppColors.primary),
+                onPressed: () => setState(
+                  () =>
+                      _barcode.text = InventoryUtils.generateInternalBarcode(),
+                ),
+              ),
+            ),
+            onFieldSubmitted:
+                (_) {}, // قارئ الباركود يرسل Enter — لا نحفظ تلقائياً
+          ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: TextFormField(
+            controller: _manufacturer,
+            decoration: const InputDecoration(labelText: 'الشركة المنتجة'),
+          ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: DropdownButtonFormField<int?>(
+            initialValue: _categoryId,
+            isExpanded: true,
+            decoration: const InputDecoration(labelText: 'التصنيف'),
+            items: [
+              const DropdownMenuItem<int?>(
+                value: null,
+                child: Text('بدون تصنيف'),
+              ),
+              for (final c in l.categories)
+                DropdownMenuItem<int?>(
+                  value: c.id,
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 10,
+                        height: 10,
+                        decoration: BoxDecoration(
+                          color: c.color,
+                          shape: BoxShape.circle,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Flexible(
+                        child: Text(c.name, overflow: TextOverflow.ellipsis),
+                      ),
+                    ],
+                  ),
+                ),
+            ],
+            onChanged: (v) => setState(() => _categoryId = v),
+          ),
+        ),
+      ],
+    ),
+    const SizedBox(height: 18),
+  ];
+
+  // ---------------- الوحدات والتسعير ----------------
+  List<Widget> _unitsSection(InventoryLookups l) {
+    final per = _perUnitValue;
+    final price = _pricePiasters;
+    final hasSub = _subUnitId != null;
+
+    return [
+      const FormSectionTitle('الوحدات والتسعير', icon: Icons.sell_outlined),
+      Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: DropdownButtonFormField<int>(
+              initialValue: _unitId,
+              decoration: const InputDecoration(
+                labelText: 'الوحدة الكبرى *',
+                hintText: 'علبة',
+              ),
+              items: [
+                for (final u in l.units)
+                  DropdownMenuItem(value: u.id, child: Text(u.name)),
+              ],
+              validator: (v) => v == null ? 'اختر الوحدة' : null,
+              onChanged: (v) => setState(() => _unitId = v),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: DropdownButtonFormField<int?>(
+              initialValue: _subUnitId,
+              decoration: const InputDecoration(
+                labelText: 'الوحدة الصغرى (تجزئة)',
+              ),
+              items: [
+                const DropdownMenuItem<int?>(
+                  value: null,
+                  child: Text('لا يوجد — يباع كاملاً'),
+                ),
+                for (final u in l.units)
+                  DropdownMenuItem<int?>(value: u.id, child: Text(u.name)),
+              ],
+              validator: (v) =>
+                  v != null && v == _unitId ? 'يجب أن تختلف عن الكبرى' : null,
+              onChanged: (v) => setState(() {
+                _subUnitId = v;
+                if (v != null && (Fmt.parseInt(_perUnit.text) ?? 1) < 2) {
+                  _perUnit.text = '2';
+                }
+              }),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: TextFormField(
+              controller: _perUnit,
+              enabled: hasSub,
+              inputFormatters: intInputFormatters,
+              decoration: InputDecoration(
+                labelText: 'عدد الصغرى في الكبرى',
+                suffixText: hasSub ? _unitName(l, _subUnitId) : null,
+              ),
+              validator: (v) {
+                if (!hasSub) return null;
+                final n = Fmt.parseInt(v ?? '') ?? 0;
+                return n < 2 ? 'يجب أن يكون 2 أو أكثر' : null;
+              },
+              onChanged: (_) => setState(() {}),
+            ),
+          ),
+        ],
+      ),
+      const SizedBox(height: 12),
+      Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: MoneyField(
+              controller: _price,
+              label: 'سعر الجمهور للـ${_unitName(l, _unitId)} *',
+              validator: (v) =>
+                  Fmt.parseEgp(v ?? '') <= 0 ? 'أدخل سعر البيع' : null,
+              onChanged: (_) => setState(() {}),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: _InfoTile(
+              label: hasSub
+                  ? 'سعر الـ${_unitName(l, _subUnitId)}'
+                  : 'سعر التجزئة',
+              value: hasSub && price > 0 ? Fmt.egp((price / per).round()) : '—',
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: SwitchListTile(
+              value: hasSub && _allowSubSale,
+              onChanged: hasSub
+                  ? (v) => setState(() => _allowSubSale = v)
+                  : null,
+              contentPadding: const EdgeInsets.symmetric(horizontal: 8),
+              title: const Text(
+                'السماح بالبيع بالتجزئة',
+                style: TextStyle(fontSize: 13.5),
+              ),
+              subtitle: Text(
+                hasSub
+                    ? 'بيع ${_unitName(l, _subUnitId)} منفرد'
+                    : 'اختر وحدة صغرى أولاً',
+                style: const TextStyle(fontSize: 12),
+              ),
+            ),
+          ),
+        ],
+      ),
+      const SizedBox(height: 18),
+    ];
+  }
+
+  // ---------------- التنبيهات والصرف ----------------
+  List<Widget> _alertsSection(InventoryLookups l) => [
+    const FormSectionTitle(
+      'التنبيهات والصرف',
+      icon: Icons.notifications_active_outlined,
+    ),
+    Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(
+          child: TextFormField(
+            controller: _reorder,
+            inputFormatters: intInputFormatters,
+            decoration: InputDecoration(
+              labelText: 'حد إعادة الطلب',
+              suffixText: _unitName(l, _unitId),
+              helperText: 'تنبيه "رصيد منخفض" عند الوصول لهذا الحد',
+            ),
+          ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: SwitchListTile(
+            value: _rx,
+            onChanged: (v) => setState(() => _rx = v),
+            activeThumbColor: AppColors.info,
+            contentPadding: const EdgeInsets.symmetric(horizontal: 8),
+            title: const Text(
+              'يُصرف بروشتة طبية',
+              style: TextStyle(fontSize: 13.5),
+            ),
+            subtitle: const Text(
+              'يطلب الكاشير تأكيد الروشتة',
+              style: TextStyle(fontSize: 12),
+            ),
+          ),
+        ),
+        if (!_isNew) ...[
+          const SizedBox(width: 12),
+          Expanded(
+            child: SwitchListTile(
+              value: _active,
+              onChanged: (v) => setState(() => _active = v),
+              contentPadding: const EdgeInsets.symmetric(horizontal: 8),
+              title: const Text('الصنف نشط', style: TextStyle(fontSize: 13.5)),
+              subtitle: const Text(
+                'الموقوف لا يظهر في الكاشير',
+                style: TextStyle(fontSize: 12),
+              ),
+            ),
+          ),
+        ],
+      ],
+    ),
+    const SizedBox(height: 18),
+  ];
+
+  // ---------------- الرصيد الافتتاحي ----------------
+  List<Widget> _openingSection(InventoryLookups l, int nearDays) {
+    final per = _perUnitValue;
+    final cost = Fmt.parseEgp(_openCost.text);
+    final price = _pricePiasters;
+    final margin = InventoryUtils.marginBasisPoints(cost: cost, price: price);
+
+    return [
+      FormSectionTitle(
+        'رصيد افتتاحي (اختياري)',
+        icon: Icons.inventory_outlined,
+        trailing: Switch(
+          value: _withOpening,
+          onChanged: (v) => setState(() => _withOpening = v),
+        ),
+      ),
+      if (_withOpening) ...[
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: TextFormField(
+                controller: _openBatch,
+                textDirection: TextDirection.ltr,
+                decoration: const InputDecoration(labelText: 'رقم التشغيلة *'),
+                validator: (v) => _withOpening && (v?.trim().isEmpty ?? true)
+                    ? 'رقم التشغيلة مطلوب'
+                    : null,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: DropdownButtonFormField<int?>(
+                initialValue: _openSupplierId,
+                isExpanded: true,
+                decoration: const InputDecoration(labelText: 'المورد'),
+                items: [
+                  const DropdownMenuItem<int?>(
+                    value: null,
+                    child: Text('غير محدد'),
+                  ),
+                  for (final s in l.suppliers)
+                    DropdownMenuItem<int?>(
+                      value: s.id,
+                      child: Text(s.name, overflow: TextOverflow.ellipsis),
+                    ),
+                ],
+                onChanged: (v) => setState(() => _openSupplierId = v),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        ExpiryPicker(
+          value: _openExpiry,
+          nearDays: nearDays,
+          onChanged: (d) => setState(() => _openExpiry = d),
+        ),
+        const SizedBox(height: 12),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              flex: 3,
+              child: DualQuantityField(
+                unitsController: _openUnits,
+                subUnitsController: _openSubUnits,
+                unitName: _unitName(l, _unitId),
+                subUnitName: _subUnitId == null
+                    ? null
+                    : _unitName(l, _subUnitId),
+                perUnit: per,
+                onChanged: () => setState(() {}),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              flex: 2,
+              child: MoneyField(
+                controller: _openCost,
+                label: 'تكلفة الـ${_unitName(l, _unitId)}',
+                helper: cost > 0 && price > 0
+                    ? 'هامش الربح ${Fmt.percent(margin)}'
+                    : null,
+                onChanged: (_) => setState(() {}),
+              ),
+            ),
+          ],
+        ),
+      ],
+    ];
+  }
+}
+
+class _InfoTile extends StatelessWidget {
+  const _InfoTile({required this.label, required this.value});
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+      decoration: BoxDecoration(
+        color: AppColors.background,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            style: const TextStyle(
+              fontSize: 12,
+              color: AppColors.textSecondary,
+            ),
+          ),
+          Text(
+            value,
+            style: const TextStyle(
+              fontWeight: FontWeight.w700,
+              color: AppColors.primary,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

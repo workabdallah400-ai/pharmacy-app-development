@@ -1,0 +1,380 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:window_manager/window_manager.dart';
+
+import '../features/inventory/presentation/widgets/form_fields.dart'
+    show confirmAction;
+import '../features/pos/application/cart_notifier.dart';
+
+import '../core/providers/core_providers.dart';
+import '../core/theme/app_colors.dart';
+import '../core/utils/formatters.dart';
+import '../features/inventory/presentation/inventory_screen.dart';
+import '../features/pos/presentation/pos_screen.dart';
+import '../features/sales/presentation/sales_screen.dart';
+import '../features/reports/presentation/reports_screen.dart';
+import '../features/settings/application/settings_actions.dart';
+import '../features/settings/presentation/settings_screen.dart';
+import '../features/shifts/application/shift_providers.dart';
+import 'navigation.dart';
+
+/// الهيكل الرئيسي: قائمة جانبية (على اليمين بسبب RTL) + شريط علوي + المحتوى
+///
+/// مسؤوليات التكامل:
+/// - عزل التركيز بين الأقسام (IndexedStack يُبقي الشاشات المخفية مركّبة)
+/// - نسخة احتياطية تلقائية عند تغيّر اليوم (البرنامج يعمل طوال الليل)
+/// - حماية الإغلاق: تأكيد إن كانت السلة غير فارغة + إغلاق القاعدة بأمان (دمج WAL)
+class AppShell extends ConsumerStatefulWidget {
+  const AppShell({super.key});
+
+  @override
+  ConsumerState<AppShell> createState() => _AppShellState();
+}
+
+class _AppShellState extends ConsumerState<AppShell> with WindowListener {
+  final FocusNode _shellFocus = FocusNode(debugLabel: 'app-shell');
+  bool _closing = false;
+
+  @override
+  void initState() {
+    super.initState();
+    windowManager.addListener(this);
+  }
+
+  @override
+  void dispose() {
+    windowManager.removeListener(this);
+    _shellFocus.dispose();
+    super.dispose();
+  }
+
+  /// زر الإغلاق (X) — مفعّل بـ setPreventClose(true) في main.dart
+  @override
+  Future<void> onWindowClose() async {
+    if (_closing) return;
+    final cart = ref.read(cartProvider);
+    if (!cart.isEmpty && mounted) {
+      final ok = await confirmAction(
+        context,
+        title: 'إغلاق البرنامج',
+        message:
+            'توجد فاتورة مفتوحة في الكاشير بها ${cart.linesCount} صنف لم يتم حفظها.\n'
+            'هل تريد الإغلاق وفقدان هذه الفاتورة؟',
+        confirmLabel: 'إغلاق على أي حال',
+        danger: true,
+      );
+      if (!ok) return;
+    }
+    _closing = true;
+    await ref.read(databaseHelperProvider).close();
+    await windowManager.destroy();
+  }
+
+  /// بعد التنقل: إن لم يستلم أي حقل في الشاشة الجديدة التركيز،
+  /// نعيده لجذر التطبيق حتى تعمل اختصارات F1–F5 دائماً.
+  void _restoreFocusIfLost() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final focused = FocusManager.instance.primaryFocus;
+      if (focused == null || focused is FocusScopeNode) {
+        _shellFocus.requestFocus();
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final section = ref.watch(navigationProvider);
+    final dbState = ref.watch(databaseProvider);
+
+    ref.listen<AppSection>(navigationProvider, (_, _) => _restoreFocusIfLost());
+
+    // منتصف الليل أثناء التشغيل ← النسخة الاحتياطية اليومية
+    ref.listen<String>(currentDayProvider, (prev, next) {
+      if (prev != null && prev != next) {
+        ref.read(databaseHelperProvider).autoBackupIfDue();
+      }
+    });
+
+    return CallbackShortcuts(
+      // اختصارات لوحة المفاتيح F1..F5 للتنقل السريع أثناء البيع
+      bindings: <ShortcutActivator, VoidCallback>{
+        for (final s in AppSection.values)
+          SingleActivator(s.shortcut): () =>
+              ref.read(navigationProvider.notifier).go(s),
+      },
+      child: Focus(
+        focusNode: _shellFocus,
+        autofocus: true,
+        child: Scaffold(
+          body: Row(
+            children: [
+              const _SideNavigation(),
+              const VerticalDivider(width: 1),
+              Expanded(
+                child: Column(
+                  children: [
+                    _TopBar(section: section),
+                    const Divider(height: 1),
+                    Expanded(
+                      child: dbState.when(
+                        loading: () => const Center(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              CircularProgressIndicator(),
+                              SizedBox(height: 16),
+                              Text('جارِ تهيئة قاعدة البيانات...'),
+                            ],
+                          ),
+                        ),
+                        error: (e, _) => Center(
+                          child: Text(
+                            'تعذر فتح قاعدة البيانات:\n$e',
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(color: AppColors.danger),
+                          ),
+                        ),
+                        // IndexedStack يحافظ على حالة كل شاشة (مثل سلة الكاشير)
+                        // + _SectionHost يعزل التركيز ويوقف المؤقتات للشاشات المخفية
+                        data: (_) => IndexedStack(
+                          index: section.index,
+                          children: [
+                            for (final (s, screen) in const [
+                              (AppSection.pos, PosScreen()),
+                              (AppSection.inventory, InventoryScreen()),
+                              (AppSection.sales, SalesScreen()),
+                              (AppSection.reports, ReportsScreen()),
+                              (AppSection.settings, SettingsScreen()),
+                            ])
+                              _SectionHost(active: section == s, child: screen),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// غلاف شاشة داخل IndexedStack:
+/// - ExcludeFocus: الشاشة المخفية لا تحتفظ بالتركيز ← الكتابة واختصارات Esc/F12
+///   لا تذهب لحقل غير مرئي في قسم آخر
+/// - TickerMode: إيقاف الرسوم المتحركة للمخفي (وفي Riverpod 3 يتوقف تحديث
+///   المستمعين في الشاشات المخفية ثم يُستأنف عند الظهور)
+class _SectionHost extends StatelessWidget {
+  const _SectionHost({required this.active, required this.child});
+  final bool active;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return ExcludeFocus(
+      excluding: !active,
+      child: TickerMode(enabled: active, child: child),
+    );
+  }
+}
+
+class _SideNavigation extends ConsumerWidget {
+  const _SideNavigation();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final section = ref.watch(navigationProvider);
+
+    return SizedBox(
+      width: 232,
+      child: NavigationRail(
+        extended: true,
+        minExtendedWidth: 232,
+        selectedIndex: section.index,
+        onDestinationSelected: (i) =>
+            ref.read(navigationProvider.notifier).go(AppSection.values[i]),
+        leading: const Padding(
+          padding: EdgeInsets.fromLTRB(16, 20, 16, 24),
+          child: _Brand(),
+        ),
+        trailing: const Expanded(
+          child: Align(
+            alignment: Alignment.bottomCenter,
+            child: Padding(
+              padding: EdgeInsets.only(bottom: 20),
+              child: Text(
+                'يعمل دون إنترنت • SQLite',
+                style: TextStyle(color: AppColors.textMuted, fontSize: 12),
+              ),
+            ),
+          ),
+        ),
+        destinations: [
+          for (final s in AppSection.values)
+            NavigationRailDestination(
+              icon: Icon(s.icon),
+              selectedIcon: Icon(s.selectedIcon),
+              label: Text(s.label),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Brand extends StatelessWidget {
+  const _Brand();
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 42,
+          height: 42,
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(
+              colors: [AppColors.primary, AppColors.secondary],
+            ),
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: const Icon(Icons.local_pharmacy, color: AppColors.onPrimary),
+        ),
+        const SizedBox(width: 12),
+        const Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'صيدليتي',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+            ),
+            Text(
+              'إدارة ونقاط بيع',
+              style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class _TopBar extends ConsumerWidget {
+  const _TopBar({required this.section});
+  final AppSection section;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final now = ref.watch(clockProvider).value ?? DateTime.now();
+    final summary = ref.watch(todaySummaryProvider).value;
+
+    return Container(
+      height: 72,
+      padding: const EdgeInsets.symmetric(horizontal: 24),
+      color: AppColors.background,
+      child: Row(
+        children: [
+          Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                section.label,
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
+              Text(
+                section.subtitle,
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            ],
+          ),
+          const Spacer(),
+          if (summary != null)
+            _Pill(
+              icon: Icons.payments_outlined,
+              color: AppColors.secondary,
+              text:
+                  'مبيعات اليوم: ${Fmt.egp(summary.totalPiasters)}'
+                  ' • ${Fmt.number(summary.invoices)} فاتورة',
+            ),
+          const SizedBox(width: 12),
+          const _ShiftPill(),
+          const SizedBox(width: 12),
+          _Pill(
+            icon: Icons.schedule,
+            color: AppColors.primary,
+            text: '${Fmt.dayName(now)} — ${Fmt.time(now)}',
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Pill extends StatelessWidget {
+  const _Pill({required this.icon, required this.text, required this.color});
+  final IconData icon;
+  final String text;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.10),
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: color.withValues(alpha: 0.30)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 18, color: color),
+          const SizedBox(width: 8),
+          Text(
+            text,
+            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// حالة الوردية في الشريط العلوي — النقر يفتح شاشة الوردية الحالية
+class _ShiftPill extends ConsumerWidget {
+  const _ShiftPill();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final shift = ref.watch(currentShiftProvider).value;
+    return Tooltip(
+      message: 'إدارة الوردية',
+      child: InkWell(
+        borderRadius: BorderRadius.circular(999),
+        onTap: () {
+          ref
+              .read(settingsSectionProvider.notifier)
+              .select(SettingsSection.shift);
+          ref.read(navigationProvider.notifier).go(AppSection.settings);
+        },
+        child: shift != null
+            ? _Pill(
+                icon: Icons.lock_open,
+                color: AppColors.success,
+                text: 'وردية ${shift.number} • ${shift.cashierName}',
+              )
+            : const _Pill(
+                icon: Icons.lock_outline,
+                color: AppColors.warning,
+                text: 'لا توجد وردية مفتوحة',
+              ),
+      ),
+    );
+  }
+}

@@ -1,0 +1,121 @@
+// =============================================================================
+//  صيدليتي — نظام إدارة الصيدليات ونقاط البيع (سطح المكتب)
+//  نقطة الدخول الرئيسية للتطبيق
+//  - فرض الاتجاه من اليمين لليسار (RTL) على مستوى التطبيق بالكامل
+//  - تعريب كامل (ar_EG) لجميع عناصر Material
+//  - الوضع الداكن الاحترافي
+//  - تهيئة قاعدة بيانات SQLite المحلية (sqflite_common_ffi)
+// =============================================================================
+
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/date_symbol_data_local.dart';
+import 'package:intl/intl.dart' hide TextDirection;
+import 'package:window_manager/window_manager.dart';
+
+import 'app/app_shell.dart';
+import 'core/database/database_helper.dart';
+import 'core/theme/app_colors.dart';
+import 'core/theme/app_theme.dart';
+import 'core/utils/formatters.dart';
+
+/// اللغة الوحيدة المدعومة: العربية — مصر
+const Locale kArabicEgypt = Locale('ar', 'EG');
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  // ---------------------------------------------------------------------------
+  // 1) إعداد اللغة العربية لحزمة intl (أسماء الأيام والشهور بالعربية)
+  // ---------------------------------------------------------------------------
+  Intl.defaultLocale = 'ar_EG';
+  await initializeDateFormatting('ar_EG');
+  // intl تكتب تواريخ ar_EG بالأرقام الهندية (٠١٢) افتراضياً بينما المبالغ بالأرقام 123
+  // ← نوحّد كل شيء على 123 ونترك التحويل لإعداد المستخدم (Fmt.digits)
+  DateFormat.useNativeDigitsByDefaultFor('ar_EG', false);
+  DateFormat.useNativeDigitsByDefaultFor('ar', false);
+
+  // ---------------------------------------------------------------------------
+  // 2) إعداد نافذة سطح المكتب
+  // ---------------------------------------------------------------------------
+  await windowManager.ensureInitialized();
+  const windowOptions = WindowOptions(
+    title: 'صيدليتي — إدارة الصيدلية ونقاط البيع',
+    size: Size(1440, 900),
+    minimumSize: Size(1180, 720),
+    center: true,
+    backgroundColor: AppColors.background,
+    titleBarStyle: TitleBarStyle.normal,
+  );
+  windowManager.waitUntilReadyToShow(windowOptions, () async {
+    // زر الإغلاق يمر عبر AppShell.onWindowClose (تأكيد السلة + إغلاق القاعدة بأمان)
+    await windowManager.setPreventClose(true);
+    await windowManager.show();
+    await windowManager.focus();
+  });
+
+  // ---------------------------------------------------------------------------
+  // 3) فتح قاعدة البيانات مبكراً (إنشاء الجداول + البيانات الافتراضية)
+  // ---------------------------------------------------------------------------
+  // أي خطأ هنا (ملف من إصدار أحدث، صلاحيات، قرص ممتلئ) لا يجب أن يُسقط البرنامج
+  // قبل ظهور الواجهة — AppShell يعرض رسالة الخطأ عبر databaseProvider.
+  try {
+    await DatabaseHelper.instance.database;
+
+    // -------------------------------------------------------------------------
+    // 4) إعدادات العرض (شكل الأرقام) + نسخة احتياطية تلقائية يومية في الخلفية
+    // -------------------------------------------------------------------------
+    final settings = await DatabaseHelper.instance.getSettings();
+    Fmt.useArabicDigits = settings['use_arabic_digits'] == '1';
+    unawaited(DatabaseHelper.instance.autoBackupIfDue());
+  } catch (e, st) {
+    debugPrint('❌ تعذر تهيئة قاعدة البيانات: $e\n$st');
+  }
+
+  runApp(
+    // ProviderScope: الحاوية الجذرية لكل مزودات Riverpod 3
+    const ProviderScope(child: PharmacyApp()),
+  );
+}
+
+class PharmacyApp extends StatelessWidget {
+  const PharmacyApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'صيدليتي',
+      debugShowCheckedModeBanner: false,
+
+      // ---------------- الثيم: وضع داكن فقط ----------------
+      theme: AppTheme.dark,
+      darkTheme: AppTheme.dark,
+      themeMode: ThemeMode.dark,
+
+      // ---------------- التعريب الكامل ----------------
+      locale: kArabicEgypt,
+      supportedLocales: const [kArabicEgypt],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
+      localeResolutionCallback: (_, _) => kArabicEgypt,
+
+      // ---------------- فرض RTL على كل الشاشات والحوارات ----------------
+      builder: (context, child) {
+        return Directionality(
+          textDirection: TextDirection.rtl,
+          child: MediaQuery(
+            // تثبيت حجم الخط لضمان ثبات تخطيط شاشة الكاشير
+            data: MediaQuery.of(
+              context,
+            ).copyWith(textScaler: const TextScaler.linear(1.0)),
+            child: child ?? const SizedBox.shrink(),
+          ),
+        );
+      },
+
+      home: const AppShell(),
+    );
+  }
+}

@@ -1,0 +1,591 @@
+// اختبارات تكامل على SQLite حقيقي (ملف مؤقت) — تغطي المعاملات بين الوحدات:
+// الكاشير ↔ المخزون ↔ المرتجعات ↔ الورديات ↔ الترحيل ↔ الاستعادة ↔ مزامنة Riverpod
+//
+// التشغيل: flutter test test/integration
+// (Linux: sudo apt install libsqlite3-dev — Windows: ضع sqlite3.dll في PATH)
+
+import 'dart:io';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:path/path.dart' as p;
+import 'package:pharmacy_pos/core/database/database_helper.dart';
+import 'package:pharmacy_pos/core/database/db_schema.dart';
+import 'package:pharmacy_pos/core/database/sales_dao.dart';
+import 'package:pharmacy_pos/core/database/shifts_dao.dart';
+import 'package:pharmacy_pos/core/providers/core_providers.dart';
+import 'package:pharmacy_pos/features/pos/application/cart_notifier.dart';
+import 'package:pharmacy_pos/features/pos/domain/pos_product.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+
+late Directory tmp;
+late String dbPath;
+late DatabaseHelper db;
+
+typedef Seeded = ({int productId, int expired, int near, int far});
+
+/// صنف: العلبة = 2 شريط بسعر 66 ج.م — ثلاث تشغيلات: منتهية (4) ، قريبة (4) ، بعيدة (10)
+Future<Seeded> seedProduct() async {
+  final d = await db.database;
+  final unitId =
+      (await d.query('units', where: "name = 'علبة'")).first['id']! as int;
+  final subId =
+      (await d.query('units', where: "name = 'شريط'")).first['id']! as int;
+  final pid = await db.createProduct({
+    'name': 'بانادول اكسترا',
+    'barcode': '6221000000010',
+    'unit_id': unitId,
+    'sub_unit_id': subId,
+    'sub_units_per_unit': 2,
+    'sell_price_piasters': 6600,
+    'allow_sub_unit_sale': 1,
+  });
+  final now = DateTime.now();
+  Future<int> batch(String no, int days, int qty) => db.receiveBatch(
+    productId: pid,
+    batchNumber: no,
+    expiryDate: now.add(Duration(days: days)),
+    quantity: qty,
+    costPiasters: 5000,
+  );
+  return (
+    productId: pid,
+    expired: await batch('EXP-1', -10, 4),
+    near: await batch('NEAR-1', 20, 4),
+    far: await batch('FAR-1', 400, 10),
+  );
+}
+
+Future<int> qtyOf(int batchId) async {
+  final d = await db.database;
+  final r = await d.query(
+    'batches',
+    columns: ['quantity'],
+    where: 'id = ?',
+    whereArgs: [batchId],
+  );
+  return r.first['quantity']! as int;
+}
+
+Future<int> count(String table) async {
+  final d = await db.database;
+  return (await d.rawQuery('SELECT COUNT(*) AS c FROM $table')).first['c']!
+      as int;
+}
+
+Future<Set<String>> columnsOf(Database d, String table) async => {
+  for (final r in await d.rawQuery('PRAGMA table_info($table)'))
+    r['name']! as String,
+};
+
+CheckoutLine strips(int productId, int n) => CheckoutLine(
+  productId: productId,
+  productName: 'بانادول اكسترا',
+  quantity: n,
+  grossPiasters: n * 3300,
+);
+
+void main() {
+  setUpAll(() {
+    sqfliteFfiInit();
+    DatabaseHelper.seedDemoData = false;
+  });
+
+  setUp(() async {
+    tmp = await Directory.systemTemp.createTemp('pharmacy_test_');
+    dbPath = p.join(tmp.path, 'database', 'test.db');
+    db = DatabaseHelper.withPath(dbPath);
+  });
+
+  tearDown(() async {
+    await db.close();
+    await tmp.delete(recursive: true);
+  });
+
+  // ===========================================================================
+  group('المخطط والترحيل', () {
+    test(
+      'الإنشاء الجديد = أحدث إصدار بكل الأعمدة (نفس نتيجة الترحيل)',
+      () async {
+        final d = await db.database;
+        expect(await d.getVersion(), DbSchema.version);
+        expect(
+          await columnsOf(d, 'sales'),
+          containsAll([
+            'shift_id',
+            'returned_piasters',
+            'items_discount_piasters',
+          ]),
+        );
+        expect(
+          await columnsOf(d, 'sale_items'),
+          containsAll(['cost_piasters', 'discount_piasters']),
+        );
+        expect(await columnsOf(d, 'returns'), contains('shift_id'));
+        expect(await count('shifts'), 0);
+        final settings = await db.getSettings();
+        expect(settings['require_open_shift'], '1');
+        expect(settings['return_window_days'], '14');
+      },
+    );
+
+    test(
+      'ترحيل قاعدة v1 حقيقية إلى أحدث إصدار مع تعبئة البيانات ونسخة أمان',
+      () async {
+        // ---- بناء ملف v1 مجمّد (المخطط كما صدر في الإصدار الأول) ----
+        await Directory(p.dirname(dbPath)).create(recursive: true);
+        const v1Sales = '''
+        CREATE TABLE sales (
+          id INTEGER PRIMARY KEY AUTOINCREMENT, invoice_number TEXT NOT NULL UNIQUE,
+          subtotal_piasters INTEGER NOT NULL, discount_piasters INTEGER NOT NULL DEFAULT 0,
+          total_piasters INTEGER NOT NULL, paid_piasters INTEGER NOT NULL,
+          change_piasters INTEGER NOT NULL DEFAULT 0, payment_method TEXT NOT NULL DEFAULT 'cash',
+          customer_name TEXT, notes TEXT, status TEXT NOT NULL DEFAULT 'completed',
+          created_at TEXT NOT NULL DEFAULT (datetime('now','localtime')))''';
+        const v1SaleItems = '''
+        CREATE TABLE sale_items (
+          id INTEGER PRIMARY KEY AUTOINCREMENT, sale_id INTEGER NOT NULL REFERENCES sales(id),
+          product_id INTEGER NOT NULL REFERENCES products(id), batch_id INTEGER NOT NULL REFERENCES batches(id),
+          quantity INTEGER NOT NULL, unit_price_piasters INTEGER NOT NULL, line_total_piasters INTEGER NOT NULL)''';
+        final laterTables = RegExp(
+          r'returns|return_items|shifts|cash_movements',
+        );
+        final v1Statements = [
+          for (final s in DbSchema.createStatements)
+            if (RegExp(r'CREATE TABLE sales\s*\(').hasMatch(s))
+              v1Sales
+            else if (RegExp(r'CREATE TABLE sale_items\s*\(').hasMatch(s))
+              v1SaleItems
+            else if (!laterTables.hasMatch(s))
+              s,
+        ];
+
+        final legacy = await databaseFactoryFfi.openDatabase(
+          dbPath,
+          options: OpenDatabaseOptions(
+            version: 1,
+            onCreate: (d, _) async {
+              for (final s in v1Statements) {
+                await d.execute(s);
+              }
+              await d.insert('units', {'id': 1, 'name': 'علبة'});
+              await d.insert('settings', {
+                'key': 'pharmacy_name',
+                'value': 'صيدلية قديمة',
+              });
+              await d.insert('products', {
+                'id': 1,
+                'name': 'صنف قديم',
+                'unit_id': 1,
+                'sub_units_per_unit': 2,
+                'sell_price_piasters': 6600,
+              });
+              await d.insert('batches', {
+                'id': 1,
+                'product_id': 1,
+                'batch_number': 'OLD',
+                'expiry_date': '2099-12-31',
+                'quantity': 6,
+                'initial_quantity': 10,
+                'cost_piasters': 5000,
+              });
+              await d.insert('sales', {
+                'id': 1,
+                'invoice_number': 'INV-20240101-0001',
+                'subtotal_piasters': 13200,
+                'total_piasters': 13200,
+                'paid_piasters': 13200,
+              });
+              await d.insert('sale_items', {
+                'sale_id': 1,
+                'product_id': 1,
+                'batch_id': 1,
+                'quantity': 4,
+                'unit_price_piasters': 3300,
+                'line_total_piasters': 13200,
+              });
+            },
+          ),
+        );
+        await legacy.close();
+
+        // ---- الفتح بالبرنامج الحالي ← الترحيل ----
+        final d = await db.database;
+        expect(await d.getVersion(), DbSchema.version);
+        expect(
+          await columnsOf(d, 'sales'),
+          containsAll([
+            'shift_id',
+            'returned_piasters',
+            'items_discount_piasters',
+          ]),
+        );
+        expect(
+          (await d.query('sale_items')).first['cost_piasters'],
+          4 * 5000 ~/ 2,
+          reason: 'تعبئة لقطة التكلفة',
+        );
+        expect(
+          (await db.getSettings())['pharmacy_name'],
+          'صيدلية قديمة',
+          reason: 'البيانات القديمة محفوظة',
+        );
+        expect(
+          (await db.getSettings())['require_open_shift'],
+          '1',
+          reason: 'الإعدادات الجديدة أضيفت',
+        );
+
+        final backups = await db.listBackups();
+        expect(
+          backups.any(
+            (b) =>
+                p.basename(b.path).startsWith('pharmacy_before_migration_v1_'),
+          ),
+          isTrue,
+        );
+
+        // القاعدة المُرحّلة صالحة للعمل الكامل
+        await db.processReturn(
+          saleId: 1,
+          lines: const [ReturnLineInput(saleItemId: 1, quantity: 4)],
+        );
+        expect(await qtyOf(1), 10);
+      },
+    );
+
+    test('ترفض فتح قاعدة من إصدار أحدث بدل تلفها', () async {
+      await Directory(p.dirname(dbPath)).create(recursive: true);
+      final future = await databaseFactoryFfi.openDatabase(
+        dbPath,
+        options: OpenDatabaseOptions(
+          version: DbSchema.version + 1,
+          onCreate: (d, _) async {},
+        ),
+      );
+      await future.close();
+      await expectLater(db.database, throwsA(isA<UnsupportedError>()));
+    });
+  });
+
+  // ===========================================================================
+  group('الكاشير و FEFO', () {
+    test('يصرف من الأقرب انتهاءً ويتخطى المنتهي — مع لقطة التكلفة', () async {
+      final s = await seedProduct();
+      final result = await db.checkout(
+        lines: [strips(s.productId, 6)],
+        paidPiasters: 19800,
+      );
+
+      expect(await qtyOf(s.expired), 4, reason: 'المنتهية لا تُباع');
+      expect(await qtyOf(s.near), 0, reason: 'الأقرب انتهاءً أولاً');
+      expect(await qtyOf(s.far), 8);
+      expect(result.allocations[s.productId]!.map((a) => a.batchNumber), [
+        'NEAR-1',
+        'FAR-1',
+      ]);
+
+      final d = await db.database;
+      final costs = await d.query(
+        'sale_items',
+        columns: ['cost_piasters'],
+        where: 'sale_id = ?',
+        whereArgs: [result.saleId],
+      );
+      expect(
+        costs.fold<int>(0, (s, r) => s + (r['cost_piasters']! as int)),
+        6 * 5000 ~/ 2,
+      );
+    });
+
+    test('نقص الرصيد يلغي الفاتورة بالكامل (Rollback)', () async {
+      final s = await seedProduct();
+      await expectLater(
+        db.checkout(lines: [strips(s.productId, 15)], paidPiasters: 49500),
+        throwsA(isA<InsufficientStockException>()),
+      );
+      expect(await count('sales'), 0);
+      expect(await count('sale_items'), 0);
+      expect([await qtyOf(s.near), await qtyOf(s.far)], [4, 10]);
+    });
+
+    test('صنف موقوف أثناء وجوده في السلة يُرفض داخل الـ Transaction', () async {
+      final s = await seedProduct();
+      await db.setProductActive(s.productId, active: false);
+      await expectLater(
+        db.checkout(lines: [strips(s.productId, 1)], paidPiasters: 3300),
+        throwsA(isA<CheckoutException>()),
+      );
+    });
+
+    test('ترقيم الفواتير بـ MAX لا يتكرر حتى مع وجود فجوات', () async {
+      final s = await seedProduct();
+      final d = await db.database;
+      final prefix = 'INV-${DatabaseHelper.today.replaceAll('-', '')}-';
+      await d.insert('sales', {
+        'invoice_number': '${prefix}0007',
+        'subtotal_piasters': 0,
+        'total_piasters': 0,
+        'paid_piasters': 0,
+      });
+      final r = await db.checkout(
+        lines: [strips(s.productId, 1)],
+        paidPiasters: 3300,
+      );
+      expect(r.invoiceNumber, '${prefix}0008');
+    });
+  });
+
+  // ===========================================================================
+  group('الورديات', () {
+    test(
+      'شرط الوردية يُفرض داخل الـ Transaction والفاتورة تُربط بها',
+      () async {
+        final s = await seedProduct();
+        await expectLater(
+          db.checkout(
+            lines: [strips(s.productId, 1)],
+            paidPiasters: 3300,
+            requireOpenShift: true,
+          ),
+          throwsA(isA<CheckoutException>()),
+        );
+        final shiftId = await db.openShift(
+          cashierName: 'د. أحمد',
+          openingCashPiasters: 50000,
+        );
+        final r = await db.checkout(
+          lines: [strips(s.productId, 1)],
+          paidPiasters: 3300,
+          requireOpenShift: true,
+        );
+        final d = await db.database;
+        expect(
+          (await d.query(
+            'sales',
+            where: 'id = ?',
+            whereArgs: [r.saleId],
+          )).first['shift_id'],
+          shiftId,
+        );
+      },
+    );
+
+    test('وردية واحدة مفتوحة فقط', () async {
+      await db.openShift(cashierName: 'أ', openingCashPiasters: 0);
+      await expectLater(
+        db.openShift(cashierName: 'ب', openingCashPiasters: 0),
+        throwsA(isA<ShiftException>()),
+      );
+    });
+
+    test(
+      'الإجماليات بالـ shift_id: فاتورة قبل الفتح لا تُحسب + حساب الدرج والفرق',
+      () async {
+        final s = await seedProduct();
+        await db.checkout(
+          lines: [strips(s.productId, 1)],
+          paidPiasters: 3300,
+        ); // قبل الوردية
+
+        final shiftId = await db.openShift(
+          cashierName: 'د. منى',
+          openingCashPiasters: 50000,
+        );
+        final sale = await db.checkout(
+          lines: [strips(s.productId, 2)],
+          paidPiasters: 10000,
+        );
+        await db.checkout(
+          lines: [strips(s.productId, 1)],
+          paidPiasters: 0,
+          paymentMethod: PaymentMethod.card,
+        );
+        await db.addCashMovement(
+          shiftId: shiftId,
+          isIn: false,
+          amountPiasters: 1000,
+          reason: 'مصروفات',
+        );
+        final raw = await db.getSaleDetailsRaw(sale.saleId);
+        await db.processReturn(
+          saleId: sale.saleId,
+          lines: [
+            ReturnLineInput(
+              saleItemId: raw!.lines.first['id']! as int,
+              quantity: 1,
+            ),
+          ],
+        );
+
+        final t = await db.shiftTotals(shiftId);
+        expect(t.invoices, 2);
+        expect(t.cashSalesPiasters, 6600);
+        expect(t.cardSalesPiasters, 3300);
+        expect(t.cashRefundPiasters, 3300);
+        expect(t.expectedCashPiasters, 50000 + 6600 - 3300 - 1000);
+
+        final closed = await db.closeShift(
+          shiftId: shiftId,
+          countedCashPiasters: 52000,
+        );
+        final row = await db.getShiftRow(shiftId);
+        expect(
+          row!['difference_piasters'],
+          52000 - closed.expectedCashPiasters,
+        );
+        expect(row['status'], 'closed');
+      },
+    );
+  });
+
+  // ===========================================================================
+  group('المرتجعات', () {
+    test(
+      'إعادة الكمية لنفس التشغيلة + مجموع المرتجعات الجزئية = المدفوع بالضبط',
+      () async {
+        final s = await seedProduct();
+        final sale = await db.checkout(
+          lines: [strips(s.productId, 3)],
+          paidPiasters: 10000,
+          invoiceDiscountPiasters:
+              100, // 9900 − 100 = 9800 (لا تقبل القسمة على 3)
+        );
+        expect(await qtyOf(s.near), 1);
+        final lineId =
+            (await db.getSaleDetailsRaw(sale.saleId))!.lines.first['id']!
+                as int;
+
+        final r1 = await db.processReturn(
+          saleId: sale.saleId,
+          lines: [ReturnLineInput(saleItemId: lineId, quantity: 1)],
+        );
+        final r2 = await db.processReturn(
+          saleId: sale.saleId,
+          lines: [ReturnLineInput(saleItemId: lineId, quantity: 2)],
+        );
+
+        expect(r1.refundPiasters + r2.refundPiasters, 9800);
+        expect(r2.fullyReturned, isTrue);
+        expect(await qtyOf(s.near), 4, reason: 'عادت لنفس التشغيلة');
+        await expectLater(
+          db.processReturn(
+            saleId: sale.saleId,
+            lines: [ReturnLineInput(saleItemId: lineId, quantity: 1)],
+          ),
+          throwsA(isA<ReturnException>()),
+        );
+      },
+    );
+
+    test('المرتجع التالف لا يغيّر الرصيد لكنه يُسجل في الحركات', () async {
+      final s = await seedProduct();
+      final sale = await db.checkout(
+        lines: [strips(s.productId, 2)],
+        paidPiasters: 6600,
+      );
+      final lineId =
+          (await db.getSaleDetailsRaw(sale.saleId))!.lines.first['id']! as int;
+      final before = await qtyOf(s.near);
+
+      await db.processReturn(
+        saleId: sale.saleId,
+        lines: [
+          ReturnLineInput(saleItemId: lineId, quantity: 1, restock: false),
+        ],
+      );
+      expect(await qtyOf(s.near), before);
+      final moves = await db.getMovements(s.productId);
+      expect(moves.where((m) => m['type'] == 'return'), hasLength(1));
+      expect(
+        moves.where((m) => m['type'] == 'adjustment' && m['quantity'] == -1),
+        hasLength(1),
+      );
+    });
+  });
+
+  // ===========================================================================
+  group('النسخ الاحتياطي والاستعادة', () {
+    test('ترفض ملفاً غير صالح وتبقى القاعدة الحالية سليمة', () async {
+      await seedProduct();
+      final bogus = File(p.join(tmp.path, 'bogus.db'))
+        ..writeAsStringSync('ليس قاعدة بيانات');
+      await expectLater(db.restoreFrom(bogus.path), throwsA(anything));
+      expect(await count('products'), 1);
+    });
+
+    test('تستعيد النسخة وتعيد الحالة السابقة بالكامل', () async {
+      final s = await seedProduct();
+      final backup = await db.createBackup();
+      await db.checkout(lines: [strips(s.productId, 2)], paidPiasters: 6600);
+      expect(await count('sales'), 1);
+
+      await db.restoreFrom(backup);
+      expect(await count('sales'), 0);
+      expect(await qtyOf(s.near), 4);
+      expect(
+        (await db.listBackups()).any(
+          (b) => p.basename(b.path).startsWith('pharmacy_before_restore_'),
+        ),
+        isTrue,
+      );
+    });
+  });
+
+  // ===========================================================================
+  group('مزامنة الحالة بين الوحدات (Riverpod)', () {
+    test('إيقاف صنف من المخزون يحذفه من سلة الكاشير مع رسالة', () async {
+      final s = await seedProduct();
+      final container = ProviderContainer(
+        overrides: [databaseHelperProvider.overrideWithValue(db)],
+      );
+      addTearDown(container.dispose);
+
+      final cart = container.read(cartProvider.notifier);
+      final product = PosProduct.fromRow(
+        (await db.getProductStock(s.productId))!,
+      );
+      expect(cart.addProduct(product), isNull);
+      expect(container.read(cartProvider).items, hasLength(1));
+
+      await db.setProductActive(s.productId, active: false);
+      container
+          .read(stockRevisionProvider.notifier)
+          .bump(); // ما تفعله InventoryActions
+
+      for (
+        var i = 0;
+        i < 50 && container.read(cartProvider).items.isNotEmpty;
+        i++
+      ) {
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+      }
+      expect(container.read(cartProvider).isEmpty, isTrue);
+      expect(container.read(cartNoticeProvider), contains('بانادول'));
+    });
+
+    test('تغيير السعر يصل للسلة تلقائياً', () async {
+      final s = await seedProduct();
+      final container = ProviderContainer(
+        overrides: [databaseHelperProvider.overrideWithValue(db)],
+      );
+      addTearDown(container.dispose);
+
+      final product = PosProduct.fromRow(
+        (await db.getProductStock(s.productId))!,
+      );
+      container.read(cartProvider.notifier).addProduct(product);
+      await db.updateProduct(s.productId, {'sell_price_piasters': 7000});
+      container.read(stockRevisionProvider.notifier).bump();
+
+      for (
+        var i = 0;
+        i < 50 && container.read(cartProvider).totalPiasters != 7000;
+        i++
+      ) {
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+      }
+      expect(container.read(cartProvider).totalPiasters, 7000);
+    });
+  });
+}

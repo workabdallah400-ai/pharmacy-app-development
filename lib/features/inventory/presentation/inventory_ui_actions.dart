@@ -1,0 +1,146 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/utils/formatters.dart';
+import '../../../shared/widgets/app_snackbar.dart';
+import '../application/inventory_actions.dart';
+import '../application/inventory_providers.dart';
+import '../domain/inventory_models.dart';
+import 'widgets/batch_edit_dialog.dart';
+import 'widgets/categories_dialog.dart';
+import 'widgets/form_fields.dart';
+import 'widgets/product_form_dialog.dart';
+import 'widgets/receive_batch_dialog.dart';
+
+/// إجراءات شاشة المخزون (مشتركة بين الأزرار واختصارات لوحة المفاتيح)
+
+/// Ctrl+N — إضافة صنف
+Future<void> openAddProduct(BuildContext context, WidgetRef ref) async {
+  final id = await showProductFormDialog(context);
+  if (id == null || !context.mounted) return;
+  ref.read(selectedProductIdProvider.notifier).select(id);
+  showAppSnack(context, 'تمت إضافة الصنف بنجاح', kind: SnackKind.success);
+}
+
+/// تعديل صنف (نقر مزدوج أو زر التعديل)
+Future<void> openEditProduct(
+  BuildContext context,
+  WidgetRef ref,
+  InventoryItem item,
+) async {
+  final id = await showProductFormDialog(context, product: item);
+  if (id == null || !context.mounted) return;
+  showAppSnack(
+    context,
+    'تم حفظ تعديلات "${item.name}"',
+    kind: SnackKind.success,
+  );
+}
+
+/// Ctrl+R — استلام بضاعة (لصنف محدد أو اختيار الصنف من الحوار)
+Future<void> openReceive(
+  BuildContext context,
+  WidgetRef ref, {
+  InventoryItem? product,
+}) async {
+  final count = await showReceiveBatchDialog(context, product: product);
+  if (count == 0 || !context.mounted) return;
+  showAppSnack(
+    context,
+    count == 1
+        ? 'تم استلام البضاعة وتحديث الرصيد'
+        : 'تم استلام ${Fmt.number(count)} بنود',
+    kind: SnackKind.success,
+  );
+}
+
+Future<void> openCategories(BuildContext context) =>
+    showCategoriesDialog(context);
+
+Future<void> openBatchEdit(
+  BuildContext context,
+  WidgetRef ref,
+  InventoryItem product,
+  BatchInfo batch,
+) async {
+  final saved = await showBatchEditDialog(
+    context,
+    product: product,
+    batch: batch,
+  );
+  if (saved && context.mounted) {
+    showAppSnack(
+      context,
+      'تم تحديث التشغيلة ${batch.batchNumber}',
+      kind: SnackKind.success,
+    );
+  }
+}
+
+/// إعدام تشغيلة (منتهية أو تالفة)
+Future<void> writeOffBatch(
+  BuildContext context,
+  WidgetRef ref,
+  InventoryItem product,
+  BatchInfo batch,
+) async {
+  final ok = await confirmAction(
+    context,
+    title: 'إعدام التشغيلة ${batch.batchNumber}',
+    message:
+        'سيتم تصفير رصيد التشغيلة (${product.formatQuantity(batch.quantity)}) '
+        'وتسجيلها كحركة "إعدام".\n'
+        'قيمة الخسارة بسعر التكلفة: ${Fmt.egp((batch.costPiasters * batch.quantity / product.perUnit).round())}',
+    confirmLabel: 'إعدام التشغيلة',
+    danger: true,
+  );
+  if (!ok || !context.mounted) return;
+  await ref
+      .read(inventoryActionsProvider)
+      .writeOffBatch(
+        batch.id,
+        reason: batch.isExpired
+            ? 'إعدام تشغيلة منتهية الصلاحية'
+            : 'إعدام تشغيلة تالفة',
+      );
+  if (context.mounted) {
+    showAppSnack(
+      context,
+      'تم إعدام التشغيلة ${batch.batchNumber}',
+      kind: SnackKind.warning,
+    );
+  }
+}
+
+/// إيقاف / تفعيل صنف (لا نحذف الأصناف لأنها مرتبطة بفواتير سابقة)
+Future<void> toggleProductActive(
+  BuildContext context,
+  WidgetRef ref,
+  InventoryItem item,
+) async {
+  if (item.isActive) {
+    final ok = await confirmAction(
+      context,
+      title: 'إيقاف الصنف',
+      message:
+          'لن يظهر "${item.name}" في شاشة الكاشير بعد الإيقاف.\n'
+          'تبقى بياناته وفواتيره السابقة محفوظة ويمكن إعادة تفعيله في أي وقت.',
+      confirmLabel: 'إيقاف',
+      danger: true,
+    );
+    if (!ok || !context.mounted) return;
+  }
+  await ref
+      .read(inventoryActionsProvider)
+      .setProductActive(item.id, active: !item.isActive);
+  if (!context.mounted) return;
+  // إن أوقفنا الصنف وفلتر "عرض الموقوف" غير مفعل — نغلق لوحة التفاصيل
+  if (item.isActive && !ref.read(inventoryQueryProvider).showInactive) {
+    ref.read(selectedProductIdProvider.notifier).clear();
+  }
+  showAppSnack(
+    context,
+    item.isActive ? 'تم إيقاف "${item.name}"' : 'تم تفعيل "${item.name}"',
+    kind: item.isActive ? SnackKind.warning : SnackKind.success,
+  );
+}

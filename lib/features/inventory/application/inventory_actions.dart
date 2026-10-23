@@ -1,0 +1,270 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+
+import '../../../core/database/database_helper.dart';
+import '../../../core/providers/core_providers.dart';
+
+/// بيانات نموذج الصنف (إضافة / تعديل) — كل المبالغ بالقرش
+class ProductDraft {
+  const ProductDraft({
+    required this.name,
+    required this.unitId,
+    required this.perUnit,
+    required this.sellPricePiasters,
+    this.id,
+    this.barcode = '',
+    this.genericName = '',
+    this.manufacturer = '',
+    this.categoryId,
+    this.subUnitId,
+    this.allowSubUnitSale = false,
+    this.reorderLevel = 0,
+    this.requiresPrescription = false,
+    this.isActive = true,
+  });
+
+  final int? id;
+  final String name;
+  final String barcode;
+  final String genericName;
+  final String manufacturer;
+  final int? categoryId;
+  final int unitId;
+  final int? subUnitId;
+  final int perUnit;
+  final int sellPricePiasters;
+  final bool allowSubUnitSale;
+
+  /// بالوحدة الصغرى
+  final int reorderLevel;
+  final bool requiresPrescription;
+  final bool isActive;
+
+  bool get isNew => id == null;
+
+  Map<String, Object?> toRow() {
+    final hasSub = subUnitId != null && perUnit > 1;
+    return {
+      'name': name.trim(),
+      'barcode': barcode,
+      'generic_name': genericName,
+      'manufacturer': manufacturer,
+      'category_id': categoryId,
+      'unit_id': unitId,
+      'sub_unit_id': hasSub ? subUnitId : null,
+      'sub_units_per_unit': hasSub ? perUnit : 1,
+      'sell_price_piasters': sellPricePiasters,
+      'allow_sub_unit_sale': hasSub && allowSubUnitSale ? 1 : 0,
+      'reorder_level': reorderLevel,
+      'requires_prescription': requiresPrescription ? 1 : 0,
+      'is_active': isActive ? 1 : 0,
+    };
+  }
+}
+
+/// خطأ تحقق يُعرض للمستخدم كما هو
+class InventoryValidationException implements Exception {
+  const InventoryValidationException(this.message);
+  final String message;
+
+  @override
+  String toString() => message;
+}
+
+/// كل عمليات الكتابة في وحدة المخزون.
+/// بعد كل عملية ناجحة: bump() لإشارة المخزون ← تتحدث شاشة المخزون والكاشير معاً.
+class InventoryActions {
+  InventoryActions(this._ref);
+  final Ref _ref;
+
+  DatabaseHelper get _db => _ref.read(databaseHelperProvider);
+  void _changed() => _ref.read(stockRevisionProvider.notifier).bump();
+
+  // ---------------------------------------------------------------------------
+  //  الأصناف
+  // ---------------------------------------------------------------------------
+
+  /// حفظ صنف (إضافة أو تعديل) — يُرجع معرّف الصنف
+  Future<int> saveProduct(
+    ProductDraft draft, {
+    OpeningBatch? openingBatch,
+  }) async {
+    if (draft.name.trim().isEmpty) {
+      throw const InventoryValidationException('اسم الصنف مطلوب');
+    }
+    if (await _db.barcodeExists(draft.barcode, excludeProductId: draft.id)) {
+      throw InventoryValidationException(
+        'الباركود "${draft.barcode.trim()}" مسجل لصنف آخر',
+      );
+    }
+
+    // الكميات مخزنة بالوحدة الصغرى: تغيير "عدد الصغرى في الكبرى" بعد وجود أرصدة أو مبيعات
+    // يغيّر معنى كل الكميات المسجلة (20 شريطاً = 10 علب ← تصبح 6 علب و 2 شريط)
+    if (!draft.isNew) {
+      final current = await _db.getProductStock(draft.id!);
+      final row = draft.toRow();
+      final perChanged =
+          current != null &&
+          ((current['sub_units_per_unit'] as int?) ?? 1) !=
+              row['sub_units_per_unit'];
+      if (perChanged && await _db.productHasHistory(draft.id!)) {
+        throw const InventoryValidationException(
+          'لا يمكن تغيير عدد الوحدات الصغرى في الكبرى لصنف له تشغيلات أو مبيعات مسجلة — '
+          'أنشئ صنفاً جديداً للعبوة الجديدة وأوقف القديم',
+        );
+      }
+    }
+
+    try {
+      final int id;
+      if (draft.isNew) {
+        id = await _db.createProduct(draft.toRow(), openingBatch: openingBatch);
+      } else {
+        await _db.updateProduct(draft.id!, draft.toRow());
+        id = draft.id!;
+      }
+      _changed();
+      return id;
+    } on DatabaseException catch (e) {
+      if (e.isUniqueConstraintError()) {
+        throw const InventoryValidationException('يوجد صنف آخر بنفس الباركود');
+      }
+      rethrow;
+    }
+  }
+
+  Future<void> setProductActive(int id, {required bool active}) async {
+    await _db.setProductActive(id, active: active);
+    _changed();
+  }
+
+  // ---------------------------------------------------------------------------
+  //  التشغيلات
+  // ---------------------------------------------------------------------------
+
+  /// استلام بضاعة — [quantity] بالوحدة الصغرى، [costPiasters] لتكلفة الوحدة الكبرى
+  Future<int> receiveBatch({
+    required int productId,
+    required String batchNumber,
+    required DateTime expiryDate,
+    required int quantity,
+    required int costPiasters,
+    int? supplierId,
+    String? reference,
+  }) async {
+    if (batchNumber.trim().isEmpty) {
+      throw const InventoryValidationException('رقم التشغيلة مطلوب');
+    }
+    if (quantity <= 0) {
+      throw const InventoryValidationException(
+        'الكمية يجب أن تكون أكبر من صفر',
+      );
+    }
+    final id = await _db.receiveBatch(
+      productId: productId,
+      batchNumber: batchNumber,
+      expiryDate: expiryDate,
+      quantity: quantity,
+      costPiasters: costPiasters,
+      supplierId: supplierId,
+      reference: reference,
+    );
+    _changed();
+    return id;
+  }
+
+  Future<int> adjustBatch(
+    int batchId, {
+    required int newQuantity,
+    required String reason,
+  }) async {
+    final diff = await _db.adjustBatchQuantity(
+      batchId,
+      newQuantity: newQuantity,
+      reason: reason,
+    );
+    if (diff != 0) _changed();
+    return diff;
+  }
+
+  Future<void> updateBatchInfo(
+    int batchId, {
+    required String batchNumber,
+    required DateTime expiryDate,
+    required int costPiasters,
+    int? supplierId,
+  }) async {
+    try {
+      await _db.updateBatchInfo(
+        batchId,
+        batchNumber: batchNumber,
+        expiryDate: expiryDate,
+        costPiasters: costPiasters,
+        supplierId: supplierId,
+      );
+    } on DatabaseException catch (e) {
+      if (e.isUniqueConstraintError()) {
+        throw const InventoryValidationException(
+          'رقم التشغيلة مستخدم لنفس الصنف',
+        );
+      }
+      rethrow;
+    }
+    _changed();
+  }
+
+  Future<void> writeOffBatch(int batchId, {String? reason}) async {
+    await _db.writeOffBatch(batchId, reason: reason);
+    _changed();
+  }
+
+  // ---------------------------------------------------------------------------
+  //  التصنيفات والموردين
+  // ---------------------------------------------------------------------------
+
+  Future<int> saveCategory({
+    int? id,
+    required String name,
+    required int colorIndex,
+  }) async {
+    final clean = name.trim();
+    if (clean.isEmpty) {
+      throw const InventoryValidationException('اسم التصنيف مطلوب');
+    }
+    if (await _db.categoryNameExists(clean, excludeId: id)) {
+      throw InventoryValidationException('التصنيف "$clean" موجود بالفعل');
+    }
+    final int result;
+    if (id == null) {
+      result = await _db.insertCategory(clean, colorIndex: colorIndex);
+    } else {
+      await _db.updateCategory(id, name: clean, colorIndex: colorIndex);
+      result = id;
+    }
+    _changed();
+    return result;
+  }
+
+  Future<void> deleteCategory(int id) async {
+    await _db.deleteCategory(id);
+    _changed();
+  }
+
+  Future<void> reorderCategories(List<int> orderedIds) async {
+    await _db.reorderCategories(orderedIds);
+    _changed();
+  }
+
+  Future<int> addSupplier(String name, {String? phone}) async {
+    if (name.trim().isEmpty) {
+      throw const InventoryValidationException('اسم المورد مطلوب');
+    }
+    final id = await _db.insertSupplier(name, phone: phone);
+    _changed();
+    return id;
+  }
+}
+
+final inventoryActionsProvider = Provider<InventoryActions>(
+  (ref) => InventoryActions(ref),
+);
