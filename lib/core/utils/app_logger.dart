@@ -10,6 +10,8 @@ import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
+import '../app_info.dart';
+
 enum LogLevel { debug, info, warn, error }
 
 abstract final class AppLogger {
@@ -34,7 +36,7 @@ abstract final class AppLogger {
       await _purgeOld();
       await _write(
         LogLevel.info,
-        'بدء التشغيل — الإصدار ${const String.fromEnvironment('FLUTTER_VERSION', defaultValue: '1.0.0')}',
+        'بدء التشغيل — ${AppInfo.name} ${AppInfo.version}',
       );
     } catch (e) {
       // فشل فتح المجلد لا يجب أن يمنع تشغيل البرنامج

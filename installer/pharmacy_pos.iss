@@ -54,5 +54,5 @@ Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; Tasks: desktopico
 [Run]
 Filename: "{app}\{#AppExe}"; Description: "{cm:LaunchProgram,{#AppName}}"; Flags: nowait postinstall skipifsilent
 
-; ملاحظة: قاعدة البيانات والنسخ الاحتياطية في %APPDATA%\com.saidaliti\pharmacy_pos
+; ملاحظة: قاعدة البيانات والنسخ الاحتياطية في %APPDATA%\Saidaliti\Saidaliti Pharmacy POS
 ; ولا تُحذف عند إلغاء التثبيت — احتفظ بها أو انسخها يدويًا قبل إزالة البرنامج.

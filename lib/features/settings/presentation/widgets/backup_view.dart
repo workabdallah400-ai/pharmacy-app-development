@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' hide TextDirection;
 import 'package:path/path.dart' as p;
 
+import '../../../../core/app_info.dart';
 import '../../../../core/providers/core_providers.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/formatters.dart';
@@ -458,7 +459,7 @@ class AboutView extends ConsumerWidget {
                         style: TextStyle(color: AppColors.textSecondary),
                       ),
                       Text(
-                        'الإصدار ${Fmt.digits('1.0.0')}',
+                        'الإصدار ${Fmt.digits(AppInfo.version)}',
                         style: const TextStyle(
                           color: AppColors.textMuted,
                           fontSize: 12.5,
@@ -559,9 +560,6 @@ class AboutView extends ConsumerWidget {
     );
   }
 }
-
-// =============================================================================
-//  ????? ?????? ???????? ?????????
 
 // =============================================================================
 //  بطاقة النسخة الخارجية التلقائية
