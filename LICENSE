@@ -1,0 +1,36 @@
+حقوق النشر © 2026 — صيدليتي (Pharmacy POS). جميع الحقوق محفوظة.
+Copyright © 2026 — صيدليتي (Pharmacy POS). All rights reserved.
+
+هذا البرنامج ملكية خاصة (Proprietary Software) وليس برمجيات مفتوحة المصدر.
+This software is proprietary and is NOT open source.
+
+١) لا يجوز نسخ البرنامج أو كوده المصدري أو توزيعه أو بيعه أو تأجيره أو إعادة
+   ترخيصه أو تعديله أو فك تجميعه، كليًا أو جزئيًا، دون إذن كتابي مسبق من مالك
+   الحقوق.
+٢) يُرخَّص استخدام البرنامج لمالك النسخة (العميل) لاستخدامه الداخلي في إدارة
+   صيدلية واحدة أو أكثر حسب ما ورد في عقد الترخيص/الفاتورة، على عدد الأجهزة
+   المتفق عليه.
+٣) يحظر منح حق الاستخدام من الباطن أو مشاركة النسخة خارج النشاط المرخَّص له.
+٤) تُقدَّم النسخة "كما هي" دون أي ضمان صريح أو ضمني بأي غرض معين. لا يتحمل
+   المؤلف أي مسؤولية عن أي أضرار مباشرة أو غير مباشرة تنشأ عن استخدام البرنامج،
+   بما في ذلك فقدان البيانات. العميل مسؤول عن أخذ نسخ احتياطية دورية.
+٥) هذا البرنامج يستخدم مكوّنات مفتوحة المصدر مرخَّصة بموجب تراخيصها الخاصة
+   (Flutter/Dart — BSD، Riverpod — MIT، sqflite — BSD، pdf/printing — Apache-2.0،
+   خط Cairo — SIL Open Font License 1.1). نصوص تلك التراخيص تخص مالكيها.
+٦) أي نزاع يُحسم وفقًا للقوانين المعمول بها في بلد مالك الحقوق.
+
+للاستفسار عن الترخيص التجاري: اتصل بمالك البرنامج.
+
+---------------------------------------------------------------------------
+ENGLISH (summary — the Arabic text above is authoritative)
+---------------------------------------------------------------------------
+1. No copying, redistribution, sale, sublicensing, modification or reverse
+   engineering, in whole or in part, without prior written permission.
+2. Licensed to the purchasing customer for internal use on the agreed number
+   of devices only.
+3. Provided "AS IS", without warranty of any kind. The author is not liable
+   for any damages, including data loss. The customer is responsible for
+   regular backups.
+4. Bundled third-party components keep their own licenses (Flutter/Dart — BSD,
+   Riverpod — MIT, sqflite — BSD, pdf/printing — Apache-2.0, Cairo font —
+   SIL OFL 1.1).

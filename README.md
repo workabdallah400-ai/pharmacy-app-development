@@ -117,9 +117,11 @@ lib/
 │               ├── checkout_dialog.dart      # الدفع والباقي
 │               └── receipt_dialog.dart       # الإيصال + تفاصيل FEFO
 └── shared/
+    ├── export/csv_export.dart
     └── widgets/
         ├── app_snackbar.dart
-        └── module_placeholder.dart
+        ├── charts.dart
+        └── dashboard_cards.dart
 
 test/
 ├── pos_cart_test.dart                # اختبارات الخصومات والسلة والتوزيع
@@ -238,3 +240,44 @@ test/
 - الكميات مخزنة بـ **الوحدة الصغرى** (الشريط) — والعلبة = `sub_units_per_unit` شريط.
 - **FEFO**: الصرف دائماً من التشغيلة الأقرب انتهاءً، والتشغيلات المنتهية لا تُباع.
 - عملية البيع بالكامل داخل **Transaction** واحدة — أي خطأ يلغي كل شيء.
+
+## إضافات ما بعد الإصدار الأول
+
+- **إدارة الموردين** (المخزون ← الموردون): بحث، إضافة/تعديل، حذف آمن
+  (يُرفض إن كانت له توريدات)، وإحصائيات توريد مع آخر 10 تشغيلات لكل مورد.
+- **طباعة ملصقات الباركود** (زر الملصقات في لوحة الصنف أو من قائمة الزر الأيمن):
+  مقاسات 38×21 / 50×30 / 70×40 مم على ورق A4، مع اسم الصنف والسعر وباركود Code-128.
+- **نسخة خارجية تلقائية**: كل نسخة احتياطية تُنسخ أيضًا إلى مجلد تختاره
+  (OneDrive / Dropbox / فلاشة) مع الاحتفاظ بآخر 30 نسخة.
+- **سجل أخطاء محلي**: `logs/app-YYYY-MM-DD.log` بجوار بيانات البرنامج
+  (آخر 14 يومًا) مع التقاط أخطاء الواجهة والأخطاء غير المعالجة.
+- **حفظ حجم وموضع النافذة** واستعادة حالة التكبير بين التشغيلات.
+- **تكبير الخط** يحترم إعدادات نظام التشغيل حتى 120% بدل تثبيته.
+- **أيقونة وشعار** بهوية «صيدليتي» لكل المنصات.
+
+## التوثيق والترخيص
+
+| الملف | المحتوى |
+|---|---|
+| [docs/USER_GUIDE.md](docs/USER_GUIDE.md) | دليل المستخدم خطوة بخطوة |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | الطبقات، مخطط قاعدة البيانات، قواعد العمل |
+| [CHANGELOG.md](CHANGELOG.md) | سجل التغييرات |
+| [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md) | قائمة الجاهزية والاختبار اليدوي |
+| [LICENSE](LICENSE) | ترخيص ملكية خاصة (Proprietary) |
+
+## البناء والنشر
+
+```bash
+# فحص كامل + بناء + مُثبّت (إن كان Inno Setup مثبّتًا)
+powershell -ExecutionPolicy Bypass -File tool\build_release.ps1
+
+# أو يدويًا
+flutter build windows --release
+iscc installer\pharmacy_pos.iss          # installer\output\PharmacyPOS-Setup-1.0.0.exe
+```
+
+- **أيقونة التطبيق والشعار**: تُعاد توليدها بأمر `py tool\make_brand_assets.py`
+  (تحتاج `pillow`) — تحدّث `windows/runner/resources/app_icon.ico` وmacOS iconset
+  و`assets/images/`.
+- **CI**: [`.github/workflows/ci.yml`](.github/workflows/ci.yml) يشغّل التنسيق
+  والتحليل والاختبارات ثم يبني حزم Windows وLinux.

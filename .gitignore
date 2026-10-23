@@ -56,3 +56,6 @@ app.*.map.json
 /fv2.txt
 /tmp_*.txt
 /temp_out/
+
+# ملفات مسودة محلية (غير مُتتبَّعة)
+/_scratch/
