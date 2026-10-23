@@ -7,6 +7,7 @@ import '../../../../core/utils/formatters.dart';
 import '../../application/inventory_providers.dart';
 import '../../domain/inventory_models.dart';
 import '../inventory_ui_actions.dart';
+import 'label_print_dialog.dart';
 
 /// لوحة تفاصيل الصنف المحدد (التشغيلات + الحركات)
 class ProductDetailsPanel extends ConsumerWidget {
@@ -241,6 +242,12 @@ class _Header extends ConsumerWidget {
                   icon: const Icon(Icons.edit_outlined, size: 18),
                   label: const Text('تعديل'),
                 ),
+              ),
+              const SizedBox(width: 8),
+              IconButton.outlined(
+                tooltip: 'طباعة ملصقات',
+                onPressed: () => showLabelPrintDialog(context, p),
+                icon: const Icon(Icons.qr_code_2),
               ),
               const SizedBox(width: 8),
               IconButton.outlined(

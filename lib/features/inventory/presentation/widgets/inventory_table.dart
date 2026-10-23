@@ -6,6 +6,7 @@ import '../../../../core/utils/formatters.dart';
 import '../../application/inventory_providers.dart';
 import '../../domain/inventory_models.dart';
 import '../inventory_ui_actions.dart';
+import 'label_print_dialog.dart';
 
 /// جدول الأصناف — قائمة افتراضية سريعة حتى مع آلاف الأصناف
 class InventoryTable extends ConsumerWidget {
@@ -156,6 +157,14 @@ class _ProductRow extends ConsumerWidget {
             dense: true,
           ),
         ),
+        const PopupMenuItem(
+          value: 'labels',
+          child: ListTile(
+            leading: Icon(Icons.qr_code_2),
+            title: Text('طباعة ملصقات'),
+            dense: true,
+          ),
+        ),
         const PopupMenuDivider(),
         PopupMenuItem(
           value: 'toggle',
@@ -175,6 +184,8 @@ class _ProductRow extends ConsumerWidget {
         await openEditProduct(context, ref, item);
       case 'receive':
         await openReceive(context, ref, product: item);
+      case 'labels':
+        await showLabelPrintDialog(context, item);
       case 'toggle':
         await toggleProductActive(context, ref, item);
     }

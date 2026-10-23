@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/database/database_helper.dart';
 import '../../../core/providers/core_providers.dart';
 import '../domain/inventory_models.dart';
+import '../domain/supplier_models.dart';
 
 /// ترتيب جدول المخزون
 enum InventorySort {
@@ -140,6 +141,26 @@ final inventoryLookupsProvider = FutureProvider<InventoryLookups>((ref) async {
     suppliers: results[2].map(LookupItem.fromRow).toList(),
   );
 });
+
+/// الموردون مع إحصائيات التوريد — [search] بحث بالاسم أو الهاتف
+final suppliersProvider = FutureProvider.autoDispose
+    .family<List<SupplierInfo>, String>((ref, search) async {
+      ref.watch(stockRevisionProvider);
+      final rows = await ref
+          .watch(databaseHelperProvider)
+          .getSuppliersWithStats(search: search);
+      return rows.map(SupplierInfo.fromRow).toList();
+    });
+
+/// سجل توريدات مورد واحد (آخر 50 تشغيلة)
+final supplierDeliveriesProvider = FutureProvider.autoDispose
+    .family<List<SupplierDelivery>, int>((ref, supplierId) async {
+      ref.watch(stockRevisionProvider);
+      final rows = await ref
+          .watch(databaseHelperProvider)
+          .getSupplierDeliveries(supplierId);
+      return rows.map(SupplierDelivery.fromRow).toList();
+    });
 
 /// الصنف المحدد في الجدول (يفتح لوحة التفاصيل)
 class SelectedProductNotifier extends Notifier<int?> {

@@ -11,6 +11,7 @@ import 'widgets/categories_dialog.dart';
 import 'widgets/form_fields.dart';
 import 'widgets/product_form_dialog.dart';
 import 'widgets/receive_batch_dialog.dart';
+import 'widgets/suppliers_dialog.dart';
 
 /// إجراءات شاشة المخزون (مشتركة بين الأزرار واختصارات لوحة المفاتيح)
 
@@ -56,6 +57,9 @@ Future<void> openReceive(
 
 Future<void> openCategories(BuildContext context) =>
     showCategoriesDialog(context);
+
+Future<void> openSuppliers(BuildContext context) =>
+    showSuppliersDialog(context);
 
 Future<void> openBatchEdit(
   BuildContext context,

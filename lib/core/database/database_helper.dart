@@ -252,7 +252,51 @@ class DatabaseHelper {
     final dir = await backupsDirectory;
     final path = p.join(dir, 'pharmacy_${prefix}_${_stamp(DateTime.now())}.db');
     await backupTo(path);
+    await _mirrorToExternal(path);
     return path;
+  }
+
+  /// ينسخ النسخة إلى مجلد خارجي يختاره المستخدم (OneDrive / Dropbox / فلاشة)
+  /// إن كانت الميزة مفعّلة، ويحتفظ بآخر [keepExternal] نسخة هناك.
+  Future<void> _mirrorToExternal(
+    String backupPath, {
+    int keepExternal = 30,
+  }) async {
+    try {
+      final settings = await getSettings();
+      if ((settings['external_backup_enabled'] ?? '0') != '1') return;
+      final target = (settings['external_backup_dir'] ?? '').trim();
+      if (target.isEmpty) return;
+      final dir = Directory(target);
+      if (!await dir.exists()) {
+        debugPrint('⚠️ مجلد النسخ الخارجي غير موجود: $target');
+        return;
+      }
+      final copied = File(p.join(dir.path, p.basename(backupPath)));
+      await File(backupPath).copy(copied.path);
+      final files = <File>[];
+      await for (final e in dir.list()) {
+        if (e is File &&
+            p.basename(e.path).startsWith('pharmacy_') &&
+            e.path.toLowerCase().endsWith('.db')) {
+          files.add(e);
+        }
+      }
+      final stats = await Future.wait(files.map((f) => f.stat()));
+      final ordered = <({File file, DateTime modified})>[
+        for (var i = 0; i < files.length; i++)
+          (file: files[i], modified: stats[i].modified),
+      ]..sort((a, b) => b.modified.compareTo(a.modified));
+      for (final old in ordered.skip(keepExternal)) {
+        try {
+          await old.file.delete();
+        } catch (_) {
+          // ملف مقفول — نتجاهله
+        }
+      }
+    } catch (e) {
+      debugPrint('⚠️ تعذر النسخ إلى المجلد الخارجي: $e');
+    }
   }
 
   /// قائمة النسخ المحفوظة (الأحدث أولاً)
@@ -448,6 +492,98 @@ class DatabaseHelper {
   Future<List<Map<String, Object?>>> getSuppliers() async {
     final db = await database;
     return db.query(DbSchema.suppliers, orderBy: 'name');
+  }
+
+  /// الموردون مع إحصائيات التوريد (عدد التشغيلات + قيمة المشتريات + آخر توريد).
+  Future<List<Map<String, Object?>>> getSuppliersWithStats({
+    String search = '',
+  }) async {
+    final db = await database;
+    final q = search.trim();
+    return db.rawQuery(
+      '''
+      SELECT s.*,
+             COUNT(b.id) AS batch_count,
+             MAX(b.received_at) AS last_delivery,
+             COALESCE(SUM(
+               b.quantity * 1.0 * b.cost_piasters / MAX(p.sub_units_per_unit, 1)
+             ), 0) AS purchase_value
+        FROM ${DbSchema.suppliers} s
+        LEFT JOIN ${DbSchema.batches} b ON b.supplier_id = s.id
+        LEFT JOIN ${DbSchema.products} p ON p.id = b.product_id
+       WHERE (? = '' OR s.name LIKE ? OR s.phone LIKE ?)
+       GROUP BY s.id
+       ORDER BY s.name
+      ''',
+      [q, '%$q%', '%$q%'],
+    );
+  }
+
+  /// آخر التوريدات من مورد معيّن (للعرض في بطاقة المورد).
+  Future<List<Map<String, Object?>>> getSupplierDeliveries(
+    int supplierId, {
+    int limit = 50,
+  }) async {
+    final db = await database;
+    return db.rawQuery(
+      '''
+      SELECT b.id, b.batch_number, b.quantity, b.cost_piasters,
+             b.received_at, b.expiry_date,
+             p.name AS product_name, p.sub_units_per_unit
+        FROM ${DbSchema.batches} b
+        JOIN ${DbSchema.products} p ON p.id = b.product_id
+       WHERE b.supplier_id = ?
+       ORDER BY b.received_at DESC, b.id DESC
+       LIMIT ?
+      ''',
+      [supplierId, limit],
+    );
+  }
+
+  Future<bool> supplierNameExists(String name, {int? excludeId}) async {
+    final db = await database;
+    final rows = await db.query(
+      DbSchema.suppliers,
+      columns: ['id'],
+      where: excludeId == null ? 'name = ?' : 'name = ? AND id <> ?',
+      whereArgs: excludeId == null ? [name.trim()] : [name.trim(), excludeId],
+      limit: 1,
+    );
+    return rows.isNotEmpty;
+  }
+
+  Future<void> updateSupplier(
+    int id, {
+    required String name,
+    String? phone,
+    String? address,
+  }) async {
+    final db = await database;
+    await db.update(
+      DbSchema.suppliers,
+      {
+        'name': name.trim(),
+        'phone': (phone?.trim().isEmpty ?? true) ? null : phone!.trim(),
+        'address': (address?.trim().isEmpty ?? true) ? null : address!.trim(),
+      },
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+  }
+
+  /// يحذف موردًا **غير مستخدم** فقط — المورد الذي له تشغيلات يبقى للسجل.
+  Future<bool> deleteSupplier(int id) async {
+    final db = await database;
+    final used = await db.query(
+      DbSchema.batches,
+      columns: ['id'],
+      where: 'supplier_id = ?',
+      whereArgs: [id],
+      limit: 1,
+    );
+    if (used.isNotEmpty) return false;
+    await db.delete(DbSchema.suppliers, where: 'id = ?', whereArgs: [id]);
+    return true;
   }
 
   // ===========================================================================
@@ -1020,12 +1156,17 @@ class DatabaseHelper {
     });
   }
 
-  Future<int> insertSupplier(String name, {String? phone}) async {
+  Future<int> insertSupplier(
+    String name, {
+    String? phone,
+    String? address,
+  }) async {
     final db = await database;
     return db
         .insert(DbSchema.suppliers, {
           'name': name.trim(),
           'phone': (phone?.trim().isEmpty ?? true) ? null : phone!.trim(),
+          'address': (address?.trim().isEmpty ?? true) ? null : address!.trim(),
         }, conflictAlgorithm: ConflictAlgorithm.ignore)
         .then((id) async {
           if (id != 0) return id;

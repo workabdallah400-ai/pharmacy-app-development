@@ -83,8 +83,14 @@ class _InventoryToolbarState extends ConsumerState<InventoryToolbar> {
             ),
             const SizedBox(width: 8),
             OutlinedButton.icon(
-              onPressed: () => openReceive(context, ref),
+              onPressed: () => openSuppliers(context),
               icon: const Icon(Icons.local_shipping_outlined),
+              label: const Text('الموردون'),
+            ),
+            const SizedBox(width: 8),
+            OutlinedButton.icon(
+              onPressed: () => openReceive(context, ref),
+              icon: const Icon(Icons.add_box_outlined),
               label: const Text('استلام بضاعة (Ctrl+R)'),
             ),
             const SizedBox(width: 8),

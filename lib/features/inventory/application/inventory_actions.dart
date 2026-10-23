@@ -263,6 +263,38 @@ class InventoryActions {
     _changed();
     return id;
   }
+
+  /// إضافة/تعديل مورد — يرمي [InventoryValidationException] عند خطأ إدخال.
+  Future<int> saveSupplier({
+    int? id,
+    required String name,
+    String? phone,
+    String? address,
+  }) async {
+    final clean = name.trim();
+    if (clean.isEmpty) {
+      throw const InventoryValidationException('اسم المورد مطلوب');
+    }
+    if (await _db.supplierNameExists(clean, excludeId: id)) {
+      throw InventoryValidationException('المورد "$clean" موجود بالفعل');
+    }
+    final int result;
+    if (id == null) {
+      result = await _db.insertSupplier(clean, phone: phone, address: address);
+    } else {
+      await _db.updateSupplier(id, name: clean, phone: phone, address: address);
+      result = id;
+    }
+    _changed();
+    return result;
+  }
+
+  /// حذف مورد — مسموح فقط إن لم تكن له تشغيلات (وإلا يبقى للسجل).
+  Future<bool> deleteSupplier(int id) async {
+    final deleted = await _db.deleteSupplier(id);
+    if (deleted) _changed();
+    return deleted;
+  }
 }
 
 final inventoryActionsProvider = Provider<InventoryActions>(
