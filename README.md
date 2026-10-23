@@ -24,6 +24,12 @@ flutter run -d windows     # أو linux / macos
 > على Linux ثبّت مكتبة SQLite إن لم تكن موجودة:
 > `sudo apt install libsqlite3-0 libsqlite3-dev`
 
+> 🪟 **على Windows — Developer Mode مطلوب** لبناء التطبيق (حزم Flutter تُنشئ روابط
+> رمزية أثناء البناء):
+> `start ms-settings:developers` ثم فعّل **Developer Mode**، أو شغّل البناء من
+> Terminal كمسؤول. بدونه يتوقف البناء برسالة
+> `Building with plugins requires symlink support`.
+
 ## هيكل المجلدات
 
 ```
