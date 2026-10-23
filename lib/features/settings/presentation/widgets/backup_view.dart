@@ -1,3 +1,4 @@
+import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' hide TextDirection;
@@ -64,6 +65,41 @@ class BackupSettingsView extends ConsumerWidget {
         );
       }
     }
+  }
+
+  Future<void> _pickExternalDir(BuildContext context, WidgetRef ref) async {
+    final dir = await getDirectoryPath(confirmButtonText: 'اختيار المجلد');
+    if (dir == null || !context.mounted) return;
+    try {
+      final actions = ref.read(settingsActionsProvider);
+      await actions.save({'external_backup_dir': dir});
+      await actions.backupNow(); // نسخة فورية إلى المجلد الجديد
+      if (context.mounted) {
+        showAppSnack(
+          context,
+          'تم اختيار المجلد ونسخ نسخة احتياطية إليه',
+          kind: SnackKind.success,
+        );
+      }
+    } catch (e) {
+      if (context.mounted) {
+        showAppSnack(
+          context,
+          'تعذر استخدام المجلد: ${_errorText(e)}',
+          kind: SnackKind.error,
+        );
+      }
+    }
+  }
+
+  Future<void> _setExternalEnabled(
+    BuildContext context,
+    WidgetRef ref,
+    bool enabled,
+  ) async {
+    await ref.read(settingsActionsProvider).save({
+      'external_backup_enabled': enabled ? '1' : '0',
+    });
   }
 
   Future<void> _restore(
@@ -205,6 +241,13 @@ class BackupSettingsView extends ConsumerWidget {
               ),
             ],
           ),
+        ),
+        const SizedBox(height: 16),
+        _ExternalBackupCard(
+          externalDir: settings['external_backup_dir'] ?? '',
+          enabled: (settings['external_backup_enabled'] ?? '0') == '1',
+          onPick: () => _pickExternalDir(context, ref),
+          onToggle: (v) => _setExternalEnabled(context, ref, v),
         ),
         const SizedBox(height: 16),
         SectionCard(
@@ -513,6 +556,66 @@ class AboutView extends ConsumerWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+// =============================================================================
+//  ????? ?????? ???????? ?????????
+
+// =============================================================================
+//  بطاقة النسخة الخارجية التلقائية
+// =============================================================================
+class _ExternalBackupCard extends StatelessWidget {
+  const _ExternalBackupCard({
+    required this.externalDir,
+    required this.enabled,
+    required this.onPick,
+    required this.onToggle,
+  });
+
+  final String externalDir;
+  final bool enabled;
+  final VoidCallback onPick;
+  final ValueChanged<bool> onToggle;
+
+  @override
+  Widget build(BuildContext context) {
+    final hasDir = externalDir.trim().isNotEmpty;
+    return SectionCard(
+      title: 'نسخة خارجية تلقائية',
+      icon: Icons.cloud_sync_outlined,
+      subtitle:
+          'كل نسخة احتياطية تُنسخ أيضاً إلى مجلد تختاره (OneDrive / Dropbox / فلاشة) — يُحتفظ بآخر 30 نسخة',
+      actions: [
+        OutlinedButton.icon(
+          onPressed: onPick,
+          icon: const Icon(Icons.folder_outlined, size: 18),
+          label: Text(hasDir ? 'تغيير المجلد' : 'اختيار مجلد'),
+        ),
+      ],
+      child: Row(
+        children: [
+          Icon(
+            hasDir ? Icons.check_circle_outline : Icons.info_outline,
+            size: 18,
+            color: hasDir ? AppColors.success : AppColors.textMuted,
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: SelectableText(
+              hasDir ? externalDir : 'لم يتم اختيار مجلد بعد',
+              textDirection: TextDirection.ltr,
+              style: TextStyle(
+                fontSize: 12.5,
+                color: hasDir ? AppColors.textPrimary : AppColors.textMuted,
+              ),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Switch(value: enabled && hasDir, onChanged: hasDir ? onToggle : null),
+        ],
+      ),
     );
   }
 }
