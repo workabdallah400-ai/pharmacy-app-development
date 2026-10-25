@@ -5,6 +5,7 @@ import '../../../core/database/database_helper.dart';
 import '../../../core/providers/core_providers.dart';
 import '../domain/drug_catalog.dart';
 import '../domain/pricing_models.dart';
+import '../domain/purchase_models.dart';
 
 /// نتيجة استيراد أصناف من دليل الأدوية إلى المخزون (برصيد صفر).
 class CatalogImportResult {
@@ -289,6 +290,116 @@ class InventoryActions {
   Future<void> writeOffBatch(int batchId, {String? reason}) async {
     await _db.writeOffBatch(batchId, reason: reason);
     _changed();
+  }
+
+  // ---------------------------------------------------------------------------
+  //  فواتير المشتريات وحساب الموردين
+  // ---------------------------------------------------------------------------
+
+  /// حفظ فاتورة مشتريات كاملة (عدة أصناف) + استلام تشغيلاتها.
+  Future<int> createPurchaseInvoice({
+    required String invoiceNumber,
+    required DateTime invoiceDate,
+    required List<PurchaseLineInput> lines,
+    int? supplierId,
+    int paidPiasters = 0,
+    String? notes,
+  }) async {
+    if (invoiceNumber.trim().isEmpty) {
+      throw const InventoryValidationException('رقم فاتورة المورد مطلوب');
+    }
+    if (lines.isEmpty) {
+      throw const InventoryValidationException('أضف صنفًا واحدًا على الأقل');
+    }
+    for (final line in lines) {
+      final error = validatePurchaseLine(
+        productId: line.productId,
+        batchNumber: line.batchNumber,
+        expiryText: formatExpiryInput(line.expiryDate),
+        quantity: line.quantity,
+        costPiasters: line.costPiasters,
+      );
+      if (error != null) throw InventoryValidationException(error);
+    }
+    if (paidPiasters < 0) {
+      throw const InventoryValidationException('المدفوع لا يكون سالبًا');
+    }
+    try {
+      final id = await _db.createPurchaseInvoice(
+        invoiceNumber: invoiceNumber,
+        supplierId: supplierId,
+        invoiceDate: invoiceDate,
+        paidPiasters: paidPiasters,
+        notes: notes,
+        lines: [
+          for (final l in lines)
+            (
+              productId: l.productId,
+              batchNumber: l.batchNumber,
+              expiryDate: l.expiryDate,
+              quantity: l.quantity,
+              bonusQuantity: l.bonusQuantity,
+              costPiasters: l.costPiasters,
+            ),
+        ],
+      );
+      _changed();
+      return id;
+    } on ArgumentError catch (e) {
+      throw InventoryValidationException('${e.message}');
+    } on StateError catch (e) {
+      throw InventoryValidationException(e.message);
+    }
+  }
+
+  Future<int> addSupplierPayment({
+    required int supplierId,
+    required int amountPiasters,
+    String method = 'cash',
+    String? note,
+  }) async {
+    if (amountPiasters <= 0) {
+      throw const InventoryValidationException(
+        'مبلغ الدفعة يجب أن يكون أكبر من صفر',
+      );
+    }
+    final id = await _db.addSupplierPayment(
+      supplierId: supplierId,
+      amountPiasters: amountPiasters,
+      method: method,
+      note: note,
+    );
+    _changed();
+    return id;
+  }
+
+  /// إرجاع بضاعة من تشغيلة إلى المورد (تُخصم من المخزون وتُخصم من مستحقاته).
+  Future<int> returnToSupplier({
+    required int batchId,
+    required int quantity,
+    required int amountPiasters,
+    String? reason,
+  }) async {
+    if (quantity <= 0) {
+      throw const InventoryValidationException(
+        'الكمية يجب أن تكون أكبر من صفر',
+      );
+    }
+    if (amountPiasters < 0) {
+      throw const InventoryValidationException('قيمة المرتجع لا تكون سالبة');
+    }
+    try {
+      final id = await _db.returnToSupplier(
+        batchId: batchId,
+        quantity: quantity,
+        amountPiasters: amountPiasters,
+        reason: reason,
+      );
+      _changed();
+      return id;
+    } on StateError catch (e) {
+      throw InventoryValidationException(e.message);
+    }
   }
 
   // ---------------------------------------------------------------------------

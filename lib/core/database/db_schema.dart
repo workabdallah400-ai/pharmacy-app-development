@@ -22,7 +22,7 @@ abstract final class DbSchema {
   ///   - ALTER TABLE ... ADD COLUMN يتخطاها المنفذ تلقائياً إن كان العمود موجوداً
   ///   - INSERT دائماً OR IGNORE ، و UPDATE للتعبئة يجب أن يكون شرطياً (WHERE ... IS NULL)
   ///   - لا تعدّل أبداً ترحيلاً سبق إصداره — أضف إصداراً جديداً
-  static const int version = 6;
+  static const int version = 7;
 
   /// ترحيلات الإصدارات — المفتاح = رقم الإصدار الجديد
   static const Map<int, List<String>> migrations = {
@@ -92,6 +92,36 @@ abstract final class DbSchema {
       "INSERT OR IGNORE INTO $categories (name, color, sort_order) VALUES ('قطرة العين والأذن', 1, 11)",
       "INSERT OR IGNORE INTO $categories (name, color, sort_order) VALUES ('أدوية المسالك البولية', 7, 12)",
       "INSERT OR IGNORE INTO $categories (name, color, sort_order) VALUES ('أدوية الغدة والهرمونات', 5, 13)",
+    ],
+    7: [
+      // فواتير المشتريات + مدفوعات الموردين + مرتجعات الموردين
+      _createPurchaseInvoices,
+      _createPurchaseItems,
+      _createSupplierPayments,
+      _createSupplierReturns,
+      ..._purchasesIndexes,
+      // إعادة بناء حركات المخزون لإضافة نوع «مرتجع مورد» إلى قيد CHECK
+      '''
+      CREATE TABLE IF NOT EXISTS ${stockMovements}_v7 (
+        id          INTEGER PRIMARY KEY AUTOINCREMENT,
+        product_id  INTEGER NOT NULL REFERENCES $products(id) ON DELETE CASCADE,
+        batch_id    INTEGER REFERENCES $batches(id) ON DELETE SET NULL,
+        type        TEXT    NOT NULL
+                    CHECK (type IN ('purchase','sale','return','adjustment','expired','supplier_return')),
+        quantity    INTEGER NOT NULL,
+        reference   TEXT,
+        created_at  TEXT    NOT NULL DEFAULT (datetime('now','localtime'))
+      )
+      ''',
+      '''
+      INSERT OR IGNORE INTO ${stockMovements}_v7
+        (id, product_id, batch_id, type, quantity, reference, created_at)
+      SELECT id, product_id, batch_id, type, quantity, reference, created_at
+      FROM $stockMovements
+      ''',
+      'DROP TABLE $stockMovements',
+      'ALTER TABLE ${stockMovements}_v7 RENAME TO $stockMovements',
+      'CREATE INDEX IF NOT EXISTS idx_movements_product ON $stockMovements(product_id, created_at)',
     ],
   };
 
@@ -180,6 +210,78 @@ abstract final class DbSchema {
   ];
 
   // ---------------------------------------------------------------------------
+  // فواتير المشتريات والموردون (v7)
+  // ---------------------------------------------------------------------------
+
+  /// رأس فاتورة مشتريات من المورد — تجمع عدة أصناف/تشغيلات في مستند واحد.
+  static const String _createPurchaseInvoices =
+      '''
+    CREATE TABLE IF NOT EXISTS $purchaseInvoices (
+      id              INTEGER PRIMARY KEY AUTOINCREMENT,
+      invoice_number  TEXT    NOT NULL,
+      supplier_id     INTEGER REFERENCES $suppliers(id) ON DELETE SET NULL,
+      invoice_date    TEXT    NOT NULL,
+      total_piasters  INTEGER NOT NULL DEFAULT 0 CHECK (total_piasters >= 0),
+      paid_piasters   INTEGER NOT NULL DEFAULT 0 CHECK (paid_piasters >= 0),
+      notes           TEXT,
+      created_at      TEXT    NOT NULL DEFAULT (datetime('now','localtime'))
+    )
+  ''';
+
+  /// بنود الفاتورة — كل بند مرتبط بتشغيلة أنشئت/دُمجت عند الاستلام.
+  static const String _createPurchaseItems =
+      '''
+    CREATE TABLE IF NOT EXISTS $purchaseItems (
+      id                  INTEGER PRIMARY KEY AUTOINCREMENT,
+      purchase_invoice_id INTEGER NOT NULL REFERENCES $purchaseInvoices(id) ON DELETE CASCADE,
+      product_id          INTEGER NOT NULL REFERENCES $products(id),
+      batch_id            INTEGER REFERENCES $batches(id) ON DELETE SET NULL,
+      batch_number        TEXT    NOT NULL,
+      expiry_date         TEXT    NOT NULL,
+      quantity            INTEGER NOT NULL CHECK (quantity > 0),   -- بالوحدة الصغرى
+      bonus_quantity      INTEGER NOT NULL DEFAULT 0,               -- بونص مجاني
+      cost_piasters       INTEGER NOT NULL CHECK (cost_piasters >= 0)  -- للوحدة الكبرى
+    )
+  ''';
+
+  /// دفعة مسددة للمورد (نقدي/تحويل) — تُخصم من رصيده.
+  static const String _createSupplierPayments =
+      '''
+    CREATE TABLE IF NOT EXISTS $supplierPayments (
+      id             INTEGER PRIMARY KEY AUTOINCREMENT,
+      supplier_id    INTEGER NOT NULL REFERENCES $suppliers(id) ON DELETE CASCADE,
+      amount_piasters INTEGER NOT NULL CHECK (amount_piasters > 0),
+      method         TEXT NOT NULL DEFAULT 'cash'
+                     CHECK (method IN ('cash','transfer','check')),
+      note           TEXT,
+      paid_at        TEXT NOT NULL DEFAULT (datetime('now','localtime'))
+    )
+  ''';
+
+  /// مرتجع إلى المورد (بضاعة منتهية/تالفة) — يُخصم من رصيد المورد ويُخرج من المخزون.
+  static const String _createSupplierReturns =
+      '''
+    CREATE TABLE IF NOT EXISTS $supplierReturns (
+      id              INTEGER PRIMARY KEY AUTOINCREMENT,
+      supplier_id     INTEGER REFERENCES $suppliers(id) ON DELETE SET NULL,
+      product_id      INTEGER NOT NULL REFERENCES $products(id),
+      batch_id        INTEGER NOT NULL REFERENCES $batches(id),
+      quantity        INTEGER NOT NULL CHECK (quantity > 0),   -- بالوحدة الصغرى
+      amount_piasters INTEGER NOT NULL DEFAULT 0 CHECK (amount_piasters >= 0),
+      reason          TEXT,
+      created_at      TEXT    NOT NULL DEFAULT (datetime('now','localtime'))
+    )
+  ''';
+
+  static const List<String> _purchasesIndexes = [
+    'CREATE INDEX IF NOT EXISTS idx_purchases_supplier ON $purchaseInvoices(supplier_id, invoice_date)',
+    'CREATE INDEX IF NOT EXISTS idx_purchase_items_inv ON $purchaseItems(purchase_invoice_id)',
+    'CREATE INDEX IF NOT EXISTS idx_purchase_items_prd ON $purchaseItems(product_id)',
+    'CREATE INDEX IF NOT EXISTS idx_supplier_payments  ON $supplierPayments(supplier_id, paid_at)',
+    'CREATE INDEX IF NOT EXISTS idx_supplier_returns   ON $supplierReturns(supplier_id, created_at)',
+  ];
+
+  // ---------------------------------------------------------------------------
   // أسماء الجداول
   // ---------------------------------------------------------------------------
   static const String categories = 'categories';
@@ -192,6 +294,10 @@ abstract final class DbSchema {
   static const String stockMovements = 'stock_movements';
   static const String settings = 'settings';
   static const String vProductStock = 'v_product_stock';
+  static const String purchaseInvoices = 'purchase_invoices';
+  static const String purchaseItems = 'purchase_items';
+  static const String supplierPayments = 'supplier_payments';
+  static const String supplierReturns = 'supplier_returns';
 
   // ---------------------------------------------------------------------------
   // جمل الإنشاء — تنفذ بالترتيب
@@ -318,12 +424,19 @@ abstract final class DbSchema {
       product_id  INTEGER NOT NULL REFERENCES $products(id) ON DELETE CASCADE,
       batch_id    INTEGER REFERENCES $batches(id) ON DELETE SET NULL,
       type        TEXT    NOT NULL
-                  CHECK (type IN ('purchase','sale','return','adjustment','expired')),
+                  CHECK (type IN ('purchase','sale','return','adjustment','expired','supplier_return')),
       quantity    INTEGER NOT NULL,          -- موجب = وارد ، سالب = صادر
       reference   TEXT,
       created_at  TEXT    NOT NULL DEFAULT (datetime('now','localtime'))
     )
     ''',
+
+    // المشتريات والموردون (v7)
+    _createPurchaseInvoices,
+    _createPurchaseItems,
+    _createSupplierPayments,
+    _createSupplierReturns,
+    ..._purchasesIndexes,
 
     // الإعدادات العامة (اسم الصيدلية، العنوان ...)
     '''

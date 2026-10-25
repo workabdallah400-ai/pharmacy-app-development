@@ -770,4 +770,245 @@ void main() {
       expect(((await db.getProductStock(second))!)['barcode'], isNull);
     });
   });
+
+  // ===========================================================================
+  group('فواتير المشتريات وحساب الموردين', () {
+    test(
+      'فاتورة بعدة بنود: استلام تشغيلات + بونص + دفعة أولى + كشف الحساب',
+      () async {
+        final s = await seedProduct();
+        final supplierId = await db.insertSupplier('شركة النيل للأدوية');
+        final expiry = DateTime.now().add(const Duration(days: 500));
+
+        final invoiceId = await db.createPurchaseInvoice(
+          invoiceNumber: 'INV-9001',
+          supplierId: supplierId,
+          invoiceDate: DateTime.now(),
+          paidPiasters: 10000,
+          notes: 'توريد أسبوعي',
+          lines: [
+            (
+              productId: s.productId,
+              batchNumber: 'NEW-1',
+              expiryDate: expiry,
+              quantity: 10, // 5 علب × 2
+              bonusQuantity: 2, // علبة بونص
+              costPiasters: 5000,
+            ),
+          ],
+        );
+
+        final invoice = (await db.getPurchaseInvoices()).first;
+        expect((invoice['id'] as num).toInt(), invoiceId);
+        expect((invoice['total_piasters'] as num).toInt(), 25000);
+        expect((invoice['paid_piasters'] as num).toInt(), 10000);
+        expect((invoice['items_count'] as num).toInt(), 1);
+        expect(invoice['supplier_name'], 'شركة النيل للأدوية');
+
+        final items = await db.getPurchaseInvoiceItems(invoiceId);
+        expect(items, hasLength(1));
+        expect((items.first['quantity'] as num).toInt(), 10);
+        expect((items.first['bonus_quantity'] as num).toInt(), 2);
+
+        // البونص يدخل المخزون بلا تكلفة
+        final batchId = (items.first['batch_id'] as num).toInt();
+        expect(await qtyOf(batchId), 12);
+        expect(await db.lastCostForProduct(s.productId), 5000);
+
+        // حركة استلام مسجلة
+        final d = await db.database;
+        final movement = await d.query(
+          'stock_movements',
+          where: 'batch_id = ?',
+          whereArgs: [batchId],
+        );
+        expect(movement.single['type'], 'purchase');
+        expect((movement.single['quantity'] as num).toInt(), 12);
+
+        // دفعة تلقائية بقيمة المدفوع
+        expect(await count('supplier_payments'), 1);
+        final ledger = await db.getSupplierLedger(supplierId);
+        expect(ledger['purchases'], 25000);
+        expect(ledger['payments'], 10000);
+        expect(ledger['returns'], 0);
+        expect(ledger['balance'], 15000);
+
+        final entries = await db.getSupplierLedgerEntries(supplierId);
+        expect(entries, hasLength(2));
+        expect(
+          entries.map((e) => e['kind']),
+          containsAll(['invoice', 'payment']),
+        );
+      },
+    );
+
+    test(
+      'مرتجع للمورد: يخصم من التشغيلة ومن رصيد المورد بحركة supplier_return',
+      () async {
+        final s = await seedProduct();
+        final supplierId = await db.insertSupplier('مورد المرتجعات');
+        final invoiceId = await db.createPurchaseInvoice(
+          invoiceNumber: 'INV-9002',
+          supplierId: supplierId,
+          invoiceDate: DateTime.now(),
+          lines: [
+            (
+              productId: s.productId,
+              batchNumber: 'RET-1',
+              expiryDate: DateTime.now().add(const Duration(days: 200)),
+              quantity: 20,
+              bonusQuantity: 0,
+              costPiasters: 5000,
+            ),
+          ],
+        );
+        final item = (await db.getPurchaseInvoiceItems(invoiceId)).first;
+        final batchId = (item['batch_id'] as num).toInt();
+
+        await db.returnToSupplier(
+          batchId: batchId,
+          quantity: 6,
+          amountPiasters: 15000,
+          reason: 'منتهي الصلاحية',
+        );
+
+        expect(await qtyOf(batchId), 14);
+        final d = await db.database;
+        final movement = (await d.query(
+          'stock_movements',
+          where: "type = 'supplier_return'",
+        )).single;
+        expect((movement['quantity'] as num).toInt(), -6);
+        expect(movement['batch_id'], batchId);
+
+        final ledger = await db.getSupplierLedger(supplierId);
+        expect(ledger['purchases'], 50000); // 20 × 5000 ÷ 2
+        expect(ledger['returns'], 15000);
+        expect(ledger['balance'], 35000);
+
+        final entries = await db.getSupplierLedgerEntries(supplierId);
+        expect(entries.map((e) => e['kind']), contains('return'));
+      },
+    );
+
+    test('المرتجع لا يتجاوز المتاح في التشغيلة', () async {
+      final s = await seedProduct();
+      final supplierId = await db.insertSupplier('مورد حدود');
+      final invoiceId = await db.createPurchaseInvoice(
+        invoiceNumber: 'INV-9003',
+        supplierId: supplierId,
+        invoiceDate: DateTime.now(),
+        lines: [
+          (
+            productId: s.productId,
+            batchNumber: 'LIM-1',
+            expiryDate: DateTime.now().add(const Duration(days: 100)),
+            quantity: 4,
+            bonusQuantity: 0,
+            costPiasters: 5000,
+          ),
+        ],
+      );
+      final batchId =
+          ((await db.getPurchaseInvoiceItems(invoiceId)).first['batch_id']
+                  as num)
+              .toInt();
+      await expectLater(
+        db.returnToSupplier(
+          batchId: batchId,
+          quantity: 5,
+          amountPiasters: 1000,
+        ),
+        throwsA(isA<StateError>()),
+      );
+      expect(await qtyOf(batchId), 4);
+      expect(await count('supplier_returns'), 0);
+    });
+
+    test('الدفعة للمورد تُسجَّل بحركتها وتُنقص المستحق', () async {
+      final supplierId = await db.insertSupplier('مورد الدفعات');
+      final s = await seedProduct();
+      await db.createPurchaseInvoice(
+        invoiceNumber: 'INV-9004',
+        supplierId: supplierId,
+        invoiceDate: DateTime.now(),
+        lines: [
+          (
+            productId: s.productId,
+            batchNumber: 'PAY-1',
+            expiryDate: DateTime.now().add(const Duration(days: 300)),
+            quantity: 10,
+            bonusQuantity: 0,
+            costPiasters: 5000,
+          ),
+        ],
+      );
+      await db.addSupplierPayment(
+        supplierId: supplierId,
+        amountPiasters: 12000,
+        method: 'transfer',
+        note: 'تحويل بنكي',
+      );
+      final ledger = await db.getSupplierLedger(supplierId);
+      expect(ledger['balance'], 25000 - 12000);
+      final d = await db.database;
+      final payment = await d.query('supplier_payments');
+      expect(payment.single['method'], 'transfer');
+      expect((payment.single['amount_piasters'] as num).toInt(), 12000);
+    });
+
+    test('مورد له مشتريات لا يُحذف', () async {
+      final supplierId = await db.insertSupplier('مورد محفوظ');
+      final s = await seedProduct();
+      expect(await db.deleteSupplier(supplierId), isTrue);
+      final kept = await db.insertSupplier('مورد محفوظ');
+      await db.createPurchaseInvoice(
+        invoiceNumber: 'INV-9005',
+        supplierId: kept,
+        invoiceDate: DateTime.now(),
+        lines: [
+          (
+            productId: s.productId,
+            batchNumber: 'KEEP-1',
+            expiryDate: DateTime.now().add(const Duration(days: 90)),
+            quantity: 2,
+            bonusQuantity: 0,
+            costPiasters: 5000,
+          ),
+        ],
+      );
+      expect(await db.deleteSupplier(kept), isFalse);
+    });
+
+    test('مخطط v7: الجداول موجودة وحركة supplier_return مسموحة', () async {
+      final d = await db.database;
+      expect(await d.getVersion(), 7);
+      expect(
+        await columnsOf(d, 'purchase_invoices'),
+        containsAll(['invoice_number', 'supplier_id', 'total_piasters']),
+      );
+      expect(
+        await columnsOf(d, 'purchase_items'),
+        containsAll(['batch_number', 'expiry_date', 'cost_piasters']),
+      );
+      expect(await columnsOf(d, 'supplier_payments'), contains('method'));
+      expect(await columnsOf(d, 'supplier_returns'), contains('reason'));
+
+      // قيد CHECK في stock_movements أُعيد بناؤه ليقبل «مرتجع مورد»
+      final s = await seedProduct();
+      await d.insert('stock_movements', {
+        'product_id': s.productId,
+        'batch_id': s.far,
+        'type': 'supplier_return',
+        'quantity': -1,
+      });
+      expect(
+        (await d.query(
+          'stock_movements',
+          where: "type = 'supplier_return'",
+        )).length,
+        1,
+      );
+    });
+  });
 }

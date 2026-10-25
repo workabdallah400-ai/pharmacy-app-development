@@ -12,6 +12,7 @@ import 'widgets/drug_catalog_import_dialog.dart';
 import 'widgets/form_fields.dart';
 import 'widgets/pricing_dialog.dart';
 import 'widgets/product_form_dialog.dart';
+import 'widgets/purchase_invoices_dialog.dart';
 import 'widgets/receive_batch_dialog.dart';
 import 'widgets/suppliers_dialog.dart';
 
@@ -77,6 +78,10 @@ Future<void> openPricing(BuildContext context) async {
     kind: SnackKind.success,
   );
 }
+
+/// سجل فواتير المشتريات (عدة أصناف من مورد واحد).
+Future<void> openPurchaseInvoices(BuildContext context) =>
+    showPurchaseInvoicesDialog(context);
 
 /// إضافة أصناف دليل الأدوية إلى المخزون برصيد صفر (الأسماء والتصنيفات فقط).
 Future<void> openCatalogImport(BuildContext context, WidgetRef ref) async {

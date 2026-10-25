@@ -7,6 +7,7 @@ import '../../application/inventory_actions.dart';
 import '../../application/inventory_providers.dart';
 import '../../domain/inventory_models.dart';
 import 'form_fields.dart';
+import 'supplier_return_dialog.dart';
 
 /// حوار تعديل تشغيلة + جرد فعلي — يُرجع true عند الحفظ
 Future<bool> showBatchEditDialog(
@@ -301,6 +302,23 @@ class _BatchEditDialogState extends ConsumerState<_BatchEditDialog> {
         ),
       ),
       actions: [
+        if (widget.batch.supplierId != null && widget.batch.quantity > 0)
+          TextButton.icon(
+            onPressed: _saving
+                ? null
+                : () async {
+                    final done = await showSupplierReturnDialog(
+                      context,
+                      product: widget.product,
+                      batch: widget.batch,
+                    );
+                    if (done && context.mounted) {
+                      Navigator.of(context).pop(true);
+                    }
+                  },
+            icon: const Icon(Icons.undo, size: 18),
+            label: const Text('إرجاع للمورد'),
+          ),
         TextButton(
           onPressed: _saving ? null : () => Navigator.of(context).pop(false),
           child: const Text('إلغاء'),

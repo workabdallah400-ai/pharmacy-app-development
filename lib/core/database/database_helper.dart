@@ -572,19 +572,310 @@ class DatabaseHelper {
     );
   }
 
-  /// يحذف موردًا **غير مستخدم** فقط — المورد الذي له تشغيلات يبقى للسجل.
+  /// يحذف موردًا **غير مستخدم** فقط — المورد الذي له تشغيلات أو مشتريات يبقى للسجل.
   Future<bool> deleteSupplier(int id) async {
     final db = await database;
-    final used = await db.query(
+    for (final table in const [
       DbSchema.batches,
-      columns: ['id'],
-      where: 'supplier_id = ?',
-      whereArgs: [id],
-      limit: 1,
-    );
-    if (used.isNotEmpty) return false;
+      DbSchema.purchaseInvoices,
+      DbSchema.supplierPayments,
+      DbSchema.supplierReturns,
+    ]) {
+      final used = await db.query(
+        table,
+        columns: ['id'],
+        where: 'supplier_id = ?',
+        whereArgs: [id],
+        limit: 1,
+      );
+      if (used.isNotEmpty) return false;
+    }
     await db.delete(DbSchema.suppliers, where: 'id = ?', whereArgs: [id]);
     return true;
+  }
+
+  // ===========================================================================
+  //  المشتريات والموردون (v7)
+  // ===========================================================================
+
+  /// إنشاء فاتورة مشتريات كاملة في Transaction واحدة:
+  /// رأس الفاتورة + بند لكل صنف + دمج/إنشاء تشغيلة + حركة «purchase» + دفعة أولى.
+  ///
+  /// الكميات [quantity]/[bonusQuantity] **بالوحدة الصغرى**، و[costPiasters]
+  /// لسعر شراء الوحدة الكبرى (كما في بقية النظام).
+  Future<int> createPurchaseInvoice({
+    required String invoiceNumber,
+    int? supplierId,
+    required DateTime invoiceDate,
+    required List<
+      ({
+        int productId,
+        String batchNumber,
+        DateTime expiryDate,
+        int quantity,
+        int bonusQuantity,
+        int costPiasters,
+      })
+    >
+    lines,
+    int paidPiasters = 0,
+    String? notes,
+  }) async {
+    if (lines.isEmpty) {
+      throw ArgumentError('الفاتورة بلا بنود');
+    }
+    final number = invoiceNumber.trim();
+    if (number.isEmpty) throw ArgumentError('رقم فاتورة المورد مطلوب');
+    if (paidPiasters < 0) throw ArgumentError('المدفوع لا يكون سالباً');
+
+    final db = await database;
+    return db.transaction((txn) async {
+      var total = 0;
+      final invoiceId = await txn.insert(DbSchema.purchaseInvoices, {
+        'invoice_number': number,
+        'supplier_id': supplierId,
+        'invoice_date': isoDate(invoiceDate),
+        'total_piasters': 0,
+        'paid_piasters': 0,
+        'notes': (notes?.trim().isEmpty ?? true) ? null : notes!.trim(),
+      });
+
+      for (final line in lines) {
+        if (line.quantity <= 0) {
+          throw ArgumentError('كمية البند يجب أن تكون أكبر من صفر');
+        }
+        final prod = await txn.query(
+          DbSchema.products,
+          columns: ['sub_units_per_unit', 'name'],
+          where: 'id = ?',
+          whereArgs: [line.productId],
+          limit: 1,
+        );
+        if (prod.isEmpty) throw StateError('الصنف غير موجود');
+        final perUnit =
+            ((prod.first['sub_units_per_unit'] as num?)?.toInt() ?? 1).clamp(
+              1,
+              100000,
+            );
+
+        final totalQty = line.quantity + line.bonusQuantity;
+        final batchId = await _upsertBatchTxn(
+          txn,
+          productId: line.productId,
+          batchNumber: line.batchNumber,
+          expiryDate: line.expiryDate,
+          quantity: totalQty,
+          costPiasters: line.costPiasters,
+          supplierId: supplierId,
+          reference: 'فاتورة مشتريات $number',
+        );
+        await txn.insert(DbSchema.purchaseItems, {
+          'purchase_invoice_id': invoiceId,
+          'product_id': line.productId,
+          'batch_id': batchId,
+          'batch_number': line.batchNumber.trim(),
+          'expiry_date': isoDate(line.expiryDate),
+          'quantity': line.quantity,
+          'bonus_quantity': line.bonusQuantity,
+          'cost_piasters': line.costPiasters,
+        });
+        total += (line.costPiasters * line.quantity / perUnit).round();
+      }
+
+      final paid = paidPiasters.clamp(0, total);
+      await txn.update(
+        DbSchema.purchaseInvoices,
+        {'total_piasters': total, 'paid_piasters': paid},
+        where: 'id = ?',
+        whereArgs: [invoiceId],
+      );
+      if (paid > 0 && supplierId != null) {
+        await txn.insert(DbSchema.supplierPayments, {
+          'supplier_id': supplierId,
+          'amount_piasters': paid,
+          'method': 'cash',
+          'note': 'دفعة مع فاتورة $number',
+        });
+      }
+      return invoiceId;
+    });
+  }
+
+  /// سعر شراء آخر تشغيلة مستلمة لصنف (0 إن لم يُستلم قبل ذلك).
+  Future<int> lastCostForProduct(int productId) async {
+    final db = await database;
+    final rows = await db.query(
+      DbSchema.batches,
+      columns: ['cost_piasters'],
+      where: 'product_id = ?',
+      whereArgs: [productId],
+      orderBy: 'id DESC',
+      limit: 1,
+    );
+    if (rows.isEmpty) return 0;
+    return (rows.first['cost_piasters'] as num?)?.toInt() ?? 0;
+  }
+
+  /// فواتير المشتريات (أحدث أولًا) مع إجماليات المورد.
+  Future<List<Map<String, Object?>>> getPurchaseInvoices({
+    int? supplierId,
+    int limit = 100,
+  }) async {
+    final db = await database;
+    final where = supplierId == null ? '' : 'WHERE pi.supplier_id = ?';
+    return db.rawQuery(
+      '''
+      SELECT pi.*, s.name AS supplier_name,
+             (SELECT COUNT(*) FROM ${DbSchema.purchaseItems} x
+              WHERE x.purchase_invoice_id = pi.id) AS items_count
+      FROM ${DbSchema.purchaseInvoices} pi
+      LEFT JOIN ${DbSchema.suppliers} s ON s.id = pi.supplier_id
+      $where
+      ORDER BY pi.invoice_date DESC, pi.id DESC
+      LIMIT ?
+      ''',
+      [?supplierId, limit],
+    );
+  }
+
+  Future<List<Map<String, Object?>>> getPurchaseInvoiceItems(
+    int invoiceId,
+  ) async {
+    final db = await database;
+    return db.rawQuery(
+      '''
+      SELECT it.*, p.name AS product_name, p.sub_units_per_unit, u.name AS unit_name
+      FROM ${DbSchema.purchaseItems} it
+      JOIN ${DbSchema.products} p ON p.id = it.product_id
+      LEFT JOIN ${DbSchema.units} u ON u.id = p.unit_id
+      WHERE it.purchase_invoice_id = ?
+      ORDER BY it.id
+      ''',
+      [invoiceId],
+    );
+  }
+
+  /// إجماليات حساب المورد: مشتريات − مدفوعات − مرتجعات = الرصيد المستحق.
+  Future<Map<String, int>> getSupplierLedger(int supplierId) async {
+    final db = await database;
+    Future<int> sum(String table, String column, {String? extra}) async {
+      final r = await db.rawQuery(
+        'SELECT COALESCE(SUM($column), 0) AS v FROM $table WHERE supplier_id = ?'
+        '${extra ?? ''}',
+        [supplierId],
+      );
+      return (r.first['v'] as num?)?.toInt() ?? 0;
+    }
+
+    final purchases = await sum(DbSchema.purchaseInvoices, 'total_piasters');
+    final payments = await sum(DbSchema.supplierPayments, 'amount_piasters');
+    final returnsAmount = await sum(
+      DbSchema.supplierReturns,
+      'amount_piasters',
+    );
+    return {
+      'purchases': purchases,
+      'payments': payments,
+      'returns': returnsAmount,
+      'balance': purchases - payments - returnsAmount,
+    };
+  }
+
+  /// حركات حساب المورد مجمّعة (فاتورة/دفعة/مرتجع) — الأحدث أولًا.
+  Future<List<Map<String, Object?>>> getSupplierLedgerEntries(
+    int supplierId, {
+    int limit = 200,
+  }) async {
+    final db = await database;
+    return db.rawQuery(
+      '''
+      SELECT * FROM (
+        SELECT 'invoice' AS kind, id, invoice_number AS reference,
+               invoice_date AS occurred_at, total_piasters AS debit_piasters,
+               0 AS credit_piasters
+        FROM ${DbSchema.purchaseInvoices} WHERE supplier_id = ?
+        UNION ALL
+        SELECT 'payment', id, COALESCE(note, 'دفعة'),
+               paid_at, 0, amount_piasters
+        FROM ${DbSchema.supplierPayments} WHERE supplier_id = ?
+        UNION ALL
+        SELECT 'return', id, COALESCE(reason, 'مرتجع مورد'),
+               created_at, 0, amount_piasters
+        FROM ${DbSchema.supplierReturns} WHERE supplier_id = ?
+      )
+      ORDER BY occurred_at DESC, id DESC
+      LIMIT ?
+      ''',
+      [supplierId, supplierId, supplierId, limit],
+    );
+  }
+
+  /// تسجيل دفعة للمورد (لا تزيد عن الرصيد المستحق إلا بقرار صريح).
+  Future<int> addSupplierPayment({
+    required int supplierId,
+    required int amountPiasters,
+    String method = 'cash',
+    String? note,
+  }) async {
+    if (amountPiasters <= 0) {
+      throw ArgumentError('مبلغ الدفعة يجب أن يكون أكبر من صفر');
+    }
+    final db = await database;
+    return db.insert(DbSchema.supplierPayments, {
+      'supplier_id': supplierId,
+      'amount_piasters': amountPiasters,
+      'method': method,
+      'note': (note?.trim().isEmpty ?? true) ? null : note!.trim(),
+    });
+  }
+
+  /// إرجاع كمية من تشغيلة إلى المورد: تُخصم من المخزون وتُسجل كرصيد دائن.
+  Future<int> returnToSupplier({
+    required int batchId,
+    required int quantity,
+    required int amountPiasters,
+    String? reason,
+  }) async {
+    if (quantity <= 0) throw ArgumentError('الكمية يجب أن تكون أكبر من صفر');
+    final db = await database;
+    return db.transaction((txn) async {
+      final rows = await txn.query(
+        DbSchema.batches,
+        where: 'id = ?',
+        whereArgs: [batchId],
+        limit: 1,
+      );
+      if (rows.isEmpty) throw StateError('التشغيلة غير موجودة');
+      final batch = rows.first;
+      final available = (batch['quantity'] as num?)?.toInt() ?? 0;
+      if (quantity > available) {
+        throw StateError('الكمية المتاحة في التشغيلة $available فقط');
+      }
+      await txn.update(
+        DbSchema.batches,
+        {'quantity': available - quantity},
+        where: 'id = ?',
+        whereArgs: [batchId],
+      );
+      final id = await txn.insert(DbSchema.supplierReturns, {
+        'supplier_id': batch['supplier_id'],
+        'product_id': batch['product_id'],
+        'batch_id': batchId,
+        'quantity': quantity,
+        'amount_piasters': amountPiasters,
+        'reason': (reason?.trim().isEmpty ?? true) ? null : reason!.trim(),
+      });
+      await txn.insert(DbSchema.stockMovements, {
+        'product_id': batch['product_id'],
+        'batch_id': batchId,
+        'type': 'supplier_return',
+        'quantity': -quantity,
+        'reference': (reason?.trim().isEmpty ?? true)
+            ? 'مرتجع للمورد'
+            : 'مرتجع للمورد: ${reason!.trim()}',
+      });
+      return id;
+    });
   }
 
   // ===========================================================================

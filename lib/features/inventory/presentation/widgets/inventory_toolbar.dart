@@ -95,6 +95,12 @@ class _InventoryToolbarState extends ConsumerState<InventoryToolbar> {
             ),
             const SizedBox(width: 8),
             IconButton(
+              onPressed: () => openPurchaseInvoices(context),
+              tooltip: 'فواتير المشتريات',
+              icon: const Icon(Icons.receipt_long_outlined),
+            ),
+            const SizedBox(width: 8),
+            IconButton(
               onPressed: () => openPricing(context),
               tooltip: 'تسعير سريع (Ctrl+Shift+P)',
               icon: const Icon(Icons.sell_outlined),

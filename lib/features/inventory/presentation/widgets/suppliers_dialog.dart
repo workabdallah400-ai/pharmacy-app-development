@@ -7,6 +7,7 @@ import '../../../../shared/widgets/app_snackbar.dart';
 import '../../application/inventory_actions.dart';
 import '../../application/inventory_providers.dart';
 import '../../domain/supplier_models.dart';
+import 'supplier_statement_dialog.dart';
 
 /// إدارة الموردين: بحث، إضافة، تعديل، حذف (إن لم تكن له توريدات)،
 /// وسجل آخر التوريدات لكل مورد.
@@ -334,7 +335,17 @@ class _SuppliersDialogState extends ConsumerState<_SuppliersDialog> {
                 label: const Text('حفظ'),
               ),
               const SizedBox(width: 10),
-              if (_selectedId != null && selected != null)
+              if (_selectedId != null && selected != null) ...[
+                OutlinedButton.icon(
+                  onPressed: () => showSupplierStatementDialog(
+                    context,
+                    supplierId: selected.id,
+                    supplierName: selected.name,
+                  ),
+                  icon: const Icon(Icons.account_balance_wallet_outlined),
+                  label: const Text('كشف حساب'),
+                ),
+                const SizedBox(width: 10),
                 OutlinedButton.icon(
                   onPressed: _busy ? null : () => _delete(selected),
                   style: OutlinedButton.styleFrom(
@@ -343,6 +354,7 @@ class _SuppliersDialogState extends ConsumerState<_SuppliersDialog> {
                   icon: const Icon(Icons.delete_outline),
                   label: const Text('حذف'),
                 ),
+              ],
               const Spacer(),
               if (selected != null)
                 Text(
