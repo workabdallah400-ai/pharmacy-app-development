@@ -13,6 +13,7 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
+import '../audit/audit_session.dart';
 import '../utils/barcode_utils.dart';
 import '../utils/money_math.dart';
 import 'db_models.dart';
@@ -477,6 +478,57 @@ class DatabaseHelper {
   }
 
   // ===========================================================================
+  //  سجل التدقيق
+  // ===========================================================================
+
+  /// يكتب حركة في سجل التدقيق باسم المستخدم الحالي (أو «النظام»).
+  ///
+  /// عند الاستدعاء داخل Transaction يجب تمرير [executor] لتفادي فتح اتصال
+  /// ثانٍ أثناء قفل الكتابة.
+  Future<int> recordAudit({
+    required String action,
+    String? entity,
+    int? entityId,
+    String? details,
+    DatabaseExecutor? executor,
+  }) async {
+    final ex = executor ?? await database;
+    return ex.insert(DbSchema.auditLog, {
+      'user_id': AuditSession.userId,
+      'user_name': AuditSession.userName,
+      'action': action,
+      'entity': entity,
+      'entity_id': entityId,
+      'details': details,
+    });
+  }
+
+  /// سجل التدقيق — الأحدث أولًا، مع بحث نصي اختياري.
+  Future<List<Map<String, Object?>>> getAuditLog({
+    String search = '',
+    int limit = 500,
+  }) async {
+    final db = await database;
+    final q = search.trim();
+    if (q.isEmpty) {
+      return db.query(
+        DbSchema.auditLog,
+        orderBy: 'created_at DESC, id DESC',
+        limit: limit,
+      );
+    }
+    final like = '%$q%';
+    return db.query(
+      DbSchema.auditLog,
+      where:
+          'action LIKE ? OR user_name LIKE ? OR entity LIKE ? OR details LIKE ?',
+      whereArgs: [like, like, like, like],
+      orderBy: 'created_at DESC, id DESC',
+      limit: limit,
+    );
+  }
+
+  // ===========================================================================
   //  الجداول المرجعية
   // ===========================================================================
 
@@ -697,6 +749,15 @@ class DatabaseHelper {
           'note': 'دفعة مع فاتورة $number',
         });
       }
+      await recordAudit(
+        action: 'purchase_invoice',
+        entity: 'purchase_invoice',
+        entityId: invoiceId,
+        details:
+            '$number — ${(total / 100).toStringAsFixed(2)} ج.م '
+            '(${lines.length} بند)',
+        executor: txn,
+      );
       return invoiceId;
     });
   }
@@ -821,11 +882,21 @@ class DatabaseHelper {
       throw ArgumentError('مبلغ الدفعة يجب أن يكون أكبر من صفر');
     }
     final db = await database;
-    return db.insert(DbSchema.supplierPayments, {
-      'supplier_id': supplierId,
-      'amount_piasters': amountPiasters,
-      'method': method,
-      'note': (note?.trim().isEmpty ?? true) ? null : note!.trim(),
+    return db.transaction((txn) async {
+      final id = await txn.insert(DbSchema.supplierPayments, {
+        'supplier_id': supplierId,
+        'amount_piasters': amountPiasters,
+        'method': method,
+        'note': (note?.trim().isEmpty ?? true) ? null : note!.trim(),
+      });
+      await recordAudit(
+        action: 'supplier_payment',
+        entity: 'supplier',
+        entityId: supplierId,
+        details: '${(amountPiasters / 100).toStringAsFixed(2)} ج.م',
+        executor: txn,
+      );
+      return id;
     });
   }
 
@@ -874,6 +945,14 @@ class DatabaseHelper {
             ? 'مرتجع للمورد'
             : 'مرتجع للمورد: ${reason!.trim()}',
       });
+      await recordAudit(
+        action: 'supplier_return',
+        entity: 'batch',
+        entityId: batchId,
+        details:
+            '$quantity وحدة — ${(amountPiasters / 100).toStringAsFixed(2)} ج.م',
+        executor: txn,
+      );
       return id;
     });
   }
@@ -960,13 +1039,20 @@ class DatabaseHelper {
     if (exists.isNotEmpty) {
       throw StateError('يوجد عميل بنفس الاسم بالفعل');
     }
-    return db.insert(DbSchema.customers, {
+    final id = await db.insert(DbSchema.customers, {
       'name': clean,
       'phone': (phone?.trim().isEmpty ?? true) ? null : phone!.trim(),
       'address': (address?.trim().isEmpty ?? true) ? null : address!.trim(),
       'credit_limit_piasters': creditLimitPiasters,
       'notes': (notes?.trim().isEmpty ?? true) ? null : notes!.trim(),
     });
+    await recordAudit(
+      action: 'customer_create',
+      entity: 'customer',
+      entityId: id,
+      details: clean,
+    );
+    return id;
   }
 
   Future<void> updateCustomer(
@@ -1004,6 +1090,12 @@ class DatabaseHelper {
       where: 'id = ?',
       whereArgs: [id],
     );
+    await recordAudit(
+      action: 'customer_update',
+      entity: 'customer',
+      entityId: id,
+      details: clean,
+    );
   }
 
   /// حذف عميل بلا أي حركات مالية فقط — من له حساب يبقى للسجل.
@@ -1026,6 +1118,11 @@ class DatabaseHelper {
     );
     if (sales.isNotEmpty) return false;
     await db.delete(DbSchema.customers, where: 'id = ?', whereArgs: [id]);
+    await recordAudit(
+      action: 'customer_delete',
+      entity: 'customer',
+      entityId: id,
+    );
     return true;
   }
 
@@ -1087,13 +1184,21 @@ class DatabaseHelper {
         limit: 1,
       );
       if (cust.isEmpty) throw StateError('العميل غير موجود');
-      return txn.insert(DbSchema.customerLedger, {
+      final id = await txn.insert(DbSchema.customerLedger, {
         'customer_id': customerId,
         'kind': 'payment',
         'amount_piasters': -amountPiasters,
         'reference': 'سداد',
         'note': (note?.trim().isEmpty ?? true) ? null : note!.trim(),
       });
+      await recordAudit(
+        action: 'customer_payment',
+        entity: 'customer',
+        entityId: customerId,
+        details: '${(amountPiasters / 100).toStringAsFixed(2)} ج.م',
+        executor: txn,
+      );
+      return id;
     });
   }
 
@@ -1109,13 +1214,22 @@ class DatabaseHelper {
     final clean = reason.trim();
     if (clean.isEmpty) throw ArgumentError('سبب التسوية مطلوب');
     final db = await database;
-    return db.insert(DbSchema.customerLedger, {
+    final id = await db.insert(DbSchema.customerLedger, {
       'customer_id': customerId,
       'kind': 'adjustment',
       'amount_piasters': amountPiasters,
       'reference': 'تسوية',
       'note': clean,
     });
+    await recordAudit(
+      action: 'customer_adjust',
+      entity: 'customer',
+      entityId: customerId,
+      details:
+          '${amountPiasters > 0 ? '+' : ''}'
+          '${(amountPiasters / 100).toStringAsFixed(2)} ج.م — $clean',
+    );
+    return id;
   }
 
   // ===========================================================================
@@ -1326,18 +1440,34 @@ class DatabaseHelper {
           reference: 'رصيد افتتاحي',
         );
       }
+      await recordAudit(
+        action: 'product_create',
+        entity: 'product',
+        entityId: productId,
+        details: (values['name'] as String?)?.trim(),
+        executor: txn,
+      );
       return productId;
     });
   }
 
   Future<int> updateProduct(int id, Map<String, Object?> values) async {
     final db = await database;
-    return db.update(
+    final changed = await db.update(
       DbSchema.products,
       _cleanProduct(values),
       where: 'id = ?',
       whereArgs: [id],
     );
+    if (changed > 0) {
+      await recordAudit(
+        action: 'product_update',
+        entity: 'product',
+        entityId: id,
+        details: (values['name'] as String?)?.trim(),
+      );
+    }
+    return changed;
   }
 
   /// أسماء كل الأصناف — تُستخدم لمنع التكرار عند استيراد دليل الأدوية.
@@ -1364,6 +1494,11 @@ class DatabaseHelper {
       }
       await batch.commit(noResult: true);
     });
+    await recordAudit(
+      action: 'products_bulk_import',
+      entity: 'product',
+      details: '${rows.length} صنف',
+    );
     return rows.length;
   }
 
@@ -1387,8 +1522,22 @@ class DatabaseHelper {
     return out;
   }
 
-  Future<void> setProductActive(int id, {required bool active}) =>
-      updateProduct(id, {'is_active': active ? 1 : 0});
+  Future<void> setProductActive(int id, {required bool active}) async {
+    final db = await database;
+    final changed = await db.update(
+      DbSchema.products,
+      _cleanProduct({'is_active': active ? 1 : 0}),
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+    if (changed > 0) {
+      await recordAudit(
+        action: active ? 'product_activate' : 'product_deactivate',
+        entity: 'product',
+        entityId: id,
+      );
+    }
+  }
 
   // ===========================================================================
   //  التسعير السريع والباركود الداخلي
@@ -1467,6 +1616,11 @@ class DatabaseHelper {
       }
       await batch.commit(noResult: true);
     });
+    await recordAudit(
+      action: 'pricing_bulk_update',
+      entity: 'product',
+      details: '${rows.length} صنف',
+    );
     return rows.length;
   }
 
@@ -1503,6 +1657,14 @@ class DatabaseHelper {
         }
       }
     });
+    if (assigned > 0) {
+      await recordAudit(
+        action: 'barcode_generate',
+        entity: 'product',
+        entityId: productId,
+        details: '$assigned صنف',
+      );
+    }
     return assigned;
   }
 
@@ -1544,8 +1706,8 @@ class DatabaseHelper {
       throw ArgumentError('الكمية المستلمة يجب أن تكون أكبر من صفر');
     }
     final db = await database;
-    return db.transaction(
-      (txn) => _upsertBatchTxn(
+    return db.transaction((txn) async {
+      final batchId = await _upsertBatchTxn(
         txn,
         productId: productId,
         batchNumber: batchNumber,
@@ -1554,8 +1716,18 @@ class DatabaseHelper {
         costPiasters: costPiasters,
         supplierId: supplierId,
         reference: reference,
-      ),
-    );
+      );
+      await recordAudit(
+        action: 'batch_receive',
+        entity: 'product',
+        entityId: productId,
+        details:
+            '$quantity وحدة — تشغيلة ${batchNumber.trim()} — '
+            '${(costPiasters / 100).toStringAsFixed(2)} ج.م/وحدة كبرى',
+        executor: txn,
+      );
+      return batchId;
+    });
   }
 
   /// إضافة/دمج تشغيلة + تسجيل حركة الوارد (داخل Transaction قائمة)
@@ -1664,6 +1836,15 @@ class DatabaseHelper {
         'quantity': diff,
         'reference': reason.trim().isEmpty ? 'تسوية جرد' : reason.trim(),
       });
+      await recordAudit(
+        action: 'batch_adjust',
+        entity: 'batch',
+        entityId: batchId,
+        details:
+            '${diff > 0 ? '+' : ''}$diff وحدة — '
+            '${reason.trim().isEmpty ? 'تسوية جرد' : reason.trim()}',
+        executor: txn,
+      );
       return diff;
     });
   }
@@ -1759,6 +1940,14 @@ class DatabaseHelper {
         }
         net += diff;
       }
+      await recordAudit(
+        action: 'stocktake',
+        entity: 'batch',
+        details:
+            '$clean — $changed تشغيلة '
+            '($increases زيادة / $decreases عجز، صافي $net وحدة)',
+        executor: txn,
+      );
       return (
         changed: changed,
         increases: increases,
@@ -1787,6 +1976,14 @@ class DatabaseHelper {
       },
       where: 'id = ?',
       whereArgs: [batchId],
+    );
+    await recordAudit(
+      action: 'batch_edit',
+      entity: 'batch',
+      entityId: batchId,
+      details:
+          'تشغيلة ${batchNumber.trim()} — '
+          '${(costPiasters / 100).toStringAsFixed(2)} ج.م',
     );
   }
 
@@ -1901,6 +2098,13 @@ class DatabaseHelper {
         'quantity': -qty,
         'reference': reason ?? 'إعدام تشغيلة منتهية الصلاحية',
       });
+      await recordAudit(
+        action: 'batch_writeoff',
+        entity: 'batch',
+        entityId: batchId,
+        details: '$qty وحدة — ${reason ?? 'إعدام تشغيلة منتهية'}',
+        executor: txn,
+      );
     });
   }
 
@@ -2294,6 +2498,16 @@ class DatabaseHelper {
         }
         (allAllocations[line.productId] ??= []).addAll(allocations);
       }
+
+      await recordAudit(
+        action: onCredit ? 'credit_sale' : 'sale',
+        entity: 'sale',
+        entityId: saleId,
+        details:
+            '$invoiceNumber — ${(total / 100).toStringAsFixed(2)} ج.م'
+            '${onCredit ? ' (آجل)' : ''}',
+        executor: txn,
+      );
 
       return SaleResult(
         saleId: saleId,

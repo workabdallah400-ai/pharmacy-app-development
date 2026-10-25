@@ -30,6 +30,8 @@ dependencies:
   pdf: ^3.11.3
   printing: ^5.14.2
   file_selector: ^1.0.3
+  # تشفير رقم الدخول (SHA-256 مع ملح عشوائي لكل مستخدم)
+  crypto: any
 
 dev_dependencies:
   flutter_test:

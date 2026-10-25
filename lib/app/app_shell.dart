@@ -17,6 +17,8 @@ import '../features/reports/presentation/reports_screen.dart';
 import '../features/settings/application/settings_actions.dart';
 import '../features/settings/presentation/settings_screen.dart';
 import '../features/shifts/application/shift_providers.dart';
+import '../features/users/application/users_providers.dart';
+import '../features/users/presentation/login_gate.dart';
 import 'navigation.dart';
 
 /// الهيكل الرئيسي: قائمة جانبية (على اليمين بسبب RTL) + شريط علوي + المحتوى
@@ -85,10 +87,32 @@ class _AppShellState extends ConsumerState<AppShell> with WindowListener {
 
   @override
   Widget build(BuildContext context) {
-    final section = ref.watch(navigationProvider);
+    final requested = ref.watch(navigationProvider);
+    final auth = ref.watch(authProvider);
     final dbState = ref.watch(databaseProvider);
 
+    // الأقسام المسموحة حسب دور المستخدم الحالي (الوضع المفتوح = الكل)
+    final visibleSections = [
+      for (final s in AppSection.values)
+        if (s.visibleFor(auth.user)) s,
+    ];
+    final section = requested.visibleFor(auth.user)
+        ? requested
+        : (visibleSections.isEmpty ? AppSection.pos : visibleSections.first);
+
     ref.listen<AppSection>(navigationProvider, (_, _) => _restoreFocusIfLost());
+
+    // عند تغيّر المستخدم: إن كان القسم الحالي غير مسموح انتقل لأول قسم متاح
+    ref.listen<AuthState>(authProvider, (_, next) {
+      final current = ref.read(navigationProvider);
+      if (!current.visibleFor(next.user)) {
+        final fallback = AppSection.values.firstWhere(
+          (s) => s.visibleFor(next.user),
+          orElse: () => AppSection.pos,
+        );
+        ref.read(navigationProvider.notifier).go(fallback);
+      }
+    });
 
     // منتصف الليل أثناء التشغيل ← النسخة الاحتياطية اليومية
     ref.listen<String>(currentDayProvider, (prev, next) {
@@ -97,67 +121,72 @@ class _AppShellState extends ConsumerState<AppShell> with WindowListener {
       }
     });
 
-    return CallbackShortcuts(
-      // اختصارات لوحة المفاتيح F1..F5 للتنقل السريع أثناء البيع
-      bindings: <ShortcutActivator, VoidCallback>{
-        for (final s in AppSection.values)
-          SingleActivator(s.shortcut): () =>
-              ref.read(navigationProvider.notifier).go(s),
-      },
-      child: Focus(
-        focusNode: _shellFocus,
-        autofocus: true,
-        child: Scaffold(
-          body: Row(
-            children: [
-              const _SideNavigation(),
-              const VerticalDivider(width: 1),
-              Expanded(
-                child: Column(
-                  children: [
-                    _TopBar(section: section),
-                    const Divider(height: 1),
-                    Expanded(
-                      child: dbState.when(
-                        loading: () => const Center(
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
+    return LoginGate(
+      child: CallbackShortcuts(
+        // اختصارات لوحة المفاتيح F1..F6 للتنقل السريع (المسموح فقط)
+        bindings: <ShortcutActivator, VoidCallback>{
+          for (final s in visibleSections)
+            SingleActivator(s.shortcut): () =>
+                ref.read(navigationProvider.notifier).go(s),
+        },
+        child: Focus(
+          focusNode: _shellFocus,
+          autofocus: true,
+          child: Scaffold(
+            body: Row(
+              children: [
+                _SideNavigation(sections: visibleSections, selected: section),
+                const VerticalDivider(width: 1),
+                Expanded(
+                  child: Column(
+                    children: [
+                      _TopBar(section: section),
+                      const Divider(height: 1),
+                      Expanded(
+                        child: dbState.when(
+                          loading: () => const Center(
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                CircularProgressIndicator(),
+                                SizedBox(height: 16),
+                                Text('جارِ تهيئة قاعدة البيانات...'),
+                              ],
+                            ),
+                          ),
+                          error: (e, _) => Center(
+                            child: Text(
+                              'تعذر فتح قاعدة البيانات:\n$e',
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(color: AppColors.danger),
+                            ),
+                          ),
+                          // IndexedStack يحافظ على حالة كل شاشة (مثل سلة الكاشير)
+                          // + _SectionHost يعزل التركيز ويوقف المؤقتات للشاشات المخفية
+                          data: (_) => IndexedStack(
+                            index: section.index,
                             children: [
-                              CircularProgressIndicator(),
-                              SizedBox(height: 16),
-                              Text('جارِ تهيئة قاعدة البيانات...'),
+                              for (final (s, screen) in const [
+                                (AppSection.pos, PosScreen()),
+                                (AppSection.inventory, InventoryScreen()),
+                                (AppSection.sales, SalesScreen()),
+                                (AppSection.reports, ReportsScreen()),
+                                (AppSection.customers, CustomersScreen()),
+                                (AppSection.settings, SettingsScreen()),
+                              ])
+                                _SectionHost(
+                                  active: section == s,
+                                  child: screen,
+                                ),
                             ],
                           ),
                         ),
-                        error: (e, _) => Center(
-                          child: Text(
-                            'تعذر فتح قاعدة البيانات:\n$e',
-                            textAlign: TextAlign.center,
-                            style: const TextStyle(color: AppColors.danger),
-                          ),
-                        ),
-                        // IndexedStack يحافظ على حالة كل شاشة (مثل سلة الكاشير)
-                        // + _SectionHost يعزل التركيز ويوقف المؤقتات للشاشات المخفية
-                        data: (_) => IndexedStack(
-                          index: section.index,
-                          children: [
-                            for (final (s, screen) in const [
-                              (AppSection.pos, PosScreen()),
-                              (AppSection.inventory, InventoryScreen()),
-                              (AppSection.sales, SalesScreen()),
-                              (AppSection.reports, ReportsScreen()),
-                              (AppSection.customers, CustomersScreen()),
-                              (AppSection.settings, SettingsScreen()),
-                            ])
-                              _SectionHost(active: section == s, child: screen),
-                          ],
-                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -185,20 +214,22 @@ class _SectionHost extends StatelessWidget {
 }
 
 class _SideNavigation extends ConsumerWidget {
-  const _SideNavigation();
+  const _SideNavigation({required this.sections, required this.selected});
+  final List<AppSection> sections;
+  final AppSection selected;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final section = ref.watch(navigationProvider);
-
     return SizedBox(
       width: 232,
       child: NavigationRail(
         extended: true,
         minExtendedWidth: 232,
-        selectedIndex: section.index,
+        selectedIndex: sections.contains(selected)
+            ? sections.indexOf(selected)
+            : 0,
         onDestinationSelected: (i) =>
-            ref.read(navigationProvider.notifier).go(AppSection.values[i]),
+            ref.read(navigationProvider.notifier).go(sections[i]),
         leading: const Padding(
           padding: EdgeInsets.fromLTRB(16, 20, 16, 24),
           child: _Brand(),
@@ -216,7 +247,7 @@ class _SideNavigation extends ConsumerWidget {
           ),
         ),
         destinations: [
-          for (final s in AppSection.values)
+          for (final s in sections)
             NavigationRailDestination(
               icon: Icon(s.icon),
               selectedIcon: Icon(s.selectedIcon),
@@ -307,6 +338,8 @@ class _TopBar extends ConsumerWidget {
           const SizedBox(width: 12),
           const _ShiftPill(),
           const SizedBox(width: 12),
+          const _UserPill(),
+          const SizedBox(width: 12),
           _Pill(
             icon: Icons.schedule,
             color: AppColors.primary,
@@ -377,6 +410,40 @@ class _ShiftPill extends ConsumerWidget {
                 text: 'لا توجد وردية مفتوحة',
               ),
       ),
+    );
+  }
+}
+
+/// المستخدم الحالي + زر قفل الشاشة / الخروج.
+class _UserPill extends ConsumerWidget {
+  const _UserPill();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final auth = ref.watch(authProvider);
+    final user = auth.user;
+    if (user == null) {
+      return const _Pill(
+        icon: Icons.shield_outlined,
+        color: AppColors.textMuted,
+        text: 'وضع مفتوح',
+      );
+    }
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        _Pill(
+          icon: Icons.person_outline,
+          color: AppColors.primary,
+          text: '${user.name} • ${user.role.label}',
+        ),
+        if (auth.loginRequired)
+          IconButton(
+            tooltip: 'قفل الشاشة / تسجيل الخروج',
+            onPressed: () => ref.read(authProvider.notifier).signOut(),
+            icon: const Icon(Icons.lock_outline, size: 20),
+          ),
+      ],
     );
   }
 }

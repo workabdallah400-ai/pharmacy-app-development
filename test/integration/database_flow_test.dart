@@ -9,16 +9,21 @@ import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
+import 'package:pharmacy_pos/core/audit/audit_session.dart';
 import 'package:pharmacy_pos/core/database/database_helper.dart';
 import 'package:pharmacy_pos/core/database/db_schema.dart';
 import 'package:pharmacy_pos/core/database/sales_dao.dart';
 import 'package:pharmacy_pos/core/database/seed_data.dart';
 import 'package:pharmacy_pos/core/database/shifts_dao.dart';
+import 'package:pharmacy_pos/core/database/users_dao.dart';
 import 'package:pharmacy_pos/core/providers/core_providers.dart';
 import 'package:pharmacy_pos/features/pos/application/cart_notifier.dart';
 import 'package:pharmacy_pos/features/pos/domain/cart_hold.dart';
 import 'package:pharmacy_pos/features/pos/domain/pos_product.dart';
 import 'package:pharmacy_pos/features/inventory/domain/pricing_models.dart';
+import 'package:pharmacy_pos/features/users/application/users_actions.dart';
+import 'package:pharmacy_pos/features/users/application/users_providers.dart';
+import 'package:pharmacy_pos/features/users/domain/user_models.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 late Directory tmp;
@@ -101,6 +106,7 @@ void main() {
   });
 
   tearDown(() async {
+    AuditSession.signOut();
     await db.close();
     await tmp.delete(recursive: true);
   });
@@ -1381,6 +1387,270 @@ void main() {
         await d.query('stock_movements', where: "type = 'adjustment'"),
         isEmpty,
       );
+    });
+  });
+
+  // ===========================================================================
+  group('المستخدمون والصلاحيات وسجل التدقيق', () {
+    test('مخطط v10: جداول المستخدمين والسجل وإعداد إلزام الدخول', () async {
+      final d = await db.database;
+      expect(await d.getVersion(), DbSchema.version);
+      expect(
+        await columnsOf(d, 'users'),
+        containsAll([
+          'name',
+          'pin_hash',
+          'pin_salt',
+          'role',
+          'is_active',
+          'last_login_at',
+        ]),
+      );
+      expect(
+        await columnsOf(d, 'audit_log'),
+        containsAll([
+          'user_id',
+          'user_name',
+          'action',
+          'entity',
+          'entity_id',
+          'details',
+        ]),
+      );
+      expect((await db.getSettings())['require_login'], '0');
+      expect(await db.countUsers(), 0);
+    });
+
+    test(
+      'إنشاء مستخدم: بصمة بملح، التحقق، ورفض المكرر والرقم غير الصالح',
+      () async {
+        final id = await db.createUser(
+          name: 'أحمد',
+          pin: '1234',
+          role: 'admin',
+        );
+        expect(id, greaterThan(0));
+        final row = (await db.getUsers()).single;
+        expect(row['pin_hash'], isNot(contains('1234')));
+        expect(row['pin_salt'], hasLength(32));
+        expect(await db.verifyUserPin(userId: id, pin: '1234'), isNotNull);
+        expect(await db.verifyUserPin(userId: id, pin: '9999'), isNull);
+
+        // نفس الرقم لمستخدم آخر ← ملح مختلف وبصمة مختلفة
+        final other = await db.createUser(
+          name: 'سارة',
+          pin: '1234',
+          role: 'cashier',
+        );
+        final rows = await db.getUsers();
+        final h1 = rows.firstWhere((r) => r['id'] == id)['pin_hash'];
+        final h2 = rows.firstWhere((r) => r['id'] == other)['pin_hash'];
+        expect(h1, isNot(h2));
+
+        await expectLater(
+          db.createUser(name: 'أحمد', pin: '5678', role: 'cashier'),
+          throwsA(isA<StateError>()),
+        );
+        await expectLater(
+          db.createUser(name: 'قصير', pin: '12', role: 'cashier'),
+          throwsA(isA<ArgumentError>()),
+        );
+        await expectLater(
+          db.createUser(name: 'طويل', pin: '123456789', role: 'cashier'),
+          throwsA(isA<ArgumentError>()),
+        );
+        await expectLater(
+          db.createUser(name: 'دور', pin: '1234', role: 'owner'),
+          throwsA(isA<ArgumentError>()),
+        );
+        await expectLater(
+          db.createUser(name: '  ', pin: '1234', role: 'cashier'),
+          throwsA(isA<ArgumentError>()),
+        );
+      },
+    );
+
+    test('حماية آخر مدير نظام نشط من الإيقاف وتغيير الدور والحذف', () async {
+      final admin = await db.createUser(
+        name: 'المدير',
+        pin: '1234',
+        role: 'admin',
+      );
+      await expectLater(
+        db.updateUser(admin, name: 'المدير', role: 'cashier', isActive: true),
+        throwsA(isA<StateError>()),
+      );
+      await expectLater(
+        db.updateUser(admin, name: 'المدير', role: 'admin', isActive: false),
+        throwsA(isA<StateError>()),
+      );
+      await expectLater(db.deleteUser(admin), throwsA(isA<StateError>()));
+
+      // وجود مدير ثانٍ يسمح بتعديل الأول
+      final second = await db.createUser(
+        name: 'مدير ثانٍ',
+        pin: '5678',
+        role: 'admin',
+      );
+      await db.updateUser(
+        admin,
+        name: 'المدير',
+        role: 'manager',
+        isActive: true,
+      );
+      expect(await db.deleteUser(admin), isTrue);
+      // الثاني صار الأخير ← لا يُحذف
+      await expectLater(db.deleteUser(second), throwsA(isA<StateError>()));
+    });
+
+    test('verifyUserPin يحدّث آخر دخول ويرفض المستخدم الموقوف', () async {
+      final id = await db.createUser(name: 'منى', pin: '4321', role: 'cashier');
+      expect((await db.getUsers()).single['last_login_at'], isNull);
+      await db.verifyUserPin(userId: id, pin: '4321');
+      expect((await db.getUsers()).single['last_login_at'], isNotNull);
+
+      await db.updateUser(id, name: 'منى', role: 'cashier', isActive: false);
+      expect(await db.verifyUserPin(userId: id, pin: '4321'), isNull);
+    });
+
+    test(
+      'AuthNotifier: وضع مفتوح ثم بوابة دخول ثم دخول وخروج مسجّلان',
+      () async {
+        final container = ProviderContainer(
+          overrides: [databaseHelperProvider.overrideWithValue(db)],
+        );
+        addTearDown(container.dispose);
+        final auth = container.read(authProvider.notifier);
+
+        // بلا مستخدمين: لا بوابة حتى مع تفعيل الإلزام
+        await db.setSetting('require_login', '1');
+        await auth.load();
+        expect(container.read(authProvider).loginRequired, isFalse);
+        expect(container.read(authProvider).openMode, isTrue);
+
+        final id = await db.createUser(
+          name: 'كاشير',
+          pin: '1234',
+          role: 'cashier',
+        );
+        // يوجد مستخدم لكن الإلزام غير مفعّل ← وضع مفتوح
+        await db.setSetting('require_login', '0');
+        await auth.load();
+        expect(container.read(authProvider).loginRequired, isFalse);
+
+        // تفعيل الإلزام ← بوابة
+        await db.setSetting('require_login', '1');
+        await auth.load();
+        expect(container.read(authProvider).loginRequired, isTrue);
+        expect(container.read(authProvider).user, isNull);
+
+        expect(await auth.signIn(userId: id, pin: '0000'), isA<String>());
+        expect(await auth.signIn(userId: id, pin: '1234'), isNull);
+        expect(container.read(authProvider).user?.id, id);
+        expect(AuditSession.userId, id);
+        expect(
+          container.read(authProvider).can(AppPermission.reports),
+          isFalse,
+        );
+        expect(container.read(authProvider).can(AppPermission.pos), isTrue);
+
+        await auth.signOut();
+        expect(container.read(authProvider).user, isNull);
+        expect(AuditSession.userId, isNull);
+
+        final log = await db.getAuditLog();
+        expect(log.any((r) => r['action'] == 'login'), isTrue);
+        expect(log.any((r) => r['action'] == 'logout'), isTrue);
+      },
+    );
+
+    test('العمليات الحساسة تُسجَّل باسم المستخدم الحالي', () async {
+      AuditSession.signIn(id: 77, name: 'كاشير تجريبي');
+      final s = await seedProduct();
+
+      final sale = await db.checkout(
+        lines: [strips(s.productId, 1)],
+        paidPiasters: 3300,
+      );
+      final item = (await db.getSaleItems(sale.saleId)).single;
+      await db.processReturn(
+        saleId: sale.saleId,
+        lines: [
+          ReturnLineInput(
+            saleItemId: (item['id'] as num).toInt(),
+            quantity: 1,
+            restock: true,
+          ),
+        ],
+      );
+      await db.receiveBatch(
+        productId: s.productId,
+        batchNumber: 'AUD-1',
+        expiryDate: DateTime.now().add(const Duration(days: 400)),
+        quantity: 2,
+        costPiasters: 2000,
+      );
+      await db.adjustBatchQuantity(s.near, newQuantity: 5, reason: 'اختبار');
+      await db.applyStocktake(counts: {s.far: 8}, reason: 'جرد اختباري');
+
+      final log = await db.getAuditLog();
+      final actions = log.map((r) => r['action']).toSet();
+      expect(
+        actions,
+        containsAll([
+          'sale',
+          'return',
+          'batch_receive',
+          'batch_adjust',
+          'stocktake',
+        ]),
+      );
+      expect(
+        log.every((r) => r['user_name'] == 'كاشير تجريبي'),
+        isTrue,
+        reason: 'كل الحركات يجب أن تُنسب للمستخدم الحالي',
+      );
+    });
+
+    test('سجل التدقيق: بحث نصي وحد أقصى', () async {
+      await db.recordAudit(action: 'custom_action', details: 'تفاصيل خاصة');
+      await db.recordAudit(action: 'other', details: 'شيء آخر');
+      final found = await db.getAuditLog(search: 'خاصة');
+      expect(found, hasLength(1));
+      expect(found.single['action'], 'custom_action');
+      expect(await db.getAuditLog(search: 'غير موجود'), isEmpty);
+      expect(await db.getAuditLog(limit: 1), hasLength(1));
+    });
+
+    test('UsersActions يضيف ويعدّل ويحذف مع تسجيل كل عملية', () async {
+      final container = ProviderContainer(
+        overrides: [databaseHelperProvider.overrideWithValue(db)],
+      );
+      addTearDown(container.dispose);
+      final actions = container.read(usersActionsProvider);
+      AuditSession.signIn(id: 1, name: 'مدير تجريبي');
+
+      final id = await actions.create(
+        name: 'موظف',
+        pin: '1234',
+        role: 'cashier',
+      );
+      await actions.update(
+        id,
+        name: 'موظف محدث',
+        role: 'manager',
+        isActive: true,
+        pin: '5678',
+      );
+      await actions.delete(id, name: 'موظف محدث');
+
+      final log = await db.getAuditLog();
+      final actionsFound = log.map((r) => r['action']).toSet();
+      expect(
+        actionsFound,
+        containsAll(['user_create', 'user_update', 'user_delete']),
+      );
+      expect(await db.getUsers(), isEmpty);
     });
   });
 }

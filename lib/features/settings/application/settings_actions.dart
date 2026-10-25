@@ -11,6 +11,8 @@ import '../../inventory/application/inventory_providers.dart';
 import '../../pos/application/cart_notifier.dart';
 import '../../sales/application/sales_providers.dart';
 import '../../shifts/application/shift_providers.dart';
+import '../../users/application/users_providers.dart';
+import '../../users/domain/user_models.dart';
 
 /// أقسام شاشة الإعدادات
 enum SettingsSection {
@@ -19,12 +21,29 @@ enum SettingsSection {
   pharmacy('بيانات الصيدلية', Icons.storefront_outlined, 'الإعدادات'),
   preferences('البيع والطباعة والمخزون', Icons.tune, 'الإعدادات'),
   backup('النسخ الاحتياطي والاستعادة', Icons.backup_outlined, 'النظام'),
+  users('المستخدمون والصلاحيات', Icons.manage_accounts_outlined, 'النظام'),
+  audit('سجل التدقيق', Icons.policy_outlined, 'النظام'),
   about('حول البرنامج', Icons.info_outline, 'النظام');
 
   const SettingsSection(this.label, this.icon, this.group);
   final String label;
   final IconData icon;
   final String group;
+}
+
+extension SettingsSectionAccess on SettingsSection {
+  AppPermission get permission => switch (this) {
+    SettingsSection.shift => AppPermission.pos,
+    SettingsSection.shiftsHistory => AppPermission.reports,
+    SettingsSection.pharmacy ||
+    SettingsSection.preferences => AppPermission.settings,
+    SettingsSection.backup => AppPermission.backup,
+    SettingsSection.users => AppPermission.manageUsers,
+    SettingsSection.audit => AppPermission.auditLog,
+    SettingsSection.about => AppPermission.settings,
+  };
+
+  bool visibleFor(AuthState auth) => auth.can(permission);
 }
 
 class SettingsSectionNotifier extends Notifier<SettingsSection> {
@@ -88,13 +107,27 @@ class SettingsActions {
     if (values.containsKey('use_arabic_digits')) {
       Fmt.useArabicDigits = values['use_arabic_digits'] == '1';
     }
+    await _db.recordAudit(
+      action: 'settings_update',
+      entity: 'settings',
+      details: values.keys.join(', '),
+    );
     _ref.invalidate(settingsProvider);
     _ref.read(stockRevisionProvider.notifier).bump();
+    // إلزام الدخول قد تغيّر ← إعادة تقييم بوابة الدخول
+    if (values.containsKey('require_login')) {
+      await _ref.read(authProvider.notifier).load();
+    }
   }
 
   /// نسخة داخل مجلد النسخ الاحتياطية
   Future<String> backupNow() async {
     final path = await _db.createBackup(prefix: 'manual');
+    await _db.recordAudit(
+      action: 'backup_create',
+      entity: 'database',
+      details: path.split(Platform.pathSeparator).last,
+    );
     _ref.invalidate(backupsListProvider);
     return path;
   }
@@ -112,6 +145,11 @@ class SettingsActions {
     var path = location.path;
     if (!path.toLowerCase().endsWith('.db')) path = '$path.db';
     await _db.backupTo(path);
+    await _db.recordAudit(
+      action: 'backup_export',
+      entity: 'database',
+      details: path.split(Platform.pathSeparator).last,
+    );
     return path;
   }
 
@@ -128,6 +166,15 @@ class SettingsActions {
   /// استعادة نسخة ثم إعادة تحميل كل البيانات في التطبيق
   Future<void> restore(String path) async {
     await _db.restoreFrom(path);
+    try {
+      await _db.recordAudit(
+        action: 'backup_restore',
+        entity: 'database',
+        details: path.split(Platform.pathSeparator).last,
+      );
+    } catch (_) {
+      // قد يكون المستخدم الحالي غير موجود في النسخة المستعادة
+    }
     final settings = await _db.getSettings();
     Fmt.useArabicDigits = settings['use_arabic_digits'] == '1';
     _ref.invalidate(settingsProvider);
@@ -139,6 +186,8 @@ class SettingsActions {
     _ref.read(selectedSaleIdProvider.notifier).clear();
     _ref.read(stockRevisionProvider.notifier).bump();
     _ref.read(shiftRevisionProvider.notifier).bump();
+    _ref.read(usersRevisionProvider.notifier).bump();
+    await _ref.read(authProvider.notifier).load();
   }
 
   /// فتح مجلد في مستكشف الملفات الخاص بالنظام

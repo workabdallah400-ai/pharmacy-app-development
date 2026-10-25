@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../features/users/domain/user_models.dart';
+
 /// أقسام التطبيق الرئيسية (التوجيه الداخلي لسطح المكتب)
 enum AppSection {
   pos(
@@ -60,6 +62,18 @@ enum AppSection {
   final IconData icon;
   final IconData selectedIcon;
   final LogicalKeyboardKey shortcut;
+
+  AppPermission get permission => switch (this) {
+    AppSection.pos => AppPermission.pos,
+    AppSection.inventory => AppPermission.inventory,
+    AppSection.sales => AppPermission.sales,
+    AppSection.reports => AppPermission.reports,
+    AppSection.customers => AppPermission.customers,
+    AppSection.settings => AppPermission.settings,
+  };
+
+  /// الوضع المفتوح (بلا مستخدم) يرى كل الأقسام.
+  bool visibleFor(User? user) => user == null || user.can(permission);
 }
 
 /// Riverpod 3 Notifier لإدارة القسم الحالي

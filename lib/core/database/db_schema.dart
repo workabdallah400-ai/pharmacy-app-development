@@ -22,7 +22,7 @@ abstract final class DbSchema {
   ///   - ALTER TABLE ... ADD COLUMN يتخطاها المنفذ تلقائياً إن كان العمود موجوداً
   ///   - INSERT دائماً OR IGNORE ، و UPDATE للتعبئة يجب أن يكون شرطياً (WHERE ... IS NULL)
   ///   - لا تعدّل أبداً ترحيلاً سبق إصداره — أضف إصداراً جديداً
-  static const int version = 9;
+  static const int version = 10;
 
   /// ترحيلات الإصدارات — المفتاح = رقم الإصدار الجديد
   static const Map<int, List<String>> migrations = {
@@ -137,6 +137,12 @@ abstract final class DbSchema {
     9: [
       _createHeldCarts,
       'CREATE INDEX IF NOT EXISTS idx_held_carts_created ON $heldCarts(created_at)',
+    ],
+    10: [
+      _createUsers,
+      _createAuditLog,
+      ..._usersIndexes,
+      "INSERT OR IGNORE INTO $settings (key, value) VALUES ('require_login', '0')",
     ],
   };
 
@@ -357,6 +363,47 @@ abstract final class DbSchema {
   ''';
 
   // ---------------------------------------------------------------------------
+  // المستخدمون وسجل التدقيق (v10)
+  // ---------------------------------------------------------------------------
+
+  /// مستخدم النظام — الرقم السري مُخزَّن كبصمة SHA-256 بملح عشوائي لكل مستخدم.
+  static const String _createUsers =
+      '''
+    CREATE TABLE IF NOT EXISTS $users (
+      id            INTEGER PRIMARY KEY AUTOINCREMENT,
+      name          TEXT    NOT NULL UNIQUE,
+      pin_hash      TEXT    NOT NULL,
+      pin_salt      TEXT    NOT NULL,
+      role          TEXT    NOT NULL DEFAULT 'cashier'
+                    CHECK (role IN ('admin','manager','cashier')),
+      is_active     INTEGER NOT NULL DEFAULT 1,
+      last_login_at TEXT,
+      created_at    TEXT    NOT NULL DEFAULT (datetime('now','localtime'))
+    )
+  ''';
+
+  /// كل عملية حساسة تُسجَّل هنا: من فعلها، وماذا، وأي سجل تأثر.
+  static const String _createAuditLog =
+      '''
+    CREATE TABLE IF NOT EXISTS $auditLog (
+      id         INTEGER PRIMARY KEY AUTOINCREMENT,
+      user_id    INTEGER,
+      user_name  TEXT,
+      action     TEXT    NOT NULL,
+      entity     TEXT,
+      entity_id  INTEGER,
+      details    TEXT,
+      created_at TEXT    NOT NULL DEFAULT (datetime('now','localtime'))
+    )
+  ''';
+
+  static const List<String> _usersIndexes = [
+    'CREATE INDEX IF NOT EXISTS idx_audit_created ON $auditLog(created_at)',
+    'CREATE INDEX IF NOT EXISTS idx_audit_user ON $auditLog(user_id)',
+    'CREATE INDEX IF NOT EXISTS idx_audit_action ON $auditLog(action)',
+  ];
+
+  // ---------------------------------------------------------------------------
   // أسماء الجداول
   // ---------------------------------------------------------------------------
   static const String categories = 'categories';
@@ -376,6 +423,8 @@ abstract final class DbSchema {
   static const String customers = 'customers';
   static const String customerLedger = 'customer_ledger';
   static const String heldCarts = 'held_carts';
+  static const String users = 'users';
+  static const String auditLog = 'audit_log';
 
   // ---------------------------------------------------------------------------
   // جمل الإنشاء — تنفذ بالترتيب
@@ -525,6 +574,11 @@ abstract final class DbSchema {
 
     // الفواتير المعلّقة (v9)
     _createHeldCarts,
+
+    // المستخدمون وسجل التدقيق (v10)
+    _createUsers,
+    _createAuditLog,
+    ..._usersIndexes,
 
     // الإعدادات العامة (اسم الصيدلية، العنوان ...)
     '''

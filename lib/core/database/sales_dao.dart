@@ -570,6 +570,16 @@ extension SalesDao on DatabaseHelper {
         whereArgs: [saleId],
       );
 
+      await recordAudit(
+        action: 'return',
+        entity: 'return',
+        entityId: returnId,
+        details:
+            '$returnNumber — فاتورة #$saleId — '
+            '${(totalRefund / 100).toStringAsFixed(2)} ج.م',
+        executor: txn,
+      );
+
       return ReturnResult(
         returnId: returnId,
         saleId: saleId,
