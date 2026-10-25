@@ -14,6 +14,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import '../audit/audit_session.dart';
+import '../utils/arabic_search.dart';
 import '../utils/barcode_utils.dart';
 import '../utils/money_math.dart';
 import 'db_models.dart';
@@ -57,6 +58,9 @@ class DatabaseHelper {
   final String? _pathOverride;
   Database? _db;
   Future<Database>? _opening;
+
+  /// هل فهرس البحث FTS5 جاهز؟ (يلجأ للبحث التقليدي LIKE عند تعذّره)
+  bool _ftsReady = false;
 
   /// أثناء الاستعادة: أي طلب لقاعدة البيانات ينتظر حتى تنتهي
   /// (يمنع مزوداً من إعادة فتح الملف أثناء استبداله)
@@ -108,14 +112,114 @@ class DatabaseHelper {
     // قبل أي ترحيل: رفض النسخ الأحدث + نسخة أمان تلقائية
     await _guardAndBackupBeforeMigration(path);
 
-    return databaseFactoryFfi.openDatabase(
-      path,
-      options: OpenDatabaseOptions(
-        version: DbSchema.version,
-        onConfigure: _onConfigure,
-        onCreate: _onCreate,
-        onUpgrade: _onUpgrade,
+    return databaseFactoryFfi
+        .openDatabase(
+          path,
+          options: OpenDatabaseOptions(
+            version: DbSchema.version,
+            onConfigure: _onConfigure,
+            onCreate: _onCreate,
+            onUpgrade: _onUpgrade,
+          ),
+        )
+        .then((db) async {
+          await _ensureSearchIndex(db);
+          return db;
+        });
+  }
+
+  // ===========================================================================
+  //  فهرس البحث الكامل FTS5 (سريع ويتحمّل أخطاء الإملاء العربية)
+  // ===========================================================================
+
+  /// ينشئ جدول FTS5 إن أمكن، ثم يعيد بناء محتواه من الأصناف الحالية.
+  ///
+  /// إعادة البناء عند كل فتح للتطبيق تضمن بقاء الفهرس متزامنًا مع أي تعديل
+  /// خارجي، وتكلفتها ضئيلة (مئات الأصناف). إن كانت نسخة SQLite بلا FTS5
+  /// يتعطّل الفهرس ويعود البحث إلى LIKE تلقائيًا.
+  Future<void> _ensureSearchIndex(Database db) async {
+    try {
+      await db.execute('''
+        CREATE VIRTUAL TABLE IF NOT EXISTS products_fts USING fts5(
+          product_id UNINDEXED,
+          body,
+          tokenize = 'unicode61 remove_diacritics 2'
+        )
+      ''');
+      await _rebuildSearchIndex(db);
+      _ftsReady = true;
+    } catch (e) {
+      _ftsReady = false;
+      debugPrint(
+        '⚠️ تعذّر تهيئة فهرس البحث FTS5 — سيُستخدم البحث التقليدي: $e',
+      );
+    }
+  }
+
+  Future<void> _rebuildSearchIndex(Database db) async {
+    final rows = await db.query(
+      DbSchema.products,
+      columns: ['id', 'name', 'generic_name', 'manufacturer', 'barcode'],
+    );
+    await db.transaction((txn) async {
+      await txn.delete('products_fts');
+      final batch = txn.batch();
+      for (final row in rows) {
+        batch.insert('products_fts', {
+          'product_id': row['id'],
+          'body': buildProductSearchBody(
+            name: (row['name'] as String?) ?? '',
+            genericName: row['generic_name'] as String?,
+            manufacturer: row['manufacturer'] as String?,
+            barcode: row['barcode'] as String?,
+          ),
+        });
+      }
+      await batch.commit(noResult: true);
+    });
+  }
+
+  /// يحدّث فهرس صنف واحد (يُستدعى داخل معاملة إضافة/تعديل الصنف).
+  Future<void> _indexProduct(DatabaseExecutor txn, int productId) async {
+    if (!_ftsReady) return;
+    await txn.delete(
+      'products_fts',
+      where: 'product_id = ?',
+      whereArgs: [productId],
+    );
+    final rows = await txn.query(
+      DbSchema.products,
+      columns: ['name', 'generic_name', 'manufacturer', 'barcode'],
+      where: 'id = ?',
+      whereArgs: [productId],
+      limit: 1,
+    );
+    if (rows.isEmpty) return;
+    final row = rows.first;
+    await txn.insert('products_fts', {
+      'product_id': productId,
+      'body': buildProductSearchBody(
+        name: (row['name'] as String?) ?? '',
+        genericName: row['generic_name'] as String?,
+        manufacturer: row['manufacturer'] as String?,
+        barcode: row['barcode'] as String?,
       ),
+    });
+  }
+
+  /// شرط بحث FTS على معرف المنتج مع احتياطي للباركود الجزئي، أو null لـ LIKE.
+  (String, List<Object?>)? _searchCondition({
+    required String idColumn,
+    required String barcodeColumn,
+    required String query,
+  }) {
+    if (!_ftsReady) return null;
+    final match = buildFtsQuery(query);
+    if (match == null) return null;
+    return (
+      '($idColumn IN (SELECT product_id FROM products_fts '
+          'WHERE products_fts MATCH ?) OR $barcodeColumn LIKE ?)',
+      [match, '%${query.trim()}%'],
     );
   }
 
@@ -1299,8 +1403,18 @@ class DatabaseHelper {
     final where = StringBuffer('is_active = 1');
 
     if (q.isNotEmpty) {
-      where.write(' AND (name LIKE ? OR generic_name LIKE ? OR barcode = ?)');
-      args.addAll([like, like, q]);
+      final fts = _searchCondition(
+        idColumn: 'id',
+        barcodeColumn: 'barcode',
+        query: q,
+      );
+      if (fts != null) {
+        where.write(' AND ${fts.$1}');
+        args.addAll(fts.$2);
+      } else {
+        where.write(' AND (name LIKE ? OR generic_name LIKE ? OR barcode = ?)');
+        args.addAll([like, like, q]);
+      }
     }
     if (categoryId != null) {
       where.write(' AND category_id = ?');
@@ -1348,11 +1462,21 @@ class DatabaseHelper {
     if (!includeInactive) where.add('is_active = 1');
 
     if (search.trim().isNotEmpty) {
-      final like = '%${search.trim()}%';
-      where.add(
-        '(name LIKE ? OR generic_name LIKE ? OR barcode LIKE ? OR manufacturer LIKE ?)',
+      final fts = _searchCondition(
+        idColumn: 'id',
+        barcodeColumn: 'barcode',
+        query: search,
       );
-      args.addAll([like, like, like, like]);
+      if (fts != null) {
+        where.add(fts.$1);
+        args.addAll(fts.$2);
+      } else {
+        final like = '%${search.trim()}%';
+        where.add(
+          '(name LIKE ? OR generic_name LIKE ? OR barcode LIKE ? OR manufacturer LIKE ?)',
+        );
+        args.addAll([like, like, like, like]);
+      }
     }
     if (categoryId != null) {
       where.add('category_id = ?');
@@ -1447,6 +1571,7 @@ class DatabaseHelper {
         details: (values['name'] as String?)?.trim(),
         executor: txn,
       );
+      await _indexProduct(txn, productId);
       return productId;
     });
   }
@@ -1460,6 +1585,7 @@ class DatabaseHelper {
       whereArgs: [id],
     );
     if (changed > 0) {
+      await _indexProduct(db, id);
       await recordAudit(
         action: 'product_update',
         entity: 'product',
@@ -1509,6 +1635,7 @@ class DatabaseHelper {
       }
       await batch.commit(noResult: true);
     });
+    if (_ftsReady) await _rebuildSearchIndex(db);
     await recordAudit(
       action: 'products_bulk_import',
       entity: 'product',
@@ -1582,12 +1709,22 @@ class DatabaseHelper {
     }
     final q = search.trim();
     if (q.isNotEmpty) {
-      where.add(
-        '(p.name LIKE ? OR p.generic_name LIKE ? OR p.barcode LIKE ? OR '
-        'p.manufacturer LIKE ?)',
+      final fts = _searchCondition(
+        idColumn: 'p.id',
+        barcodeColumn: 'p.barcode',
+        query: q,
       );
-      final like = '%$q%';
-      args.addAll([like, like, like, like]);
+      if (fts != null) {
+        where.add(fts.$1);
+        args.addAll(fts.$2);
+      } else {
+        where.add(
+          '(p.name LIKE ? OR p.generic_name LIKE ? OR p.barcode LIKE ? OR '
+          'p.manufacturer LIKE ?)',
+        );
+        final like = '%$q%';
+        args.addAll([like, like, like, like]);
+      }
     }
 
     return db.rawQuery(

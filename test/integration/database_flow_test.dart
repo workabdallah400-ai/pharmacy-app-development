@@ -1657,6 +1657,150 @@ void main() {
   });
 
   // ===========================================================================
+  group('البحث الكامل FTS5', () {
+    Future<int> unitId() async => (await db.getUnits()).first['id']! as int;
+
+    test('يجد بالهمزات والبادئة وترتيب الكلمات والبريد والباركود', () async {
+      final s = await seedProduct();
+      await db.updateProduct(s.productId, {
+        'generic_name': 'Paracetamol',
+        'manufacturer': 'GlaxoSmithKline',
+      });
+      final unit = await unitId();
+      final aspirin = await db.createProduct({
+        'name': 'أسبرين ٨١ مجم',
+        'barcode': '6221000001234',
+        'unit_id': unit,
+        'sell_price_piasters': 1500,
+      });
+
+      // الاسم التجاري: أشكال الألف والبادئة وترتيب مختلف للكلمات
+      expect((await db.searchProducts('بانادول')).single['id'], s.productId);
+      expect(
+        (await db.searchProducts('بانادول اكسترا')).single['id'],
+        s.productId,
+      );
+      expect(
+        (await db.searchProducts('اكسترا بانادول')).single['id'],
+        s.productId,
+      );
+      expect((await db.searchProducts('باناد')).single['id'], s.productId);
+
+      // المواد الفعالة والشركات اللاتينية
+      expect(
+        (await db.searchProducts('paracetamol')).single['id'],
+        s.productId,
+      );
+      expect((await db.searchProducts('glaxo')).single['id'], s.productId);
+
+      // همزة مكتوبة أو غير مكتوبة + أرقام هندية
+      expect((await db.searchProducts('اسبرين')).single['id'], aspirin);
+      expect((await db.searchProducts('أسبرين')).single['id'], aspirin);
+      expect((await db.searchProducts('٨١')).single['id'], aspirin);
+      expect((await db.searchProducts('81')).single['id'], aspirin);
+
+      // باركود كامل أو جزء من منتصفه (احتياطي LIKE)
+      expect((await db.searchProducts('6221000001234')).single['id'], aspirin);
+      expect((await db.searchProducts('0001234')).single['id'], aspirin);
+    });
+
+    test('يعمل في شاشة المخزون وشاشة التسعير', () async {
+      final unit = await unitId();
+      final id = await db.createProduct({
+        'name': 'ديكلوفيناك بوتاسيوم',
+        'barcode': '6221000007777',
+        'unit_id': unit,
+        'sell_price_piasters': 0,
+      });
+
+      expect((await db.getInventory(search: 'ديكلو')).single['id'], id);
+      expect((await db.getInventory(search: 'أسبرين')), isEmpty);
+      expect((await db.getPricingRows(search: 'ديكلو')).single['id'], id);
+      expect(
+        (await db.getPricingRows(
+          search: 'بوتاسيوم',
+          onlyMissingPrice: true,
+        )).single['id'],
+        id,
+      );
+    });
+
+    test('تعديل الاسم يعيد فهرسة الصنف فورًا', () async {
+      final s = await seedProduct();
+      expect((await db.searchProducts('بانادول')), hasLength(1));
+
+      await db.updateProduct(s.productId, {'name': 'باراسيتامول ٥٠٠'});
+      expect(await db.searchProducts('بانادول'), isEmpty);
+      expect(
+        (await db.searchProducts('باراسيتامول')).single['id'],
+        s.productId,
+      );
+
+      // تعديل حقل آخر لا يفقد الفهرسة
+      await db.updateProduct(s.productId, {'reorder_level': 9});
+      expect(
+        (await db.searchProducts('باراسيتامول')).single['id'],
+        s.productId,
+      );
+    });
+
+    test('الأصناف المضافة دفعة واحدة تُفهرس فورًا', () async {
+      final unit = await unitId();
+      await db.insertProductsBulk([
+        {
+          'name': 'ميتفورمين ٥٠٠',
+          'barcode': '6221000008888',
+          'unit_id': unit,
+          'sell_price_piasters': 900,
+        },
+        {'name': 'أملوديبين', 'unit_id': unit, 'sell_price_piasters': 700},
+      ]);
+
+      expect(
+        (await db.searchProducts('ميتفورمين')).single['name'],
+        'ميتفورمين ٥٠٠',
+      );
+      expect(
+        (await db.searchProducts('املوديبين')).single['name'],
+        'أملوديبين',
+      );
+      expect(
+        (await db.getInventory(search: 'املو')).single['name'],
+        'أملوديبين',
+      );
+    });
+
+    test('فهرس FTS متزامن مع عدد الأصناف بعد الإضافة والتعديل', () async {
+      final s = await seedProduct();
+      final unit = await unitId();
+      await db.createProduct({
+        'name': 'صنف إضافي',
+        'unit_id': unit,
+        'sell_price_piasters': 500,
+      });
+      await db.updateProduct(s.productId, {'name': 'اسم جديد'});
+
+      final d = await db.database;
+      final indexed =
+          (await d.rawQuery(
+                'SELECT COUNT(*) AS c FROM products_fts',
+              )).first['c']!
+              as int;
+      final products =
+          (await d.rawQuery('SELECT COUNT(*) AS c FROM products')).first['c']!
+              as int;
+      expect(indexed, products);
+      expect(products, 2);
+    });
+
+    test('استعلام بلا حروف أو أرقام لا يكسر البحث', () async {
+      await seedProduct();
+      expect(await db.searchProducts('!!!'), isEmpty);
+      expect(await db.getInventory(search: '---'), isEmpty);
+    });
+  });
+
+  // ===========================================================================
   group('استيراد Excel', () {
     test('معاينة ثم إضافة برصيد صفر مع تخطي الموجود', () async {
       await seedProduct();
