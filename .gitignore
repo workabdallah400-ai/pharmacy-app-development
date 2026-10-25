@@ -60,3 +60,6 @@ app.*.map.json
 # ملفات مسودة محلية (غير مُتتبَّعة)
 /_scratch/
 /build_log.txt
+
+# مخرجات المُثبّت (تُبنى من installer\pharmacy_pos.iss)
+/installer/output/

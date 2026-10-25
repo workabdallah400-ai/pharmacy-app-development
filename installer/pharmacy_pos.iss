@@ -1,4 +1,4 @@
-; =============================================================================
+﻿; =============================================================================
 ;  سكربت Inno Setup — إنشاء مُثبّت Windows لبرنامج «صيدليتي»
 ;  الاستخدام:
 ;    1) flutter build windows --release
@@ -9,7 +9,7 @@
 
 #define AppName "صيدليتي"
 #define AppNameEn "Pharmacy POS"
-#define AppVersion "1.0.0"
+#define AppVersion "1.1.0"
 #define AppPublisher "صيدليتي"
 #define AppExe "pharmacy_pos.exe"
 #define BuildDir "..\build\windows\x64\runner\Release"
@@ -31,9 +31,16 @@ WizardStyle=modern
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 UninstallDisplayIcon={app}\{#AppExe}
+UninstallDisplayName={#AppName}
 SetupIconFile=..\windows\runner\resources\app_icon.ico
-PrivilegesRequired=admin
+PrivilegesRequired=lowest
+PrivilegesRequiredOverridesAllowed=dialog
 LicenseFile=..\LICENSE
+CloseApplications=yes
+RestartApplications=no
+VersionInfoVersion={#AppVersion}
+VersionInfoProductName={#AppName}
+VersionInfoCompany={#AppPublisher}
 ; لا نحذف بيانات المستخدم عند إلغاء التثبيت (قاعدة البيانات والنسخ الاحتياطية)
 UsePreviousAppDir=yes
 

@@ -31,10 +31,20 @@ $release = Join-Path $root 'build\windows\x64\runner\Release'
 Write-Host "الحزمة جاهزة: $release" -ForegroundColor Green
 Get-ChildItem $release | Select-Object Name, Length | Format-Table -AutoSize
 
-$iscc = Get-Command iscc.exe -ErrorAction SilentlyContinue
-if ($iscc) {
+$isccPath = $null
+$isccCmd = Get-Command iscc.exe -ErrorAction SilentlyContinue
+if ($isccCmd) {
+  $isccPath = $isccCmd.Source
+} else {
+  # Inno Setup يُثبَّت افتراضيًا لمستخدم واحد خارج PATH
+  $candidate = Join-Path $env:LOCALAPPDATA 'Programs\Inno Setup 6\ISCC.exe'
+  if (Test-Path $candidate) { $isccPath = $candidate }
+}
+
+if ($isccPath) {
   Step 'إضافي: إنشاء المُثبّت (Inno Setup)'
-  & $iscc.Source (Join-Path $root 'installer\pharmacy_pos.iss')
+  & $isccPath (Join-Path $root 'installer\pharmacy_pos.iss')
+  if ($LASTEXITCODE -ne 0) { throw 'إنشاء المُثبّت فشل' }
   Write-Host 'المُثبّت في: installer\output' -ForegroundColor Green
 } else {
   Write-Host ''

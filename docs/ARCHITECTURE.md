@@ -17,7 +17,7 @@ lib/
 │   ├── domain/            نماذج نقية + قواعد حسابية (قابلة للاختبار بلا Flutter)
 │   ├── application/       Riverpod Notifiers + عمليات الكتابة والتحقق
 │   └── presentation/      الشاشات والحوارات والويدجتس
-└── shared/                ويدجتس مشتركة + تصدير CSV
+└── shared/                ويدجتس مشتركة + تصدير Excel (.xlsx) واستيراده
 ```
 
 **اتجاه الاعتماد:** `presentation → application → domain`، والكل يصل إلى
@@ -55,7 +55,25 @@ lib/
   `sell_price_piasters <= 0` أو `sellable_quantity = 0`، فلا تُباع أصناف
   الدليل مجانًا قبل التسعير والاستلام.
 
-## 2) مخطط قاعدة البيانات (v6)
+## 2) البحث والملفات (Excel)
+
+- **تطبيع عربي واحد** في `core/utils/arabic_search.dart`: الهمزات (أ إ آ ← ا)،
+  التاء المربوطة (ة ← ه)، الألف المقصورة (ى ← ي)، حذف التشكيل والتطويل،
+  والأرقام الهندية/الفارسية ← إنجليزية. يستخدمه الفهرس والبحث واستيراد Excel.
+- **فهرس FTS5** (`products_fts(product_id UNINDEXED, body)`) غير مرتبط برقم
+  إصدار المخطط: يُنشأ ويُعاد بناؤه عند كل فتح (`_ensureSearchIndex`)، ويُحدَّث
+  فورًا عند إضافة/تعديل صنف (`_indexProduct`)، ويُعاد بعد الاستيراد الجماعي.
+  استعلام المستخدم يتحوّل إلى بادئات لكل كلمة مع `AND` (`buildFtsQuery`)، مع
+  احتياطي `LIKE` للباركود الجزئي — وإن غاب FTS5 يعود كل البحث إلى `LIKE`.
+- **Excel محلي بالكامل**: `shared/export/xlsx_export.dart` يبني حزمة OOXML
+  (ZIP + XML عبر `archive` و`xml`) بورقة واحدة RTL ورأس مثبّت وتصفية تلقائية؛
+  الأرقام العشرية تُكتب كخلايا رقمية والباركود كنص. `shared/import/xlsx_reader.dart`
+  يقرأ أول ورقة (inline/shared strings + تواريخ حسب `numFmt`).
+- **استيراد الأصناف**: التخطيط والتحقق في `inventory/domain/excel_import.dart`
+  (`planExcelImport`) بلا واجهة، ثم `InventoryActions.importExcelRows` يضيف
+  الصالح فقط برصيد صفر وبلا تشغيلات.
+
+## 3) مخطط قاعدة البيانات (v10)
 
 ```mermaid
 erDiagram
@@ -73,6 +91,14 @@ erDiagram
     shifts     ||--o{ sales      : "وردية"
     shifts     ||--o{ returns    : "وردية"
     shifts     ||--o{ cash_movements : "درج"
+    suppliers  ||--o{ purchase_invoices : "مشتريات"
+    purchase_invoices ||--o{ purchase_items : "بنود"
+    suppliers  ||--o{ supplier_payments : "دفعات"
+    suppliers  ||--o{ supplier_returns : "مرتجعات"
+    customers  ||--o{ sales      : "بيع آجل"
+    customers  ||--o{ customer_ledger : "حساب"
+    users      ||--o{ audit_log  : "تدقيق"
+    products   ||--|| products_fts : "فهرس بحث"
     settings {
         TEXT key PK
         TEXT value
@@ -85,12 +111,19 @@ erDiagram
 |---|---|---|
 | `products` | `barcode`, `name`, `generic_name`, `category_id`, `unit_id`, `sub_units_per_unit`, `cost_piasters`, `sell_price_piasters`, `is_active` | لا حذف — إيقاف فقط |
 | `batches` | `product_id`, `supplier_id`, `batch_number`, `expiry_date`, `quantity`, `initial_quantity`, `cost_piasters`, `received_at` | الكمية بوحدة الصرف الصغرى |
-| `sales` | `invoice_number`, `subtotal_piasters`, `discount_piasters`, `total_piasters`, `paid_piasters`, `change_piasters`, `payment_method`, `shift_id`, `returned_piasters` | مبالغ بالقرش |
+| `sales` | `invoice_number`, `subtotal_piasters`, `discount_piasters`, `total_piasters`, `paid_piasters`, `change_piasters`, `payment_method`, `shift_id`, `returned_piasters`, `customer_id`, `credit_piasters` | مبالغ بالقرش؛ الآجل يُخزَّن كـ `cash` مع `paid = 0` |
 | `sale_items` | `sale_id`, `product_id`, `batch_id`, `quantity`, `unit_price_piasters`, `cost_piasters` | `cost_piasters` **لقطة** وقت البيع |
-| `returns` / `return_items` | `sale_id`, `reason`, `refund_piasters`, `is_damaged`, `shift_id` | الاسترداد تراكمي بدقة القرش |
-| `stock_movements` | `product_id`, `batch_id`, `type`, `quantity`, `reason`, `created_at` | سجل تدقيق لكل تغيير |
+| `returns` / `return_items` | `sale_id`, `reason`, `refund_piasters`, `is_damaged`, `shift_id`, `credit_refund_piasters` | الاسترداد تراكمي بدقة القرش؛ الجزء الآجل يُخصم من الحساب |
+| `stock_movements` | `product_id`, `batch_id`, `type`, `quantity`, `reason`, `created_at` | سجل تدقيق لكل تغيير (`purchase`/`sale`/`return`/`adjustment`/`expired`/`supplier_return`) |
 | `shifts` | `cashier_name`, `opening_cash_piasters`, `opened_at`, `closed_at`, `counted_cash_piasters`, `difference_piasters` | وردية واحدة مفتوحة (فهرس فريد جزئي) |
 | `cash_movements` | `shift_id`, `type`, `amount_piasters`, `reason` | إيداع/سحب/مرتجع نقدي |
+| `purchase_invoices` / `purchase_items` | `invoice_number`, `supplier_id`, `total_piasters`, `paid_piasters`, `batch_number`, `expiry_date`, `quantity`, `cost_piasters` | بند الشراء يُدمج في تشغيلة الصنف |
+| `supplier_payments` / `supplier_returns` | `supplier_id`, `amount_piasters`, `method`, `batch_id`, `quantity` | رصيد المورد = مشتريات − دفعات − مرتجعات |
+| `customers` / `customer_ledger` | `name`, `phone`, `credit_limit_piasters`, `kind`, `amount_piasters` | الرصيد موجب = مديونية على العميل |
+| `held_carts` | `label`, `customer_name`, `items_json`, `total_piasters`, `item_count` | لقطات JSON تُعاد قراءتها بأسعار حية |
+| `users` | `name`, `pin_hash`, `pin_salt`, `role`, `is_active` | PIN ببصمة SHA-256 وملح مستقل؛ الأدوار admin/manager/cashier |
+| `audit_log` | `user_id`, `user_name`, `action`, `entity`, `entity_id`, `details` | يُسجَّل عبر `recordAudit` باسم المستخدم الحالي |
+| `products_fts` | `product_id UNINDEXED`, `body` | جدول FTS5 بلا إصدار؛ يُعاد بناؤه عند كل فتح |
 | `settings` | `key`, `value` | إعدادات نصية بسيطة |
 
 ### العرض والفهارس
@@ -100,7 +133,7 @@ erDiagram
 - فهارس تعبيرية لليوم: `idx_sales_day ON sales(date(created_at))`.
 - `trg_products_updated`: يحدّث `updated_at` تلقائيًا.
 
-## 3) قواعد لا يجوز كسرها
+## 4) قواعد لا يجوز كسرها
 
 1. **المبالغ بالقرش** (`int`) — لا `double` في أي حساب مالي. استخدم `money_math.dart`.
 2. **الكميات بوحدة الصرف الصغرى** — العلبة = `sub_units_per_unit`.
@@ -108,9 +141,16 @@ erDiagram
 4. **العملية المالية داخل Transaction واحدة** — التحقق داخل الـ Transaction لا في الواجهة.
 5. **الترحيلات لا تُعدَّل بعد الإصدار** — أضف إصدارًا جديدًا آمنًا للتكرار.
 6. **بعد أي كتابة**: `stockRevisionProvider.bump()` للمخزون،
-   `shiftRevisionProvider.bump()` للورديات.
+   `shiftRevisionProvider.bump()` للورديات، `customerRevisionProvider.bump()`
+   للعملاء، `heldCartsRevisionProvider.bump()` للسلات المعلّقة.
+7. **رصيد المورد** = مجموع المشتريات − الدفعات − مرتجعات المشتريات، ويُحسب من
+   الجداول لا من عمود مخزَّن.
+8. **الآجل لا يمسّ الدرج**: `sales.payment_method` يبقى `cash`، والجزء الآجل في
+   `credit_piasters`؛ كل تجميعات النقد تطرحه.
+9. **كل عملية حساسة** تُسجَّل في `audit_log` عبر `recordAudit` (داخل المعاملة
+   باستخدام `executor: txn`) — لا تُسجَّل الحركات بلا مستخدم.
 
-## 4) الترحيلات
+## 5) الترحيلات
 
 | الإصدار | المحتوى |
 |---|---|
@@ -120,11 +160,15 @@ erDiagram
 | v4 | الورديات والدرج (`shifts`, `cash_movements`) |
 | v5 | `shift_id` على الفواتير والمرتجعات (توقيت صيفي آمن) |
 | v6 | تصنيفات دليل الأدوية الثلاثة (قطرة العين والأذن، المسالك البولية، الغدة والهرمونات) |
+| v7 | المشتريات: `purchase_invoices`, `purchase_items`, `supplier_payments`, `supplier_returns` + إعادة بناء `stock_movements` لإضافة `supplier_return` |
+| v8 | العملاء والآجل: `customers`, `customer_ledger`, `sales.customer_id`, `sales.credit_piasters`, `returns.credit_refund_piasters` |
+| v9 | تعليق السلات: `held_carts` (عناصر JSON + الإجمالي والعدد) |
+| v10 | المستخدمون والصلاحيات: `users` (PIN مُملَّح) و`audit_log` وإعداد `require_login` |
 
 قبل أي ترحيل يُنشأ نسخة أمان تلقائية: `pharmacy_before_migration_vN_*.db`.
 فتح قاعدة من إصدار أحدث يُرفض برسالة عربية دون تعديل الملف.
 
-## 5) الاختبارات
+## 6) الاختبارات
 
 | الملف | يغطي |
 |---|---|
@@ -137,7 +181,11 @@ erDiagram
 | `test/drug_catalog_dialog_test.dart` | بحث الدليل وفلتر التصنيف واختيار الصنف |
 | `test/drug_catalog_import_dialog_test.dart` | معاينة الاستيراد، التخطي، وتعطيل الزر |
 | `test/product_form_catalog_test.dart` | تعبئة نموذج الصنف من الدليل |
-| `test/integration/database_flow_test.dart` | SQLite حقيقي: FEFO، Rollback، الترحيل، الاستعادة، إدراج دفعة برصيد صفر |
+| `test/xlsx_test.dart` | بناء/قراءة `.xlsx`، النصوص المشتركة والتواريخ، التنسيق |
+| `test/excel_import_test.dart` | تخطيط استيراد Excel: الأعمدة البديلة، التكرار، الأخطاء |
+| `test/arabic_search_test.dart` | تطبيع النص العربي وبناء استعلام FTS5 |
+| `test/startup_alerts_test.dart` | حصر المنتهي/قريب الانتهاء/منخفض الرصيد وترتيبه |
+| `test/integration/database_flow_test.dart` | SQLite حقيقي: FEFO، Rollback، الترحيل، الاستعادة، المشتريات، الآجل، السلات، المستخدمون، Excel، FTS5 |
 | `test/widgets_test.dart` | دخان الواجهات (تفتح الشاشات الرئيسية بلا استثناءات) |
 
 ```bash
