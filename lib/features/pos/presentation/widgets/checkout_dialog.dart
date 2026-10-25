@@ -6,6 +6,8 @@ import '../../../../core/database/db_models.dart';
 import '../../../../core/providers/core_providers.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/formatters.dart';
+import '../../../customers/application/customer_providers.dart';
+import '../../../customers/domain/customer_models.dart';
 import '../../application/cart_notifier.dart';
 import '../../domain/cart_item.dart';
 
@@ -25,15 +27,27 @@ class _CheckoutDialog extends ConsumerStatefulWidget {
   ConsumerState<_CheckoutDialog> createState() => _CheckoutDialogState();
 }
 
+/// خيارات الدفع في شاشة الكاشير — «آجل» يُخزَّن كفاتورة على حساب العميل.
+enum _PayKind { cash, card, wallet, credit }
+
 class _CheckoutDialogState extends ConsumerState<_CheckoutDialog> {
   final _paidController = TextEditingController();
   final _customerController = TextEditingController();
   final _rootFocus = FocusNode(debugLabel: 'checkout-root');
   final _paidFocus = FocusNode(debugLabel: 'checkout-paid');
-  PaymentMethod _method = PaymentMethod.cash;
+  _PayKind _kind = _PayKind.cash;
+  int? _customerId;
   bool _rxConfirmed = false;
   bool _busy = false;
   String? _error;
+
+  PaymentMethod get _method => switch (_kind) {
+    _PayKind.card => PaymentMethod.card,
+    _PayKind.wallet => PaymentMethod.wallet,
+    _ => PaymentMethod.cash,
+  };
+
+  bool get _onCredit => _kind == _PayKind.credit;
 
   @override
   void initState() {
@@ -50,20 +64,21 @@ class _CheckoutDialogState extends ConsumerState<_CheckoutDialog> {
     super.dispose();
   }
 
-  void _setMethod(PaymentMethod method) {
+  void _setMethod(_PayKind kind) {
     setState(() {
-      _method = method;
+      _kind = kind;
       _error = null;
     });
     // نقل التركيز: حقل المبلغ للنقدي — وجذر الحوار لغيره (ليعمل Enter / Esc)
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      (method == PaymentMethod.cash ? _paidFocus : _rootFocus).requestFocus();
+      (kind == _PayKind.cash ? _paidFocus : _rootFocus).requestFocus();
     });
   }
 
   /// المبلغ المدفوع: إن ترك الحقل فارغاً نعتبره "المبلغ بالضبط"
   int _paid(int total) {
+    if (_onCredit) return 0;
     if (_method != PaymentMethod.cash) return total;
     final text = _paidController.text.trim();
     return text.isEmpty ? total : Fmt.parseEgp(text);
@@ -87,8 +102,12 @@ class _CheckoutDialogState extends ConsumerState<_CheckoutDialog> {
     final paid = _paid(total);
 
     if (cart.isEmpty) return;
-    if (_method == PaymentMethod.cash && paid < total) {
+    if (!_onCredit && _method == PaymentMethod.cash && paid < total) {
       setState(() => _error = 'المبلغ المدفوع أقل من الإجمالي المستحق');
+      return;
+    }
+    if (_onCredit && _customerId == null) {
+      setState(() => _error = 'اختر العميل المسجَّل للبيع الآجل');
       return;
     }
     if (cart.requiresPrescription && !_rxConfirmed) {
@@ -109,8 +128,10 @@ class _CheckoutDialogState extends ConsumerState<_CheckoutDialog> {
           .read(cartProvider.notifier)
           .checkout(
             paymentMethod: _method,
-            paidPiasters: paid,
+            paidPiasters: _onCredit ? 0 : paid,
             customerName: _customerController.text,
+            customerId: _customerId,
+            onCredit: _onCredit,
           );
       if (mounted) Navigator.of(context).pop(sale);
     } on InsufficientStockException catch (e) {
@@ -134,7 +155,8 @@ class _CheckoutDialogState extends ConsumerState<_CheckoutDialog> {
     final total = cart.totalPiasters;
     final paid = _paid(total);
     final change = paid - total;
-    final insufficient = _method == PaymentMethod.cash && paid < total;
+    final insufficient =
+        !_onCredit && _method == PaymentMethod.cash && paid < total;
 
     return CallbackShortcuts(
       bindings: {
@@ -166,26 +188,31 @@ class _CheckoutDialogState extends ConsumerState<_CheckoutDialog> {
 
                   // ---------------- طريقة الدفع ----------------
                   const _Label('طريقة الدفع'),
-                  SegmentedButton<PaymentMethod>(
+                  SegmentedButton<_PayKind>(
                     showSelectedIcon: false,
                     segments: const [
                       ButtonSegment(
-                        value: PaymentMethod.cash,
+                        value: _PayKind.cash,
                         icon: Icon(Icons.payments_outlined),
                         label: Text('نقدي'),
                       ),
                       ButtonSegment(
-                        value: PaymentMethod.card,
+                        value: _PayKind.card,
                         icon: Icon(Icons.credit_card),
                         label: Text('بطاقة'),
                       ),
                       ButtonSegment(
-                        value: PaymentMethod.wallet,
+                        value: _PayKind.wallet,
                         icon: Icon(Icons.account_balance_wallet_outlined),
                         label: Text('محفظة'),
                       ),
+                      ButtonSegment(
+                        value: _PayKind.credit,
+                        icon: Icon(Icons.request_quote_outlined),
+                        label: Text('آجل'),
+                      ),
                     ],
-                    selected: {_method},
+                    selected: {_kind},
                     onSelectionChanged: _busy
                         ? null
                         : (s) => _setMethod(s.first),
@@ -193,7 +220,7 @@ class _CheckoutDialogState extends ConsumerState<_CheckoutDialog> {
                   const SizedBox(height: 18),
 
                   // ---------------- المبلغ المدفوع (نقدي) ----------------
-                  if (_method == PaymentMethod.cash) ...[
+                  if (_kind == _PayKind.cash) ...[
                     const _Label('المبلغ المدفوع من العميل'),
                     TextField(
                       controller: _paidController,
@@ -239,6 +266,32 @@ class _CheckoutDialogState extends ConsumerState<_CheckoutDialog> {
                     const SizedBox(height: 14),
                     _ChangeCard(change: change, insufficient: insufficient),
                     const SizedBox(height: 18),
+                  ] else if (_onCredit) ...[
+                    Container(
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        color: AppColors.warning.withValues(alpha: 0.08),
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: AppColors.warning.withValues(alpha: 0.35),
+                        ),
+                      ),
+                      child: Text(
+                        'سيُضاف ${Fmt.egp(total)} إلى حساب العميل الآجل — '
+                        'لا يُحصَّل أي مبلغ الآن.',
+                        style: const TextStyle(fontWeight: FontWeight.w600),
+                      ),
+                    ),
+                    const SizedBox(height: 18),
+                    _CustomerCreditPicker(
+                      selectedId: _customerId,
+                      enabled: !_busy,
+                      onChanged: (v) => setState(() {
+                        _customerId = v;
+                        _error = null;
+                      }),
+                    ),
+                    const SizedBox(height: 14),
                   ] else ...[
                     Container(
                       padding: const EdgeInsets.all(14),
@@ -258,14 +311,15 @@ class _CheckoutDialogState extends ConsumerState<_CheckoutDialog> {
                   ],
 
                   // ---------------- بيانات اختيارية ----------------
-                  TextField(
-                    controller: _customerController,
-                    enabled: !_busy,
-                    decoration: const InputDecoration(
-                      labelText: 'اسم العميل (اختياري)',
-                      prefixIcon: Icon(Icons.person_outline),
+                  if (!_onCredit)
+                    TextField(
+                      controller: _customerController,
+                      enabled: !_busy,
+                      decoration: const InputDecoration(
+                        labelText: 'اسم العميل (اختياري)',
+                        prefixIcon: Icon(Icons.person_outline),
+                      ),
                     ),
-                  ),
 
                   if (cart.requiresPrescription) ...[
                     const SizedBox(height: 12),
@@ -458,6 +512,85 @@ class _ChangeCard extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+// =============================================================================
+//  اختيار العميل للبيع الآجل
+// =============================================================================
+
+class _CustomerCreditPicker extends ConsumerWidget {
+  const _CustomerCreditPicker({
+    required this.selectedId,
+    required this.enabled,
+    required this.onChanged,
+  });
+
+  final int? selectedId;
+  final bool enabled;
+  final ValueChanged<int?> onChanged;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final async = ref.watch(activeCustomersProvider);
+    return async.when(
+      loading: () => const LinearProgressIndicator(),
+      error: (e, _) => Text(
+        'تعذّر تحميل العملاء: $e',
+        style: const TextStyle(color: AppColors.danger, fontSize: 12),
+      ),
+      data: (customers) {
+        Customer? selected;
+        for (final c in customers) {
+          if (c.id == selectedId) selected = c;
+        }
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            DropdownButtonFormField<int?>(
+              key: ValueKey('credit-customer-${customers.length}'),
+              initialValue: selected?.id,
+              isExpanded: true,
+              decoration: const InputDecoration(
+                labelText: 'العميل *',
+                prefixIcon: Icon(Icons.person_search_outlined),
+              ),
+              items: [
+                for (final c in customers)
+                  DropdownMenuItem<int?>(
+                    value: c.id,
+                    child: Text(
+                      c.hasDebt
+                          ? '${c.name} — عليه ${Fmt.egp(c.balancePiasters)}'
+                          : c.name,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+              ],
+              onChanged: enabled ? onChanged : null,
+              validator: (_) => selectedId == null ? 'اختر العميل' : null,
+            ),
+            if (selected != null) ...[
+              const SizedBox(height: 8),
+              Text(
+                selected.availableCreditPiasters == null
+                    ? 'المديونية الحالية ${Fmt.egp(selected.balancePiasters)} • بلا حد ائتمان'
+                    : 'المديونية ${Fmt.egp(selected.balancePiasters)} • '
+                          'المتاح ${Fmt.egp(selected.availableCreditPiasters! < 0 ? 0 : selected.availableCreditPiasters!)}',
+                style: TextStyle(
+                  fontSize: 11.5,
+                  color:
+                      selected.availableCreditPiasters != null &&
+                          selected.availableCreditPiasters! <= 0
+                      ? AppColors.danger
+                      : AppColors.textSecondary,
+                ),
+              ),
+            ],
+          ],
+        );
+      },
     );
   }
 }

@@ -7,6 +7,8 @@
 
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
+import 'dart:math' as math;
+
 import '../utils/money_math.dart';
 import 'database_helper.dart';
 import 'db_schema.dart';
@@ -246,7 +248,7 @@ extension SalesDao on DatabaseHelper {
         COALESCE(SUM(subtotal_piasters), 0) AS gross,
         COALESCE(SUM(items_discount_piasters + discount_piasters), 0) AS discounts,
         COALESCE(SUM(total_piasters), 0) AS total,
-        COALESCE(SUM(CASE WHEN payment_method = 'cash'   THEN total_piasters END), 0) AS cash,
+        COALESCE(SUM(CASE WHEN payment_method = 'cash'   THEN total_piasters - credit_piasters END), 0) AS cash,
         COALESCE(SUM(CASE WHEN payment_method = 'card'   THEN total_piasters END), 0) AS card,
         COALESCE(SUM(CASE WHEN payment_method = 'wallet' THEN total_piasters END), 0) AS wallet
       FROM ${DbSchema.sales}
@@ -257,7 +259,7 @@ extension SalesDao on DatabaseHelper {
       SELECT
         COUNT(*) AS returns_count,
         COALESCE(SUM(refund_piasters), 0) AS refunds,
-        COALESCE(SUM(CASE WHEN refund_method = 'cash' THEN refund_piasters END), 0) AS cash_refunds
+        COALESCE(SUM(CASE WHEN refund_method = 'cash' THEN refund_piasters - credit_refund_piasters END), 0) AS cash_refunds
       FROM ${DbSchema.returns}
       WHERE date(created_at) BETWEEN ? AND ?
       ''', range)).first;
@@ -468,16 +470,42 @@ extension SalesDao on DatabaseHelper {
           'لا توجد وردية مفتوحة — افتح وردية لرد المبلغ من الدرج',
         );
       }
+
+      // فاتورة آجلة: أولًا يُخصم المرتجع من مديونية العميل (بحد أقصى رصيده)
+      final customerId = (sale['customer_id'] as num?)?.toInt();
+      final saleCredit = _int(sale['credit_piasters']);
+      var creditRefund = 0;
+      if (customerId != null && saleCredit > 0 && totalRefund > 0) {
+        final balanceRow = (await txn.rawQuery(
+          'SELECT COALESCE(SUM(amount_piasters), 0) AS v '
+          'FROM ${DbSchema.customerLedger} WHERE customer_id = ?',
+          [customerId],
+        )).first;
+        final debt = (balanceRow['v'] as num?)?.toInt() ?? 0;
+        creditRefund = math.min(totalRefund, math.max(debt, 0));
+      }
+
       final returnNumber = await _nextReturnNumber(txn);
       final returnId = await txn.insert(DbSchema.returns, {
         'shift_id': shiftId,
         'return_number': returnNumber,
         'sale_id': saleId,
         'refund_piasters': totalRefund,
+        'credit_refund_piasters': creditRefund,
         'refund_method': refundMethod.code,
         'reason': _clean(reason),
         'notes': _clean(notes),
       });
+
+      if (customerId != null && creditRefund > 0) {
+        await txn.insert(DbSchema.customerLedger, {
+          'customer_id': customerId,
+          'kind': 'return',
+          'amount_piasters': -creditRefund,
+          'reference': returnNumber,
+          'note': 'مرتجع من فاتورة آجلة',
+        });
+      }
 
       // ---------------- 4) البنود + المخزون ----------------
       for (final p in planned) {

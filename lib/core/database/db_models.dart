@@ -83,6 +83,8 @@ class SaleResult {
     required this.paidPiasters,
     required this.changePiasters,
     required this.allocations,
+    this.creditPiasters = 0,
+    this.customerName,
   });
 
   final int saleId;
@@ -96,6 +98,12 @@ class SaleResult {
   final int totalPiasters;
   final int paidPiasters;
   final int changePiasters;
+
+  /// الجزء الآجل من الفاتورة (0 = فاتورة مدفوعة بالكامل).
+  final int creditPiasters;
+  final String? customerName;
+
+  bool get isCredit => creditPiasters > 0;
 
   int get totalDiscountPiasters =>
       itemsDiscountPiasters + invoiceDiscountPiasters;

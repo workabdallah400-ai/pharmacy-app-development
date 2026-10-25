@@ -151,7 +151,7 @@ void main() {
           product_id INTEGER NOT NULL REFERENCES products(id), batch_id INTEGER NOT NULL REFERENCES batches(id),
           quantity INTEGER NOT NULL, unit_price_piasters INTEGER NOT NULL, line_total_piasters INTEGER NOT NULL)''';
         final laterTables = RegExp(
-          r'returns|return_items|shifts|cash_movements',
+          r'returns|return_items|shifts|cash_movements|idx_sales_customer',
         );
         final v1Statements = [
           for (final s in DbSchema.createStatements)
@@ -982,7 +982,7 @@ void main() {
 
     test('مخطط v7: الجداول موجودة وحركة supplier_return مسموحة', () async {
       final d = await db.database;
-      expect(await d.getVersion(), 7);
+      expect(await d.getVersion(), DbSchema.version);
       expect(
         await columnsOf(d, 'purchase_invoices'),
         containsAll(['invoice_number', 'supplier_id', 'total_piasters']),
@@ -1009,6 +1009,182 @@ void main() {
         )).length,
         1,
       );
+    });
+  });
+
+  // ===========================================================================
+  group('العملاء والبيع الآجل', () {
+    test('بيع آجل: الفاتورة على حساب العميل والرصيد يزيد', () async {
+      final s = await seedProduct();
+      final customerId = await db.insertCustomer(
+        name: 'أحمد محمد',
+        phone: '01000000000',
+        creditLimitPiasters: 10000,
+      );
+
+      final sale = await db.checkout(
+        lines: [strips(s.productId, 2)],
+        paidPiasters: 0,
+        customerId: customerId,
+        onCredit: true,
+        customerName: '',
+      );
+
+      expect(sale.creditPiasters, 6600);
+      expect(sale.paidPiasters, 0);
+      expect(sale.isCredit, isTrue);
+      expect(sale.customerName, 'أحمد محمد');
+
+      final d = await db.database;
+      final row = (await d.query(
+        'sales',
+        where: 'id = ?',
+        whereArgs: [sale.saleId],
+      )).single;
+      expect((row['credit_piasters'] as num).toInt(), 6600);
+      expect((row['paid_piasters'] as num).toInt(), 0);
+      expect((row['customer_id'] as num).toInt(), customerId);
+
+      final ledger = await db.getCustomerLedger(customerId);
+      expect(ledger['sales'], 6600);
+      expect(ledger['balance'], 6600);
+
+      final customer = (await db.getCustomers()).single;
+      expect((customer['balance_piasters'] as num).toInt(), 6600);
+    });
+
+    test('حد الائتمان يمنع تجاوز المديونية', () async {
+      final s = await seedProduct();
+      final customerId = await db.insertCustomer(
+        name: 'عميل محدود',
+        creditLimitPiasters: 5000,
+      );
+      await expectLater(
+        db.checkout(
+          lines: [strips(s.productId, 2)], // 6600 > 5000
+          paidPiasters: 0,
+          customerId: customerId,
+          onCredit: true,
+        ),
+        throwsA(isA<CheckoutException>()),
+      );
+      expect(await count('sales'), 0);
+      expect(await count('customer_ledger'), 0);
+
+      // بلا فحص الحد (إعداد متوقف) تُقبل الفاتورة
+      await db.checkout(
+        lines: [strips(s.productId, 2)],
+        paidPiasters: 0,
+        customerId: customerId,
+        onCredit: true,
+        enforceCreditLimit: false,
+      );
+      expect(await count('sales'), 1);
+    });
+
+    test('البيع الآجل بلا عميل مرفوض', () async {
+      final s = await seedProduct();
+      await expectLater(
+        db.checkout(
+          lines: [strips(s.productId, 2)],
+          paidPiasters: 0,
+          onCredit: true,
+        ),
+        throwsA(
+          isA<CheckoutException>().having(
+            (e) => e.message,
+            'message',
+            contains('عميل'),
+          ),
+        ),
+      );
+    });
+
+    test('السداد يخفض المديونية ولا يحذف عميلًا له حركات', () async {
+      final s = await seedProduct();
+      final customerId = await db.insertCustomer(name: 'عميل السداد');
+      await db.checkout(
+        lines: [strips(s.productId, 2)],
+        paidPiasters: 0,
+        customerId: customerId,
+        onCredit: true,
+      );
+      await db.addCustomerPayment(
+        customerId: customerId,
+        amountPiasters: 2000,
+        note: 'دفعة أولى',
+      );
+      var ledger = await db.getCustomerLedger(customerId);
+      expect(ledger['payments'], 2000);
+      expect(ledger['balance'], 4600);
+
+      await db.adjustCustomerBalance(
+        customerId: customerId,
+        amountPiasters: -600,
+        reason: 'خصم اتفاق',
+      );
+      ledger = await db.getCustomerLedger(customerId);
+      expect(ledger['balance'], 4000);
+
+      expect(await db.deleteCustomer(customerId), isFalse);
+      final entries = await db.getCustomerLedgerEntries(customerId);
+      expect(
+        entries.map((e) => e['kind']),
+        containsAll(['sale', 'payment', 'adjustment']),
+      );
+    });
+
+    test('مرتجع فاتورة آجلة يخصم من المديونية لا من درج النقدية', () async {
+      final s = await seedProduct();
+      final customerId = await db.insertCustomer(name: 'عميل المرتجع');
+      final sale = await db.checkout(
+        lines: [strips(s.productId, 2)],
+        paidPiasters: 0,
+        customerId: customerId,
+        onCredit: true,
+      );
+      final d = await db.database;
+      final item = (await d.query(
+        'sale_items',
+        where: 'sale_id = ?',
+        whereArgs: [sale.saleId],
+      )).first;
+      final itemId = (item['id'] as num).toInt();
+
+      await db.processReturn(
+        saleId: sale.saleId,
+        lines: [ReturnLineInput(saleItemId: itemId, quantity: 1)],
+      );
+
+      final ret = (await d.query('returns')).single;
+      expect((ret['credit_refund_piasters'] as num).toInt(), 3300);
+      final ledger = await db.getCustomerLedger(customerId);
+      expect(ledger['returns'], 3300);
+      expect(ledger['balance'], 3300);
+
+      final totals = await db.salesPeriodTotals(
+        from: DateTime.now().subtract(const Duration(days: 1)),
+        to: DateTime.now().add(const Duration(days: 1)),
+      );
+      expect(totals.cashSalesPiasters, 0);
+      expect(totals.cashRefundPiasters, 0);
+      expect(totals.salesPiasters, 6600);
+      expect(totals.refundPiasters, 3300);
+    });
+
+    test('مخطط v8: أعمدة الآجل موجودة والترقية لا تُفقد البيانات', () async {
+      final d = await db.database;
+      expect(await d.getVersion(), 8);
+      expect(
+        await columnsOf(d, 'sales'),
+        containsAll(['customer_id', 'credit_piasters']),
+      );
+      expect(await columnsOf(d, 'returns'), contains('credit_refund_piasters'));
+      expect(
+        await columnsOf(d, 'customer_ledger'),
+        containsAll(['kind', 'amount_piasters', 'reference']),
+      );
+      expect((await db.getSettings())['enforce_credit_limit'], '1');
     });
   });
 }

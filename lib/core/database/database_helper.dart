@@ -879,6 +879,246 @@ class DatabaseHelper {
   }
 
   // ===========================================================================
+  //  العملاء والبيع الآجل (v8)
+  // ===========================================================================
+
+  /// قائمة العملاء مع الرصيد الحالي وآخر حركة.
+  Future<List<Map<String, Object?>>> getCustomers({
+    String search = '',
+    bool includeInactive = false,
+    bool onlyDebtors = false,
+    int limit = 500,
+  }) async {
+    final db = await database;
+    final where = <String>['1 = 1'];
+    final args = <Object?>[];
+    if (!includeInactive) where.add('c.is_active = 1');
+    final q = search.trim();
+    if (q.isNotEmpty) {
+      where.add('(c.name LIKE ? OR c.phone LIKE ?)');
+      args.addAll(['%$q%', '%$q%']);
+    }
+    final having = onlyDebtors ? 'HAVING balance_piasters > 0' : '';
+    return db.rawQuery(
+      '''
+      SELECT c.*,
+             COALESCE((SELECT SUM(l.amount_piasters)
+                       FROM ${DbSchema.customerLedger} l
+                       WHERE l.customer_id = c.id), 0) AS balance_piasters,
+             (SELECT MAX(l.created_at) FROM ${DbSchema.customerLedger} l
+              WHERE l.customer_id = c.id) AS last_activity
+      FROM ${DbSchema.customers} c
+      WHERE ${where.join(' AND ')}
+      $having
+      ORDER BY (balance_piasters > 0) DESC, c.name COLLATE NOCASE
+      LIMIT ?
+      ''',
+      [...args, limit],
+    );
+  }
+
+  Future<Map<String, Object?>?> getCustomer(int id) async {
+    final db = await database;
+    final rows = await db.rawQuery(
+      '''
+      SELECT c.*,
+             COALESCE((SELECT SUM(l.amount_piasters)
+                       FROM ${DbSchema.customerLedger} l
+                       WHERE l.customer_id = c.id), 0) AS balance_piasters,
+             (SELECT MAX(l.created_at) FROM ${DbSchema.customerLedger} l
+              WHERE l.customer_id = c.id) AS last_activity
+      FROM ${DbSchema.customers} c
+      WHERE c.id = ?
+      LIMIT 1
+      ''',
+      [id],
+    );
+    return rows.isEmpty ? null : rows.first;
+  }
+
+  /// إضافة عميل جديد — يرفض الاسم المكرر برسالة واضحة.
+  Future<int> insertCustomer({
+    required String name,
+    String? phone,
+    String? address,
+    int creditLimitPiasters = 0,
+    String? notes,
+  }) async {
+    final clean = name.trim();
+    if (clean.isEmpty) throw ArgumentError('اسم العميل مطلوب');
+    if (creditLimitPiasters < 0) {
+      throw ArgumentError('حد الائتمان لا يكون سالبًا');
+    }
+    final db = await database;
+    final exists = await db.query(
+      DbSchema.customers,
+      columns: ['id'],
+      where: 'name = ?',
+      whereArgs: [clean],
+      limit: 1,
+    );
+    if (exists.isNotEmpty) {
+      throw StateError('يوجد عميل بنفس الاسم بالفعل');
+    }
+    return db.insert(DbSchema.customers, {
+      'name': clean,
+      'phone': (phone?.trim().isEmpty ?? true) ? null : phone!.trim(),
+      'address': (address?.trim().isEmpty ?? true) ? null : address!.trim(),
+      'credit_limit_piasters': creditLimitPiasters,
+      'notes': (notes?.trim().isEmpty ?? true) ? null : notes!.trim(),
+    });
+  }
+
+  Future<void> updateCustomer(
+    int id, {
+    required String name,
+    String? phone,
+    String? address,
+    int creditLimitPiasters = 0,
+    String? notes,
+    bool isActive = true,
+  }) async {
+    final clean = name.trim();
+    if (clean.isEmpty) throw ArgumentError('اسم العميل مطلوب');
+    final db = await database;
+    final clash = await db.query(
+      DbSchema.customers,
+      columns: ['id'],
+      where: 'name = ? AND id <> ?',
+      whereArgs: [clean, id],
+      limit: 1,
+    );
+    if (clash.isNotEmpty) {
+      throw StateError('يوجد عميل آخر بنفس الاسم');
+    }
+    await db.update(
+      DbSchema.customers,
+      {
+        'name': clean,
+        'phone': (phone?.trim().isEmpty ?? true) ? null : phone!.trim(),
+        'address': (address?.trim().isEmpty ?? true) ? null : address!.trim(),
+        'credit_limit_piasters': creditLimitPiasters,
+        'notes': (notes?.trim().isEmpty ?? true) ? null : notes!.trim(),
+        'is_active': isActive ? 1 : 0,
+      },
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+  }
+
+  /// حذف عميل بلا أي حركات مالية فقط — من له حساب يبقى للسجل.
+  Future<bool> deleteCustomer(int id) async {
+    final db = await database;
+    final used = await db.query(
+      DbSchema.customerLedger,
+      columns: ['id'],
+      where: 'customer_id = ?',
+      whereArgs: [id],
+      limit: 1,
+    );
+    if (used.isNotEmpty) return false;
+    final sales = await db.query(
+      DbSchema.sales,
+      columns: ['id'],
+      where: 'customer_id = ?',
+      whereArgs: [id],
+      limit: 1,
+    );
+    if (sales.isNotEmpty) return false;
+    await db.delete(DbSchema.customers, where: 'id = ?', whereArgs: [id]);
+    return true;
+  }
+
+  /// إجماليات حساب العميل.
+  Future<Map<String, int>> getCustomerLedger(int customerId) async {
+    final db = await database;
+    final row = (await db.rawQuery(
+      '''
+      SELECT
+        COALESCE(SUM(CASE WHEN kind = 'sale' THEN amount_piasters END), 0) AS sales,
+        COALESCE(-SUM(CASE WHEN kind = 'payment' THEN amount_piasters END), 0) AS payments,
+        COALESCE(-SUM(CASE WHEN kind = 'return' THEN amount_piasters END), 0) AS returns_amount,
+        COALESCE(SUM(amount_piasters), 0) AS balance
+      FROM ${DbSchema.customerLedger}
+      WHERE customer_id = ?
+      ''',
+      [customerId],
+    )).first;
+    int asInt(String k) => (row[k] as num?)?.toInt() ?? 0;
+    return {
+      'sales': asInt('sales'),
+      'payments': asInt('payments'),
+      'returns': asInt('returns_amount'),
+      'balance': asInt('balance'),
+    };
+  }
+
+  /// سجل حركات العميل — الأحدث أولًا.
+  Future<List<Map<String, Object?>>> getCustomerLedgerEntries(
+    int customerId, {
+    int limit = 300,
+  }) async {
+    final db = await database;
+    return db.query(
+      DbSchema.customerLedger,
+      where: 'customer_id = ?',
+      whereArgs: [customerId],
+      orderBy: 'created_at DESC, id DESC',
+      limit: limit,
+    );
+  }
+
+  /// تسجيل سداد من العميل (يخفض مديونيته).
+  Future<int> addCustomerPayment({
+    required int customerId,
+    required int amountPiasters,
+    String? note,
+  }) async {
+    if (amountPiasters <= 0) {
+      throw ArgumentError('مبلغ السداد يجب أن يكون أكبر من صفر');
+    }
+    final db = await database;
+    return db.transaction((txn) async {
+      final cust = await txn.query(
+        DbSchema.customers,
+        columns: ['name'],
+        where: 'id = ?',
+        whereArgs: [customerId],
+        limit: 1,
+      );
+      if (cust.isEmpty) throw StateError('العميل غير موجود');
+      return txn.insert(DbSchema.customerLedger, {
+        'customer_id': customerId,
+        'kind': 'payment',
+        'amount_piasters': -amountPiasters,
+        'reference': 'سداد',
+        'note': (note?.trim().isEmpty ?? true) ? null : note!.trim(),
+      });
+    });
+  }
+
+  /// تسوية يدوية للرصيد ([amountPiasters] موجب = زيادة مديونية، سالب = خصم).
+  Future<int> adjustCustomerBalance({
+    required int customerId,
+    required int amountPiasters,
+    required String reason,
+  }) async {
+    if (amountPiasters == 0) {
+      throw ArgumentError('قيمة التسوية لا تكون صفرًا');
+    }
+    final clean = reason.trim();
+    if (clean.isEmpty) throw ArgumentError('سبب التسوية مطلوب');
+    final db = await database;
+    return db.insert(DbSchema.customerLedger, {
+      'customer_id': customerId,
+      'kind': 'adjustment',
+      'amount_piasters': amountPiasters,
+      'reference': 'تسوية',
+      'note': clean,
+    });
+  }
+
+  // ===========================================================================
   //  الأصناف
   // ===========================================================================
 
@@ -1692,10 +1932,18 @@ class DatabaseHelper {
     String? customerName,
     String? notes,
     bool requireOpenShift = false,
+    int? customerId,
+    bool onCredit = false,
+    bool enforceCreditLimit = true,
   }) async {
     // ---------------- 1) التحقق ----------------
     if (lines.isEmpty) {
       throw const CheckoutException('السلة فارغة — أضف صنفاً واحداً على الأقل');
+    }
+    if (onCredit && customerId == null) {
+      throw const CheckoutException(
+        'البيع الآجل يتطلب اختيار عميل مسجل — أضف العميل أولاً',
+      );
     }
     for (final l in lines) {
       if (l.quantity <= 0) {
@@ -1717,11 +1965,16 @@ class DatabaseHelper {
     );
     final total = afterItems - invoiceDiscount;
 
-    if (paymentMethod == PaymentMethod.cash && paidPiasters < total) {
+    if (!onCredit &&
+        paymentMethod == PaymentMethod.cash &&
+        paidPiasters < total) {
       throw const CheckoutException('المبلغ المدفوع أقل من إجمالي الفاتورة');
     }
-    final paid = paymentMethod == PaymentMethod.cash ? paidPiasters : total;
+    final paid = onCredit
+        ? 0
+        : (paymentMethod == PaymentMethod.cash ? paidPiasters : total);
     final change = paid - total;
+    final creditPiasters = onCredit ? total : 0;
     final cleanCustomer = (customerName?.trim().isEmpty ?? true)
         ? null
         : customerName!.trim();
@@ -1762,6 +2015,40 @@ class DatabaseHelper {
       // ---------------- 3) رأس الفاتورة ----------------
       final invoiceNumber = await _nextInvoiceNumber(txn);
 
+      // البيع الآجل: عميل مسجل + فحص حد الائتمان داخل نفس الـ Transaction
+      String? creditCustomerName;
+      if (onCredit && customerId != null) {
+        final custRows = await txn.query(
+          DbSchema.customers,
+          where: 'id = ?',
+          whereArgs: [customerId],
+          limit: 1,
+        );
+        if (custRows.isEmpty) {
+          throw const CheckoutException('العميل غير موجود');
+        }
+        final cust = custRows.first;
+        creditCustomerName = (cust['name'] as String?)?.trim();
+        if ((cust['is_active'] as int? ?? 0) != 1) {
+          throw CheckoutException('العميل "$creditCustomerName" موقوف');
+        }
+        final limit = (cust['credit_limit_piasters'] as num?)?.toInt() ?? 0;
+        if (enforceCreditLimit && limit > 0) {
+          final balRow = (await txn.rawQuery(
+            'SELECT COALESCE(SUM(amount_piasters), 0) AS v '
+            'FROM ${DbSchema.customerLedger} WHERE customer_id = ?',
+            [customerId],
+          )).first;
+          final balance = (balRow['v'] as num?)?.toInt() ?? 0;
+          if (balance + total > limit) {
+            throw CheckoutException(
+              'الحد الائتماني للعميل "$creditCustomerName" لا يكفي — '
+              'المديونية الحالية ${balance ~/ 100} ج.م والحد ${limit ~/ 100} ج.م',
+            );
+          }
+        }
+      }
+
       final saleId = await txn.insert(DbSchema.sales, {
         'shift_id': shiftId,
         'invoice_number': invoiceNumber,
@@ -1772,9 +2059,21 @@ class DatabaseHelper {
         'paid_piasters': paid,
         'change_piasters': change,
         'payment_method': paymentMethod.code,
-        'customer_name': cleanCustomer,
+        'customer_id': customerId,
+        'customer_name': cleanCustomer ?? creditCustomerName,
+        'credit_piasters': creditPiasters,
         'notes': notes,
       });
+
+      if (onCredit && customerId != null) {
+        await txn.insert(DbSchema.customerLedger, {
+          'customer_id': customerId,
+          'kind': 'sale',
+          'amount_piasters': total,
+          'reference': invoiceNumber,
+          'note': 'فاتورة آجلة',
+        });
+      }
 
       final allAllocations = <int, List<FefoAllocation>>{};
 
@@ -1857,6 +2156,8 @@ class DatabaseHelper {
         totalPiasters: total,
         paidPiasters: paid,
         changePiasters: change,
+        creditPiasters: creditPiasters,
+        customerName: cleanCustomer ?? creditCustomerName,
         allocations: allAllocations,
       );
     });

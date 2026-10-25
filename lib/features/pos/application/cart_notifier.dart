@@ -273,6 +273,8 @@ class CartNotifier extends Notifier<CartState> {
     required PaymentMethod paymentMethod,
     required int paidPiasters,
     String? customerName,
+    int? customerId,
+    bool onCredit = false,
   }) async {
     final snapshot = state;
     if (snapshot.isEmpty) {
@@ -288,6 +290,9 @@ class CartNotifier extends Notifier<CartState> {
           paidPiasters: paidPiasters,
           paymentMethod: paymentMethod,
           customerName: customerName,
+          customerId: customerId,
+          onCredit: onCredit,
+          enforceCreditLimit: (settings['enforce_credit_limit'] ?? '1') == '1',
           // يُعاد التحقق داخل الـ Transaction (الواجهة قد تكون قديمة)
           requireOpenShift: (settings['require_open_shift'] ?? '1') == '1',
         );

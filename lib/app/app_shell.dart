@@ -10,6 +10,7 @@ import '../core/providers/core_providers.dart';
 import '../core/theme/app_colors.dart';
 import '../core/utils/formatters.dart';
 import '../features/inventory/presentation/inventory_screen.dart';
+import '../features/customers/presentation/customers_screen.dart';
 import '../features/pos/presentation/pos_screen.dart';
 import '../features/sales/presentation/sales_screen.dart';
 import '../features/reports/presentation/reports_screen.dart';
@@ -145,6 +146,7 @@ class _AppShellState extends ConsumerState<AppShell> with WindowListener {
                               (AppSection.inventory, InventoryScreen()),
                               (AppSection.sales, SalesScreen()),
                               (AppSection.reports, ReportsScreen()),
+                              (AppSection.customers, CustomersScreen()),
                               (AppSection.settings, SettingsScreen()),
                             ])
                               _SectionHost(active: section == s, child: screen),

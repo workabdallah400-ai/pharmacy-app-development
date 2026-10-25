@@ -32,12 +32,19 @@ enum AppSection {
     selectedIcon: Icons.insights,
     shortcut: LogicalKeyboardKey.f4,
   ),
+  customers(
+    label: 'العملاء',
+    subtitle: 'الحسابات الآجلة والسداد وكشوف الحساب',
+    icon: Icons.people_alt_outlined,
+    selectedIcon: Icons.people_alt,
+    shortcut: LogicalKeyboardKey.f5,
+  ),
   settings(
     label: 'الإعدادات',
     subtitle: 'بيانات الصيدلية والنسخ الاحتياطي',
     icon: Icons.settings_outlined,
     selectedIcon: Icons.settings,
-    shortcut: LogicalKeyboardKey.f5,
+    shortcut: LogicalKeyboardKey.f6,
   );
 
   const AppSection({

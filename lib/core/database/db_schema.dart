@@ -22,7 +22,7 @@ abstract final class DbSchema {
   ///   - ALTER TABLE ... ADD COLUMN يتخطاها المنفذ تلقائياً إن كان العمود موجوداً
   ///   - INSERT دائماً OR IGNORE ، و UPDATE للتعبئة يجب أن يكون شرطياً (WHERE ... IS NULL)
   ///   - لا تعدّل أبداً ترحيلاً سبق إصداره — أضف إصداراً جديداً
-  static const int version = 7;
+  static const int version = 8;
 
   /// ترحيلات الإصدارات — المفتاح = رقم الإصدار الجديد
   static const Map<int, List<String>> migrations = {
@@ -123,6 +123,17 @@ abstract final class DbSchema {
       'ALTER TABLE ${stockMovements}_v7 RENAME TO $stockMovements',
       'CREATE INDEX IF NOT EXISTS idx_movements_product ON $stockMovements(product_id, created_at)',
     ],
+    8: [
+      _createCustomers,
+      _createCustomerLedger,
+      // ربط الفاتورة بالعميل + الجزء الآجل منها (بدون تغيير قيد payment_method)
+      'ALTER TABLE $sales ADD COLUMN customer_id INTEGER REFERENCES $customers(id)',
+      'ALTER TABLE $sales ADD COLUMN credit_piasters INTEGER NOT NULL DEFAULT 0',
+      // مرتجع يخصم من مديونية العميل بدل رد نقدي من الدرج
+      'ALTER TABLE $returns ADD COLUMN credit_refund_piasters INTEGER NOT NULL DEFAULT 0',
+      ..._customersIndexes,
+      "INSERT OR IGNORE INTO $settings (key, value) VALUES ('enforce_credit_limit', '1')",
+    ],
   };
 
   static const String shifts = 'shifts';
@@ -181,6 +192,7 @@ abstract final class DbSchema {
       refund_piasters  INTEGER NOT NULL CHECK (refund_piasters >= 0),
       refund_method    TEXT    NOT NULL DEFAULT 'cash'
                        CHECK (refund_method IN ('cash','card','wallet')),
+      credit_refund_piasters INTEGER NOT NULL DEFAULT 0,   -- خُصم من مديونية العميل
       reason           TEXT,
       notes            TEXT,
       created_at       TEXT    NOT NULL DEFAULT (datetime('now','localtime'))
@@ -282,6 +294,48 @@ abstract final class DbSchema {
   ];
 
   // ---------------------------------------------------------------------------
+  // العملاء والبيع الآجل (v8)
+  // ---------------------------------------------------------------------------
+
+  /// عميل الصيدلية — البيع الآجل مرتبط به، وله حد ائتمان اختياري.
+  static const String _createCustomers =
+      '''
+    CREATE TABLE IF NOT EXISTS $customers (
+      id                   INTEGER PRIMARY KEY AUTOINCREMENT,
+      name                 TEXT    NOT NULL UNIQUE,
+      phone                TEXT,
+      address              TEXT,
+      credit_limit_piasters INTEGER NOT NULL DEFAULT 0
+                           CHECK (credit_limit_piasters >= 0),  -- 0 = بلا حد
+      notes                TEXT,
+      is_active            INTEGER NOT NULL DEFAULT 1,
+      created_at           TEXT    NOT NULL DEFAULT (datetime('now','localtime'))
+    )
+  ''';
+
+  /// دفتر حساب العميل — كل حركة بمبلغ موقّع:
+  /// موجب = زادت مديونيته (فاتورة آجلة)، سالب = سدّد أو رُدّ له.
+  static const String _createCustomerLedger =
+      '''
+    CREATE TABLE IF NOT EXISTS $customerLedger (
+      id              INTEGER PRIMARY KEY AUTOINCREMENT,
+      customer_id     INTEGER NOT NULL REFERENCES $customers(id) ON DELETE CASCADE,
+      kind            TEXT    NOT NULL
+                      CHECK (kind IN ('sale','payment','return','adjustment')),
+      amount_piasters INTEGER NOT NULL,       -- + مديونية / − سداد
+      reference       TEXT,
+      note            TEXT,
+      created_at      TEXT    NOT NULL DEFAULT (datetime('now','localtime'))
+    )
+  ''';
+
+  static const List<String> _customersIndexes = [
+    'CREATE INDEX IF NOT EXISTS idx_customers_name ON $customers(name)',
+    'CREATE INDEX IF NOT EXISTS idx_customer_ledger_cust ON $customerLedger(customer_id, created_at)',
+    'CREATE INDEX IF NOT EXISTS idx_sales_customer ON $sales(customer_id)',
+  ];
+
+  // ---------------------------------------------------------------------------
   // أسماء الجداول
   // ---------------------------------------------------------------------------
   static const String categories = 'categories';
@@ -298,6 +352,8 @@ abstract final class DbSchema {
   static const String purchaseItems = 'purchase_items';
   static const String supplierPayments = 'supplier_payments';
   static const String supplierReturns = 'supplier_returns';
+  static const String customers = 'customers';
+  static const String customerLedger = 'customer_ledger';
 
   // ---------------------------------------------------------------------------
   // جمل الإنشاء — تنفذ بالترتيب
@@ -385,7 +441,9 @@ abstract final class DbSchema {
       returned_piasters  INTEGER NOT NULL DEFAULT 0,       -- مجموع ما رُدّ للعميل
       payment_method     TEXT    NOT NULL DEFAULT 'cash'
                          CHECK (payment_method IN ('cash','card','wallet')),
+      customer_id        INTEGER REFERENCES $customers(id),
       customer_name      TEXT,
+      credit_piasters    INTEGER NOT NULL DEFAULT 0,       -- الجزء الآجل من الفاتورة
       notes              TEXT,
       status             TEXT    NOT NULL DEFAULT 'completed'
                          CHECK (status IN ('completed','returned')),
@@ -437,6 +495,11 @@ abstract final class DbSchema {
     _createSupplierPayments,
     _createSupplierReturns,
     ..._purchasesIndexes,
+
+    // العملاء والبيع الآجل (v8)
+    _createCustomers,
+    _createCustomerLedger,
+    ..._customersIndexes,
 
     // الإعدادات العامة (اسم الصيدلية، العنوان ...)
     '''

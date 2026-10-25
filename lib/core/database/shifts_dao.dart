@@ -302,7 +302,7 @@ Future<ShiftTotals> _computeShiftTotals(
   final s = (await ex.rawQuery('''
     SELECT COUNT(*) AS invoices,
       COALESCE(SUM(total_piasters), 0) AS total,
-      COALESCE(SUM(CASE WHEN payment_method = 'cash'   THEN total_piasters END), 0) AS cash,
+      COALESCE(SUM(CASE WHEN payment_method = 'cash'   THEN total_piasters - credit_piasters END), 0) AS cash,
       COALESCE(SUM(CASE WHEN payment_method = 'card'   THEN total_piasters END), 0) AS card,
       COALESCE(SUM(CASE WHEN payment_method = 'wallet' THEN total_piasters END), 0) AS wallet,
       COALESCE(SUM(items_discount_piasters + discount_piasters), 0) AS discounts
@@ -313,7 +313,7 @@ Future<ShiftTotals> _computeShiftTotals(
   final r = (await ex.rawQuery('''
     SELECT COUNT(*) AS c,
       COALESCE(SUM(refund_piasters), 0) AS total,
-      COALESCE(SUM(CASE WHEN refund_method = 'cash'   THEN refund_piasters END), 0) AS cash,
+      COALESCE(SUM(CASE WHEN refund_method = 'cash'   THEN refund_piasters - credit_refund_piasters END), 0) AS cash,
       COALESCE(SUM(CASE WHEN refund_method = 'card'   THEN refund_piasters END), 0) AS card,
       COALESCE(SUM(CASE WHEN refund_method = 'wallet' THEN refund_piasters END), 0) AS wallet
     FROM ${DbSchema.returns}

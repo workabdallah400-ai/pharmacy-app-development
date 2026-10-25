@@ -112,8 +112,20 @@ class _ReceiptDialog extends StatelessWidget {
                       big: true,
                       color: AppColors.primary,
                     ),
-                    _AmountRow('طريقة الدفع', r.paymentMethod.label),
-                    if (r.paymentMethod == PaymentMethod.cash) ...[
+                    _AmountRow(
+                      'طريقة الدفع',
+                      r.isCredit ? 'آجل على الحساب' : r.paymentMethod.label,
+                    ),
+                    if (r.isCredit) ...[
+                      if (r.customerName != null)
+                        _AmountRow('العميل', r.customerName!),
+                      _AmountRow(
+                        'المضاف على الحساب',
+                        Fmt.egp(r.creditPiasters),
+                        big: true,
+                        color: AppColors.warning,
+                      ),
+                    ] else if (r.paymentMethod == PaymentMethod.cash) ...[
                       _AmountRow('المدفوع', Fmt.egp(r.paidPiasters)),
                       _AmountRow(
                         'الباقي',
