@@ -16,6 +16,7 @@ import 'package:pharmacy_pos/core/database/seed_data.dart';
 import 'package:pharmacy_pos/core/database/shifts_dao.dart';
 import 'package:pharmacy_pos/core/providers/core_providers.dart';
 import 'package:pharmacy_pos/features/pos/application/cart_notifier.dart';
+import 'package:pharmacy_pos/features/pos/domain/cart_hold.dart';
 import 'package:pharmacy_pos/features/pos/domain/pos_product.dart';
 import 'package:pharmacy_pos/features/inventory/domain/pricing_models.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
@@ -1174,7 +1175,7 @@ void main() {
 
     test('مخطط v8: أعمدة الآجل موجودة والترقية لا تُفقد البيانات', () async {
       final d = await db.database;
-      expect(await d.getVersion(), 8);
+      expect(await d.getVersion(), DbSchema.version);
       expect(
         await columnsOf(d, 'sales'),
         containsAll(['customer_id', 'credit_piasters']),
@@ -1185,6 +1186,118 @@ void main() {
         containsAll(['kind', 'amount_piasters', 'reference']),
       );
       expect((await db.getSettings())['enforce_credit_limit'], '1');
+    });
+  });
+
+  // ===========================================================================
+  group('الفواتير المعلّقة (تعليق السلة واستكمالها)', () {
+    test('تعليق السلة ثم استكمالها يعيد البنود والأسعار الحالية', () async {
+      final s = await seedProduct();
+      final container = ProviderContainer(
+        overrides: [databaseHelperProvider.overrideWithValue(db)],
+      );
+      addTearDown(container.dispose);
+
+      final product = PosProduct.fromRow(
+        (await db.getProductStock(s.productId))!,
+      );
+      final cart = container.read(cartProvider.notifier);
+      expect(cart.addProduct(product, bySubUnit: true, quantity: 3), isNull);
+      final total = container.read(cartProvider).totalPiasters;
+      expect(total, 9900); // 3 شرائط × 3300
+
+      await cart.holdCart(label: 'فاتورة أحمد', customerName: 'أحمد');
+      expect(container.read(cartProvider).isEmpty, isTrue);
+      final rows = await db.getHeldCarts();
+      expect(rows, hasLength(1));
+      expect(rows.single['label'], 'فاتورة أحمد');
+      expect((rows.single['item_count'] as num).toInt(), 1);
+      expect((rows.single['total_piasters'] as num).toInt(), total);
+
+      // تغيّر السعر قبل الاستكمال ← يُقرأ السعر الجديد من القاعدة
+      await db.updateProduct(s.productId, {'sell_price_piasters': 7000});
+      final held = HeldCart.fromRow(rows.single);
+      final notices = await cart.resumeHeldCart(held);
+      expect(notices, isEmpty);
+      expect(container.read(cartProvider).items, hasLength(1));
+      expect(container.read(cartProvider).items.single.quantity, 3);
+      expect(container.read(cartProvider).items.single.bySubUnit, isTrue);
+      expect(container.read(cartProvider).totalPiasters, 10500);
+      expect(await db.getHeldCarts(), isEmpty); // حُذف بعد الاستكمال
+    });
+
+    test('الاستكمال يقلّص الكمية للرصيد المتاح ويُنبّه', () async {
+      final s = await seedProduct();
+      final container = ProviderContainer(
+        overrides: [databaseHelperProvider.overrideWithValue(db)],
+      );
+      addTearDown(container.dispose);
+
+      final product = PosProduct.fromRow(
+        (await db.getProductStock(s.productId))!,
+      );
+      final cart = container.read(cartProvider.notifier);
+      expect(cart.addProduct(product, bySubUnit: true, quantity: 10), isNull);
+      await cart.holdCart(label: 'كمية كبيرة');
+
+      // الرصيد الصالح صار 3 شرائط فقط
+      await db.adjustBatchQuantity(s.near, newQuantity: 1, reason: 'اختبار');
+      await db.adjustBatchQuantity(s.far, newQuantity: 2, reason: 'اختبار');
+
+      final held = HeldCart.fromRow((await db.getHeldCarts()).single);
+      final notices = await cart.resumeHeldCart(held);
+      expect(notices, hasLength(1));
+      expect(notices.single, contains('الكمية'));
+      expect(container.read(cartProvider).items.single.quantity, 3);
+    });
+
+    test('الأصناف الموقوفة أو المحذوفة تُسقط من السلة المعلّقة', () async {
+      final s = await seedProduct();
+      final container = ProviderContainer(
+        overrides: [databaseHelperProvider.overrideWithValue(db)],
+      );
+      addTearDown(container.dispose);
+
+      final product = PosProduct.fromRow(
+        (await db.getProductStock(s.productId))!,
+      );
+      final cart = container.read(cartProvider.notifier);
+      expect(cart.addProduct(product, bySubUnit: true, quantity: 2), isNull);
+      await cart.holdCart(label: 'موقوف');
+      await db.setProductActive(s.productId, active: false);
+
+      final held = HeldCart.fromRow((await db.getHeldCarts()).single);
+      final notices = await cart.resumeHeldCart(held);
+      expect(notices, isNotEmpty);
+      expect(container.read(cartProvider).isEmpty, isTrue);
+      expect(await db.getHeldCarts(), isEmpty);
+    });
+
+    test('تعليق سلة فارغة مرفوض ولا يُخزَّن شيء', () async {
+      final container = ProviderContainer(
+        overrides: [databaseHelperProvider.overrideWithValue(db)],
+      );
+      addTearDown(container.dispose);
+      await expectLater(
+        container.read(cartProvider.notifier).holdCart(label: 'فارغة'),
+        throwsA(isA<StateError>()),
+      );
+      expect(await db.getHeldCarts(), isEmpty);
+    });
+
+    test('مخطط v9: جدول held_carts موجود بأعمدته', () async {
+      final d = await db.database;
+      expect(await d.getVersion(), 9);
+      expect(
+        await columnsOf(d, 'held_carts'),
+        containsAll([
+          'label',
+          'customer_name',
+          'items_json',
+          'total_piasters',
+          'item_count',
+        ]),
+      );
     });
   });
 }

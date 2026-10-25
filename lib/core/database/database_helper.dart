@@ -1119,6 +1119,56 @@ class DatabaseHelper {
   }
 
   // ===========================================================================
+  //  الفواتير المعلّقة (v9)
+  // ===========================================================================
+
+  /// تعليق سلة الكاشير لاستكمالها لاحقًا (تُحفظ كـ JSON).
+  Future<int> holdCart({
+    required String label,
+    required String itemsJson,
+    int totalPiasters = 0,
+    int itemCount = 0,
+    String? customerName,
+  }) async {
+    final clean = label.trim();
+    if (clean.isEmpty) throw ArgumentError('اسم التعليق مطلوب');
+    if (itemsJson.trim().isEmpty) {
+      throw ArgumentError('السلة فارغة — لا يوجد ما يُعلَّق');
+    }
+    final db = await database;
+    return db.insert(DbSchema.heldCarts, {
+      'label': clean,
+      'customer_name': (customerName?.trim().isEmpty ?? true)
+          ? null
+          : customerName!.trim(),
+      'items_json': itemsJson,
+      'total_piasters': totalPiasters < 0 ? 0 : totalPiasters,
+      'item_count': itemCount < 0 ? 0 : itemCount,
+    });
+  }
+
+  Future<List<Map<String, Object?>>> getHeldCarts() async {
+    final db = await database;
+    return db.query(DbSchema.heldCarts, orderBy: 'created_at DESC, id DESC');
+  }
+
+  Future<Map<String, Object?>?> getHeldCart(int id) async {
+    final db = await database;
+    final rows = await db.query(
+      DbSchema.heldCarts,
+      where: 'id = ?',
+      whereArgs: [id],
+      limit: 1,
+    );
+    return rows.isEmpty ? null : rows.first;
+  }
+
+  Future<void> deleteHeldCart(int id) async {
+    final db = await database;
+    await db.delete(DbSchema.heldCarts, where: 'id = ?', whereArgs: [id]);
+  }
+
+  // ===========================================================================
   //  الأصناف
   // ===========================================================================
 

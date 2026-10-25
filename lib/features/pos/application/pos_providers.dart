@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/providers/core_providers.dart';
+import '../domain/cart_hold.dart';
 import '../domain/pos_product.dart';
 
 /// نص البحث الحالي في شاشة الكاشير
@@ -70,4 +71,24 @@ final posSearchFocusProvider = Provider<FocusNode>((ref) {
   final node = FocusNode(debugLabel: 'pos-search');
   ref.onDispose(node.dispose);
   return node;
+});
+
+/// إشارة تغيير الفواتير المعلّقة (تُطلق بعد التعليق أو الاستكمال أو الحذف).
+class HeldCartsRevisionNotifier extends Notifier<int> {
+  @override
+  int build() => 0;
+
+  void bump() => state++;
+}
+
+final heldCartsRevisionProvider =
+    NotifierProvider<HeldCartsRevisionNotifier, int>(
+      HeldCartsRevisionNotifier.new,
+    );
+
+/// الفواتير المعلّقة — الأحدث أولًا.
+final heldCartsProvider = FutureProvider<List<HeldCart>>((ref) async {
+  ref.watch(heldCartsRevisionProvider);
+  final rows = await ref.watch(databaseHelperProvider).getHeldCarts();
+  return rows.map(HeldCart.fromRow).toList(growable: false);
 });

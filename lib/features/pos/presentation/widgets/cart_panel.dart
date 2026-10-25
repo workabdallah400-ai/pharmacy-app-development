@@ -4,9 +4,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../application/cart_notifier.dart';
+import '../../application/pos_providers.dart';
 import '../../domain/cart_item.dart';
 import '../pos_actions.dart';
 import 'cart_item_tile.dart';
+import 'held_carts_dialog.dart';
 
 /// لوحة الفاتورة الحالية (السلة + الإجماليات + زر الدفع)
 class CartPanel extends ConsumerWidget {
@@ -15,6 +17,7 @@ class CartPanel extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final cart = ref.watch(cartProvider);
+    final heldCount = ref.watch(heldCartsProvider).value?.length ?? 0;
 
     return Card(
       clipBehavior: Clip.antiAlias,
@@ -53,6 +56,22 @@ class CartPanel extends ConsumerWidget {
                     ),
                   ),
                 const Spacer(),
+                IconButton(
+                  tooltip: 'تعليق الفاتورة (Ctrl+H)',
+                  onPressed: cart.isEmpty
+                      ? null
+                      : () => showHoldCartDialog(context, ref),
+                  icon: const Icon(Icons.pause_circle_outline),
+                ),
+                Badge(
+                  isLabelVisible: heldCount > 0,
+                  label: Text(Fmt.number(heldCount)),
+                  child: IconButton(
+                    tooltip: 'الفواتير المعلّقة (Ctrl+Shift+H)',
+                    onPressed: () => showHeldCartsDialog(context, ref),
+                    icon: const Icon(Icons.playlist_play),
+                  ),
+                ),
                 IconButton(
                   tooltip: 'تفريغ السلة (Ctrl+Delete)',
                   onPressed: cart.isEmpty

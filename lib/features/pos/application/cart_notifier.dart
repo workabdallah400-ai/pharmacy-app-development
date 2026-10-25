@@ -4,9 +4,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/database/db_models.dart';
 import '../../../core/providers/core_providers.dart';
+import '../domain/cart_hold.dart';
 import '../domain/cart_item.dart';
 import '../domain/discount.dart';
 import '../domain/pos_product.dart';
+import 'pos_providers.dart';
 
 /// منطق سلة الكاشير (Riverpod 3 Notifier)
 ///
@@ -304,6 +306,112 @@ class CartNotifier extends Notifier<CartState> {
     ref.invalidate(todaySummaryProvider); // تحديث مبيعات اليوم في الشريط العلوي
 
     return CompletedSale(result: result, items: snapshot.items);
+  }
+
+  // ---------------------------------------------------------------------------
+  //  تعليق الفاتورة واستكمالها
+  // ---------------------------------------------------------------------------
+
+  /// يحفظ السلة الحالية كفاتورة معلّقة ثم يفرغها.
+  Future<void> holdCart({required String label, String? customerName}) async {
+    final snapshot = state;
+    if (snapshot.isEmpty) {
+      throw StateError('السلة فارغة — أضف صنفاً واحداً على الأقل');
+    }
+    await ref
+        .read(databaseHelperProvider)
+        .holdCart(
+          label: label,
+          customerName: customerName,
+          itemsJson: encodeCartItems(snapshot.items),
+          totalPiasters: snapshot.totalPiasters,
+          itemCount: snapshot.linesCount,
+        );
+    state = const CartState();
+    ref.read(heldCartsRevisionProvider.notifier).bump();
+  }
+
+  /// يستكمل فاتورة معلّقة: يعيد تحميل الأصناف الحية من القاعدة ثم يحذف التعليق.
+  /// يُرجع ملاحظات عربية لما تغيّر (أصناف حُذفت أو كميات عُدّلت) — فارغة إن كان
+  /// كل شيء كما هو.
+  Future<List<String>> resumeHeldCart(HeldCart cart) async {
+    final lines = cart.lines;
+    final db = ref.read(databaseHelperProvider);
+    final notices = <String>[];
+
+    if (lines.isEmpty) {
+      await db.deleteHeldCart(cart.id);
+      ref.read(heldCartsRevisionProvider.notifier).bump();
+      return const ['الفاتورة المعلّقة تالفة — تم حذفها'];
+    }
+
+    final rows = await db.getProductsStock({
+      for (final l in lines) l.productId,
+    });
+    final fresh = <int, PosProduct>{};
+    for (final r in rows) {
+      // الصنف الموقوف لا يعود للسلة — نفس منطق المزامنة
+      if ((r['is_active'] as int? ?? 0) != 1) continue;
+      fresh[(r['id'] as num).toInt()] = PosProduct.fromRow(r);
+    }
+
+    final merged = <String, CartItem>{};
+    for (final line in lines) {
+      final p = fresh[line.productId];
+      if (p == null) {
+        notices.add('صنف محذوف أو موقوف أُسقط من الفاتورة');
+        continue;
+      }
+      if (p.sellPricePiasters <= 0) {
+        notices.add(
+          '"${p.name}" ليس له سعر بيع — حُدد السعر قبل إتمام الفاتورة',
+        );
+        continue;
+      }
+
+      final bySub = line.bySubUnit && p.canSellSubUnit;
+      var quantity = line.quantity <= 0 ? 1 : line.quantity;
+
+      // الكمية المطلوبة بالوحدة الصغرى لا تتجاوز المتاح الآن
+      int needed() => bySub ? quantity : quantity * p.perUnit;
+      if (needed() > p.sellableQuantity) {
+        if (p.sellableQuantity <= 0) {
+          notices.add('"${p.name}" نفد من المخزون — أُسقط من الفاتورة');
+          continue;
+        }
+        final int units = bySub
+            ? p.sellableQuantity
+            : math.max<int>(1, p.sellableQuantity ~/ p.perUnit);
+        quantity = units;
+        notices.add(
+          '"${p.name}" رصيده تغيّر — عُدّلت الكمية إلى '
+          '${p.formatQuantity(needed())}',
+        );
+      }
+
+      final key = CartItem.keyFor(p.id, bySubUnit: bySub);
+      final existing = merged[key];
+      final item = CartItem(
+        product: p,
+        quantity: (existing?.quantity ?? 0) + quantity,
+        bySubUnit: bySub,
+        discount: line.discount,
+      );
+      merged[key] = item;
+    }
+
+    await db.deleteHeldCart(cart.id);
+    ref.read(heldCartsRevisionProvider.notifier).bump();
+
+    if (merged.isEmpty) {
+      notices.add('لم يتبقَّ صنف صالح في الفاتورة المعلّقة — أُفرغت السلة');
+      state = const CartState();
+      return notices;
+    }
+
+    final items = merged.values.toList(growable: false);
+    state = CartState(items: items, selectedKey: items.last.key);
+    return notices;
   }
 
   // ---------------------------------------------------------------------------

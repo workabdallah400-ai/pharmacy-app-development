@@ -10,6 +10,7 @@ import '../application/pos_providers.dart';
 import 'pos_actions.dart';
 import 'widgets/cart_panel.dart';
 import 'widgets/category_filter_bar.dart';
+import 'widgets/held_carts_dialog.dart';
 import 'widgets/pos_search_bar.dart';
 import 'widgets/product_grid.dart';
 
@@ -27,6 +28,8 @@ import 'widgets/product_grid.dart';
 ///   Num+ / Num−   زيادة / إنقاص كمية الصنف المحدد
 ///   Shift+Delete  حذف الصنف المحدد
 ///   Ctrl+Delete   تفريغ السلة
+///   Ctrl+H        تعليق الفاتورة الحالية
+///   Ctrl+Shift+H  الفواتير المعلّقة
 class PosScreen extends ConsumerStatefulWidget {
   const PosScreen({super.key});
 
@@ -72,6 +75,14 @@ class _PosScreenState extends ConsumerState<PosScreen> {
           cart.removeSelected,
       const SingleActivator(LogicalKeyboardKey.delete, control: true): () =>
           confirmClearCart(context, ref),
+      const SingleActivator(LogicalKeyboardKey.keyH, control: true): () =>
+          showHoldCartDialog(context, ref),
+      const SingleActivator(
+        LogicalKeyboardKey.keyH,
+        control: true,
+        shift: true,
+      ): () =>
+          showHeldCartsDialog(context, ref),
     };
   }
 
@@ -145,6 +156,7 @@ class _ShortcutsHint extends StatelessWidget {
     ('Alt+↑↓', 'تنقل بالسلة'),
     ('Num ±', 'الكمية'),
     ('Shift+Del', 'حذف صنف'),
+    ('Ctrl+H', 'تعليق الفاتورة'),
   ];
 
   @override

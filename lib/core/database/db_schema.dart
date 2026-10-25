@@ -22,7 +22,7 @@ abstract final class DbSchema {
   ///   - ALTER TABLE ... ADD COLUMN يتخطاها المنفذ تلقائياً إن كان العمود موجوداً
   ///   - INSERT دائماً OR IGNORE ، و UPDATE للتعبئة يجب أن يكون شرطياً (WHERE ... IS NULL)
   ///   - لا تعدّل أبداً ترحيلاً سبق إصداره — أضف إصداراً جديداً
-  static const int version = 8;
+  static const int version = 9;
 
   /// ترحيلات الإصدارات — المفتاح = رقم الإصدار الجديد
   static const Map<int, List<String>> migrations = {
@@ -133,6 +133,10 @@ abstract final class DbSchema {
       'ALTER TABLE $returns ADD COLUMN credit_refund_piasters INTEGER NOT NULL DEFAULT 0',
       ..._customersIndexes,
       "INSERT OR IGNORE INTO $settings (key, value) VALUES ('enforce_credit_limit', '1')",
+    ],
+    9: [
+      _createHeldCarts,
+      'CREATE INDEX IF NOT EXISTS idx_held_carts_created ON $heldCarts(created_at)',
     ],
   };
 
@@ -336,6 +340,23 @@ abstract final class DbSchema {
   ];
 
   // ---------------------------------------------------------------------------
+  // الفواتير المعلّقة (v9) — استكمال البيع لاحقًا
+  // ---------------------------------------------------------------------------
+
+  static const String _createHeldCarts =
+      '''
+    CREATE TABLE IF NOT EXISTS $heldCarts (
+      id              INTEGER PRIMARY KEY AUTOINCREMENT,
+      label           TEXT    NOT NULL,
+      customer_name   TEXT,
+      items_json      TEXT    NOT NULL,
+      total_piasters  INTEGER NOT NULL DEFAULT 0,
+      item_count      INTEGER NOT NULL DEFAULT 0,
+      created_at      TEXT    NOT NULL DEFAULT (datetime('now','localtime'))
+    )
+  ''';
+
+  // ---------------------------------------------------------------------------
   // أسماء الجداول
   // ---------------------------------------------------------------------------
   static const String categories = 'categories';
@@ -354,6 +375,7 @@ abstract final class DbSchema {
   static const String supplierReturns = 'supplier_returns';
   static const String customers = 'customers';
   static const String customerLedger = 'customer_ledger';
+  static const String heldCarts = 'held_carts';
 
   // ---------------------------------------------------------------------------
   // جمل الإنشاء — تنفذ بالترتيب
@@ -500,6 +522,9 @@ abstract final class DbSchema {
     _createCustomers,
     _createCustomerLedger,
     ..._customersIndexes,
+
+    // الفواتير المعلّقة (v9)
+    _createHeldCarts,
 
     // الإعدادات العامة (اسم الصيدلية، العنوان ...)
     '''
