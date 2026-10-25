@@ -10,6 +10,7 @@ import 'widgets/batch_edit_dialog.dart';
 import 'widgets/categories_dialog.dart';
 import 'widgets/drug_catalog_import_dialog.dart';
 import 'widgets/form_fields.dart';
+import 'widgets/pricing_dialog.dart';
 import 'widgets/product_form_dialog.dart';
 import 'widgets/receive_batch_dialog.dart';
 import 'widgets/suppliers_dialog.dart';
@@ -61,6 +62,21 @@ Future<void> openCategories(BuildContext context) =>
 
 Future<void> openSuppliers(BuildContext context) =>
     showSuppliersDialog(context);
+
+/// تسعير سريع: جدول أسعار البيع + الهامش + توليد باركود للأصناف الناقصة.
+Future<void> openPricing(BuildContext context) async {
+  final saved = await showPricingDialog(context);
+  if (saved == null || !context.mounted) return;
+  if (saved == 0) {
+    showAppSnack(context, 'لا توجد تغييرات لحفظها', kind: SnackKind.info);
+    return;
+  }
+  showAppSnack(
+    context,
+    'تم حفظ أسعار ${Fmt.number(saved)} صنفًا',
+    kind: SnackKind.success,
+  );
+}
 
 /// إضافة أصناف دليل الأدوية إلى المخزون برصيد صفر (الأسماء والتصنيفات فقط).
 Future<void> openCatalogImport(BuildContext context, WidgetRef ref) async {

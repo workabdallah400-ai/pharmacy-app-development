@@ -13,6 +13,7 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
+import '../utils/barcode_utils.dart';
 import '../utils/money_math.dart';
 import 'db_models.dart';
 import 'db_schema.dart';
@@ -807,6 +808,122 @@ class DatabaseHelper {
 
   Future<void> setProductActive(int id, {required bool active}) =>
       updateProduct(id, {'is_active': active ? 1 : 0});
+
+  // ===========================================================================
+  //  التسعير السريع والباركود الداخلي
+  // ===========================================================================
+
+  /// صفوف شاشة التسعير: السعر الحالي + تكلفة آخر تشغيلة + الرصيد القابل للبيع.
+  Future<List<Map<String, Object?>>> getPricingRows({
+    String search = '',
+    int? categoryId,
+    bool onlyMissingPrice = false,
+    bool onlyMissingBarcode = false,
+    bool includeInactive = false,
+    int limit = 500,
+  }) async {
+    final db = await database;
+    final where = <String>['1 = 1'];
+    final args = <Object?>[];
+
+    if (!includeInactive) where.add('p.is_active = 1');
+    if (onlyMissingPrice) where.add('p.sell_price_piasters <= 0');
+    if (onlyMissingBarcode) {
+      where.add("(p.barcode IS NULL OR TRIM(p.barcode) = '')");
+    }
+    if (categoryId != null) {
+      where.add('p.category_id = ?');
+      args.add(categoryId);
+    }
+    final q = search.trim();
+    if (q.isNotEmpty) {
+      where.add(
+        '(p.name LIKE ? OR p.generic_name LIKE ? OR p.barcode LIKE ? OR '
+        'p.manufacturer LIKE ?)',
+      );
+      final like = '%$q%';
+      args.addAll([like, like, like, like]);
+    }
+
+    return db.rawQuery(
+      '''
+      SELECT p.id, p.name, p.barcode, p.generic_name, p.sell_price_piasters,
+             p.reorder_level, p.is_active, c.name AS category_name,
+             COALESCE(v.sellable_quantity, 0)   AS sellable_quantity,
+             COALESCE(
+               (SELECT b.cost_piasters FROM ${DbSchema.batches} b
+                WHERE b.product_id = p.id
+                ORDER BY b.id DESC LIMIT 1), 0) AS last_cost
+      FROM ${DbSchema.products} p
+      LEFT JOIN ${DbSchema.categories} c ON c.id = p.category_id
+      LEFT JOIN ${DbSchema.vProductStock} v ON v.id = p.id
+      WHERE ${where.join(' AND ')}
+      ORDER BY (p.sell_price_piasters <= 0) DESC, p.name COLLATE NOCASE
+      LIMIT ?
+      ''',
+      [...args, limit],
+    );
+  }
+
+  /// تحديث أسعار البيع وحدود التنبيه لعدة أصناف في Transaction واحدة.
+  Future<int> updateProductPricesBulk(
+    List<({int id, int sellPricePiasters, int reorderLevel})> rows,
+  ) async {
+    if (rows.isEmpty) return 0;
+    final db = await database;
+    final stamp = DateTime.now()
+        .toIso8601String()
+        .replaceFirst('T', ' ')
+        .substring(0, 19);
+    await db.transaction((txn) async {
+      final batch = txn.batch();
+      for (final r in rows) {
+        batch.rawUpdate(
+          'UPDATE ${DbSchema.products} SET sell_price_piasters = ?, '
+          'reorder_level = ?, updated_at = ? WHERE id = ?',
+          [r.sellPricePiasters, r.reorderLevel, stamp, r.id],
+        );
+      }
+      await batch.commit(noResult: true);
+    });
+    return rows.length;
+  }
+
+  /// توليد باركود داخلي (`29xxxxxx`) للأصناف التي لا باركود لها.
+  ///
+  /// [productId] لتوليد كود لصنف واحد فقط. يعيد عدد الأصناف التي أُضيف لها كود.
+  Future<int> assignInternalBarcodes({int? productId}) async {
+    final db = await database;
+    final rows = await db.query(
+      DbSchema.products,
+      columns: ['id', 'barcode'],
+      where: productId == null ? null : 'id = ?',
+      whereArgs: productId == null ? null : [productId],
+    );
+    var assigned = 0;
+    await db.transaction((txn) async {
+      for (final row in rows) {
+        final current = ((row['barcode'] as String?) ?? '').trim();
+        if (current.isNotEmpty) continue;
+        final id = (row['id'] as num).toInt();
+        final code = internalBarcodeFor(id);
+        if (code == null) continue;
+        try {
+          await txn.update(
+            DbSchema.products,
+            {'barcode': code},
+            where: 'id = ?',
+            whereArgs: [id],
+          );
+          assigned++;
+        } on DatabaseException catch (e) {
+          // كود نادر يتعارض مع باركود شركة مسجل مسبقًا ← نتخطاه بلا فشل الدفعة
+          if (!e.isUniqueConstraintError()) rethrow;
+        }
+      }
+    });
+    return assigned;
+  }
 
   // ===========================================================================
   //  التشغيلات (Batches) و FEFO

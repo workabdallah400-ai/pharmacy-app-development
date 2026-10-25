@@ -17,6 +17,7 @@ import 'package:pharmacy_pos/core/database/shifts_dao.dart';
 import 'package:pharmacy_pos/core/providers/core_providers.dart';
 import 'package:pharmacy_pos/features/pos/application/cart_notifier.dart';
 import 'package:pharmacy_pos/features/pos/domain/pos_product.dart';
+import 'package:pharmacy_pos/features/inventory/domain/pricing_models.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 late Directory tmp;
@@ -674,6 +675,99 @@ void main() {
       expect(error, isNotNull);
       expect(error, contains('غير متوفر'));
       expect(container.read(cartProvider).isEmpty, isTrue);
+    });
+  });
+
+  // ===========================================================================
+  group('التسعير السريع والباركود الداخلي', () {
+    test('قراءة صفوف التسعير: آخر تكلفة + الرصيد + فلتر بلا سعر', () async {
+      final s = await seedProduct();
+      final rows = await db.getPricingRows();
+      expect(rows, hasLength(1));
+
+      final row = PricingRow.fromRow(rows.first);
+      expect(row.id, s.productId);
+      expect(row.costPiasters, 5000); // آخر تشغيلة مستلمة
+      expect(row.stockQuantity, 14); // 4 قريبة + 10 بعيدة (المنتهية مستبعدة)
+      expect(row.hasPrice, isTrue); // السعر 6600 من seedProduct
+
+      // لا يوجد صنف بلا سعر في هذه القاعدة
+      expect(await db.getPricingRows(onlyMissingPrice: true), isEmpty);
+    });
+
+    test('تحديث أسعار دفعة واحدة ينعكس على المخزون والكاشير', () async {
+      final s = await seedProduct();
+      await db.updateProductPricesBulk([
+        (id: s.productId, sellPricePiasters: 9000, reorderLevel: 5),
+      ]);
+      final stock = (await db.getProductStock(s.productId))!;
+      expect((stock['sell_price_piasters'] as num).toInt(), 9000);
+      expect((stock['reorder_level'] as num).toInt(), 5);
+
+      final pos = await db.searchProducts('بانادول');
+      expect((pos.first['sell_price_piasters'] as num).toInt(), 9000);
+    });
+
+    test('توليد باركود داخلي للأصناف بلا باركود فقط (آمن للتكرار)', () async {
+      final d = await db.database;
+      final unitId =
+          (await d.query('units', where: "name = 'علبة'")).first['id']! as int;
+      final withBarcode = await db.createProduct({
+        'name': 'صنف بباركود',
+        'barcode': '6221000000099',
+        'unit_id': unitId,
+        'sub_units_per_unit': 1,
+        'sell_price_piasters': 1000,
+      });
+      final without = await db.createProduct({
+        'name': 'صنف بلا باركود',
+        'unit_id': unitId,
+        'sub_units_per_unit': 1,
+        'sell_price_piasters': 0,
+      });
+      final other = await db.createProduct({
+        'name': 'صنف آخر بلا باركود',
+        'unit_id': unitId,
+        'sub_units_per_unit': 1,
+        'sell_price_piasters': 0,
+      });
+
+      expect(await db.assignInternalBarcodes(), 2);
+      final a = (await db.getProductStock(without))!;
+      final b = (await db.getProductStock(other))!;
+      final c = (await db.getProductStock(withBarcode))!;
+      expect(a['barcode'], '29${without.toString().padLeft(6, '0')}');
+      expect(b['barcode'], '29${other.toString().padLeft(6, '0')}');
+      expect(c['barcode'], '6221000000099');
+
+      // التشغيل الثاني لا يغيّر شيئًا
+      expect(await db.assignInternalBarcodes(), 0);
+
+      // البحث بالباركود الداخلي يجد الصنف
+      final found = await db.findByBarcode(a['barcode']! as String);
+      expect(found, isNotNull);
+      expect((found!['name'] as String), 'صنف بلا باركود');
+    });
+
+    test('توليد باركود لصنف واحد لا يمس الباقي', () async {
+      final d = await db.database;
+      final unitId =
+          (await d.query('units', where: "name = 'علبة'")).first['id']! as int;
+      final first = await db.createProduct({
+        'name': 'أ',
+        'unit_id': unitId,
+        'sub_units_per_unit': 1,
+        'sell_price_piasters': 0,
+      });
+      final second = await db.createProduct({
+        'name': 'ب',
+        'unit_id': unitId,
+        'sub_units_per_unit': 1,
+        'sell_price_piasters': 0,
+      });
+      expect(await db.assignInternalBarcodes(productId: first), 1);
+      expect(((await db.getProductStock(first))!)['barcode'], isNotNull);
+      expect(((await db.getProductStock(second))!)['barcode'], isNull);
     });
   });
 }

@@ -4,6 +4,7 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import '../../../core/database/database_helper.dart';
 import '../../../core/providers/core_providers.dart';
 import '../domain/drug_catalog.dart';
+import '../domain/pricing_models.dart';
 
 /// نتيجة استيراد أصناف من دليل الأدوية إلى المخزون (برصيد صفر).
 class CatalogImportResult {
@@ -145,6 +146,33 @@ class InventoryActions {
   Future<void> setProductActive(int id, {required bool active}) async {
     await _db.setProductActive(id, active: active);
     _changed();
+  }
+
+  /// حفظ تعديلات شاشة التسعير السريع (سعر البيع + حد التنبيه).
+  Future<int> savePrices(
+    List<({int id, int sellPricePiasters, int reorderLevel})> rows,
+  ) async {
+    for (final r in rows) {
+      if (r.sellPricePiasters < 0 ||
+          r.sellPricePiasters > maxSellPricePiasters) {
+        throw const InventoryValidationException(
+          'سعر البيع يجب أن يكون بين صفر و 99,999.99 ج.م',
+        );
+      }
+      if (r.reorderLevel < 0) {
+        throw const InventoryValidationException('حد التنبيه لا يكون سالبًا');
+      }
+    }
+    final saved = await _db.updateProductPricesBulk(rows);
+    if (saved > 0) _changed();
+    return saved;
+  }
+
+  /// توليد باركود داخلي للأصناف التي لا باركود لها ([productId] لصنف واحد).
+  Future<int> fillMissingBarcodes({int? productId}) async {
+    final added = await _db.assignInternalBarcodes(productId: productId);
+    if (added > 0) _changed();
+    return added;
   }
 
   /// إضافة أصناف دليل الأدوية إلى المخزون برصيد صفر وبلا سعر بيع.

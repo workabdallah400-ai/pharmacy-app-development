@@ -43,6 +43,12 @@ class InventoryScreen extends ConsumerWidget {
       },
       const SingleActivator(LogicalKeyboardKey.keyF, control: true): () =>
           ref.read(inventorySearchFocusProvider).requestFocus(),
+      const SingleActivator(
+        LogicalKeyboardKey.keyP,
+        control: true,
+        shift: true,
+      ): () =>
+          openPricing(context),
       const SingleActivator(LogicalKeyboardKey.escape): () =>
           ref.read(selectedProductIdProvider.notifier).clear(),
     };

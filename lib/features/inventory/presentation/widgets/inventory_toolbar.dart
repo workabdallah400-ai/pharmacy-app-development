@@ -94,6 +94,12 @@ class _InventoryToolbarState extends ConsumerState<InventoryToolbar> {
               label: const Text('دليل الأدوية'),
             ),
             const SizedBox(width: 8),
+            IconButton(
+              onPressed: () => openPricing(context),
+              tooltip: 'تسعير سريع (Ctrl+Shift+P)',
+              icon: const Icon(Icons.sell_outlined),
+            ),
+            const SizedBox(width: 8),
             OutlinedButton.icon(
               onPressed: () => openReceive(context, ref),
               icon: const Icon(Icons.add_box_outlined),
