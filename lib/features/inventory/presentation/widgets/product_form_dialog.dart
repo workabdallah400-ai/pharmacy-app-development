@@ -7,6 +7,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../application/inventory_actions.dart';
 import '../../application/inventory_providers.dart';
+import '../../domain/drug_catalog.dart';
 import '../../domain/inventory_models.dart';
 import '../../domain/inventory_utils.dart';
 import 'drug_catalog_dialog.dart';
@@ -128,38 +129,6 @@ class _ProductFormDialogState extends ConsumerState<_ProductFormDialog> {
   // ---------------------------------------------------------------------------
 
   /// اقتراح الوحدة المناسبة حسب شكل الدواء (للأصناف الجديدة فقط).
-  static String? _suggestedUnit(String form) {
-    switch (form) {
-      case 'أقراص':
-      case 'كبسولات':
-      case 'لبوس':
-        return 'علبة';
-      case 'شراب':
-      case 'معلق':
-      case 'قطرة':
-      case 'بخاخ':
-      case 'غسول':
-      case 'لوشن':
-      case 'محلول':
-        return 'زجاجة';
-      case 'كريم':
-      case 'مرهم':
-      case 'جيل':
-        return 'أنبوب';
-      case 'أكياس':
-      case 'بودرة':
-        return 'كيس';
-      case 'أمبول':
-      case 'حقن':
-        return 'أمبول';
-      case 'فيال':
-        return 'فيال';
-      case 'قطعة':
-        return 'قطعة';
-      default:
-        return null;
-    }
-  }
 
   Future<void> _pickFromCatalog() async {
     final entry = await showDrugCatalogDialog(context);
@@ -176,7 +145,7 @@ class _ProductFormDialogState extends ConsumerState<_ProductFormDialog> {
       if (category != null) _categoryId = category.id;
 
       if (_isNew && _unitId == null) {
-        final suggested = _suggestedUnit(entry.form);
+        final suggested = suggestedUnitName(entry.form);
         if (suggested != null) {
           _unitId = lookups?.units
               .where((u) => u.name == suggested)

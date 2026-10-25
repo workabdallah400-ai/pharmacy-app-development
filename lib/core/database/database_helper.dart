@@ -758,6 +758,33 @@ class DatabaseHelper {
     );
   }
 
+  /// أسماء كل الأصناف — تُستخدم لمنع التكرار عند استيراد دليل الأدوية.
+  Future<List<String>> getAllProductNames() async {
+    final db = await database;
+    final rows = await db.query(DbSchema.products, columns: ['name']);
+    return [
+      for (final r in rows)
+        if ((r['name'] as String?)?.trim().isNotEmpty ?? false)
+          (r['name'] as String).trim(),
+    ];
+  }
+
+  /// إدراج دفعة أصناف في Transaction واحدة — بلا تشغيلات (الرصيد يبدأ صفرًا).
+  ///
+  /// لا يعالج التكرار؛ استبعد الموجود مسبقًا قبل الاستدعاء. يعيد عدد المُدرج.
+  Future<int> insertProductsBulk(List<Map<String, Object?>> rows) async {
+    if (rows.isEmpty) return 0;
+    final db = await database;
+    await db.transaction((txn) async {
+      final batch = txn.batch();
+      for (final row in rows) {
+        batch.insert(DbSchema.products, _cleanProduct(row));
+      }
+      await batch.commit(noResult: true);
+    });
+    return rows.length;
+  }
+
   /// الباركود الفارغ يُخزن NULL (لأن العمود UNIQUE) + تحديث updated_at
   Map<String, Object?> _cleanProduct(Map<String, Object?> values) {
     final out = Map<String, Object?>.from(values);

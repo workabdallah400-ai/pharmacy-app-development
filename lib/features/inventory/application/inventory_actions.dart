@@ -3,6 +3,15 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import '../../../core/database/database_helper.dart';
 import '../../../core/providers/core_providers.dart';
+import '../domain/drug_catalog.dart';
+
+/// نتيجة استيراد أصناف من دليل الأدوية إلى المخزون (برصيد صفر).
+class CatalogImportResult {
+  const CatalogImportResult({required this.added, required this.skipped});
+
+  final int added;
+  final int skipped;
+}
 
 /// بيانات نموذج الصنف (إضافة / تعديل) — كل المبالغ بالقرش
 class ProductDraft {
@@ -136,6 +145,42 @@ class InventoryActions {
   Future<void> setProductActive(int id, {required bool active}) async {
     await _db.setProductActive(id, active: active);
     _changed();
+  }
+
+  /// إضافة أصناف دليل الأدوية إلى المخزون برصيد صفر وبلا سعر بيع.
+  ///
+  /// الأصناف الموجودة (بنفس الاسم العربي بعد التطبيع) تُتخطى، فلا يتكرر
+  /// الاستيراد عند الضغط مرة ثانية.
+  Future<CatalogImportResult> importCatalogEntries(
+    List<DrugCatalogEntry> entries,
+  ) async {
+    if (entries.isEmpty) {
+      return const CatalogImportResult(added: 0, skipped: 0);
+    }
+    final existingNames = await _db.getAllProductNames();
+    final categories = await _db.getCategoriesWithCounts();
+    final units = await _db.getUnits();
+
+    final plan = planCatalogImport(
+      entries: entries,
+      existingProductNames: existingNames,
+      categoryIdsByName: {
+        for (final r in categories)
+          r['name'] as String: (r['id'] as num).toInt(),
+      },
+      unitIdsByName: {
+        for (final r in units) r['name'] as String: (r['id'] as num).toInt(),
+      },
+    );
+    if (plan.isEmpty) {
+      return CatalogImportResult(added: 0, skipped: plan.skippedExisting);
+    }
+    await _db.insertProductsBulk(plan.rows);
+    _changed();
+    return CatalogImportResult(
+      added: plan.count,
+      skipped: plan.skippedExisting,
+    );
   }
 
   // ---------------------------------------------------------------------------

@@ -94,6 +94,9 @@ class CartNotifier extends Notifier<CartState> {
     if (product.isOutOfStock) {
       return 'الصنف "${product.name}" غير متوفر — لا توجد تشغيلات صالحة للبيع';
     }
+    if (product.sellPricePiasters <= 0) {
+      return 'الصنف "${product.name}" ليس له سعر بيع — حدّده من شاشة المخزون أولاً';
+    }
 
     final key = CartItem.keyFor(product.id, bySubUnit: useSub);
     final existing = _find(key);

@@ -282,3 +282,83 @@ const Map<String, String> _ingredientAliases = {
   'حديد': 'ferrous',
   'فيتامين': 'vitamin',
 };
+
+/// الشكل الدوائي ← اسم الوحدة الكبرى المقترحة (من وحدات `SeedData.units`).
+String? suggestedUnitName(String form) => switch (form) {
+  'أقراص' || 'كبسولات' || 'لبوس' => 'علبة',
+  'شراب' ||
+  'معلق' ||
+  'قطرة' ||
+  'بخاخ' ||
+  'غسول' ||
+  'لوشن' ||
+  'محلول' => 'زجاجة',
+  'كريم' || 'مرهم' || 'جيل' => 'أنبوب',
+  'أكياس' || 'بودرة' => 'كيس',
+  'أمبول' || 'حقن' => 'أمبول',
+  'فيال' => 'فيال',
+  'قطعة' => 'قطعة',
+  _ => null,
+};
+
+/// خطة إضافة أصناف الدليل إلى المخزون (برصيد صفر).
+class CatalogImportPlan {
+  const CatalogImportPlan({required this.rows, required this.skippedExisting});
+
+  /// صفوف جاهزة للإدراج في جدول `products` — بلا أي تشغيلات (الرصيد صفر).
+  final List<Map<String, Object?>> rows;
+
+  /// عدد الأصناف التي كانت موجودة بالفعل (تُتخطى ولا تتكرر).
+  final int skippedExisting;
+
+  int get count => rows.length;
+  bool get isEmpty => rows.isEmpty;
+}
+
+/// يبني صفوف الأصناف من الدليل بعد استبعاد الموجود فعلاً.
+///
+/// - المقارنة بالاسم العربي بعد [normalizeDrugText] (يتجاهل التشكيل والهمزات).
+/// - السعر = 0 والرصيد = 0 (لا تُنشأ تشغيلات) — السعر والكمية يُدخلان لاحقًا.
+/// - التصنيف والوحدة يُطابَقان بالاسم؛ إن لم يوجد تصنيف يبقى `null`،
+///   وإن لم توجد وحدة مناسبة تُستخدم «علبة» أو أول وحدة متاحة.
+CatalogImportPlan planCatalogImport({
+  required List<DrugCatalogEntry> entries,
+  required Iterable<String> existingProductNames,
+  required Map<String, int> categoryIdsByName,
+  required Map<String, int> unitIdsByName,
+}) {
+  if (unitIdsByName.isEmpty) {
+    return const CatalogImportPlan(rows: [], skippedExisting: 0);
+  }
+  final existing = {
+    for (final name in existingProductNames) normalizeDrugText(name),
+  };
+  final fallbackUnit = unitIdsByName['علبة'] ?? unitIdsByName.values.first;
+  final seen = <String>{};
+  final rows = <Map<String, Object?>>[];
+  var skipped = 0;
+
+  for (final entry in entries) {
+    final key = normalizeDrugText(entry.arabicName);
+    if (key.isEmpty || !seen.add(key)) continue;
+    if (existing.contains(key)) {
+      skipped++;
+      continue;
+    }
+    rows.add({
+      'name': entry.arabicName,
+      'generic_name': entry.genericLine,
+      'category_id': categoryIdsByName[entry.category],
+      'unit_id':
+          unitIdsByName[suggestedUnitName(entry.form) ?? ''] ?? fallbackUnit,
+      'sub_unit_id': null,
+      'sub_units_per_unit': 1,
+      'sell_price_piasters': 0,
+      'allow_sub_unit_sale': 0,
+      'reorder_level': 0,
+      'requires_prescription': 0,
+      'is_active': 1,
+    });
+  }
+  return CatalogImportPlan(rows: rows, skippedExisting: skipped);
+}

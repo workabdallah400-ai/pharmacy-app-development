@@ -602,4 +602,78 @@ void main() {
       expect(container.read(cartProvider).totalPiasters, 7000);
     });
   });
+
+  // ===========================================================================
+  group('استيراد دليل الأدوية', () {
+    test('إدراج دفعة برصيد صفر — تظهر في المخزون والكاشير بكمية صفر', () async {
+      final d = await db.database;
+      final unitId =
+          (await d.query('units', where: "name = 'علبة'")).first['id']! as int;
+
+      final added = await db.insertProductsBulk([
+        {
+          'name': 'صنف مستورد أ',
+          'unit_id': unitId,
+          'sub_units_per_unit': 1,
+          'sell_price_piasters': 0,
+          'is_active': 1,
+        },
+        {
+          'name': 'صنف مستورد ب',
+          'unit_id': unitId,
+          'sub_units_per_unit': 1,
+          'sell_price_piasters': 0,
+          'is_active': 1,
+        },
+      ]);
+      expect(added, 2);
+
+      final inventory = await db.getInventory(search: 'صنف مستورد');
+      expect(inventory, hasLength(2));
+      expect(
+        inventory.every((r) => (r['sellable_quantity'] as num).toInt() == 0),
+        isTrue,
+      );
+      expect(
+        inventory.every((r) => (r['sell_price_piasters'] as num).toInt() == 0),
+        isTrue,
+      );
+
+      final pos = await db.searchProducts('صنف مستورد');
+      expect(pos, hasLength(2));
+      expect(
+        pos.every((r) => (r['sellable_quantity'] as num).toInt() == 0),
+        isTrue,
+      );
+
+      final names = await db.getAllProductNames();
+      expect(names, containsAll(['صنف مستورد أ', 'صنف مستورد ب']));
+    });
+
+    test('صنف مستورد برصيد صفر لا يُضاف إلى سلة الكاشير', () async {
+      final d = await db.database;
+      final unitId =
+          (await d.query('units', where: "name = 'علبة'")).first['id']! as int;
+      await db.insertProductsBulk([
+        {
+          'name': 'صنف بلا رصيد',
+          'unit_id': unitId,
+          'sub_units_per_unit': 1,
+          'sell_price_piasters': 0,
+          'is_active': 1,
+        },
+      ]);
+      final row = (await db.searchProducts('صنف بلا رصيد')).first;
+      final product = PosProduct.fromRow(row);
+      final container = ProviderContainer(
+        overrides: [databaseHelperProvider.overrideWithValue(db)],
+      );
+      addTearDown(container.dispose);
+
+      final error = container.read(cartProvider.notifier).addProduct(product);
+      expect(error, isNotNull);
+      expect(error, contains('غير متوفر'));
+      expect(container.read(cartProvider).isEmpty, isTrue);
+    });
+  });
 }

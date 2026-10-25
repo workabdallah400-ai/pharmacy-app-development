@@ -8,6 +8,7 @@ import '../application/inventory_providers.dart';
 import '../domain/inventory_models.dart';
 import 'widgets/batch_edit_dialog.dart';
 import 'widgets/categories_dialog.dart';
+import 'widgets/drug_catalog_import_dialog.dart';
 import 'widgets/form_fields.dart';
 import 'widgets/product_form_dialog.dart';
 import 'widgets/receive_batch_dialog.dart';
@@ -60,6 +61,32 @@ Future<void> openCategories(BuildContext context) =>
 
 Future<void> openSuppliers(BuildContext context) =>
     showSuppliersDialog(context);
+
+/// إضافة أصناف دليل الأدوية إلى المخزون برصيد صفر (الأسماء والتصنيفات فقط).
+Future<void> openCatalogImport(BuildContext context, WidgetRef ref) async {
+  final result = await showDrugCatalogImportDialog(context);
+  if (result == null || !context.mounted) return;
+  if (result.added == 0) {
+    showAppSnack(
+      context,
+      result.skipped > 0
+          ? 'كل أصناف الدليل مضافة بالفعل (${Fmt.number(result.skipped)})'
+          : 'لا توجد أصناف للإضافة',
+      kind: SnackKind.info,
+    );
+    return;
+  }
+  final skipped = result.skipped > 0
+      ? ' — تم تخطي ${Fmt.number(result.skipped)} موجود'
+      : '';
+  showAppSnack(
+    context,
+    'تمت إضافة ${Fmt.number(result.added)} صنفًا برصيد صفر$skipped.\n'
+    'استلم الكميات وحدّد أسعار البيع قبل البيع.',
+    kind: SnackKind.success,
+    duration: const Duration(seconds: 5),
+  );
+}
 
 Future<void> openBatchEdit(
   BuildContext context,

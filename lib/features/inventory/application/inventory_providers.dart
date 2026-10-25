@@ -142,6 +142,12 @@ final inventoryLookupsProvider = FutureProvider<InventoryLookups>((ref) async {
   );
 });
 
+/// أسماء الأصناف الحالية — لمنع التكرار عند استيراد دليل الأدوية.
+final allProductNamesProvider = FutureProvider<List<String>>((ref) async {
+  ref.watch(stockRevisionProvider);
+  return ref.watch(databaseHelperProvider).getAllProductNames();
+});
+
 /// الموردون مع إحصائيات التوريد — [search] بحث بالاسم أو الهاتف
 final suppliersProvider = FutureProvider.autoDispose
     .family<List<SupplierInfo>, String>((ref, search) async {

@@ -89,6 +89,12 @@ class _InventoryToolbarState extends ConsumerState<InventoryToolbar> {
             ),
             const SizedBox(width: 8),
             OutlinedButton.icon(
+              onPressed: () => openCatalogImport(context, ref),
+              icon: const Icon(Icons.menu_book_outlined),
+              label: const Text('دليل الأدوية'),
+            ),
+            const SizedBox(width: 8),
+            OutlinedButton.icon(
               onPressed: () => openReceive(context, ref),
               icon: const Icon(Icons.add_box_outlined),
               label: const Text('استلام بضاعة (Ctrl+R)'),

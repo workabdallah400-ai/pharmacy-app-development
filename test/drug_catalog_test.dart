@@ -146,4 +146,126 @@ void main() {
       expect(normalizeDrugText('Cold & Flu'), 'cold flu');
     });
   });
+
+  group('خطة إضافة الدليل إلى المخزون', () {
+    const entries = [
+      DrugCatalogEntry(
+        arabicName: 'بنادول',
+        englishName: 'Panadol',
+        category: 'مسكنات وخافض حرارة',
+        form: 'أقراص',
+        activeIngredient: 'Paracetamol 500 mg',
+      ),
+      DrugCatalogEntry(
+        arabicName: 'أوجمنتين',
+        englishName: 'Augmentin',
+        category: 'مضادات حيوية',
+        form: 'أقراص',
+        activeIngredient: 'Amoxicillin 500 mg + Clavulanic acid 125 mg',
+      ),
+      DrugCatalogEntry(
+        arabicName: 'فولتارين إمولجيل',
+        englishName: 'Voltaren Emulgel',
+        category: 'مسكنات وخافض حرارة',
+        form: 'جيل',
+        activeIngredient: 'Diclofenac diethylamine 1%',
+      ),
+      DrugCatalogEntry(
+        arabicName: 'بنادول شراب',
+        englishName: 'Panadol Syrup',
+        category: 'أدوية الأطفال',
+        form: 'شراب',
+        activeIngredient: 'Paracetamol 120 mg/5 ml',
+      ),
+    ];
+    const categoryIds = {
+      'مسكنات وخافض حرارة': 1,
+      'مضادات حيوية': 2,
+      'أدوية الأطفال': 3,
+    };
+    const unitIds = {'علبة': 10, 'أنبوب': 11, 'زجاجة': 12};
+
+    test('يضيف الكل برصيد صفر وبأسعار صفر ويطابق التصنيف والوحدة', () {
+      final plan = planCatalogImport(
+        entries: entries,
+        existingProductNames: const [],
+        categoryIdsByName: categoryIds,
+        unitIdsByName: unitIds,
+      );
+      expect(plan.count, 4);
+      expect(plan.skippedExisting, 0);
+      for (final row in plan.rows) {
+        expect(row['sell_price_piasters'], 0);
+        expect(row['sub_units_per_unit'], 1);
+        expect(row['allow_sub_unit_sale'], 0);
+        expect(row['is_active'], 1);
+      }
+      expect(plan.rows.map((r) => r['category_id']), [1, 2, 1, 3]);
+      expect(plan.rows.map((r) => r['unit_id']), [10, 10, 11, 12]);
+      expect(plan.rows.first['generic_name'], 'Panadol · Paracetamol 500 mg');
+    });
+
+    test('يتخطى الاسم الموجود بنفس التطبيع (همزات/تاء مربوطة)', () {
+      final plan = planCatalogImport(
+        entries: entries,
+        existingProductNames: const ['اوجمنتين', 'فولتارين امولجيل '],
+        categoryIdsByName: categoryIds,
+        unitIdsByName: unitIds,
+      );
+      expect(plan.count, 2);
+      expect(plan.skippedExisting, 2);
+      expect(plan.rows.map((r) => r['name']), ['بنادول', 'بنادول شراب']);
+    });
+
+    test('لا يكرر نفس الاسم داخل الدليل', () {
+      final plan = planCatalogImport(
+        entries: [...entries, entries.first],
+        existingProductNames: const [],
+        categoryIdsByName: categoryIds,
+        unitIdsByName: unitIds,
+      );
+      expect(plan.count, 4);
+    });
+
+    test('يستخدم «علبة» عند غياب وحدة مناسبة', () {
+      final plan = planCatalogImport(
+        entries: const [
+          DrugCatalogEntry(
+            arabicName: 'صنف غريب',
+            englishName: 'Odd',
+            category: 'غير معروف',
+            form: 'شكل غير معروف',
+            activeIngredient: '',
+          ),
+        ],
+        existingProductNames: const [],
+        categoryIdsByName: categoryIds,
+        unitIdsByName: const {'علبة': 10, 'فيال': 20},
+      );
+      expect(plan.count, 1);
+      expect(plan.rows.first['unit_id'], 10);
+      expect(plan.rows.first['category_id'], isNull);
+    });
+
+    test('بلا وحدات = خطة فارغة (لا يمكن الإدراج)', () {
+      final plan = planCatalogImport(
+        entries: entries,
+        existingProductNames: const [],
+        categoryIdsByName: categoryIds,
+        unitIdsByName: const {},
+      );
+      expect(plan.isEmpty, isTrue);
+    });
+
+    test('كل أصناف الدليل الحقيقية تُخطَّى إذا كانت مضافة', () {
+      final plan = planCatalogImport(
+        entries: catalog.entries,
+        existingProductNames: catalog.entries.map((e) => e.arabicName),
+        categoryIdsByName: {for (final c in catalog.categories) c: 1},
+        unitIdsByName: const {'علبة': 1},
+      );
+      expect(plan.isEmpty, isTrue);
+      expect(plan.skippedExisting, catalog.entries.length);
+    });
+  });
 }

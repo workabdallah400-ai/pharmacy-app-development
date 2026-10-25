@@ -30,9 +30,30 @@ lib/
 مصر: `ar`, `en`, `category`, `form`, `active`. يُحمَّل مرة واحدة عبر
 `drugCatalogProvider` (rootBundle) ويُبنى فوقه `DrugCatalogIndex` في
 `inventory/domain/drug_catalog.dart` — بحث متسامح مع التشكيل والهمزات
-(تطبيع `normalizeDrugText`) ومرادفات عربية للمواد الفعالة. الدليل **لا يمثل
-مخزونًا** ولا يُدرج أي صنف تلقائيًا في قاعدة البيانات؛ يُستخدم فقط لتعبئة نموذج
-الصنف. إعادة التوليد: `py tool/_gen_catalog.py` (يتحقق من عدم تكرار الأسماء).
+(تطبيع `normalizeDrugText`) ومرادفات عربية للمواد الفعالة. إعادة التوليد:
+`py tool/_gen_catalog.py` (يتحقق من عدم تكرار الأسماء).
+
+الدليل نفسه **لا يمثل مخزونًا**، لكن يمكن تحويله إلى أصناف فعلية بطريقتين:
+
+1. **من الواجهة** — زر «دليل الأدوية» في شريط المخزون يفتح
+   `presentation/widgets/drug_catalog_import_dialog.dart`: اختيار تصنيف، معاينة
+   `planCatalogImport` (العدد المضاف/المتخطى) ثم `InventoryActions.importCatalogEntries`.
+2. **سطر أوامر** — `dart run tool/import_catalog.dart [--db PATH] [--dry-run]`
+   لنفس المنطق على قاعدة بيانات مغلقة (للدعم الفني والترحيل الجماعي).
+
+قواعد الإدراج (`planCatalogImport` في `domain/drug_catalog.dart`):
+
+- `sell_price_piasters = 0` و**لا تُنشأ تشغيلات** ← `sellable_quantity = 0`.
+- `category_id` بالمطابقة الاسمية (يبقى `NULL` إن لم يوجد التصنيف).
+- `unit_id` من `suggestedUnitName(form)` (أقراص/كبسولات ← علبة، شراب/قطرة ←
+  زجاجة، كريم ← أنبوب، …) مع «علبة» كبديل.
+- الأسماء الموجودة تُقارن بعد `normalizeDrugText` فتُتخطى، والاسم المكرر داخل
+  الدليل لا يُدرج مرتين ⇒ **الاستيراد آمن للتكرار**.
+- الإدراج دفعة واحدة في Transaction عبر `DatabaseHelper.insertProductsBulk`
+  ثم `stockRevisionProvider.bump()`.
+- طبقة الكاشير (`CartNotifier.addProduct`) ترفض أي صنف بـ
+  `sell_price_piasters <= 0` أو `sellable_quantity = 0`، فلا تُباع أصناف
+  الدليل مجانًا قبل التسعير والاستلام.
 
 ## 2) مخطط قاعدة البيانات (v6)
 
@@ -114,7 +135,9 @@ erDiagram
 | `test/tax_report_test.dart` | حساب الضريبة شامل/غير شامل والجمع الشهري |
 | `test/drug_catalog_test.dart` | سلامة دليل الأدوية، تطبيع البحث العربي، المرادفات |
 | `test/drug_catalog_dialog_test.dart` | بحث الدليل وفلتر التصنيف واختيار الصنف |
-| `test/integration/database_flow_test.dart` | SQLite حقيقي: FEFO، Rollback، الترحيل، الاستعادة |
+| `test/drug_catalog_import_dialog_test.dart` | معاينة الاستيراد، التخطي، وتعطيل الزر |
+| `test/product_form_catalog_test.dart` | تعبئة نموذج الصنف من الدليل |
+| `test/integration/database_flow_test.dart` | SQLite حقيقي: FEFO، Rollback، الترحيل، الاستعادة، إدراج دفعة برصيد صفر |
 | `test/widgets_test.dart` | دخان الواجهات (تفتح الشاشات الرئيسية بلا استثناءات) |
 
 ```bash
