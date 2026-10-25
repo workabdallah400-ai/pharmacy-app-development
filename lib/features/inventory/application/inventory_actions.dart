@@ -4,6 +4,7 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import '../../../core/database/database_helper.dart';
 import '../../../core/providers/core_providers.dart';
 import '../domain/drug_catalog.dart';
+import '../domain/excel_import.dart';
 import '../domain/pricing_models.dart';
 import '../domain/purchase_models.dart';
 
@@ -208,6 +209,49 @@ class InventoryActions {
     _changed();
     return CatalogImportResult(
       added: plan.count,
+      skipped: plan.skippedExisting,
+    );
+  }
+
+  /// يحلّل صفوف Excel مقابل البيانات الحالية (أسماء وباركودات ووحدات وتصنيفات)
+  /// دون أي كتابة — للمعاينة قبل الاستيراد.
+  Future<ExcelImportPlan> previewExcelImport(List<List<String?>> rows) async {
+    final existingNames = await _db.getAllProductNames();
+    final categories = await _db.getCategoriesWithCounts();
+    final units = await _db.getUnits();
+    final barcodes = await _db.getAllBarcodes();
+    return planExcelImport(
+      rows: rows,
+      existingNames: existingNames,
+      categories: [
+        for (final r in categories)
+          ImportRef(
+            id: (r['id'] as num).toInt(),
+            name: (r['name'] as String?) ?? '',
+          ),
+      ],
+      units: [
+        for (final r in units)
+          ImportRef(
+            id: (r['id'] as num).toInt(),
+            name: (r['name'] as String?) ?? '',
+          ),
+      ],
+      existingBarcodes: barcodes.toSet(),
+      defaultUnitId: units.isEmpty ? null : (units.first['id'] as num).toInt(),
+    );
+  }
+
+  /// إضافة الأصناف الصحيحة من خطة استيراد Excel (برصيد صفر).
+  Future<CatalogImportResult> importExcelRows(ExcelImportPlan plan) async {
+    final valid = plan.validRows;
+    if (valid.isEmpty) {
+      return CatalogImportResult(added: 0, skipped: plan.skippedExisting);
+    }
+    await _db.insertProductsBulk([for (final r in valid) r.toProductRow()]);
+    _changed();
+    return CatalogImportResult(
+      added: valid.length,
       skipped: plan.skippedExisting,
     );
   }

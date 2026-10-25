@@ -20,6 +20,7 @@ import 'package:pharmacy_pos/core/providers/core_providers.dart';
 import 'package:pharmacy_pos/features/pos/application/cart_notifier.dart';
 import 'package:pharmacy_pos/features/pos/domain/cart_hold.dart';
 import 'package:pharmacy_pos/features/pos/domain/pos_product.dart';
+import 'package:pharmacy_pos/features/inventory/application/inventory_actions.dart';
 import 'package:pharmacy_pos/features/inventory/domain/pricing_models.dart';
 import 'package:pharmacy_pos/features/inventory/domain/startup_alerts.dart';
 import 'package:pharmacy_pos/features/users/application/users_actions.dart';
@@ -1652,6 +1653,77 @@ void main() {
         containsAll(['user_create', 'user_update', 'user_delete']),
       );
       expect(await db.getUsers(), isEmpty);
+    });
+  });
+
+  // ===========================================================================
+  group('استيراد Excel', () {
+    test('معاينة ثم إضافة برصيد صفر مع تخطي الموجود', () async {
+      await seedProduct();
+      final container = ProviderContainer(
+        overrides: [databaseHelperProvider.overrideWithValue(db)],
+      );
+      addTearDown(container.dispose);
+      final actions = container.read(inventoryActionsProvider);
+
+      final plan = await actions.previewExcelImport([
+        const [
+          'الاسم',
+          'الباركود',
+          'الوحدات الصغرى',
+          'سعر البيع',
+          'حد التنبيه',
+        ],
+        const ['دواء مستورد أ', '6299999999911', '3', '15.75', '8'],
+        const ['دواء مستورد ب', '', '', '', ''],
+        const ['بانادول اكسترا', '', '', '', ''],
+      ]);
+      expect(plan.fileError, isNull);
+      expect(plan.validCount, 2);
+      expect(plan.skippedExisting, 1);
+      expect(plan.errorCount, 0);
+
+      final result = await actions.importExcelRows(plan);
+      expect(result.added, 2);
+      expect(result.skipped, 1);
+
+      final a = (await db.findByBarcode('6299999999911'))!;
+      expect(a['name'], 'دواء مستورد أ');
+      expect(a['sell_price_piasters'], 1575);
+      expect(a['sub_units_per_unit'], 3);
+      expect(a['reorder_level'], 8);
+      expect(a['sellable_quantity'], 0);
+      expect(a['barcode'], '6299999999911');
+
+      final b = (await db.getInventory(search: 'دواء مستورد ب')).single;
+      expect(b['barcode'], isNull);
+      expect(b['sell_price_piasters'], 0);
+      expect(b['sellable_quantity'], 0);
+
+      // الأصناف المضافة صالحة للاستلام لاحقًا
+      expect(await db.getAllBarcodes(), contains('6299999999911'));
+      final log = await db.getAuditLog(search: 'products_bulk_import');
+      expect(log, hasLength(1));
+    });
+
+    test('إعادة استيراد نفس الملف لا تضيف شيئًا', () async {
+      final container = ProviderContainer(
+        overrides: [databaseHelperProvider.overrideWithValue(db)],
+      );
+      addTearDown(container.dispose);
+      final actions = container.read(inventoryActionsProvider);
+      final rows = [
+        const ['الاسم', 'سعر البيع'],
+        const ['صنف متكرر', '9'],
+      ];
+
+      final first = await actions.previewExcelImport(rows);
+      expect((await actions.importExcelRows(first)).added, 1);
+
+      final second = await actions.previewExcelImport(rows);
+      expect(second.validCount, 0);
+      expect(second.skippedExisting, 1);
+      expect((await actions.importExcelRows(second)).added, 0);
     });
   });
 

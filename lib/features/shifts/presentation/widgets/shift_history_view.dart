@@ -4,7 +4,7 @@ import 'package:intl/intl.dart' hide TextDirection;
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/formatters.dart';
-import '../../../../shared/export/csv_export.dart';
+import '../../../../shared/export/xlsx_export.dart';
 import '../../../../shared/widgets/dashboard_cards.dart';
 import '../../../sales/printing/receipt_printer.dart';
 import '../../application/shift_providers.dart';
@@ -99,10 +99,10 @@ class ShiftHistoryView extends ConsumerWidget {
                         ),
                       ),
                       const Spacer(),
-                      ExportCsvButton(
+                      ExportExcelButton(
                         onPressed: list.isEmpty
                             ? null
-                            : () => exportCsv(
+                            : () => exportExcel(
                                 context,
                                 fileName: 'سجل_الورديات',
                                 headers: const [
@@ -130,24 +130,26 @@ class ShiftHistoryView extends ConsumerWidget {
                                       s.invoicesCount ?? '',
                                       s.salesPiasters == null
                                           ? ''
-                                          : CsvExport.money(s.salesPiasters!),
+                                          : XlsxExport.money(s.salesPiasters!),
                                       s.refundsPiasters == null
                                           ? ''
-                                          : CsvExport.money(s.refundsPiasters!),
-                                      CsvExport.money(s.openingCashPiasters),
+                                          : XlsxExport.money(
+                                              s.refundsPiasters!,
+                                            ),
+                                      XlsxExport.money(s.openingCashPiasters),
                                       s.expectedCashPiasters == null
                                           ? ''
-                                          : CsvExport.money(
+                                          : XlsxExport.money(
                                               s.expectedCashPiasters!,
                                             ),
                                       s.countedCashPiasters == null
                                           ? ''
-                                          : CsvExport.money(
+                                          : XlsxExport.money(
                                               s.countedCashPiasters!,
                                             ),
                                       s.differencePiasters == null
                                           ? ''
-                                          : CsvExport.money(
+                                          : XlsxExport.money(
                                               s.differencePiasters!,
                                             ),
                                       s.notes ?? '',

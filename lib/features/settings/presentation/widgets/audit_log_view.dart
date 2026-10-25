@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_colors.dart';
-import '../../../../shared/export/csv_export.dart';
+import '../../../../shared/export/xlsx_export.dart';
 import '../../../../shared/widgets/dashboard_cards.dart';
 import '../../../users/application/users_providers.dart';
 import '../../../users/domain/user_models.dart';
@@ -36,7 +36,7 @@ class _AuditLogViewState extends ConsumerState<AuditLogView> {
   }
 
   Future<void> _export(List<AuditEntry> entries) async {
-    await exportCsv(
+    await exportExcel(
       context,
       fileName:
           'سجل_التدقيق_${DateTime.now().toIso8601String().substring(0, 10)}',
@@ -113,7 +113,7 @@ class _AuditLogViewState extends ConsumerState<AuditLogView> {
                         ? null
                         : () => _export(async.value!),
                     icon: const Icon(Icons.file_download_outlined, size: 18),
-                    label: const Text('تصدير CSV'),
+                    label: const Text('تصدير Excel'),
                   ),
                 ],
               ),

@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/formatters.dart';
-import '../../../../shared/export/csv_export.dart';
+import '../../../../shared/export/xlsx_export.dart';
 import '../../../../shared/widgets/dashboard_cards.dart';
 import '../../application/report_providers.dart';
 import '../../domain/report_models.dart';
@@ -138,10 +138,10 @@ class _ProductsTabState extends ConsumerState<ProductsTab> {
                 ),
               ),
               const SizedBox(width: 8),
-              ExportCsvButton(
+              ExportExcelButton(
                 onPressed: items.isEmpty
                     ? null
-                    : () => exportCsv(
+                    : () => exportExcel(
                         context,
                         fileName: 'أداء_الأصناف',
                         headers: const [
@@ -165,9 +165,9 @@ class _ProductsTabState extends ConsumerState<ProductsTab> {
                               items[i].categoryName ?? '',
                               items[i].formatQuantity(items[i].netQty),
                               items[i].formatQuantity(items[i].returnedQty),
-                              CsvExport.money(items[i].netRevenuePiasters),
-                              CsvExport.money(items[i].netCostPiasters),
-                              CsvExport.money(items[i].profitPiasters),
+                              XlsxExport.money(items[i].netRevenuePiasters),
+                              XlsxExport.money(items[i].netCostPiasters),
+                              XlsxExport.money(items[i].profitPiasters),
                               (items[i].marginBp / 100).toStringAsFixed(1),
                             ],
                         ],

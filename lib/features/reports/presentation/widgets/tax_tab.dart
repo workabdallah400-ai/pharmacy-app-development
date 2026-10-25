@@ -5,7 +5,7 @@ import 'package:intl/intl.dart' hide TextDirection;
 import '../../../../core/providers/core_providers.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/formatters.dart';
-import '../../../../shared/export/csv_export.dart';
+import '../../../../shared/export/xlsx_export.dart';
 import '../../../../shared/widgets/dashboard_cards.dart';
 import '../../../sales/printing/print_preview_dialog.dart';
 import '../../../sales/printing/receipt_pdf.dart' show PharmacyInfo;
@@ -91,9 +91,9 @@ class TaxTab extends ConsumerWidget {
           icon: Icons.calendar_month_outlined,
           subtitle: 'يساعدك على ملء الإقرار الربع سنوي — المبلغ بالجنيه',
           actions: [
-            ExportCsvButton(
+            ExportExcelButton(
               onPressed: (hasData && months.isNotEmpty)
-                  ? () => exportCsv(
+                  ? () => exportExcel(
                       context,
                       fileName: 'التقرير_الضريبي',
                       headers: const [
@@ -107,10 +107,10 @@ class TaxTab extends ConsumerWidget {
                         for (final m in months)
                           [
                             Fmt.digits(_monthFmt.format(m.month)),
-                            CsvExport.money(m.breakdown.netSalesPiasters),
-                            CsvExport.money(m.breakdown.beforeTaxPiasters),
-                            CsvExport.money(m.breakdown.taxPiasters),
-                            CsvExport.money(m.breakdown.totalWithTaxPiasters),
+                            XlsxExport.money(m.breakdown.netSalesPiasters),
+                            XlsxExport.money(m.breakdown.beforeTaxPiasters),
+                            XlsxExport.money(m.breakdown.taxPiasters),
+                            XlsxExport.money(m.breakdown.totalWithTaxPiasters),
                           ],
                       ],
                     )

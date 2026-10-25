@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/formatters.dart';
-import '../../../../shared/export/csv_export.dart';
+import '../../../../shared/export/xlsx_export.dart';
 import '../../../../shared/widgets/charts.dart';
 import '../../../../shared/widgets/dashboard_cards.dart';
 import '../../application/report_providers.dart';
@@ -114,10 +114,10 @@ class ReturnsTab extends ConsumerWidget {
                 title: 'الأصناف الأكثر إرجاعاً',
                 icon: Icons.medication_liquid_outlined,
                 actions: [
-                  ExportCsvButton(
+                  ExportExcelButton(
                     onPressed: products.isEmpty
                         ? null
-                        : () => exportCsv(
+                        : () => exportExcel(
                             context,
                             fileName: 'الأصناف_الأكثر_إرجاعاً',
                             headers: const [
@@ -133,7 +133,7 @@ class ReturnsTab extends ConsumerWidget {
                                   p.name,
                                   p.formatQuantity(p.returnedQty),
                                   p.formatQuantity(p.damagedQty),
-                                  CsvExport.money(p.refundPiasters),
+                                  XlsxExport.money(p.refundPiasters),
                                   (p.returnRateBp / 100).toStringAsFixed(1),
                                 ],
                             ],

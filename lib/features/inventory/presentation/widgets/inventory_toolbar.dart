@@ -95,6 +95,12 @@ class _InventoryToolbarState extends ConsumerState<InventoryToolbar> {
             ),
             const SizedBox(width: 8),
             IconButton(
+              onPressed: () => openExcelImport(context),
+              tooltip: 'استيراد أصناف من Excel',
+              icon: const Icon(Icons.upload_file_outlined),
+            ),
+            const SizedBox(width: 8),
+            IconButton(
               onPressed: () => openPurchaseInvoices(context),
               tooltip: 'فواتير المشتريات',
               icon: const Icon(Icons.receipt_long_outlined),

@@ -5,7 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/providers/core_providers.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/formatters.dart';
-import '../../../../shared/export/csv_export.dart';
+import '../../../../shared/export/xlsx_export.dart';
 import '../../../../shared/widgets/app_snackbar.dart';
 import '../../domain/stocktake_models.dart';
 
@@ -258,7 +258,7 @@ class _StocktakeDialogState extends ConsumerState<_StocktakeDialog> {
 
   Future<void> _export() async {
     final rows = _all;
-    await exportCsv(
+    await exportExcel(
       context,
       fileName: 'جرد_${DateTime.now().toIso8601String().substring(0, 10)}',
       headers: const [
@@ -360,7 +360,7 @@ class _StocktakeDialogState extends ConsumerState<_StocktakeDialog> {
                 TextButton.icon(
                   onPressed: _loading ? null : _export,
                   icon: const Icon(Icons.file_download_outlined, size: 18),
-                  label: const Text('تصدير CSV'),
+                  label: const Text('تصدير Excel'),
                 ),
               ],
             ),

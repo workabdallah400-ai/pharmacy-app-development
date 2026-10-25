@@ -32,6 +32,9 @@ dependencies:
   file_selector: ^1.0.3
   # تشفير رقم الدخول (SHA-256 مع ملح عشوائي لكل مستخدم)
   crypto: any
+  # قراءة وكتابة ملفات Excel (.xlsx) — تصدير التقارير واستيراد الأصناف
+  archive: any
+  xml: any
 
 dev_dependencies:
   flutter_test:

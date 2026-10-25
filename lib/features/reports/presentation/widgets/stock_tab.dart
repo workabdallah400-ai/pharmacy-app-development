@@ -5,7 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/formatters.dart';
-import '../../../../shared/export/csv_export.dart';
+import '../../../../shared/export/xlsx_export.dart';
 import '../../../../shared/widgets/charts.dart';
 import '../../../../shared/widgets/dashboard_cards.dart';
 import '../../application/report_providers.dart';
@@ -41,10 +41,10 @@ class _StockTabState extends ConsumerState<StockTab> {
           subtitle:
               'التشغيلات التي بها رصيد وانتهت أو تنتهي خلال 180 يوماً — انقر على فئة للتصفية',
           actions: [
-            ExportCsvButton(
+            ExportExcelButton(
               onPressed: shown.isEmpty
                   ? null
-                  : () => exportCsv(
+                  : () => exportExcel(
                       context,
                       fileName: 'تقرير_الصلاحية',
                       headers: const [
@@ -65,8 +65,8 @@ class _StockTabState extends ConsumerState<StockTab> {
                             b.expiryDate,
                             b.daysLeft,
                             b.formatQuantity(b.quantity),
-                            CsvExport.money(b.costValuePiasters),
-                            CsvExport.money(b.retailValuePiasters),
+                            XlsxExport.money(b.costValuePiasters),
+                            XlsxExport.money(b.retailValuePiasters),
                             b.supplierName ?? '',
                           ],
                       ],
@@ -396,10 +396,10 @@ class _ValuationCard extends ConsumerWidget {
       icon: Icons.account_balance_wallet_outlined,
       subtitle: 'الرصيد الصالح للبيع فقط (بدون التشغيلات المنتهية)',
       actions: [
-        ExportCsvButton(
+        ExportExcelButton(
           onPressed: vals.isEmpty
               ? null
-              : () => exportCsv(
+              : () => exportExcel(
                   context,
                   fileName: 'تقييم_المخزون',
                   headers: const [
@@ -414,9 +414,9 @@ class _ValuationCard extends ConsumerWidget {
                       [
                         v.name,
                         v.products,
-                        CsvExport.money(v.costValuePiasters),
-                        CsvExport.money(v.retailValuePiasters),
-                        CsvExport.money(v.expectedProfitPiasters),
+                        XlsxExport.money(v.costValuePiasters),
+                        XlsxExport.money(v.retailValuePiasters),
+                        XlsxExport.money(v.expectedProfitPiasters),
                       ],
                   ],
                 ),
@@ -477,10 +477,10 @@ class _SlowMoversCard extends ConsumerWidget {
       subtitle:
           '${Fmt.number(items.length)} صنف لم يُبع منذ ${Fmt.number(idle)} يوماً — مخزون مجمّد بقيمة ${Fmt.egp(value)}',
       actions: [
-        ExportCsvButton(
+        ExportExcelButton(
           onPressed: items.isEmpty
               ? null
-              : () => exportCsv(
+              : () => exportExcel(
                   context,
                   fileName: 'الأصناف_الراكدة',
                   headers: const [
@@ -497,7 +497,7 @@ class _SlowMoversCard extends ConsumerWidget {
                         m.name,
                         m.categoryName ?? '',
                         m.formatQuantity(m.stockQty),
-                        CsvExport.money(m.stockCostPiasters),
+                        XlsxExport.money(m.stockCostPiasters),
                         m.lastSale == null
                             ? 'لم يُبع أبداً'
                             : DateUtils.dateOnly(

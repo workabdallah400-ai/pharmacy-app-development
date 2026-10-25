@@ -5,7 +5,7 @@ import '../../../../core/database/db_models.dart';
 import '../../../../core/database/sales_dao.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/formatters.dart';
-import '../../../../shared/export/csv_export.dart';
+import '../../../../shared/export/xlsx_export.dart';
 import '../../../../shared/widgets/charts.dart';
 import '../../../../shared/widgets/dashboard_cards.dart';
 import '../../../sales/presentation/widgets/sales_badges.dart';
@@ -147,10 +147,10 @@ class _SalesChartCard extends ConsumerWidget {
         const SizedBox(width: 10),
         const LegendDot(color: AppColors.danger, label: 'المرتجعات'),
         const SizedBox(width: 6),
-        ExportCsvButton(
+        ExportExcelButton(
           onPressed: points.isEmpty
               ? null
-              : () => exportCsv(
+              : () => exportExcel(
                   context,
                   fileName: 'مبيعات_الفترة',
                   headers: const [
@@ -165,9 +165,9 @@ class _SalesChartCard extends ConsumerWidget {
                       [
                         p.tooltipLabel,
                         p.invoices,
-                        CsvExport.money(p.salesPiasters),
-                        CsvExport.money(p.refundPiasters),
-                        CsvExport.money(p.netPiasters),
+                        XlsxExport.money(p.salesPiasters),
+                        XlsxExport.money(p.refundPiasters),
+                        XlsxExport.money(p.netPiasters),
                       ],
                   ],
                 ),
@@ -358,10 +358,10 @@ class _CategoryCard extends ConsumerWidget {
       title: 'المبيعات حسب التصنيف',
       icon: Icons.category_outlined,
       actions: [
-        ExportCsvButton(
+        ExportExcelButton(
           onPressed: cats.isEmpty
               ? null
-              : () => exportCsv(
+              : () => exportExcel(
                   context,
                   fileName: 'المبيعات_حسب_التصنيف',
                   headers: const [
@@ -375,8 +375,8 @@ class _CategoryCard extends ConsumerWidget {
                       [
                         c.name,
                         c.products,
-                        CsvExport.money(c.netRevenuePiasters),
-                        CsvExport.money(c.profitPiasters),
+                        XlsxExport.money(c.netRevenuePiasters),
+                        XlsxExport.money(c.profitPiasters),
                       ],
                   ],
                 ),

@@ -9,6 +9,7 @@ import '../domain/inventory_models.dart';
 import 'widgets/batch_edit_dialog.dart';
 import 'widgets/categories_dialog.dart';
 import 'widgets/drug_catalog_import_dialog.dart';
+import 'widgets/excel_import_dialog.dart';
 import 'widgets/form_fields.dart';
 import 'widgets/pricing_dialog.dart';
 import 'widgets/product_form_dialog.dart';
@@ -118,6 +119,35 @@ Future<void> openCatalogImport(BuildContext context, WidgetRef ref) async {
     'تمت إضافة ${Fmt.number(result.added)} صنفًا برصيد صفر$skipped.\n'
     'استلم الكميات وحدّد أسعار البيع قبل البيع.',
     kind: SnackKind.success,
+    duration: const Duration(seconds: 5),
+  );
+}
+
+/// إضافة أصناف من ملف Excel (.xlsx) إلى المخزون برصيد صفر.
+Future<void> openExcelImport(BuildContext context) async {
+  final result = await showExcelImportDialog(context);
+  if (result == null || !context.mounted) return;
+  if (result.added == 0) {
+    showAppSnack(
+      context,
+      'لم تُضف أصناف جديدة — راجع أخطاء الملف في المعاينة',
+      kind: result.errors > 0 ? SnackKind.error : SnackKind.info,
+      duration: const Duration(seconds: 5),
+    );
+    return;
+  }
+  final parts = <String>['تمت إضافة ${Fmt.number(result.added)} صنفًا'];
+  if (result.skipped > 0) {
+    parts.add('تخطي ${Fmt.number(result.skipped)} موجود مسبقًا');
+  }
+  if (result.errors > 0) {
+    parts.add('${Fmt.number(result.errors)} صفًا به أخطاء');
+  }
+  showAppSnack(
+    context,
+    '${parts.join(' — ')}.\n'
+    'الأصناف مضافة برصيد صفر — استلم الكميات وحدّد الأسعار قبل البيع.',
+    kind: result.errors > 0 ? SnackKind.warning : SnackKind.success,
     duration: const Duration(seconds: 5),
   );
 }

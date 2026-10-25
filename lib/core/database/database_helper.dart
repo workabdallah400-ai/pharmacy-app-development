@@ -1481,6 +1481,21 @@ class DatabaseHelper {
     ];
   }
 
+  /// كل الباركودات المسجلة — لفحص التكرار قبل استيراد دفعة Excel.
+  Future<List<String>> getAllBarcodes() async {
+    final db = await database;
+    final rows = await db.query(
+      DbSchema.products,
+      columns: ['barcode'],
+      where: 'barcode IS NOT NULL',
+    );
+    return [
+      for (final r in rows)
+        if ((r['barcode'] as String?)?.trim().isNotEmpty ?? false)
+          (r['barcode'] as String).trim(),
+    ];
+  }
+
   /// إدراج دفعة أصناف في Transaction واحدة — بلا تشغيلات (الرصيد يبدأ صفرًا).
   ///
   /// لا يعالج التكرار؛ استبعد الموجود مسبقًا قبل الاستدعاء. يعيد عدد المُدرج.
