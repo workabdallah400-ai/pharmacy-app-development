@@ -432,6 +432,8 @@ class _ProductFormDialogState extends ConsumerState<_ProductFormDialog> {
         const SizedBox(width: 12),
         Expanded(
           child: DropdownButtonFormField<int?>(
+            // إعادة البناء عند تغيير القيمة برمجيًا (اختيار من دليل الأدوية)
+            key: ValueKey('category-$_categoryId'),
             initialValue: _categoryId,
             isExpanded: true,
             decoration: const InputDecoration(labelText: 'التصنيف'),
@@ -482,7 +484,10 @@ class _ProductFormDialogState extends ConsumerState<_ProductFormDialog> {
         children: [
           Expanded(
             child: DropdownButtonFormField<int>(
+              // إعادة البناء عند الاقتراح التلقائي من دليل الأدوية
+              key: ValueKey('unit-$_unitId'),
               initialValue: _unitId,
+              isExpanded: true,
               decoration: const InputDecoration(
                 labelText: 'الوحدة الكبرى *',
                 hintText: 'علبة',
@@ -499,16 +504,20 @@ class _ProductFormDialogState extends ConsumerState<_ProductFormDialog> {
           Expanded(
             child: DropdownButtonFormField<int?>(
               initialValue: _subUnitId,
+              isExpanded: true,
               decoration: const InputDecoration(
                 labelText: 'الوحدة الصغرى (تجزئة)',
               ),
               items: [
                 const DropdownMenuItem<int?>(
                   value: null,
-                  child: Text('لا يوجد — يباع كاملاً'),
+                  child: Text('بدون تجزئة', overflow: TextOverflow.ellipsis),
                 ),
                 for (final u in l.units)
-                  DropdownMenuItem<int?>(value: u.id, child: Text(u.name)),
+                  DropdownMenuItem<int?>(
+                    value: u.id,
+                    child: Text(u.name, overflow: TextOverflow.ellipsis),
+                  ),
               ],
               validator: (v) =>
                   v != null && v == _unitId ? 'يجب أن تختلف عن الكبرى' : null,

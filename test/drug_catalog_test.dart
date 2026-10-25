@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pharmacy_pos/core/database/seed_data.dart';
 import 'package:pharmacy_pos/features/inventory/domain/drug_catalog.dart';
@@ -18,6 +19,16 @@ void main() {
   });
 
   group('ملف الدليل', () {
+    testWidgets('الأصل مُسجَّل في pubspec ويُحمَّل عبر rootBundle', (
+      tester,
+    ) async {
+      final raw = await rootBundle.loadString('assets/data/drug_catalog.json');
+      expect(
+        DrugCatalogIndex.parse(raw).entries.length,
+        greaterThanOrEqualTo(300),
+      );
+    });
+
     test('يحتوي على 300 صنف أو أكثر', () {
       expect(catalog.entries.length, greaterThanOrEqualTo(300));
     });
