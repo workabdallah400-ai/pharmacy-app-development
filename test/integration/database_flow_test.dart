@@ -21,6 +21,7 @@ import 'package:pharmacy_pos/features/pos/application/cart_notifier.dart';
 import 'package:pharmacy_pos/features/pos/domain/cart_hold.dart';
 import 'package:pharmacy_pos/features/pos/domain/pos_product.dart';
 import 'package:pharmacy_pos/features/inventory/domain/pricing_models.dart';
+import 'package:pharmacy_pos/features/inventory/domain/startup_alerts.dart';
 import 'package:pharmacy_pos/features/users/application/users_actions.dart';
 import 'package:pharmacy_pos/features/users/application/users_providers.dart';
 import 'package:pharmacy_pos/features/users/domain/user_models.dart';
@@ -1651,6 +1652,81 @@ void main() {
         containsAll(['user_create', 'user_update', 'user_delete']),
       );
       expect(await db.getUsers(), isEmpty);
+    });
+  });
+
+  // ===========================================================================
+  group('تنبيهات بدء التشغيل', () {
+    test('يجمع المنتهي والقريب على الانتهاء والرصيد المنخفض', () async {
+      final s = await seedProduct();
+      var raw = await db.getStartupAlerts(nearExpiryDays: 90);
+      expect(raw['expired'], hasLength(1));
+      expect(raw['near_expiry'], hasLength(1));
+      expect(raw['low_stock'], isEmpty);
+
+      final expired = raw['expired']!.single;
+      expect((expired['days_left'] as num).toInt(), lessThan(0));
+      expect((expired['quantity'] as num).toInt(), 4);
+      expect(expired['product_name'], 'بانادول اكسترا');
+      expect(raw['near_expiry']!.single['batch_id'], s.near);
+
+      // رصيد صالح 14 وحدة — يصبح منخفضًا عند رفع حد إعادة الطلب
+      await db.updateProduct(s.productId, {'reorder_level': 20});
+      raw = await db.getStartupAlerts(nearExpiryDays: 90);
+      expect(raw['low_stock'], hasLength(1));
+      final low = raw['low_stock']!.single;
+      expect((low['sellable_quantity'] as num).toInt(), 14);
+      expect((low['reorder_level'] as num).toInt(), 20);
+
+      // النموذج يلخص النتيجة
+      final alerts = StartupAlerts.fromMap(raw);
+      expect(alerts.total, 3);
+      expect(alerts.expiredValuePiasters, 10000); // 4 ÷ 2 × 5000
+      expect(alerts.nearExpiryValuePiasters, 10000);
+    });
+
+    test('نافذة قرب الانتهاء تحترم عدد الأيام المطلوب', () async {
+      await seedProduct(); // تشغيلة تنتهي بعد 20 يومًا
+      expect(
+        (await db.getStartupAlerts(nearExpiryDays: 10))['near_expiry'],
+        isEmpty,
+      );
+      expect(
+        (await db.getStartupAlerts(nearExpiryDays: 30))['near_expiry'],
+        hasLength(1),
+      );
+      // حد صفر أو سالب = لا تنبيهات قريبة
+      expect(
+        (await db.getStartupAlerts(nearExpiryDays: 0))['near_expiry'],
+        isEmpty,
+      );
+    });
+
+    test('يستثني التشغيلات الفارغة والأصناف الموقوفة', () async {
+      final s = await seedProduct();
+      await db.writeOffBatch(s.expired);
+      var raw = await db.getStartupAlerts();
+      expect(raw['expired'], isEmpty);
+
+      await db.setProductActive(s.productId, active: false);
+      raw = await db.getStartupAlerts();
+      expect(raw['expired'], isEmpty);
+      expect(raw['near_expiry'], isEmpty);
+      expect(raw['low_stock'], isEmpty);
+      expect(StartupAlerts.fromMap(raw).isEmpty, isTrue);
+    });
+
+    test('التنبيه المنخفض لا يظهر لحد إعادة الطلب صفر ولا لنفاد تام', () async {
+      final s = await seedProduct();
+      expect((await db.getStartupAlerts())['low_stock'], isEmpty);
+
+      await db.updateProduct(s.productId, {'reorder_level': 20});
+      expect((await db.getStartupAlerts())['low_stock'], hasLength(1));
+
+      // تصفير كل الرصيد ← خارج قائمة «منخفض» لأن الفلتر المخصص للنفاد
+      await db.adjustBatchQuantity(s.near, newQuantity: 0, reason: 'اختبار');
+      await db.adjustBatchQuantity(s.far, newQuantity: 0, reason: 'اختبار');
+      expect((await db.getStartupAlerts())['low_stock'], isEmpty);
     });
   });
 }

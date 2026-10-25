@@ -2261,6 +2261,82 @@ class DatabaseHelper {
     );
   }
 
+  /// تنبيهات بدء التشغيل: تشغيلات منتهية، وقاربت على الانتهاء، وأصناف
+  /// رصيدها عند حد إعادة الطلب أو أقل. النتائج محدودة بـ [limit] لكل فئة.
+  Future<Map<String, List<Map<String, Object?>>>> getStartupAlerts({
+    int nearExpiryDays = 90,
+    int limit = 100,
+  }) async {
+    final db = await database;
+    final nearLimit = isoDate(
+      DateTime.now().add(Duration(days: nearExpiryDays)),
+    );
+
+    final expired = await db.rawQuery(
+      '''
+      SELECT b.id AS batch_id, b.product_id, b.batch_number, b.expiry_date,
+             b.quantity, b.cost_piasters,
+             p.name AS product_name,
+             p.sub_units_per_unit AS per_unit,
+             u.name AS unit_name,
+             CAST(julianday(b.expiry_date) - julianday(date('now','localtime'))
+                  AS INTEGER) AS days_left
+      FROM ${DbSchema.batches} b
+      JOIN ${DbSchema.products} p ON p.id = b.product_id
+      LEFT JOIN ${DbSchema.units} u ON u.id = p.unit_id
+      WHERE b.quantity > 0 AND p.is_active = 1
+        AND b.expiry_date < date('now','localtime')
+      ORDER BY b.expiry_date, p.name COLLATE NOCASE
+      LIMIT ?
+      ''',
+      [limit],
+    );
+
+    final nearExpiry = await db.rawQuery(
+      '''
+      SELECT b.id AS batch_id, b.product_id, b.batch_number, b.expiry_date,
+             b.quantity, b.cost_piasters,
+             p.name AS product_name,
+             p.sub_units_per_unit AS per_unit,
+             u.name AS unit_name,
+             CAST(julianday(b.expiry_date) - julianday(date('now','localtime'))
+                  AS INTEGER) AS days_left
+      FROM ${DbSchema.batches} b
+      JOIN ${DbSchema.products} p ON p.id = b.product_id
+      LEFT JOIN ${DbSchema.units} u ON u.id = p.unit_id
+      WHERE b.quantity > 0 AND p.is_active = 1
+        AND b.expiry_date >= date('now','localtime')
+        AND b.expiry_date <= ?
+      ORDER BY b.expiry_date, p.name COLLATE NOCASE
+      LIMIT ?
+      ''',
+      [nearLimit, limit],
+    );
+
+    final lowStock = await db.rawQuery(
+      '''
+      SELECT id AS product_id, name AS product_name,
+             sellable_quantity, reorder_level,
+             unit_name, sub_unit_name, sub_units_per_unit AS per_unit,
+             nearest_expiry
+      FROM ${DbSchema.vProductStock}
+      WHERE is_active = 1 AND sellable_quantity > 0
+        AND sellable_quantity <= reorder_level
+      ORDER BY (sellable_quantity * 1.0 /
+                CASE WHEN reorder_level > 0 THEN reorder_level ELSE 1 END) ASC,
+               name COLLATE NOCASE
+      LIMIT ?
+      ''',
+      [limit],
+    );
+
+    return {
+      'expired': expired,
+      'near_expiry': nearExpiry,
+      'low_stock': lowStock,
+    };
+  }
+
   // ===========================================================================
   //  المبيعات (الكاشير)
   // ===========================================================================

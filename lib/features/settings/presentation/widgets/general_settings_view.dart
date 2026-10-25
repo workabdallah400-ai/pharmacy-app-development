@@ -325,6 +325,7 @@ class _PreferencesFormState extends ConsumerState<_PreferencesForm> {
   late bool _autoBackup = (widget.initial['auto_backup'] ?? '1') == '1';
   late bool _taxInclusive = (widget.initial['tax_inclusive'] ?? '1') == '1';
   late bool _requireLogin = widget.initial['require_login'] == '1';
+  late bool _startupAlerts = (widget.initial['startup_alerts'] ?? '1') == '1';
   late final TextEditingController _taxRate = TextEditingController(
     text: (((int.tryParse(widget.initial['tax_rate_bp'] ?? '') ?? 1400)) / 100)
         .toStringAsFixed(2)
@@ -358,6 +359,7 @@ class _PreferencesFormState extends ConsumerState<_PreferencesForm> {
         'tax_rate_bp': '$rateBp',
         'tax_inclusive': _taxInclusive ? '1' : '0',
         'require_login': _requireLogin ? '1' : '0',
+        'startup_alerts': _startupAlerts ? '1' : '0',
       });
       if (mounted) {
         showAppSnack(
@@ -489,6 +491,16 @@ class _PreferencesFormState extends ConsumerState<_PreferencesForm> {
                 ),
               ),
             ],
+          ),
+        ),
+        SwitchListTile(
+          value: _startupAlerts,
+          contentPadding: EdgeInsets.zero,
+          onChanged: (v) => setState(() => _startupAlerts = v),
+          title: const Text('عرض تنبيهات المخزون عند بدء التشغيل'),
+          subtitle: const Text(
+            'حوار يلخّص التشغيلات المنتهية والتي قاربت على الانتهاء '
+            'والأصناف عند حد إعادة الطلب — مع انتقال مباشر للمخزون',
           ),
         ),
         const SizedBox(height: 16),

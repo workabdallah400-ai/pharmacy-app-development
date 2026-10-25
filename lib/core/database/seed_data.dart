@@ -58,6 +58,7 @@ abstract final class SeedData {
     'receipt_format': 'roll80', // roll80 | roll57 | a5 | a4
     'auto_print_after_sale': '0', // فتح معاينة الطباعة تلقائياً بعد البيع
     'auto_backup': '1', // نسخة احتياطية تلقائية يومية
+    'startup_alerts': '1', // تنبيهات بدء التشغيل (منتهي/قارب/رصيد منخفض)
     'last_auto_backup': '',
     'last_cashier_name': '',
     'use_arabic_digits': '0', // 0 = أرقام 123 ، 1 = أرقام ١٢٣

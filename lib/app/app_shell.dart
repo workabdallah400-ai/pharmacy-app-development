@@ -9,7 +9,10 @@ import '../features/pos/application/cart_notifier.dart';
 import '../core/providers/core_providers.dart';
 import '../core/theme/app_colors.dart';
 import '../core/utils/formatters.dart';
+import '../features/inventory/application/inventory_providers.dart';
+import '../features/inventory/domain/startup_alerts.dart';
 import '../features/inventory/presentation/inventory_screen.dart';
+import '../features/inventory/presentation/widgets/startup_alerts_dialog.dart';
 import '../features/customers/presentation/customers_screen.dart';
 import '../features/pos/presentation/pos_screen.dart';
 import '../features/sales/presentation/sales_screen.dart';
@@ -37,6 +40,7 @@ class AppShell extends ConsumerStatefulWidget {
 class _AppShellState extends ConsumerState<AppShell> with WindowListener {
   final FocusNode _shellFocus = FocusNode(debugLabel: 'app-shell');
   bool _closing = false;
+  bool _alertsChecked = false;
 
   @override
   void initState() {
@@ -49,6 +53,36 @@ class _AppShellState extends ConsumerState<AppShell> with WindowListener {
     windowManager.removeListener(this);
     _shellFocus.dispose();
     super.dispose();
+  }
+
+  /// يعرض تنبيهات المخزون مرة واحدة بعد جاهزية القاعدة والدخول.
+  Future<void> _showStartupAlerts() async {
+    if (!mounted) return;
+    try {
+      final db = ref.read(databaseHelperProvider);
+      final settings = await db.getSettings();
+      if (settings['startup_alerts'] != '1') return;
+      final nearDays = int.tryParse(settings['near_expiry_days'] ?? '') ?? 90;
+      final raw = await db.getStartupAlerts(nearExpiryDays: nearDays);
+      final alerts = StartupAlerts.fromMap(raw);
+      if (alerts.isEmpty || !mounted) return;
+
+      final canInventory = AppSection.inventory.visibleFor(
+        ref.read(authProvider).user,
+      );
+      final filter = await showStartupAlertsDialog(
+        context,
+        alerts: alerts,
+        nearExpiryDays: nearDays,
+        canOpenInventory: canInventory,
+      );
+      if (filter == null || !mounted) return;
+      ref.read(inventoryQueryProvider.notifier).setFilter(filter);
+      ref.read(navigationProvider.notifier).go(AppSection.inventory);
+    } catch (e) {
+      // التنبيهات مساعدة — لا تمنع فتح البرنامج عند أي خطأ
+      debugPrint('⚠️ تعذّر عرض تنبيهات بدء التشغيل: $e');
+    }
   }
 
   /// زر الإغلاق (X) — مفعّل بـ setPreventClose(true) في main.dart
@@ -120,6 +154,19 @@ class _AppShellState extends ConsumerState<AppShell> with WindowListener {
         ref.read(databaseHelperProvider).autoBackupIfDue();
       }
     });
+
+    // تنبيهات المخزون: مرة واحدة بعد جاهزية القاعدة وتجاوز بوابة الدخول
+    final readyForAlerts =
+        !auth.loading &&
+        auth.error == null &&
+        dbState.hasValue &&
+        !(auth.loginRequired && auth.user == null);
+    if (readyForAlerts && !_alertsChecked) {
+      _alertsChecked = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _showStartupAlerts();
+      });
+    }
 
     return LoginGate(
       child: CallbackShortcuts(
