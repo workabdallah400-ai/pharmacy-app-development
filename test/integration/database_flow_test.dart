@@ -1287,7 +1287,7 @@ void main() {
 
     test('مخطط v9: جدول held_carts موجود بأعمدته', () async {
       final d = await db.database;
-      expect(await d.getVersion(), 9);
+      expect(await d.getVersion(), DbSchema.version);
       expect(
         await columnsOf(d, 'held_carts'),
         containsAll([
@@ -1297,6 +1297,89 @@ void main() {
           'total_piasters',
           'item_count',
         ]),
+      );
+    });
+  });
+
+  // ===========================================================================
+  group('الجرد الشامل', () {
+    test(
+      'الورقة تعرض التشغيلات برصيد مع البحث بالاسم والباركود والتشغيلة',
+      () async {
+        final s = await seedProduct();
+        // الثلاث تشغيلات (منتهية/قريبة/بعيدة) كلها برصيد > 0
+        expect(await db.getStocktakeSheet(), hasLength(3));
+        expect(await db.getStocktakeSheet(search: 'بانادول'), hasLength(3));
+        expect(
+          await db.getStocktakeSheet(search: '6221000000010'),
+          hasLength(3),
+        );
+        expect(await db.getStocktakeSheet(search: 'EXP-1'), hasLength(1));
+        expect(await db.getStocktakeSheet(search: 'غير موجود'), isEmpty);
+
+        // الموقوف لا يظهر في الجرد
+        await db.setProductActive(s.productId, active: false);
+        expect(await db.getStocktakeSheet(), isEmpty);
+      },
+    );
+
+    test('حفظ الجرد يعدل الأرصدة ويكتب حركة adjustment لكل فرق', () async {
+      final s = await seedProduct();
+      final result = await db.applyStocktake(
+        counts: {s.near: 10, s.far: 5, s.expired: 4},
+        reason: 'جرد نهاية الشهر',
+      );
+      expect(result.changed, 2);
+      expect(result.increases, 1);
+      expect(result.decreases, 1);
+      expect(result.netUnits, 1);
+
+      expect(await qtyOf(s.near), 10);
+      expect(await qtyOf(s.far), 5);
+      expect(await qtyOf(s.expired), 4); // بلا تغيير
+
+      final d = await db.database;
+      final moves = await d.query(
+        'stock_movements',
+        where: "type = 'adjustment'",
+      );
+      expect(moves, hasLength(2));
+      expect(moves.map((m) => (m['quantity'] as num).toInt()).toSet(), {6, -5});
+      expect(
+        moves.every((m) => '${m['reference']}'.contains('جرد نهاية الشهر')),
+        isTrue,
+      );
+    });
+
+    test('الجرد يرفض الكمية السالبة والتشغيلة المجهولة بلا أي تعديل', () async {
+      final s = await seedProduct();
+      await expectLater(
+        db.applyStocktake(counts: {s.near: -1}),
+        throwsA(isA<ArgumentError>()),
+      );
+      await expectLater(
+        db.applyStocktake(counts: {999999: 5}),
+        throwsA(isA<StateError>()),
+      );
+      expect(await qtyOf(s.near), 4);
+      final d = await db.database;
+      expect(
+        await d.query('stock_movements', where: "type = 'adjustment'"),
+        isEmpty,
+      );
+    });
+
+    test('لا فروق ← لا حركات ولا تغييرات', () async {
+      final s = await seedProduct();
+      final result = await db.applyStocktake(counts: {s.near: 4, s.far: 10});
+      expect(result.changed, 0);
+      expect(result.increases, 0);
+      expect(result.decreases, 0);
+      expect((await db.applyStocktake(counts: const {})).changed, 0);
+      final d = await db.database;
+      expect(
+        await d.query('stock_movements', where: "type = 'adjustment'"),
+        isEmpty,
       );
     });
   });

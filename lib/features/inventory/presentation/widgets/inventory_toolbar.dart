@@ -106,6 +106,12 @@ class _InventoryToolbarState extends ConsumerState<InventoryToolbar> {
               icon: const Icon(Icons.sell_outlined),
             ),
             const SizedBox(width: 8),
+            IconButton(
+              onPressed: () => openStocktake(context),
+              tooltip: 'الجرد الشامل (Ctrl+Shift+J)',
+              icon: const Icon(Icons.fact_check_outlined),
+            ),
+            const SizedBox(width: 8),
             OutlinedButton.icon(
               onPressed: () => openReceive(context, ref),
               icon: const Icon(Icons.add_box_outlined),

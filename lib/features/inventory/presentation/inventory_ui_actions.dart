@@ -15,6 +15,7 @@ import 'widgets/product_form_dialog.dart';
 import 'widgets/purchase_invoices_dialog.dart';
 import 'widgets/receive_batch_dialog.dart';
 import 'widgets/suppliers_dialog.dart';
+import 'widgets/stocktake_sheet.dart';
 
 /// إجراءات شاشة المخزون (مشتركة بين الأزرار واختصارات لوحة المفاتيح)
 
@@ -82,6 +83,18 @@ Future<void> openPricing(BuildContext context) async {
 /// سجل فواتير المشتريات (عدة أصناف من مورد واحد).
 Future<void> openPurchaseInvoices(BuildContext context) =>
     showPurchaseInvoicesDialog(context);
+
+/// الجرد الشامل: كل التشغيلات في ورقة واحدة مع فروق فورية.
+Future<void> openStocktake(BuildContext context) async {
+  final saved = await showStocktakeSheet(context);
+  if (saved && context.mounted) {
+    showAppSnack(
+      context,
+      'تم حفظ الجرد وتحديث الأرصدة',
+      kind: SnackKind.success,
+    );
+  }
+}
 
 /// إضافة أصناف دليل الأدوية إلى المخزون برصيد صفر (الأسماء والتصنيفات فقط).
 Future<void> openCatalogImport(BuildContext context, WidgetRef ref) async {

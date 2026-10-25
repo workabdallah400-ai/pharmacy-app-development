@@ -1668,6 +1668,106 @@ class DatabaseHelper {
     });
   }
 
+  /// صفوف «الجرد الشامل»: كل تشغيلة نشطة برصيد > 0 مع بيانات صنفها.
+  /// البحث بالاسم أو المادة الفعالة أو الباركود أو رقم التشغيلة.
+  Future<List<Map<String, Object?>>> getStocktakeSheet({
+    String search = '',
+  }) async {
+    final db = await database;
+    final q = search.trim();
+    final args = <Object?>[];
+    final where = StringBuffer('p.is_active = 1 AND b.quantity > 0');
+    if (q.isNotEmpty) {
+      where.write(
+        ' AND (p.name LIKE ? OR p.generic_name LIKE ? OR p.barcode LIKE ? '
+        'OR b.batch_number LIKE ?)',
+      );
+      final like = '%$q%';
+      args.addAll([like, like, like, like]);
+    }
+    return db.rawQuery('''
+      SELECT b.id AS batch_id, b.product_id, b.batch_number, b.expiry_date,
+             b.quantity, b.cost_piasters,
+             p.name AS product_name, p.generic_name, p.barcode,
+             p.sub_units_per_unit AS per_unit,
+             u.name AS unit_name, su.name AS sub_unit_name
+      FROM ${DbSchema.batches} b
+      JOIN ${DbSchema.products} p ON p.id = b.product_id
+      JOIN ${DbSchema.units} u ON u.id = p.unit_id
+      LEFT JOIN ${DbSchema.units} su ON su.id = p.sub_unit_id
+      WHERE $where
+      ORDER BY p.name COLLATE NOCASE, b.expiry_date, b.id
+      ''', args);
+  }
+
+  /// حفظ الجرد الشامل في Transaction واحدة: يحدّث أرصدة التشغيلات الفعلية
+  /// ويسجّل حركة adjustment لكل فرق. التشغيلات غير المذكورة في [counts] تبقى
+  /// كما هي (أي «لم تُجرَد»).
+  Future<({int changed, int increases, int decreases, int netUnits})>
+  applyStocktake({
+    required Map<int, int> counts,
+    String reason = 'جرد دوري',
+  }) async {
+    for (final e in counts.entries) {
+      if (e.key <= 0) throw ArgumentError('رقم تشغيلة غير صالح');
+      if (e.value < 0) {
+        throw ArgumentError('الكمية المجرودة لا تكون سالبة');
+      }
+    }
+    if (counts.isEmpty) {
+      return (changed: 0, increases: 0, decreases: 0, netUnits: 0);
+    }
+    final clean = reason.trim().isEmpty ? 'جرد دوري' : reason.trim();
+    final db = await database;
+    return db.transaction((txn) async {
+      var changed = 0;
+      var increases = 0;
+      var decreases = 0;
+      var net = 0;
+      for (final entry in counts.entries) {
+        final rows = await txn.query(
+          DbSchema.batches,
+          columns: ['product_id', 'quantity'],
+          where: 'id = ?',
+          whereArgs: [entry.key],
+          limit: 1,
+        );
+        if (rows.isEmpty) {
+          throw StateError('التشغيلة رقم ${entry.key} غير موجودة');
+        }
+        final current = (rows.first['quantity'] as num).toInt();
+        final diff = entry.value - current;
+        if (diff == 0) continue;
+        await txn.update(
+          DbSchema.batches,
+          {'quantity': entry.value},
+          where: 'id = ?',
+          whereArgs: [entry.key],
+        );
+        await txn.insert(DbSchema.stockMovements, {
+          'product_id': rows.first['product_id'],
+          'batch_id': entry.key,
+          'type': 'adjustment',
+          'quantity': diff,
+          'reference': 'جرد شامل: $clean',
+        });
+        changed++;
+        if (diff > 0) {
+          increases++;
+        } else {
+          decreases++;
+        }
+        net += diff;
+      }
+      return (
+        changed: changed,
+        increases: increases,
+        decreases: decreases,
+        netUnits: net,
+      );
+    });
+  }
+
   /// تعديل بيانات تشغيلة (رقم، صلاحية، تكلفة، مورد) دون المساس بالرصيد
   Future<void> updateBatchInfo(
     int batchId, {

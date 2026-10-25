@@ -49,6 +49,12 @@ class InventoryScreen extends ConsumerWidget {
         shift: true,
       ): () =>
           openPricing(context),
+      const SingleActivator(
+        LogicalKeyboardKey.keyJ,
+        control: true,
+        shift: true,
+      ): () =>
+          openStocktake(context),
       const SingleActivator(LogicalKeyboardKey.escape): () =>
           ref.read(selectedProductIdProvider.notifier).clear(),
     };
