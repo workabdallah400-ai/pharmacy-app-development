@@ -14,13 +14,15 @@ abstract final class DbSchema {
   /// v4: الورديات وحركات النقدية بالدرج (shifts + cash_movements)
   /// v5: ربط الفواتير والمرتجعات بالوردية (shift_id) + لقطة تكلفة البند وقت البيع
   ///     + فهارس الأداء للتقارير
+  /// v6: تصنيفات دليل الأدوية المصرية (قطرة العين والأذن، المسالك البولية،
+  ///     الغدة والهرمونات)
   ///
   /// ⚠️ قواعد كتابة الترحيلات (تُنفذ أيضاً عند الإنشاء الجديد — يجب أن تكون آمنة للتكرار):
   ///   - CREATE TABLE/INDEX دائماً مع IF NOT EXISTS
   ///   - ALTER TABLE ... ADD COLUMN يتخطاها المنفذ تلقائياً إن كان العمود موجوداً
   ///   - INSERT دائماً OR IGNORE ، و UPDATE للتعبئة يجب أن يكون شرطياً (WHERE ... IS NULL)
   ///   - لا تعدّل أبداً ترحيلاً سبق إصداره — أضف إصداراً جديداً
-  static const int version = 5;
+  static const int version = 6;
 
   /// ترحيلات الإصدارات — المفتاح = رقم الإصدار الجديد
   static const Map<int, List<String>> migrations = {
@@ -84,6 +86,12 @@ abstract final class DbSchema {
       'CREATE INDEX IF NOT EXISTS idx_sale_items_product  ON sale_items(product_id)',
       'CREATE INDEX IF NOT EXISTS idx_sale_items_batch    ON sale_items(batch_id)',
       'CREATE INDEX IF NOT EXISTS idx_return_items_product ON return_items(product_id)',
+    ],
+    6: [
+      // تصنيفات دليل الأدوية — تُضاف لقواعد موجودة (INSERT OR IGNORE آمن للتكرار)
+      "INSERT OR IGNORE INTO $categories (name, color, sort_order) VALUES ('قطرة العين والأذن', 1, 11)",
+      "INSERT OR IGNORE INTO $categories (name, color, sort_order) VALUES ('أدوية المسالك البولية', 7, 12)",
+      "INSERT OR IGNORE INTO $categories (name, color, sort_order) VALUES ('أدوية الغدة والهرمونات', 5, 13)",
     ],
   };
 

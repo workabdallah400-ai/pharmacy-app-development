@@ -9,6 +9,7 @@ import '../../application/inventory_actions.dart';
 import '../../application/inventory_providers.dart';
 import '../../domain/inventory_models.dart';
 import '../../domain/inventory_utils.dart';
+import 'drug_catalog_dialog.dart';
 import 'form_fields.dart';
 
 /// حوار إضافة / تعديل صنف — يُرجع معرّف الصنف المحفوظ أو null عند الإلغاء
@@ -121,6 +122,70 @@ class _ProductFormDialogState extends ConsumerState<_ProductFormDialog> {
 
   String _unitName(InventoryLookups l, int? id) =>
       l.units.where((u) => u.id == id).map((u) => u.name).firstOrNull ?? 'وحدة';
+
+  // ---------------------------------------------------------------------------
+  //  دليل الأدوية
+  // ---------------------------------------------------------------------------
+
+  /// اقتراح الوحدة المناسبة حسب شكل الدواء (للأصناف الجديدة فقط).
+  static String? _suggestedUnit(String form) {
+    switch (form) {
+      case 'أقراص':
+      case 'كبسولات':
+      case 'لبوس':
+        return 'علبة';
+      case 'شراب':
+      case 'معلق':
+      case 'قطرة':
+      case 'بخاخ':
+      case 'غسول':
+      case 'لوشن':
+      case 'محلول':
+        return 'زجاجة';
+      case 'كريم':
+      case 'مرهم':
+      case 'جيل':
+        return 'أنبوب';
+      case 'أكياس':
+      case 'بودرة':
+        return 'كيس';
+      case 'أمبول':
+      case 'حقن':
+        return 'أمبول';
+      case 'فيال':
+        return 'فيال';
+      case 'قطعة':
+        return 'قطعة';
+      default:
+        return null;
+    }
+  }
+
+  Future<void> _pickFromCatalog() async {
+    final entry = await showDrugCatalogDialog(context);
+    if (entry == null || !mounted) return;
+    final lookups = ref.read(inventoryLookupsProvider).value;
+
+    setState(() {
+      _name.text = entry.arabicName;
+      _generic.text = entry.genericLine;
+
+      final category = lookups?.categories
+          .where((c) => c.name == entry.category)
+          .firstOrNull;
+      if (category != null) _categoryId = category.id;
+
+      if (_isNew && _unitId == null) {
+        final suggested = _suggestedUnit(entry.form);
+        if (suggested != null) {
+          _unitId = lookups?.units
+              .where((u) => u.name == suggested)
+              .map((u) => u.id)
+              .firstOrNull;
+        }
+      }
+    });
+  }
 
   // ---------------------------------------------------------------------------
   //  الحفظ
@@ -282,6 +347,24 @@ class _ProductFormDialogState extends ConsumerState<_ProductFormDialog> {
       'البيانات الأساسية',
       icon: Icons.medication_outlined,
     ),
+    Row(
+      children: [
+        const Expanded(
+          child: Text(
+            'اكتب البيانات يدويًا، أو اختر صنفًا جاهزًا من دليل الأدوية '
+            'الشائع في مصر (عربي + إنجليزي).',
+            style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
+          ),
+        ),
+        const SizedBox(width: 12),
+        OutlinedButton.icon(
+          onPressed: _saving ? null : _pickFromCatalog,
+          icon: const Icon(Icons.menu_book_outlined, size: 18),
+          label: const Text('اختيار من دليل الأدوية'),
+        ),
+      ],
+    ),
+    const SizedBox(height: 12),
     Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [

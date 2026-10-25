@@ -1,0 +1,2179 @@
+[
+ {
+  "ar": "بنادول",
+  "en": "Panadol",
+  "category": "مسكنات وخافض حرارة",
+  "form": "أقراص",
+  "active": "Paracetamol 500 mg"
+ },
+ {
+  "ar": "بنادول إكسترا",
+  "en": "Panadol Extra",
+  "category": "مسكنات وخافض حرارة",
+  "form": "أقراص",
+  "active": "Paracetamol 500 mg + Caffeine 65 mg"
+ },
+ {
+  "ar": "بنادول جوينت",
+  "en": "Panadol Joint",
+  "category": "مسكنات وخافض حرارة",
+  "form": "أقراص",
+  "active": "Paracetamol 665 mg"
+ },
+ {
+  "ar": "بنادول كولد اند فلو",
+  "en": "Panadol Cold & Flu",
+  "category": "مسكنات وخافض حرارة",
+  "form": "أقراص",
+  "active": "Paracetamol + Pseudoephedrine + Chlorpheniramine"
+ },
+ {
+  "ar": "بنادول نايت",
+  "en": "Panadol Night",
+  "category": "مسكنات وخافض حرارة",
+  "form": "أقراص",
+  "active": "Paracetamol 500 mg + Diphenhydramine 25 mg"
+ },
+ {
+  "ar": "بنادول شراب",
+  "en": "Panadol Syrup",
+  "category": "أدوية الأطفال",
+  "form": "شراب",
+  "active": "Paracetamol 120 mg/5 ml"
+ },
+ {
+  "ar": "بنادول لبوس",
+  "en": "Panadol Suppositories",
+  "category": "أدوية الأطفال",
+  "form": "لبوس",
+  "active": "Paracetamol 125/250 mg"
+ },
+ {
+  "ar": "أدول",
+  "en": "Adol",
+  "category": "مسكنات وخافض حرارة",
+  "form": "أقراص",
+  "active": "Paracetamol 500 mg"
+ },
+ {
+  "ar": "أدول إكسترا",
+  "en": "Adol Extra",
+  "category": "مسكنات وخافض حرارة",
+  "form": "أقراص",
+  "active": "Paracetamol 500 mg + Caffeine 65 mg"
+ },
+ {
+  "ar": "أدول شراب",
+  "en": "Adol Syrup",
+  "category": "أدوية الأطفال",
+  "form": "شراب",
+  "active": "Paracetamol 120 mg/5 ml"
+ },
+ {
+  "ar": "سيتال",
+  "en": "Cetal",
+  "category": "مسكنات وخافض حرارة",
+  "form": "أقراص",
+  "active": "Paracetamol 500 mg"
+ },
+ {
+  "ar": "سيتال شراب",
+  "en": "Cetal Syrup",
+  "category": "أدوية الأطفال",
+  "form": "شراب",
+  "active": "Paracetamol 120 mg/5 ml"
+ },
+ {
+  "ar": "سيتال لبوس",
+  "en": "Cetal Suppositories",
+  "category": "أدوية الأطفال",
+  "form": "لبوس",
+  "active": "Paracetamol 125/250 mg"
+ },
+ {
+  "ar": "بروفين",
+  "en": "Brufen",
+  "category": "مسكنات وخافض حرارة",
+  "form": "أقراص",
+  "active": "Ibuprofen 400/600 mg"
+ },
+ {
+  "ar": "بروفين شراب",
+  "en": "Brufen Syrup",
+  "category": "أدوية الأطفال",
+  "form": "شراب",
+  "active": "Ibuprofen 100 mg/5 ml"
+ },
+ {
+  "ar": "كاتافلام",
+  "en": "Cataflam",
+  "category": "مسكنات وخافض حرارة",
+  "form": "أقراص",
+  "active": "Diclofenac potassium 50 mg"
+ },
+ {
+  "ar": "فولتارين",
+  "en": "Voltaren",
+  "category": "مسكنات وخافض حرارة",
+  "form": "أقراص",
+  "active": "Diclofenac sodium 50 mg"
+ },
+ {
+  "ar": "فولتارين إمولجيل",
+  "en": "Voltaren Emulgel",
+  "category": "مسكنات وخافض حرارة",
+  "form": "جيل",
+  "active": "Diclofenac diethylamine 1%"
+ },
+ {
+  "ar": "دكلوفين",
+  "en": "Declophen",
+  "category": "مسكنات وخافض حرارة",
+  "form": "أقراص",
+  "active": "Diclofenac sodium 50 mg"
+ },
+ {
+  "ar": "كيتوفان",
+  "en": "Ketofan",
+  "category": "مسكنات وخافض حرارة",
+  "form": "أقراص",
+  "active": "Ketoprofen 50/100 mg"
+ },
+ {
+  "ar": "فيلدين",
+  "en": "Feldene",
+  "category": "مسكنات وخافض حرارة",
+  "form": "كبسولات",
+  "active": "Piroxicam 20 mg"
+ },
+ {
+  "ar": "أوجمنتين",
+  "en": "Augmentin",
+  "category": "مضادات حيوية",
+  "form": "أقراص",
+  "active": "Amoxicillin 500 mg + Clavulanic acid 125 mg"
+ },
+ {
+  "ar": "أوجمنتين 1 جم",
+  "en": "Augmentin 1 g",
+  "category": "مضادات حيوية",
+  "form": "أقراص",
+  "active": "Amoxicillin 875 mg + Clavulanic acid 125 mg"
+ },
+ {
+  "ar": "أوجمنتين شراب",
+  "en": "Augmentin Suspension",
+  "category": "أدوية الأطفال",
+  "form": "معلق",
+  "active": "Amoxicillin + Clavulanic acid"
+ },
+ {
+  "ar": "هيبيوتيك",
+  "en": "Hibiotic",
+  "category": "مضادات حيوية",
+  "form": "أقراص",
+  "active": "Amoxicillin 500 mg + Clavulanic acid 125 mg"
+ },
+ {
+  "ar": "كورام",
+  "en": "Curam",
+  "category": "مضادات حيوية",
+  "form": "أقراص",
+  "active": "Amoxicillin + Clavulanic acid"
+ },
+ {
+  "ar": "أموكسيل",
+  "en": "Amoxil",
+  "category": "مضادات حيوية",
+  "form": "كبسولات",
+  "active": "Amoxicillin 500 mg"
+ },
+ {
+  "ar": "إي موكس",
+  "en": "E-Mox",
+  "category": "مضادات حيوية",
+  "form": "كبسولات",
+  "active": "Amoxicillin 500 mg"
+ },
+ {
+  "ar": "زيثروماكس",
+  "en": "Zithromax",
+  "category": "مضادات حيوية",
+  "form": "أقراص",
+  "active": "Azithromycin 500 mg"
+ },
+ {
+  "ar": "أزروليد",
+  "en": "Azrolid",
+  "category": "مضادات حيوية",
+  "form": "أقراص",
+  "active": "Azithromycin 500 mg"
+ },
+ {
+  "ar": "كلاسيد",
+  "en": "Klacid",
+  "category": "مضادات حيوية",
+  "form": "أقراص",
+  "active": "Clarithromycin 500 mg"
+ },
+ {
+  "ar": "سيبرو",
+  "en": "Cipro",
+  "category": "مضادات حيوية",
+  "form": "أقراص",
+  "active": "Ciprofloxacin 500 mg"
+ },
+ {
+  "ar": "تافانيك",
+  "en": "Tavanic",
+  "category": "مضادات حيوية",
+  "form": "أقراص",
+  "active": "Levofloxacin 500 mg"
+ },
+ {
+  "ar": "فلاجيل",
+  "en": "Flagyl",
+  "category": "مضادات حيوية",
+  "form": "أقراص",
+  "active": "Metronidazole 500 mg"
+ },
+ {
+  "ar": "فلاجيل شراب",
+  "en": "Flagyl Suspension",
+  "category": "أدوية الأطفال",
+  "form": "معلق",
+  "active": "Metronidazole 125 mg/5 ml"
+ },
+ {
+  "ar": "فاسيجين",
+  "en": "Fasigyn",
+  "category": "مضادات حيوية",
+  "form": "أقراص",
+  "active": "Tinidazole 500 mg"
+ },
+ {
+  "ar": "دالاسين سي",
+  "en": "Dalacin C",
+  "category": "مضادات حيوية",
+  "form": "كبسولات",
+  "active": "Clindamycin 300 mg"
+ },
+ {
+  "ar": "فيبراميسين",
+  "en": "Vibramycin",
+  "category": "مضادات حيوية",
+  "form": "كبسولات",
+  "active": "Doxycycline 100 mg"
+ },
+ {
+  "ar": "دوكسي",
+  "en": "Doxy",
+  "category": "مضادات حيوية",
+  "form": "كبسولات",
+  "active": "Doxycycline 100 mg"
+ },
+ {
+  "ar": "إريثروسين",
+  "en": "Erythrocin",
+  "category": "مضادات حيوية",
+  "form": "أقراص",
+  "active": "Erythromycin 500 mg"
+ },
+ {
+  "ar": "يوناسين",
+  "en": "Unasyn",
+  "category": "مضادات حيوية",
+  "form": "فيال",
+  "active": "Ampicillin + Sulbactam"
+ },
+ {
+  "ar": "روسيفين",
+  "en": "Rocephin",
+  "category": "مضادات حيوية",
+  "form": "فيال",
+  "active": "Ceftriaxone 1 g"
+ },
+ {
+  "ar": "سيفوتاكس",
+  "en": "Cefotax",
+  "category": "مضادات حيوية",
+  "form": "فيال",
+  "active": "Cefotaxime 1 g"
+ },
+ {
+  "ar": "زيناسيف",
+  "en": "Zinacef",
+  "category": "مضادات حيوية",
+  "form": "فيال",
+  "active": "Cefuroxime 750 mg"
+ },
+ {
+  "ar": "سبتازول",
+  "en": "Septazole",
+  "category": "مضادات حيوية",
+  "form": "أقراص",
+  "active": "Co-trimoxazole 480 mg"
+ },
+ {
+  "ar": "ديفلوكان",
+  "en": "Diflucan",
+  "category": "مضادات حيوية",
+  "form": "كبسولات",
+  "active": "Fluconazole 150 mg"
+ },
+ {
+  "ar": "فنجيكان",
+  "en": "Fungican",
+  "category": "مضادات حيوية",
+  "form": "كبسولات",
+  "active": "Fluconazole 150 mg"
+ },
+ {
+  "ar": "نيستاتين",
+  "en": "Nystatin",
+  "category": "مضادات حيوية",
+  "form": "قطرة",
+  "active": "Nystatin 100,000 IU/ml"
+ },
+ {
+  "ar": "كونكور",
+  "en": "Concor",
+  "category": "أدوية القلب والضغط",
+  "form": "أقراص",
+  "active": "Bisoprolol 5 mg"
+ },
+ {
+  "ar": "كونكور كور",
+  "en": "Concor Cor",
+  "category": "أدوية القلب والضغط",
+  "form": "أقراص",
+  "active": "Bisoprolol 2.5 mg"
+ },
+ {
+  "ar": "تينورمين",
+  "en": "Tenormin",
+  "category": "أدوية القلب والضغط",
+  "form": "أقراص",
+  "active": "Atenolol 50 mg"
+ },
+ {
+  "ar": "كابوتين",
+  "en": "Capoten",
+  "category": "أدوية القلب والضغط",
+  "form": "أقراص",
+  "active": "Captopril 25 mg"
+ },
+ {
+  "ar": "رينيتيك",
+  "en": "Renitec",
+  "category": "أدوية القلب والضغط",
+  "form": "أقراص",
+  "active": "Enalapril 5/10 mg"
+ },
+ {
+  "ar": "زيستريل",
+  "en": "Zestril",
+  "category": "أدوية القلب والضغط",
+  "form": "أقراص",
+  "active": "Lisinopril 10 mg"
+ },
+ {
+  "ar": "كوزار",
+  "en": "Cozaar",
+  "category": "أدوية القلب والضغط",
+  "form": "أقراص",
+  "active": "Losartan 50 mg"
+ },
+ {
+  "ar": "ميكارديس",
+  "en": "Micardis",
+  "category": "أدوية القلب والضغط",
+  "form": "أقراص",
+  "active": "Telmisartan 40/80 mg"
+ },
+ {
+  "ar": "ديوفان",
+  "en": "Diovan",
+  "category": "أدوية القلب والضغط",
+  "form": "أقراص",
+  "active": "Valsartan 80 mg"
+ },
+ {
+  "ar": "نورفاسك",
+  "en": "Norvasc",
+  "category": "أدوية القلب والضغط",
+  "form": "أقراص",
+  "active": "Amlodipine 5/10 mg"
+ },
+ {
+  "ar": "ألدوميت",
+  "en": "Aldomet",
+  "category": "أدوية القلب والضغط",
+  "form": "أقراص",
+  "active": "Methyldopa 250 mg"
+ },
+ {
+  "ar": "لازيكس",
+  "en": "Lasix",
+  "category": "أدوية القلب والضغط",
+  "form": "أقراص",
+  "active": "Furosemide 40 mg"
+ },
+ {
+  "ar": "ألدكتون",
+  "en": "Aldactone",
+  "category": "أدوية القلب والضغط",
+  "form": "أقراص",
+  "active": "Spironolactone 25 mg"
+ },
+ {
+  "ar": "بلافيكس",
+  "en": "Plavix",
+  "category": "أدوية القلب والضغط",
+  "form": "أقراص",
+  "active": "Clopidogrel 75 mg"
+ },
+ {
+  "ar": "ليبيتور",
+  "en": "Lipitor",
+  "category": "أدوية القلب والضغط",
+  "form": "أقراص",
+  "active": "Atorvastatin 20 mg"
+ },
+ {
+  "ar": "كريستور",
+  "en": "Crestor",
+  "category": "أدوية القلب والضغط",
+  "form": "أقراص",
+  "active": "Rosuvastatin 10 mg"
+ },
+ {
+  "ar": "زوكور",
+  "en": "Zocor",
+  "category": "أدوية القلب والضغط",
+  "form": "أقراص",
+  "active": "Simvastatin 20 mg"
+ },
+ {
+  "ar": "نيترومنت",
+  "en": "Nitromint",
+  "category": "أدوية القلب والضغط",
+  "form": "بخاخ",
+  "active": "Nitroglycerin spray"
+ },
+ {
+  "ar": "إيزوكيت",
+  "en": "Isoket",
+  "category": "أدوية القلب والضغط",
+  "form": "أقراص",
+  "active": "Isosorbide dinitrate 10 mg"
+ },
+ {
+  "ar": "ديجوكسين",
+  "en": "Digoxin",
+  "category": "أدوية القلب والضغط",
+  "form": "أقراص",
+  "active": "Digoxin 0.25 mg"
+ },
+ {
+  "ar": "كوردارون",
+  "en": "Cordarone",
+  "category": "أدوية القلب والضغط",
+  "form": "أقراص",
+  "active": "Amiodarone 200 mg"
+ },
+ {
+  "ar": "إليكويس",
+  "en": "Eliquis",
+  "category": "أدوية القلب والضغط",
+  "form": "أقراص",
+  "active": "Apixaban 5 mg"
+ },
+ {
+  "ar": "زاريلتو",
+  "en": "Xarelto",
+  "category": "أدوية القلب والضغط",
+  "form": "أقراص",
+  "active": "Rivaroxaban 20 mg"
+ },
+ {
+  "ar": "كلكسين",
+  "en": "Clexane",
+  "category": "أدوية القلب والضغط",
+  "form": "حقن",
+  "active": "Enoxaparin 40 mg"
+ },
+ {
+  "ar": "أسبرين بروتكت",
+  "en": "Aspirin Protect",
+  "category": "أدوية القلب والضغط",
+  "form": "أقراص",
+  "active": "Acetylsalicylic acid 100 mg"
+ },
+ {
+  "ar": "جلوكوفاج",
+  "en": "Glucophage",
+  "category": "أدوية السكر",
+  "form": "أقراص",
+  "active": "Metformin 500/850 mg"
+ },
+ {
+  "ar": "جلوكوفاج إكس آر",
+  "en": "Glucophage XR",
+  "category": "أدوية السكر",
+  "form": "أقراص",
+  "active": "Metformin 500 mg extended release"
+ },
+ {
+  "ar": "دياميكرون",
+  "en": "Diamicron",
+  "category": "أدوية السكر",
+  "form": "أقراص",
+  "active": "Gliclazide 80 mg"
+ },
+ {
+  "ar": "دياميكرون إم آر",
+  "en": "Diamicron MR",
+  "category": "أدوية السكر",
+  "form": "أقراص",
+  "active": "Gliclazide 30 mg"
+ },
+ {
+  "ar": "أمريل",
+  "en": "Amaryl",
+  "category": "أدوية السكر",
+  "form": "أقراص",
+  "active": "Glimepiride 2 mg"
+ },
+ {
+  "ar": "داونيل",
+  "en": "Daonil",
+  "category": "أدوية السكر",
+  "form": "أقراص",
+  "active": "Glibenclamide 5 mg"
+ },
+ {
+  "ar": "جانوفيا",
+  "en": "Januvia",
+  "category": "أدوية السكر",
+  "form": "أقراص",
+  "active": "Sitagliptin 100 mg"
+ },
+ {
+  "ar": "جالفوس",
+  "en": "Galvus",
+  "category": "أدوية السكر",
+  "form": "أقراص",
+  "active": "Vildagliptin 50 mg"
+ },
+ {
+  "ar": "جارديانس",
+  "en": "Jardiance",
+  "category": "أدوية السكر",
+  "form": "أقراص",
+  "active": "Empagliflozin 10/25 mg"
+ },
+ {
+  "ar": "فورسيجا",
+  "en": "Forxiga",
+  "category": "أدوية السكر",
+  "form": "أقراص",
+  "active": "Dapagliflozin 10 mg"
+ },
+ {
+  "ar": "لانتوس",
+  "en": "Lantus",
+  "category": "أدوية السكر",
+  "form": "حقن",
+  "active": "Insulin glargine 100 IU/ml"
+ },
+ {
+  "ar": "ميكستارد",
+  "en": "Mixtard 30",
+  "category": "أدوية السكر",
+  "form": "حقن",
+  "active": "Insulin human 30/70"
+ },
+ {
+  "ar": "نوفورابيد",
+  "en": "NovoRapid",
+  "category": "أدوية السكر",
+  "form": "حقن",
+  "active": "Insulin aspart"
+ },
+ {
+  "ar": "أكتارابيد",
+  "en": "Actrapid",
+  "category": "أدوية السكر",
+  "form": "حقن",
+  "active": "Insulin human"
+ },
+ {
+  "ar": "تريسيبا",
+  "en": "Tresiba",
+  "category": "أدوية السكر",
+  "form": "حقن",
+  "active": "Insulin degludec"
+ },
+ {
+  "ar": "أوزيمبيك",
+  "en": "Ozempic",
+  "category": "أدوية السكر",
+  "form": "حقن",
+  "active": "Semaglutide"
+ },
+ {
+  "ar": "ريبيلسوس",
+  "en": "Rybelsus",
+  "category": "أدوية السكر",
+  "form": "أقراص",
+  "active": "Semaglutide 3/7/14 mg"
+ },
+ {
+  "ar": "سنتروم",
+  "en": "Centrum",
+  "category": "فيتامينات ومكملات غذائية",
+  "form": "أقراص",
+  "active": "Multivitamins + minerals"
+ },
+ {
+  "ar": "سوبرادين",
+  "en": "Supradyn",
+  "category": "فيتامينات ومكملات غذائية",
+  "form": "أقراص",
+  "active": "Multivitamins + minerals"
+ },
+ {
+  "ar": "نيوروبيون",
+  "en": "Neurobion",
+  "category": "فيتامينات ومكملات غذائية",
+  "form": "أقراص",
+  "active": "Vitamin B1 + B6 + B12"
+ },
+ {
+  "ar": "نيوروتون",
+  "en": "Neuroton",
+  "category": "فيتامينات ومكملات غذائية",
+  "form": "أقراص",
+  "active": "Vitamin B complex"
+ },
+ {
+  "ar": "سي ريتارد",
+  "en": "C-Retard",
+  "category": "فيتامينات ومكملات غذائية",
+  "form": "أقراص",
+  "active": "Vitamin C 500 mg sustained release"
+ },
+ {
+  "ar": "ديفارول",
+  "en": "Devarol",
+  "category": "فيتامينات ومكملات غذائية",
+  "form": "أمبول",
+  "active": "Vitamin D3 200,000 IU"
+ },
+ {
+  "ar": "فيدروب",
+  "en": "Vidrop",
+  "category": "أدوية الأطفال",
+  "form": "قطرة",
+  "active": "Vitamin D3 2800 IU/ml"
+ },
+ {
+  "ar": "كالسيد",
+  "en": "Calcid",
+  "category": "فيتامينات ومكملات غذائية",
+  "form": "أقراص",
+  "active": "Calcium + Vitamin D3"
+ },
+ {
+  "ar": "هيموفر",
+  "en": "Hemofer",
+  "category": "فيتامينات ومكملات غذائية",
+  "form": "أقراص",
+  "active": "Ferrous fumarate + folic acid"
+ },
+ {
+  "ar": "فوليك أسيد",
+  "en": "Folic Acid",
+  "category": "فيتامينات ومكملات غذائية",
+  "form": "أقراص",
+  "active": "Folic acid 5 mg"
+ },
+ {
+  "ar": "أوماكور",
+  "en": "Omacor",
+  "category": "فيتامينات ومكملات غذائية",
+  "form": "كبسولات",
+  "active": "Omega-3 fatty acids"
+ },
+ {
+  "ar": "أوميجا 3",
+  "en": "Omega 3",
+  "category": "فيتامينات ومكملات غذائية",
+  "form": "كبسولات",
+  "active": "Fish oil"
+ },
+ {
+  "ar": "إنشور",
+  "en": "Ensure",
+  "category": "فيتامينات ومكملات غذائية",
+  "form": "بودرة",
+  "active": "Nutritional supplement"
+ },
+ {
+  "ar": "بيدياسور",
+  "en": "Pediasure",
+  "category": "أدوية الأطفال",
+  "form": "بودرة",
+  "active": "Nutritional supplement for children"
+ },
+ {
+  "ar": "فيتامين سي",
+  "en": "Vitamin C",
+  "category": "فيتامينات ومكملات غذائية",
+  "form": "أقراص",
+  "active": "Ascorbic acid 500 mg"
+ },
+ {
+  "ar": "فيتامين د",
+  "en": "Vitamin D",
+  "category": "فيتامينات ومكملات غذائية",
+  "form": "كبسولات",
+  "active": "Cholecalciferol 5000 IU"
+ },
+ {
+  "ar": "بي كومبلكس",
+  "en": "Vitamin B Complex",
+  "category": "فيتامينات ومكملات غذائية",
+  "form": "أقراص",
+  "active": "B vitamins"
+ },
+ {
+  "ar": "حديد",
+  "en": "Iron",
+  "category": "فيتامينات ومكملات غذائية",
+  "form": "كبسولات",
+  "active": "Ferrous sulfate"
+ },
+ {
+  "ar": "زنك",
+  "en": "Zinc",
+  "category": "فيتامينات ومكملات غذائية",
+  "form": "أقراص",
+  "active": "Zinc 50 mg"
+ },
+ {
+  "ar": "ماغنسيوم",
+  "en": "Magnesium",
+  "category": "فيتامينات ومكملات غذائية",
+  "form": "أقراص",
+  "active": "Magnesium 500 mg"
+ },
+ {
+  "ar": "كونجستال",
+  "en": "Congestal",
+  "category": "أدوية البرد والكحة",
+  "form": "أقراص",
+  "active": "Paracetamol + Pseudoephedrine + Chlorpheniramine"
+ },
+ {
+  "ar": "كونجستال شراب",
+  "en": "Congestal Syrup",
+  "category": "أدوية الأطفال",
+  "form": "شراب",
+  "active": "Paracetamol + Pseudoephedrine + Chlorpheniramine"
+ },
+ {
+  "ar": "كومتريكس",
+  "en": "Comtrex",
+  "category": "أدوية البرد والكحة",
+  "form": "أقراص",
+  "active": "Paracetamol + Pseudoephedrine + Chlorpheniramine"
+ },
+ {
+  "ar": "كولدركس",
+  "en": "Coldrex",
+  "category": "أدوية البرد والكحة",
+  "form": "أكياس",
+  "active": "Paracetamol + Phenylephrine + Vitamin C"
+ },
+ {
+  "ar": "راينوبرونت",
+  "en": "Rhinopront",
+  "category": "أدوية البرد والكحة",
+  "form": "كبسولات",
+  "active": "Carbinoxamine + Pseudoephedrine"
+ },
+ {
+  "ar": "توسيفان",
+  "en": "Tussivan",
+  "category": "أدوية البرد والكحة",
+  "form": "شراب",
+  "active": "Cough suppressant"
+ },
+ {
+  "ar": "توسيكولد",
+  "en": "Tussicold",
+  "category": "أدوية البرد والكحة",
+  "form": "شراب",
+  "active": "Chlorpheniramine + Pseudoephedrine"
+ },
+ {
+  "ar": "بروسبان",
+  "en": "Prospan",
+  "category": "أدوية البرد والكحة",
+  "form": "شراب",
+  "active": "Ivy leaf extract"
+ },
+ {
+  "ar": "ميوكوسولفان",
+  "en": "Mucosolvan",
+  "category": "أدوية البرد والكحة",
+  "form": "شراب",
+  "active": "Ambroxol 30 mg/5 ml"
+ },
+ {
+  "ar": "بيسولفون",
+  "en": "Bisolvon",
+  "category": "أدوية البرد والكحة",
+  "form": "أقراص",
+  "active": "Bromhexine 8 mg"
+ },
+ {
+  "ar": "فنتولين",
+  "en": "Ventolin",
+  "category": "أدوية البرد والكحة",
+  "form": "بخاخ",
+  "active": "Salbutamol 100 mcg"
+ },
+ {
+  "ar": "فنتولين إكس",
+  "en": "Ventolin Expectorant",
+  "category": "أدوية البرد والكحة",
+  "form": "شراب",
+  "active": "Salbutamol + Guaifenesin"
+ },
+ {
+  "ar": "سيريتايد",
+  "en": "Seretide",
+  "category": "أدوية البرد والكحة",
+  "form": "بخاخ",
+  "active": "Fluticasone + Salmeterol"
+ },
+ {
+  "ar": "سيمبيكورت",
+  "en": "Symbicort",
+  "category": "أدوية البرد والكحة",
+  "form": "بخاخ",
+  "active": "Budesonide + Formoterol"
+ },
+ {
+  "ar": "فليكسوتايد",
+  "en": "Flixotide",
+  "category": "أدوية البرد والكحة",
+  "form": "بخاخ",
+  "active": "Fluticasone propionate"
+ },
+ {
+  "ar": "أتروفنت",
+  "en": "Atrovent",
+  "category": "أدوية البرد والكحة",
+  "form": "بخاخ",
+  "active": "Ipratropium bromide"
+ },
+ {
+  "ar": "زيرتك",
+  "en": "Zyrtec",
+  "category": "أدوية البرد والكحة",
+  "form": "أقراص",
+  "active": "Cetirizine 10 mg"
+ },
+ {
+  "ar": "زيرتك قطرة",
+  "en": "Zyrtec Drops",
+  "category": "أدوية الأطفال",
+  "form": "قطرة",
+  "active": "Cetirizine 10 mg/ml"
+ },
+ {
+  "ar": "كلاريتين",
+  "en": "Claritin",
+  "category": "أدوية البرد والكحة",
+  "form": "أقراص",
+  "active": "Loratadine 10 mg"
+ },
+ {
+  "ar": "تلفاست",
+  "en": "Telfast",
+  "category": "أدوية البرد والكحة",
+  "form": "أقراص",
+  "active": "Fexofenadine 120/180 mg"
+ },
+ {
+  "ar": "أليجرا",
+  "en": "Allegra",
+  "category": "أدوية البرد والكحة",
+  "form": "أقراص",
+  "active": "Fexofenadine 120 mg"
+ },
+ {
+  "ar": "زيزال",
+  "en": "Xyzal",
+  "category": "أدوية البرد والكحة",
+  "form": "أقراص",
+  "active": "Levocetirizine 5 mg"
+ },
+ {
+  "ar": "أفيل",
+  "en": "Avil",
+  "category": "أدوية البرد والكحة",
+  "form": "أمبول",
+  "active": "Pheniramine"
+ },
+ {
+  "ar": "تافيجيل",
+  "en": "Tavegyl",
+  "category": "أدوية البرد والكحة",
+  "form": "أقراص",
+  "active": "Clemastine 1 mg"
+ },
+ {
+  "ar": "بولارامين",
+  "en": "Polaramine",
+  "category": "أدوية البرد والكحة",
+  "form": "أقراص",
+  "active": "Dexchlorpheniramine 2 mg"
+ },
+ {
+  "ar": "أوتروفين",
+  "en": "Otrivin",
+  "category": "أدوية البرد والكحة",
+  "form": "بخاخ",
+  "active": "Xylometazoline"
+ },
+ {
+  "ar": "نازونيكس",
+  "en": "Nasonex",
+  "category": "أدوية البرد والكحة",
+  "form": "بخاخ",
+  "active": "Mometasone furoate"
+ },
+ {
+  "ar": "أفاميس",
+  "en": "Avamys",
+  "category": "أدوية البرد والكحة",
+  "form": "بخاخ",
+  "active": "Fluticasone furoate"
+ },
+ {
+  "ar": "نيكسيوم",
+  "en": "Nexium",
+  "category": "أدوية الجهاز الهضمي",
+  "form": "أقراص",
+  "active": "Esomeprazole 40 mg"
+ },
+ {
+  "ar": "لوزيك",
+  "en": "Losec",
+  "category": "أدوية الجهاز الهضمي",
+  "form": "كبسولات",
+  "active": "Omeprazole 20 mg"
+ },
+ {
+  "ar": "أنتوبرال",
+  "en": "Antopral",
+  "category": "أدوية الجهاز الهضمي",
+  "form": "كبسولات",
+  "active": "Omeprazole 20 mg"
+ },
+ {
+  "ar": "كونترولوك",
+  "en": "Controloc",
+  "category": "أدوية الجهاز الهضمي",
+  "form": "أقراص",
+  "active": "Pantoprazole 40 mg"
+ },
+ {
+  "ar": "موتيليوم",
+  "en": "Motilium",
+  "category": "أدوية الجهاز الهضمي",
+  "form": "أقراص",
+  "active": "Domperidone 10 mg"
+ },
+ {
+  "ar": "بريمبران",
+  "en": "Primperan",
+  "category": "أدوية الجهاز الهضمي",
+  "form": "أقراص",
+  "active": "Metoclopramide 10 mg"
+ },
+ {
+  "ar": "بوسكوبان",
+  "en": "Buscopan",
+  "category": "أدوية الجهاز الهضمي",
+  "form": "أقراص",
+  "active": "Hyoscine butylbromide 10 mg"
+ },
+ {
+  "ar": "دوسباتالين",
+  "en": "Duspatalin",
+  "category": "أدوية الجهاز الهضمي",
+  "form": "كبسولات",
+  "active": "Mebeverine 200 mg"
+ },
+ {
+  "ar": "كولونا",
+  "en": "Colona",
+  "category": "أدوية الجهاز الهضمي",
+  "form": "كبسولات",
+  "active": ""
+ },
+ {
+  "ar": "جافيسكون",
+  "en": "Gaviscon",
+  "category": "أدوية الجهاز الهضمي",
+  "form": "شراب",
+  "active": "Sodium alginate + antacid"
+ },
+ {
+  "ar": "مالوكس",
+  "en": "Maalox",
+  "category": "أدوية الجهاز الهضمي",
+  "form": "شراب",
+  "active": "Aluminium + magnesium hydroxide"
+ },
+ {
+  "ar": "أنتينال",
+  "en": "Antinal",
+  "category": "أدوية الجهاز الهضمي",
+  "form": "كبسولات",
+  "active": "Nifuroxazide 200 mg"
+ },
+ {
+  "ar": "أنتينال شراب",
+  "en": "Antinal Suspension",
+  "category": "أدوية الأطفال",
+  "form": "معلق",
+  "active": "Nifuroxazide 220 mg/5 ml"
+ },
+ {
+  "ar": "فورلاكس",
+  "en": "Forlax",
+  "category": "أدوية الجهاز الهضمي",
+  "form": "أكياس",
+  "active": "Macrogol 4000"
+ },
+ {
+  "ar": "دوفالاك",
+  "en": "Duphalac",
+  "category": "أدوية الجهاز الهضمي",
+  "form": "شراب",
+  "active": "Lactulose"
+ },
+ {
+  "ar": "دافلون",
+  "en": "Daflon",
+  "category": "أدوية الجهاز الهضمي",
+  "form": "أقراص",
+  "active": "Diosmin 450 mg + Hesperidin 50 mg"
+ },
+ {
+  "ar": "ليجالون",
+  "en": "Legalon",
+  "category": "أدوية الجهاز الهضمي",
+  "form": "كبسولات",
+  "active": "Silymarin 140 mg"
+ },
+ {
+  "ar": "كريون",
+  "en": "Creon",
+  "category": "أدوية الجهاز الهضمي",
+  "form": "كبسولات",
+  "active": "Pancreatin"
+ },
+ {
+  "ar": "سماكتا",
+  "en": "Smecta",
+  "category": "أدوية الجهاز الهضمي",
+  "form": "أكياس",
+  "active": "Diosmectite"
+ },
+ {
+  "ar": "بيديالايت",
+  "en": "Pedialyte",
+  "category": "أدوية الأطفال",
+  "form": "محلول",
+  "active": "Oral rehydration solution"
+ },
+ {
+  "ar": "ماء غريب",
+  "en": "Gripe Water",
+  "category": "أدوية الأطفال",
+  "form": "شراب",
+  "active": "Herbal (dill oil)"
+ },
+ {
+  "ar": "بروبيوتيك",
+  "en": "Probiotic",
+  "category": "أدوية الجهاز الهضمي",
+  "form": "كبسولات",
+  "active": "Lactobacillus"
+ },
+ {
+  "ar": "إنتروجيرمينا",
+  "en": "Enterogermina",
+  "category": "أدوية الجهاز الهضمي",
+  "form": "أمبول",
+  "active": "Bacillus clausii spores"
+ },
+ {
+  "ar": "بيتنوفيت",
+  "en": "Betnovate",
+  "category": "أدوية جلدية",
+  "form": "كريم",
+  "active": "Betamethasone valerate 0.1%"
+ },
+ {
+  "ar": "إيلوكون",
+  "en": "Elocon",
+  "category": "أدوية جلدية",
+  "form": "كريم",
+  "active": "Mometasone furoate 0.1%"
+ },
+ {
+  "ar": "ديرموفيت",
+  "en": "Dermovate",
+  "category": "أدوية جلدية",
+  "form": "كريم",
+  "active": "Clobetasol propionate 0.05%"
+ },
+ {
+  "ar": "فيوسيدين",
+  "en": "Fucidin",
+  "category": "أدوية جلدية",
+  "form": "كريم",
+  "active": "Fusidic acid 2%"
+ },
+ {
+  "ar": "باكتروبان",
+  "en": "Bactroban",
+  "category": "أدوية جلدية",
+  "form": "مرهم",
+  "active": "Mupirocin 2%"
+ },
+ {
+  "ar": "جاراميسين",
+  "en": "Garamycin",
+  "category": "أدوية جلدية",
+  "form": "كريم",
+  "active": "Gentamicin 0.1%"
+ },
+ {
+  "ar": "بيتادين",
+  "en": "Betadine",
+  "category": "أدوية جلدية",
+  "form": "غسول",
+  "active": "Povidone iodine 10%"
+ },
+ {
+  "ar": "كيناكومب",
+  "en": "Kenacomb",
+  "category": "أدوية جلدية",
+  "form": "كريم",
+  "active": "Triamcinolone + Neomycin + Nystatin + Gramicidin"
+ },
+ {
+  "ar": "كانستين",
+  "en": "Canesten",
+  "category": "أدوية جلدية",
+  "form": "كريم",
+  "active": "Clotrimazole 1%"
+ },
+ {
+  "ar": "لاميزيل",
+  "en": "Lamisil",
+  "category": "أدوية جلدية",
+  "form": "كريم",
+  "active": "Terbinafine 1%"
+ },
+ {
+  "ar": "فنجورال",
+  "en": "Fungoral",
+  "category": "أدوية جلدية",
+  "form": "كريم",
+  "active": "Ketoconazole 2%"
+ },
+ {
+  "ar": "أكنيروكسيد",
+  "en": "Akneroxid",
+  "category": "أدوية جلدية",
+  "form": "جيل",
+  "active": "Benzoyl peroxide 5/10%"
+ },
+ {
+  "ar": "ديفرين",
+  "en": "Differin",
+  "category": "أدوية جلدية",
+  "form": "كريم",
+  "active": "Adapalene 0.1%"
+ },
+ {
+  "ar": "روأكيوتان",
+  "en": "Roaccutane",
+  "category": "أدوية جلدية",
+  "form": "كبسولات",
+  "active": "Isotretinoin 20 mg"
+ },
+ {
+  "ar": "كالامين",
+  "en": "Calamine",
+  "category": "أدوية جلدية",
+  "form": "لوشن",
+  "active": "Calamine + zinc oxide"
+ },
+ {
+  "ar": "هيدروكورتيزون",
+  "en": "Hydrocortisone",
+  "category": "أدوية جلدية",
+  "form": "كريم",
+  "active": "Hydrocortisone 1%"
+ },
+ {
+  "ar": "زينك أوكسيد",
+  "en": "Zinc Oxide",
+  "category": "أدوية جلدية",
+  "form": "مرهم",
+  "active": "Zinc oxide 10%"
+ },
+ {
+  "ar": "ريفريش تيرز",
+  "en": "Refresh Tears",
+  "category": "قطرة العين والأذن",
+  "form": "قطرة",
+  "active": "Carboxymethylcellulose sodium 0.5%"
+ },
+ {
+  "ar": "سيستان",
+  "en": "Systane",
+  "category": "قطرة العين والأذن",
+  "form": "قطرة",
+  "active": "Polyethylene glycol + propylene glycol"
+ },
+ {
+  "ar": "توبراديكس",
+  "en": "Tobradex",
+  "category": "قطرة العين والأذن",
+  "form": "قطرة",
+  "active": "Tobramycin + Dexamethasone"
+ },
+ {
+  "ar": "ماكسيتول",
+  "en": "Maxitrol",
+  "category": "قطرة العين والأذن",
+  "form": "قطرة",
+  "active": "Neomycin + Polymyxin B + Dexamethasone"
+ },
+ {
+  "ar": "سيبروسين",
+  "en": "Ciprocin",
+  "category": "قطرة العين والأذن",
+  "form": "قطرة",
+  "active": "Ciprofloxacin 0.3%"
+ },
+ {
+  "ar": "أوتوسبورين",
+  "en": "Otosporin",
+  "category": "قطرة العين والأذن",
+  "form": "قطرة",
+  "active": "Hydrocortisone + Neomycin + Polymyxin B"
+ },
+ {
+  "ar": "سيروم ملح",
+  "en": "Saline Nasal Spray",
+  "category": "قطرة العين والأذن",
+  "form": "بخاخ",
+  "active": "Sodium chloride 0.9%"
+ },
+ {
+  "ar": "سرنجة 3 سم",
+  "en": "Syringe 3 ml",
+  "category": "مستلزمات طبية",
+  "form": "قطعة",
+  "active": "Disposable syringe"
+ },
+ {
+  "ar": "سرنجة 5 سم",
+  "en": "Syringe 5 ml",
+  "category": "مستلزمات طبية",
+  "form": "قطعة",
+  "active": "Disposable syringe"
+ },
+ {
+  "ar": "سرنجة أنسولين",
+  "en": "Insulin Syringe",
+  "category": "مستلزمات طبية",
+  "form": "قطعة",
+  "active": "Disposable insulin syringe"
+ },
+ {
+  "ar": "شاش طبي",
+  "en": "Gauze",
+  "category": "مستلزمات طبية",
+  "form": "عبوة",
+  "active": "Sterile gauze"
+ },
+ {
+  "ar": "قطن طبي",
+  "en": "Cotton Wool",
+  "category": "مستلزمات طبية",
+  "form": "عبوة",
+  "active": "Absorbent cotton"
+ },
+ {
+  "ar": "لاصق طبي",
+  "en": "Surgical Tape",
+  "category": "مستلزمات طبية",
+  "form": "قطعة",
+  "active": "Adhesive tape"
+ },
+ {
+  "ar": "كحول",
+  "en": "Alcohol Swabs",
+  "category": "مستلزمات طبية",
+  "form": "عبوة",
+  "active": "Isopropyl alcohol 70%"
+ },
+ {
+  "ar": "قفازات",
+  "en": "Examination Gloves",
+  "category": "مستلزمات طبية",
+  "form": "عبوة",
+  "active": "Latex / Nitrile"
+ },
+ {
+  "ar": "كمامة",
+  "en": "Face Mask",
+  "category": "مستلزمات طبية",
+  "form": "عبوة",
+  "active": "3-ply surgical mask"
+ },
+ {
+  "ar": "ترمومتر",
+  "en": "Thermometer",
+  "category": "مستلزمات طبية",
+  "form": "قطعة",
+  "active": "Digital thermometer"
+ },
+ {
+  "ar": "جهاز ضغط",
+  "en": "Blood Pressure Monitor",
+  "category": "مستلزمات طبية",
+  "form": "قطعة",
+  "active": "Digital automatic monitor"
+ },
+ {
+  "ar": "جهاز سكر",
+  "en": "Glucometer",
+  "category": "مستلزمات طبية",
+  "form": "قطعة",
+  "active": "Blood glucose meter"
+ },
+ {
+  "ar": "شرائط أكيوتشيك",
+  "en": "Accu-Chek Strips",
+  "category": "مستلزمات طبية",
+  "form": "عبوة",
+  "active": "Glucose test strips"
+ },
+ {
+  "ar": "شرائط كونتور",
+  "en": "Contour Plus Strips",
+  "category": "مستلزمات طبية",
+  "form": "عبوة",
+  "active": "Glucose test strips"
+ },
+ {
+  "ar": "نيبولايزر",
+  "en": "Nebulizer",
+  "category": "مستلزمات طبية",
+  "form": "قطعة",
+  "active": "Compressor nebulizer"
+ },
+ {
+  "ar": "رباط ضاغط",
+  "en": "Bandage",
+  "category": "مستلزمات طبية",
+  "form": "قطعة",
+  "active": "Elastic bandage"
+ },
+ {
+  "ar": "محلول ملح",
+  "en": "Normal Saline",
+  "category": "مستلزمات طبية",
+  "form": "زجاجة",
+  "active": "Sodium chloride 0.9%"
+ },
+ {
+  "ar": "سيتافيل غسول",
+  "en": "Cetaphil Cleanser",
+  "category": "مستحضرات تجميل وعناية",
+  "form": "غسول",
+  "active": "Gentle skin cleanser"
+ },
+ {
+  "ar": "سيتافيل مرطب",
+  "en": "Cetaphil Moisturizer",
+  "category": "مستحضرات تجميل وعناية",
+  "form": "كريم",
+  "active": "Moisturizing cream"
+ },
+ {
+  "ar": "لاروش بوزيه",
+  "en": "La Roche-Posay",
+  "category": "مستحضرات تجميل وعناية",
+  "form": "كريم",
+  "active": "Dermatological skincare"
+ },
+ {
+  "ar": "يوسيرين",
+  "en": "Eucerin",
+  "category": "مستحضرات تجميل وعناية",
+  "form": "كريم",
+  "active": "Moisturizing cream"
+ },
+ {
+  "ar": "فازلين",
+  "en": "Vaseline",
+  "category": "مستحضرات تجميل وعناية",
+  "form": "مرهم",
+  "active": "Petroleum jelly"
+ },
+ {
+  "ar": "نيفيا",
+  "en": "Nivea",
+  "category": "مستحضرات تجميل وعناية",
+  "form": "كريم",
+  "active": "Moisturizing cream"
+ },
+ {
+  "ar": "جونسون بيبي",
+  "en": "Johnson's Baby",
+  "category": "مستحضرات تجميل وعناية",
+  "form": "لوشن",
+  "active": "Baby lotion"
+ },
+ {
+  "ar": "شامبو أطفال",
+  "en": "Baby Shampoo",
+  "category": "مستحضرات تجميل وعناية",
+  "form": "زجاجة",
+  "active": "No-tears shampoo"
+ },
+ {
+  "ar": "سينسوداين",
+  "en": "Sensodyne",
+  "category": "مستحضرات تجميل وعناية",
+  "form": "زجاجة",
+  "active": "Toothpaste for sensitive teeth"
+ },
+ {
+  "ar": "ليسترين",
+  "en": "Listerine",
+  "category": "مستحضرات تجميل وعناية",
+  "form": "زجاجة",
+  "active": "Antiseptic mouthwash"
+ },
+ {
+  "ar": "ديتول",
+  "en": "Dettol",
+  "category": "مستحضرات تجميل وعناية",
+  "form": "زجاجة",
+  "active": "Antiseptic solution"
+ },
+ {
+  "ar": "صابون طبي",
+  "en": "Medicated Soap",
+  "category": "مستحضرات تجميل وعناية",
+  "form": "قطعة",
+  "active": "Antibacterial soap"
+ },
+ {
+  "ar": "واقي شمس",
+  "en": "Sunscreen SPF 50",
+  "category": "مستحضرات تجميل وعناية",
+  "form": "كريم",
+  "active": "Sunscreen"
+ },
+ {
+  "ar": "كريم يدين",
+  "en": "Hand Cream",
+  "category": "مستحضرات تجميل وعناية",
+  "form": "أنبوب",
+  "active": "Moisturizing cream"
+ },
+ {
+  "ar": "مزيل عرق",
+  "en": "Antiperspirant",
+  "category": "مستحضرات تجميل وعناية",
+  "form": "قطعة",
+  "active": "Roll-on"
+ },
+ {
+  "ar": "غسول مهبلي",
+  "en": "Vaginal Wash",
+  "category": "مستحضرات تجميل وعناية",
+  "form": "زجاجة",
+  "active": "Intimate wash"
+ },
+ {
+  "ar": "فوط صحية",
+  "en": "Sanitary Pads",
+  "category": "مستحضرات تجميل وعناية",
+  "form": "عبوة",
+  "active": ""
+ },
+ {
+  "ar": "حفاضات أطفال",
+  "en": "Baby Diapers",
+  "category": "مستحضرات تجميل وعناية",
+  "form": "عبوة",
+  "active": ""
+ },
+ {
+  "ar": "مناديل مبللة",
+  "en": "Baby Wipes",
+  "category": "مستحضرات تجميل وعناية",
+  "form": "عبوة",
+  "active": "Wet wipes"
+ },
+ {
+  "ar": "شامبو",
+  "en": "Shampoo",
+  "category": "مستحضرات تجميل وعناية",
+  "form": "زجاجة",
+  "active": "Hair shampoo"
+ },
+ {
+  "ar": "فرشاة أسنان",
+  "en": "Toothbrush",
+  "category": "مستحضرات تجميل وعناية",
+  "form": "قطعة",
+  "active": "Soft toothbrush"
+ },
+ {
+  "ar": "أعواد قطن",
+  "en": "Cotton Buds",
+  "category": "مستحضرات تجميل وعناية",
+  "form": "عبوة",
+  "active": "Cotton swabs"
+ },
+ {
+  "ar": "معجون أسنان",
+  "en": "Toothpaste",
+  "category": "مستحضرات تجميل وعناية",
+  "form": "أنبوب",
+  "active": "Fluoride toothpaste"
+ },
+ {
+  "ar": "غسول فم",
+  "en": "Mouthwash",
+  "category": "مستحضرات تجميل وعناية",
+  "form": "زجاجة",
+  "active": "Antiseptic mouthwash"
+ },
+ {
+  "ar": "بروفينال",
+  "en": "Profinal",
+  "category": "مسكنات وخافض حرارة",
+  "form": "أقراص",
+  "active": "Ibuprofen 400 mg"
+ },
+ {
+  "ar": "أسبرسيد",
+  "en": "Aspocid",
+  "category": "مسكنات وخافض حرارة",
+  "form": "أقراص",
+  "active": "Acetylsalicylic acid 75 mg"
+ },
+ {
+  "ar": "ريفو",
+  "en": "Rivo",
+  "category": "مسكنات وخافض حرارة",
+  "form": "أقراص",
+  "active": "Acetylsalicylic acid 75 mg"
+ },
+ {
+  "ar": "بنادول أكتيفاست",
+  "en": "Panadol Actifast",
+  "category": "مسكنات وخافض حرارة",
+  "form": "أقراص",
+  "active": "Paracetamol 500 mg + Sodium bicarbonate"
+ },
+ {
+  "ar": "كاتافاست",
+  "en": "Catafast",
+  "category": "مسكنات وخافض حرارة",
+  "form": "أقراص",
+  "active": "Diclofenac potassium 50 mg"
+ },
+ {
+  "ar": "أولفين",
+  "en": "Olfen",
+  "category": "مسكنات وخافض حرارة",
+  "form": "أقراص",
+  "active": "Diclofenac sodium 50 mg"
+ },
+ {
+  "ar": "كيتولاك",
+  "en": "Ketolac",
+  "category": "مسكنات وخافض حرارة",
+  "form": "أقراص",
+  "active": "Ketorolac 10 mg"
+ },
+ {
+  "ar": "زالديار",
+  "en": "Zaldiar",
+  "category": "مسكنات وخافض حرارة",
+  "form": "أقراص",
+  "active": "Tramadol 37.5 mg + Paracetamol 325 mg"
+ },
+ {
+  "ar": "ترامال",
+  "en": "Tramal",
+  "category": "مسكنات وخافض حرارة",
+  "form": "كبسولات",
+  "active": "Tramadol 50 mg"
+ },
+ {
+  "ar": "ألتراسيت",
+  "en": "Ultracet",
+  "category": "مسكنات وخافض حرارة",
+  "form": "أقراص",
+  "active": "Tramadol 37.5 mg + Paracetamol 325 mg"
+ },
+ {
+  "ar": "زينات",
+  "en": "Zinnat",
+  "category": "مضادات حيوية",
+  "form": "أقراص",
+  "active": "Cefuroxime axetil 250/500 mg"
+ },
+ {
+  "ar": "سوبراكس",
+  "en": "Suprax",
+  "category": "مضادات حيوية",
+  "form": "أقراص",
+  "active": "Cefixime 400 mg"
+ },
+ {
+  "ar": "روليد",
+  "en": "Rulide",
+  "category": "مضادات حيوية",
+  "form": "أقراص",
+  "active": "Roxithromycin 150 mg"
+ },
+ {
+  "ar": "ميجاموكس",
+  "en": "Megamox",
+  "category": "مضادات حيوية",
+  "form": "أقراص",
+  "active": "Amoxicillin 500 mg + Clavulanic acid 125 mg"
+ },
+ {
+  "ar": "أمريزول",
+  "en": "Amrizole",
+  "category": "مضادات حيوية",
+  "form": "أقراص",
+  "active": "Metronidazole 500 mg"
+ },
+ {
+  "ar": "نيزورال",
+  "en": "Nizoral",
+  "category": "مضادات حيوية",
+  "form": "أقراص",
+  "active": "Ketoconazole 200 mg"
+ },
+ {
+  "ar": "سبورانوكس",
+  "en": "Sporanox",
+  "category": "مضادات حيوية",
+  "form": "كبسولات",
+  "active": "Itraconazole 100 mg"
+ },
+ {
+  "ar": "تريتاس",
+  "en": "Tritace",
+  "category": "أدوية القلب والضغط",
+  "form": "أقراص",
+  "active": "Ramipril 5 mg"
+ },
+ {
+  "ar": "كو ديوفان",
+  "en": "Co-Diovan",
+  "category": "أدوية القلب والضغط",
+  "form": "أقراص",
+  "active": "Valsartan 80 mg + Hydrochlorothiazide 12.5 mg"
+ },
+ {
+  "ar": "إكسفورج",
+  "en": "Exforge",
+  "category": "أدوية القلب والضغط",
+  "form": "أقراص",
+  "active": "Amlodipine 5 mg + Valsartan 80 mg"
+ },
+ {
+  "ar": "بيتالوك",
+  "en": "Betaloc",
+  "category": "أدوية القلب والضغط",
+  "form": "أقراص",
+  "active": "Metoprolol 50 mg"
+ },
+ {
+  "ar": "زيستوريتيك",
+  "en": "Zestoretic",
+  "category": "أدوية القلب والضغط",
+  "form": "أقراص",
+  "active": "Lisinopril 20 mg + Hydrochlorothiazide 12.5 mg"
+ },
+ {
+  "ar": "موديوريتيك",
+  "en": "Moduretic",
+  "category": "أدوية القلب والضغط",
+  "form": "أقراص",
+  "active": "Amiloride 5 mg + Hydrochlorothiazide 50 mg"
+ },
+ {
+  "ar": "ليبانثيل",
+  "en": "Lipanthyl",
+  "category": "أدوية القلب والضغط",
+  "form": "كبسولات",
+  "active": "Fenofibrate 200 mg"
+ },
+ {
+  "ar": "برسنتين",
+  "en": "Persantin",
+  "category": "أدوية القلب والضغط",
+  "form": "أقراص",
+  "active": "Dipyridamole 75 mg"
+ },
+ {
+  "ar": "جلوكوفانس",
+  "en": "Glucovance",
+  "category": "أدوية السكر",
+  "form": "أقراص",
+  "active": "Metformin + Glibenclamide"
+ },
+ {
+  "ar": "جانوميت",
+  "en": "Janumet",
+  "category": "أدوية السكر",
+  "form": "أقراص",
+  "active": "Sitagliptin 50 mg + Metformin 1000 mg"
+ },
+ {
+  "ar": "جالفوس ميت",
+  "en": "Galvus Met",
+  "category": "أدوية السكر",
+  "form": "أقراص",
+  "active": "Vildagliptin 50 mg + Metformin 1000 mg"
+ },
+ {
+  "ar": "أكتوس",
+  "en": "Actos",
+  "category": "أدوية السكر",
+  "form": "أقراص",
+  "active": "Pioglitazone 30 mg"
+ },
+ {
+  "ar": "نوفوميكس",
+  "en": "NovoMix 30",
+  "category": "أدوية السكر",
+  "form": "حقن",
+  "active": "Insulin aspart 30/70"
+ },
+ {
+  "ar": "ليفيمير",
+  "en": "Levemir",
+  "category": "أدوية السكر",
+  "form": "حقن",
+  "active": "Insulin detemir"
+ },
+ {
+  "ar": "كال دي فيتا",
+  "en": "Cal-D-Vita",
+  "category": "فيتامينات ومكملات غذائية",
+  "form": "أقراص",
+  "active": "Calcium + Vitamin D3"
+ },
+ {
+  "ar": "نيوروبيون أمبول",
+  "en": "Neurobion Ampoules",
+  "category": "فيتامينات ومكملات غذائية",
+  "form": "أمبول",
+  "active": "Vitamin B complex"
+ },
+ {
+  "ar": "فيروفول",
+  "en": "Ferrofol",
+  "category": "فيتامينات ومكملات غذائية",
+  "form": "كبسولات",
+  "active": "Iron + folic acid"
+ },
+ {
+  "ar": "فيتاسيد سي",
+  "en": "Vitacid C",
+  "category": "فيتامينات ومكملات غذائية",
+  "form": "أقراص",
+  "active": "Vitamin C 500 mg"
+ },
+ {
+  "ar": "فلوتاب",
+  "en": "Flutab",
+  "category": "أدوية البرد والكحة",
+  "form": "كبسولات",
+  "active": "Paracetamol + Pseudoephedrine + Chlorpheniramine"
+ },
+ {
+  "ar": "ثيرافلو",
+  "en": "Theraflu",
+  "category": "أدوية البرد والكحة",
+  "form": "أكياس",
+  "active": "Paracetamol + Pheniramine + Vitamin C"
+ },
+ {
+  "ar": "سينوبريت",
+  "en": "Sinupret",
+  "category": "أدوية البرد والكحة",
+  "form": "أقراص",
+  "active": "Herbal nasal decongestant"
+ },
+ {
+  "ar": "إيليادين",
+  "en": "Iliadin",
+  "category": "أدوية البرد والكحة",
+  "form": "بخاخ",
+  "active": "Oxymetazoline"
+ },
+ {
+  "ar": "أليرجيل",
+  "en": "Allergyl",
+  "category": "أدوية البرد والكحة",
+  "form": "أقراص",
+  "active": "Chlorpheniramine 4 mg"
+ },
+ {
+  "ar": "إيريوس",
+  "en": "Aerius",
+  "category": "أدوية البرد والكحة",
+  "form": "أقراص",
+  "active": "Desloratadine 5 mg"
+ },
+ {
+  "ar": "سينجولير",
+  "en": "Singulair",
+  "category": "أدوية البرد والكحة",
+  "form": "أقراص",
+  "active": "Montelukast 10 mg"
+ },
+ {
+  "ar": "سبيريفا",
+  "en": "Spiriva",
+  "category": "أدوية البرد والكحة",
+  "form": "بخاخ",
+  "active": "Tiotropium bromide"
+ },
+ {
+  "ar": "بيرودوال",
+  "en": "Berodual",
+  "category": "أدوية البرد والكحة",
+  "form": "بخاخ",
+  "active": "Ipratropium + Fenoterol"
+ },
+ {
+  "ar": "إيموديوم",
+  "en": "Imodium",
+  "category": "أدوية الجهاز الهضمي",
+  "form": "كبسولات",
+  "active": "Loperamide 2 mg"
+ },
+ {
+  "ar": "سباسفون",
+  "en": "Spasfon",
+  "category": "أدوية الجهاز الهضمي",
+  "form": "أقراص",
+  "active": "Phloroglucinol 80 mg"
+ },
+ {
+  "ar": "أنتودين",
+  "en": "Antodine",
+  "category": "أدوية الجهاز الهضمي",
+  "form": "أقراص",
+  "active": "Famotidine 20 mg"
+ },
+ {
+  "ar": "دي نول",
+  "en": "De-Nol",
+  "category": "أدوية الجهاز الهضمي",
+  "form": "أقراص",
+  "active": "Bismuth subcitrate 120 mg"
+ },
+ {
+  "ar": "سينوكوت",
+  "en": "Senokot",
+  "category": "أدوية الجهاز الهضمي",
+  "form": "أقراص",
+  "active": "Senna extract"
+ },
+ {
+  "ar": "دلكولاكس",
+  "en": "Dulcolax",
+  "category": "أدوية الجهاز الهضمي",
+  "form": "أقراص",
+  "active": "Bisacodyl 5 mg"
+ },
+ {
+  "ar": "بروكتوسيديل",
+  "en": "Proctosedyl",
+  "category": "أدوية الجهاز الهضمي",
+  "form": "مرهم",
+  "active": "Hydrocortisone + Cinchocaine"
+ },
+ {
+  "ar": "أورسوفالك",
+  "en": "Ursofalk",
+  "category": "أدوية الجهاز الهضمي",
+  "form": "كبسولات",
+  "active": "Ursodeoxycholic acid 250 mg"
+ },
+ {
+  "ar": "تروسيد",
+  "en": "Trosyd",
+  "category": "أدوية جلدية",
+  "form": "كريم",
+  "active": "Tioconazole 1%"
+ },
+ {
+  "ar": "دكتارين",
+  "en": "Daktarin",
+  "category": "أدوية جلدية",
+  "form": "كريم",
+  "active": "Miconazole 2%"
+ },
+ {
+  "ar": "فيوكورت",
+  "en": "Fucicort",
+  "category": "أدوية جلدية",
+  "form": "كريم",
+  "active": "Fusidic acid + Hydrocortisone"
+ },
+ {
+  "ar": "موميت",
+  "en": "Momate",
+  "category": "أدوية جلدية",
+  "form": "كريم",
+  "active": "Mometasone furoate 0.1%"
+ },
+ {
+  "ar": "ديبروسون",
+  "en": "Diprosone",
+  "category": "أدوية جلدية",
+  "form": "كريم",
+  "active": "Betamethasone dipropionate 0.05%"
+ },
+ {
+  "ar": "نيزورال شامبو",
+  "en": "Nizoral Shampoo",
+  "category": "أدوية جلدية",
+  "form": "زجاجة",
+  "active": "Ketoconazole 2%"
+ },
+ {
+  "ar": "بنزاك",
+  "en": "Benzac",
+  "category": "أدوية جلدية",
+  "form": "جيل",
+  "active": "Benzoyl peroxide 5%"
+ },
+ {
+  "ar": "دالاسين تي",
+  "en": "Dalacin T",
+  "category": "أدوية جلدية",
+  "form": "لوشن",
+  "active": "Clindamycin 1%"
+ },
+ {
+  "ar": "زينيريت",
+  "en": "Zineryt",
+  "category": "أدوية جلدية",
+  "form": "لوشن",
+  "active": "Erythromycin + Zinc acetate"
+ },
+ {
+  "ar": "كونتراكتيوبكس",
+  "en": "Contractubex",
+  "category": "أدوية جلدية",
+  "form": "جيل",
+  "active": "Scar treatment gel"
+ },
+ {
+  "ar": "تيرز ناتشورال",
+  "en": "Tears Naturale",
+  "category": "قطرة العين والأذن",
+  "form": "قطرة",
+  "active": "Artificial tears"
+ },
+ {
+  "ar": "هايفريش",
+  "en": "Hyfresh",
+  "category": "قطرة العين والأذن",
+  "form": "قطرة",
+  "active": "Sodium hyaluronate 0.1%"
+ },
+ {
+  "ar": "بريد فورت",
+  "en": "Pred Forte",
+  "category": "قطرة العين والأذن",
+  "form": "قطرة",
+  "active": "Prednisolone acetate 1%"
+ },
+ {
+  "ar": "زايمار",
+  "en": "Zymar",
+  "category": "قطرة العين والأذن",
+  "form": "قطرة",
+  "active": "Gatifloxacin 0.3%"
+ },
+ {
+  "ar": "فيجاموكس",
+  "en": "Vigamox",
+  "category": "قطرة العين والأذن",
+  "form": "قطرة",
+  "active": "Moxifloxacin 0.5%"
+ },
+ {
+  "ar": "كوليكيد",
+  "en": "Colicaid",
+  "category": "أدوية الأطفال",
+  "form": "قطرة",
+  "active": "Simethicone + dill oil"
+ },
+ {
+  "ar": "إنفاكول",
+  "en": "Infacol",
+  "category": "أدوية الأطفال",
+  "form": "قطرة",
+  "active": "Simethicone"
+ },
+ {
+  "ar": "نان 1",
+  "en": "Nan 1",
+  "category": "أدوية الأطفال",
+  "form": "عبوة",
+  "active": "Infant formula"
+ },
+ {
+  "ar": "سمايلاك",
+  "en": "Similac",
+  "category": "أدوية الأطفال",
+  "form": "عبوة",
+  "active": "Infant formula"
+ },
+ {
+  "ar": "بيبيلاك",
+  "en": "Bebelac",
+  "category": "أدوية الأطفال",
+  "form": "عبوة",
+  "active": "Infant formula"
+ },
+ {
+  "ar": "إبر وخز",
+  "en": "Lancets",
+  "category": "مستلزمات طبية",
+  "form": "عبوة",
+  "active": "Blood glucose lancets"
+ },
+ {
+  "ar": "فياجرا",
+  "en": "Viagra",
+  "category": "أدوية المسالك البولية",
+  "form": "أقراص",
+  "active": "Sildenafil 50 mg"
+ },
+ {
+  "ar": "سياليس",
+  "en": "Cialis",
+  "category": "أدوية المسالك البولية",
+  "form": "أقراص",
+  "active": "Tadalafil 20 mg"
+ },
+ {
+  "ar": "ليفيترا",
+  "en": "Levitra",
+  "category": "أدوية المسالك البولية",
+  "form": "أقراص",
+  "active": "Vardenafil 20 mg"
+ },
+ {
+  "ar": "بروسكار",
+  "en": "Proscar",
+  "category": "أدوية المسالك البولية",
+  "form": "أقراص",
+  "active": "Finasteride 5 mg"
+ },
+ {
+  "ar": "زاترال",
+  "en": "Xatral",
+  "category": "أدوية المسالك البولية",
+  "form": "أقراص",
+  "active": "Alfuzosin 10 mg"
+ },
+ {
+  "ar": "يوريسپاس",
+  "en": "Urispas",
+  "category": "أدوية المسالك البولية",
+  "form": "أقراص",
+  "active": "Flavoxate 200 mg"
+ },
+ {
+  "ar": "سيستون",
+  "en": "Cystone",
+  "category": "أدوية المسالك البولية",
+  "form": "أقراص",
+  "active": "Herbal urinary supplement"
+ },
+ {
+  "ar": "إيوثيروكس",
+  "en": "Euthyrox",
+  "category": "أدوية الغدة والهرمونات",
+  "form": "أقراص",
+  "active": "Levothyroxine 50/100 mcg"
+ },
+ {
+  "ar": "إلتروكسين",
+  "en": "Eltroxin",
+  "category": "أدوية الغدة والهرمونات",
+  "form": "أقراص",
+  "active": "Levothyroxine 100 mcg"
+ },
+ {
+  "ar": "هوستاكورتين",
+  "en": "Hostacortin",
+  "category": "أدوية الغدة والهرمونات",
+  "form": "أقراص",
+  "active": "Prednisolone 5 mg"
+ },
+ {
+  "ar": "سولوبريد",
+  "en": "Solupred",
+  "category": "أدوية الغدة والهرمونات",
+  "form": "أقراص",
+  "active": "Prednisolone 20 mg"
+ },
+ {
+  "ar": "ديكساترول",
+  "en": "Dexatrol",
+  "category": "أدوية الغدة والهرمونات",
+  "form": "أمبول",
+  "active": "Dexamethasone 8 mg"
+ }
+]

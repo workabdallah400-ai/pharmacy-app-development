@@ -24,7 +24,17 @@ lib/
 `core/database` عبر مزود واحد (`databaseHelperProvider`). لا تستدعي الواجهة
 `DatabaseHelper` مباشرة في عمليات الكتابة — استخدم `*Actions`.
 
-## 2) مخطط قاعدة البيانات (v5)
+### دليل الأدوية (بيانات ثابتة)
+
+`assets/data/drug_catalog.json` ملف JSON (311 عنصرًا) بأسماء الأدوية الشائعة في
+مصر: `ar`, `en`, `category`, `form`, `active`. يُحمَّل مرة واحدة عبر
+`drugCatalogProvider` (rootBundle) ويُبنى فوقه `DrugCatalogIndex` في
+`inventory/domain/drug_catalog.dart` — بحث متسامح مع التشكيل والهمزات
+(تطبيع `normalizeDrugText`) ومرادفات عربية للمواد الفعالة. الدليل **لا يمثل
+مخزونًا** ولا يُدرج أي صنف تلقائيًا في قاعدة البيانات؛ يُستخدم فقط لتعبئة نموذج
+الصنف. إعادة التوليد: `py tool/_gen_catalog.py` (يتحقق من عدم تكرار الأسماء).
+
+## 2) مخطط قاعدة البيانات (v6)
 
 ```mermaid
 erDiagram
@@ -88,6 +98,7 @@ erDiagram
 | v3 | المرتجعات (`returns`, `return_items`, `sales.returned_piasters`) |
 | v4 | الورديات والدرج (`shifts`, `cash_movements`) |
 | v5 | `shift_id` على الفواتير والمرتجعات (توقيت صيفي آمن) |
+| v6 | تصنيفات دليل الأدوية الثلاثة (قطرة العين والأذن، المسالك البولية، الغدة والهرمونات) |
 
 قبل أي ترحيل يُنشأ نسخة أمان تلقائية: `pharmacy_before_migration_vN_*.db`.
 فتح قاعدة من إصدار أحدث يُرفض برسالة عربية دون تعديل الملف.
@@ -101,6 +112,8 @@ erDiagram
 | `test/sales_returns_test.dart` | الاسترداد التراكمي وتوزيع خصم الفاتورة |
 | `test/reports_shifts_test.dart` | السلاسل الزمنية، الدرج، الفئات النقدية |
 | `test/tax_report_test.dart` | حساب الضريبة شامل/غير شامل والجمع الشهري |
+| `test/drug_catalog_test.dart` | سلامة دليل الأدوية، تطبيع البحث العربي، المرادفات |
+| `test/drug_catalog_dialog_test.dart` | بحث الدليل وفلتر التصنيف واختيار الصنف |
 | `test/integration/database_flow_test.dart` | SQLite حقيقي: FEFO، Rollback، الترحيل، الاستعادة |
 | `test/widgets_test.dart` | دخان الواجهات (تفتح الشاشات الرئيسية بلا استثناءات) |
 

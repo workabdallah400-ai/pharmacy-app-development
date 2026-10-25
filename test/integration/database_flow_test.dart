@@ -12,6 +12,7 @@ import 'package:path/path.dart' as p;
 import 'package:pharmacy_pos/core/database/database_helper.dart';
 import 'package:pharmacy_pos/core/database/db_schema.dart';
 import 'package:pharmacy_pos/core/database/sales_dao.dart';
+import 'package:pharmacy_pos/core/database/seed_data.dart';
 import 'package:pharmacy_pos/core/database/shifts_dao.dart';
 import 'package:pharmacy_pos/core/providers/core_providers.dart';
 import 'package:pharmacy_pos/features/pos/application/cart_notifier.dart';
@@ -123,6 +124,7 @@ void main() {
         );
         expect(await columnsOf(d, 'returns'), contains('shift_id'));
         expect(await count('shifts'), 0);
+        expect(await count('categories'), SeedData.categories.length);
         final settings = await db.getSettings();
         expect(settings['require_open_shift'], '1');
         expect(settings['return_window_days'], '14');
@@ -212,6 +214,18 @@ void main() {
         // ---- الفتح بالبرنامج الحالي ← الترحيل ----
         final d = await db.database;
         expect(await d.getVersion(), DbSchema.version);
+        final migratedCategories = await d.query(
+          'categories',
+          columns: ['name'],
+        );
+        expect(
+          migratedCategories.map((r) => r['name']),
+          containsAll([
+            'قطرة العين والأذن',
+            'أدوية المسالك البولية',
+            'أدوية الغدة والهرمونات',
+          ]),
+        );
         expect(
           await columnsOf(d, 'sales'),
           containsAll([
