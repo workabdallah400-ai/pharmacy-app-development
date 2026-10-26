@@ -1516,7 +1516,7 @@ void main() {
     });
 
     test(
-      'AuthNotifier: وضع مفتوح ثم بوابة دخول ثم دخول وخروج مسجّلان',
+      'AuthNotifier: أول تشغيل مفتوح ثم تسجيل دخول إلزامي بعد إنشاء مستخدم',
       () async {
         final container = ProviderContainer(
           overrides: [databaseHelperProvider.overrideWithValue(db)],
@@ -1524,26 +1524,22 @@ void main() {
         addTearDown(container.dispose);
         final auth = container.read(authProvider.notifier);
 
-        // بلا مستخدمين: لا بوابة حتى مع تفعيل الإلزام
-        await db.setSetting('require_login', '1');
+        // بلا مستخدمين: وضع مفتوح (شاشة إنشاء حساب المدير)
         await auth.load();
         expect(container.read(authProvider).loginRequired, isFalse);
         expect(container.read(authProvider).openMode, isTrue);
+        expect(container.read(authProvider).needsSetup, isTrue);
 
         final id = await db.createUser(
           name: 'كاشير',
           pin: '1234',
           role: 'cashier',
         );
-        // يوجد مستخدم لكن الإلزام غير مفعّل ← وضع مفتوح
-        await db.setSetting('require_login', '0');
-        await auth.load();
-        expect(container.read(authProvider).loginRequired, isFalse);
-
-        // تفعيل الإلزام ← بوابة
-        await db.setSetting('require_login', '1');
+        // بمجرد وجود مستخدم نشط يصبح الدخول إلزاميًا — بلا أي إعداد إضافي
         await auth.load();
         expect(container.read(authProvider).loginRequired, isTrue);
+        expect(container.read(authProvider).openMode, isFalse);
+        expect(container.read(authProvider).needsSetup, isFalse);
         expect(container.read(authProvider).user, isNull);
 
         expect(await auth.signIn(userId: id, pin: '0000'), isA<String>());
@@ -1555,6 +1551,10 @@ void main() {
           isFalse,
         );
         expect(container.read(authProvider).can(AppPermission.pos), isTrue);
+        expect(
+          container.read(authProvider).can(AppPermission.inventory),
+          isTrue,
+        );
 
         await auth.signOut();
         expect(container.read(authProvider).user, isNull);
@@ -1565,6 +1565,75 @@ void main() {
         expect(log.any((r) => r['action'] == 'logout'), isTrue);
       },
     );
+
+    test('الموظف لا يغيّر الأسعار ولا يعمل جردًا — المدير يفعل', () async {
+      final s = await seedProduct();
+      final container = ProviderContainer(
+        overrides: [databaseHelperProvider.overrideWithValue(db)],
+      );
+      addTearDown(container.dispose);
+      final auth = container.read(authProvider.notifier);
+      final employeeId = await db.createUser(
+        name: 'موظف',
+        pin: '1234',
+        role: 'cashier',
+      );
+      final managerId = await db.createUser(
+        name: 'مدير',
+        pin: '5678',
+        role: 'manager',
+      );
+      await auth.load();
+      expect(await auth.signIn(userId: employeeId, pin: '1234'), isNull);
+      final actions = container.read(inventoryActionsProvider);
+
+      final before = (await db.getProductStock(s.productId))!;
+      await actions.saveProduct(
+        ProductDraft(
+          id: s.productId,
+          name: before['name'] as String,
+          barcode: (before['barcode'] as String?) ?? '',
+          genericName: (before['generic_name'] as String?) ?? '',
+          manufacturer: (before['manufacturer'] as String?) ?? '',
+          categoryId: (before['category_id'] as num?)?.toInt(),
+          unitId: before['unit_id'] as int,
+          subUnitId: (before['sub_unit_id'] as num?)?.toInt(),
+          perUnit: (before['sub_units_per_unit'] as num?)?.toInt() ?? 1,
+          sellPricePiasters: 99999,
+          allowSubUnitSale: true,
+          isActive: true,
+        ),
+      );
+      final afterEmployee = (await db.getProductStock(s.productId))!;
+      expect(
+        afterEmployee['sell_price_piasters'],
+        before['sell_price_piasters'],
+      );
+
+      await expectLater(
+        actions.savePrices([
+          (id: s.productId, sellPricePiasters: 7000, reorderLevel: 0),
+        ]),
+        throwsA(isA<InventoryValidationException>()),
+      );
+      await expectLater(
+        actions.applyStocktake(counts: {s.far: 1}),
+        throwsA(isA<InventoryValidationException>()),
+      );
+
+      await auth.signOut();
+      expect(await auth.signIn(userId: managerId, pin: '5678'), isNull);
+      await actions.savePrices([
+        (id: s.productId, sellPricePiasters: 7000, reorderLevel: 0),
+      ]);
+      expect(
+        (await db.getProductStock(s.productId))!['sell_price_piasters'],
+        7000,
+      );
+      final stocktake = await actions.applyStocktake(counts: {s.far: 1});
+      expect(stocktake.changed, 1);
+      AuditSession.signOut();
+    });
 
     test('العمليات الحساسة تُسجَّل باسم المستخدم الحالي', () async {
       AuditSession.signIn(id: 77, name: 'كاشير تجريبي');

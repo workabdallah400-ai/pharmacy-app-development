@@ -31,15 +31,18 @@ class AuthState {
   final User? user;
   final bool loading;
 
-  /// هل يجب عرض شاشة الدخول؟ (يوجد مستخدمون نشطون + الإعداد مفعّل)
+  /// هل يجب عرض شاشة الدخول؟ (يوجد مستخدم نشط واحد على الأقل)
   final bool loginRequired;
   final int activeUsers;
   final String? error;
 
   bool get signedIn => user != null;
 
-  /// بلا مستخدمين أو بلا إلزام دخول ← كل الصلاحيات متاحة.
+  /// بلا أي مستخدم نشط ← الوضع المفتوح (شاشة إنشاء حساب المدير أول مرة).
   bool get openMode => !loginRequired;
+
+  /// هل نحن في أول تشغيل ونحتاج إنشاء حساب المدير؟
+  bool get needsSetup => !loading && error == null && activeUsers == 0;
 
   bool can(AppPermission p) => user == null || user!.can(p);
 
@@ -71,8 +74,6 @@ class AuthNotifier extends Notifier<AuthState> {
   Future<void> load() async {
     try {
       final db = ref.read(databaseHelperProvider);
-      final settings = await db.getSettings();
-      final requireLogin = settings['require_login'] == '1';
       final active = await db.countUsers(activeOnly: true);
       final user = state.user;
 
@@ -90,7 +91,8 @@ class AuthNotifier extends Notifier<AuthState> {
         }
       }
 
-      final gate = requireLogin && active > 0;
+      // تسجيل الدخول إلزامي بمجرد وجود مستخدم نشط — لا يوجد مفتاح تعطيل.
+      final gate = active > 0;
       if (!gate && current == null) {
         AuditSession.signOut();
       } else if (current != null) {

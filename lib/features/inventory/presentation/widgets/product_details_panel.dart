@@ -4,6 +4,8 @@ import 'package:intl/intl.dart' hide TextDirection;
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/formatters.dart';
+import '../../../users/application/users_providers.dart';
+import '../../../users/domain/user_models.dart';
 import '../../application/inventory_providers.dart';
 import '../../domain/inventory_models.dart';
 import '../inventory_ui_actions.dart';
@@ -493,6 +495,7 @@ class _BatchCard extends ConsumerWidget {
     final status = ExpiryStatus.of(b.daysLeft, nearDays: nearDays);
     final isNext = fefoOrder == 1;
     final empty = b.quantity == 0;
+    final canManage = ref.watch(authProvider).can(AppPermission.stocktake);
 
     final value = (b.costPiasters * b.quantity / product.perUnit).round();
 
@@ -577,51 +580,55 @@ class _BatchCard extends ConsumerWidget {
                       ),
                     ),
                   ),
-                const SizedBox(width: 4),
-                PopupMenuButton<String>(
-                  tooltip: 'إجراءات التشغيلة',
-                  icon: const Icon(Icons.more_vert, size: 20),
-                  onSelected: (v) {
-                    if (v == 'edit') {
-                      openBatchEdit(context, ref, product, b);
-                    } else if (v == 'writeoff') {
-                      writeOffBatch(context, ref, product, b);
-                    }
-                  },
-                  itemBuilder: (_) => [
-                    const PopupMenuItem(
-                      value: 'edit',
-                      child: Row(
-                        children: [
-                          Icon(
-                            Icons.edit_outlined,
-                            size: 18,
-                            color: AppColors.textSecondary,
-                          ),
-                          SizedBox(width: 10),
-                          Text('تعديل التشغيلة'),
-                        ],
-                      ),
-                    ),
-                    if (!empty)
-                      PopupMenuItem(
-                        value: 'writeoff',
+                if (canManage) ...[
+                  const SizedBox(width: 4),
+                  PopupMenuButton<String>(
+                    tooltip: 'إجراءات التشغيلة',
+                    icon: const Icon(Icons.more_vert, size: 20),
+                    onSelected: (v) {
+                      if (v == 'edit') {
+                        openBatchEdit(context, ref, product, b);
+                      } else if (v == 'writeoff') {
+                        writeOffBatch(context, ref, product, b);
+                      }
+                    },
+                    itemBuilder: (_) => [
+                      const PopupMenuItem(
+                        value: 'edit',
                         child: Row(
                           children: [
-                            const Icon(
-                              Icons.delete_forever_outlined,
+                            Icon(
+                              Icons.edit_outlined,
                               size: 18,
-                              color: AppColors.danger,
+                              color: AppColors.textSecondary,
                             ),
-                            const SizedBox(width: 10),
-                            Text(
-                              b.isExpired ? 'إعدام (منتهية)' : 'إعدام (تالفة)',
-                            ),
+                            SizedBox(width: 10),
+                            Text('تعديل التشغيلة'),
                           ],
                         ),
                       ),
-                  ],
-                ),
+                      if (!empty)
+                        PopupMenuItem(
+                          value: 'writeoff',
+                          child: Row(
+                            children: [
+                              const Icon(
+                                Icons.delete_forever_outlined,
+                                size: 18,
+                                color: AppColors.danger,
+                              ),
+                              const SizedBox(width: 10),
+                              Text(
+                                b.isExpired
+                                    ? 'إعدام (منتهية)'
+                                    : 'إعدام (تالفة)',
+                              ),
+                            ],
+                          ),
+                        ),
+                    ],
+                  ),
+                ],
               ],
             ),
             const SizedBox(height: 8),

@@ -5,6 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/database/db_models.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/formatters.dart';
+import '../../../users/application/users_providers.dart';
+import '../../../users/domain/user_models.dart';
 import '../../application/inventory_actions.dart';
 import '../../application/inventory_providers.dart';
 import '../../domain/drug_catalog.dart';
@@ -445,6 +447,7 @@ class _ProductFormDialogState extends ConsumerState<_ProductFormDialog> {
     final per = _perUnitValue;
     final price = _pricePiasters;
     final hasSub = _subUnitId != null;
+    final canPrice = ref.watch(authProvider).can(AppPermission.pricing);
 
     return [
       const FormSectionTitle('الوحدات والتسعير', icon: Icons.sell_outlined),
@@ -523,13 +526,27 @@ class _ProductFormDialogState extends ConsumerState<_ProductFormDialog> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Expanded(
-            child: MoneyField(
-              controller: _price,
-              label: 'سعر الجمهور للـ${_unitName(l, _unitId)} *',
-              validator: (v) =>
-                  Fmt.parseEgp(v ?? '') <= 0 ? 'أدخل سعر البيع' : null,
-              onChanged: (_) => setState(() {}),
-            ),
+            child: canPrice
+                ? MoneyField(
+                    controller: _price,
+                    label: 'سعر الجمهور للـ${_unitName(l, _unitId)} *',
+                    validator: (v) =>
+                        Fmt.parseEgp(v ?? '') <= 0 ? 'أدخل سعر البيع' : null,
+                    onChanged: (_) => setState(() {}),
+                  )
+                : InputDecorator(
+                    decoration: InputDecoration(
+                      labelText: 'سعر الجمهور للـ${_unitName(l, _unitId)}',
+                      prefixIcon: const Icon(Icons.lock_outline, size: 20),
+                      helperText: _isNew
+                          ? 'يحدده المدير قبل البيع'
+                          : 'تعديل السعر متاح للمدير فقط',
+                    ),
+                    child: Text(
+                      _isNew ? '—' : Fmt.egp(price),
+                      style: const TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                  ),
           ),
           const SizedBox(width: 12),
           Expanded(

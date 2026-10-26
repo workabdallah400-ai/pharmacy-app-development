@@ -3,6 +3,8 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import '../../../core/database/database_helper.dart';
 import '../../../core/providers/core_providers.dart';
+import '../../users/application/users_providers.dart';
+import '../../users/domain/user_models.dart';
 import '../domain/drug_catalog.dart';
 import '../domain/excel_import.dart';
 import '../domain/pricing_models.dart';
@@ -92,6 +94,14 @@ class InventoryActions {
   DatabaseHelper get _db => _ref.read(databaseHelperProvider);
   void _changed() => _ref.read(stockRevisionProvider.notifier).bump();
 
+  bool _can(AppPermission permission) =>
+      _ref.read(authProvider).can(permission);
+
+  /// حماية على مستوى الإجراء نفسه — لا تعتمد على إخفاء الأزرار فقط.
+  void _require(AppPermission permission, String message) {
+    if (!_can(permission)) throw InventoryValidationException(message);
+  }
+
   // ---------------------------------------------------------------------------
   //  الأصناف
   // ---------------------------------------------------------------------------
@@ -101,6 +111,7 @@ class InventoryActions {
     ProductDraft draft, {
     OpeningBatch? openingBatch,
   }) async {
+    _require(AppPermission.inventory, 'ليس لديك صلاحية تعديل المخزون');
     if (draft.name.trim().isEmpty) {
       throw const InventoryValidationException('اسم الصنف مطلوب');
     }
@@ -110,11 +121,24 @@ class InventoryActions {
       );
     }
 
+    final row = draft.toRow();
+
+    // الموظف يضيف/يعدّل بيانات الصنف فقط — السعر يبقى كما هو (أو صفرًا للجديد)
+    // حتى يحدده المدير من شاشة التسعير.
+    if (!_can(AppPermission.pricing)) {
+      if (draft.isNew) {
+        row['sell_price_piasters'] = 0;
+      } else {
+        final current = await _db.getProductStock(draft.id!);
+        row['sell_price_piasters'] =
+            (current?['sell_price_piasters'] as num?)?.toInt() ?? 0;
+      }
+    }
+
     // الكميات مخزنة بالوحدة الصغرى: تغيير "عدد الصغرى في الكبرى" بعد وجود أرصدة أو مبيعات
     // يغيّر معنى كل الكميات المسجلة (20 شريطاً = 10 علب ← تصبح 6 علب و 2 شريط)
     if (!draft.isNew) {
       final current = await _db.getProductStock(draft.id!);
-      final row = draft.toRow();
       final perChanged =
           current != null &&
           ((current['sub_units_per_unit'] as int?) ?? 1) !=
@@ -130,9 +154,9 @@ class InventoryActions {
     try {
       final int id;
       if (draft.isNew) {
-        id = await _db.createProduct(draft.toRow(), openingBatch: openingBatch);
+        id = await _db.createProduct(row, openingBatch: openingBatch);
       } else {
-        await _db.updateProduct(draft.id!, draft.toRow());
+        await _db.updateProduct(draft.id!, row);
         id = draft.id!;
       }
       _changed();
@@ -146,6 +170,7 @@ class InventoryActions {
   }
 
   Future<void> setProductActive(int id, {required bool active}) async {
+    _require(AppPermission.inventory, 'ليس لديك صلاحية تعديل المخزون');
     await _db.setProductActive(id, active: active);
     _changed();
   }
@@ -154,6 +179,7 @@ class InventoryActions {
   Future<int> savePrices(
     List<({int id, int sellPricePiasters, int reorderLevel})> rows,
   ) async {
+    _require(AppPermission.pricing, 'تعديل الأسعار متاح لحساب المدير فقط');
     for (final r in rows) {
       if (r.sellPricePiasters < 0 ||
           r.sellPricePiasters > maxSellPricePiasters) {
@@ -172,6 +198,7 @@ class InventoryActions {
 
   /// توليد باركود داخلي للأصناف التي لا باركود لها ([productId] لصنف واحد).
   Future<int> fillMissingBarcodes({int? productId}) async {
+    _require(AppPermission.pricing, 'توليد الباركود متاح لحساب المدير فقط');
     final added = await _db.assignInternalBarcodes(productId: productId);
     if (added > 0) _changed();
     return added;
@@ -184,6 +211,7 @@ class InventoryActions {
   Future<CatalogImportResult> importCatalogEntries(
     List<DrugCatalogEntry> entries,
   ) async {
+    _require(AppPermission.inventory, 'ليس لديك صلاحية تعديل المخزون');
     if (entries.isEmpty) {
       return const CatalogImportResult(added: 0, skipped: 0);
     }
@@ -244,6 +272,7 @@ class InventoryActions {
 
   /// إضافة الأصناف الصحيحة من خطة استيراد Excel (برصيد صفر).
   Future<CatalogImportResult> importExcelRows(ExcelImportPlan plan) async {
+    _require(AppPermission.inventory, 'ليس لديك صلاحية تعديل المخزون');
     final valid = plan.validRows;
     if (valid.isEmpty) {
       return CatalogImportResult(added: 0, skipped: plan.skippedExisting);
@@ -270,6 +299,7 @@ class InventoryActions {
     int? supplierId,
     String? reference,
   }) async {
+    _require(AppPermission.inventory, 'ليس لديك صلاحية استلام البضاعة');
     if (batchNumber.trim().isEmpty) {
       throw const InventoryValidationException('رقم التشغيلة مطلوب');
     }
@@ -296,6 +326,7 @@ class InventoryActions {
     required int newQuantity,
     required String reason,
   }) async {
+    _require(AppPermission.inventory, 'ليس لديك صلاحية تعديل المخزون');
     final diff = await _db.adjustBatchQuantity(
       batchId,
       newQuantity: newQuantity,
@@ -312,6 +343,7 @@ class InventoryActions {
     required int costPiasters,
     int? supplierId,
   }) async {
+    _require(AppPermission.pricing, 'تعديل بيانات التشغيلة متاح للمدير فقط');
     try {
       await _db.updateBatchInfo(
         batchId,
@@ -332,8 +364,21 @@ class InventoryActions {
   }
 
   Future<void> writeOffBatch(int batchId, {String? reason}) async {
+    _require(AppPermission.stocktake, 'إعدام التشغيلات متاح للمدير فقط');
     await _db.writeOffBatch(batchId, reason: reason);
     _changed();
+  }
+
+  /// الجرد الشامل — يحدّث أرصدة التشغيلات ويسجّل الفروق.
+  Future<({int changed, int increases, int decreases, int netUnits})>
+  applyStocktake({
+    required Map<int, int> counts,
+    String reason = 'جرد دوري',
+  }) async {
+    _require(AppPermission.stocktake, 'الجرد الشامل متاح لحساب المدير فقط');
+    final result = await _db.applyStocktake(counts: counts, reason: reason);
+    if (result.changed > 0) _changed();
+    return result;
   }
 
   // ---------------------------------------------------------------------------
@@ -349,6 +394,7 @@ class InventoryActions {
     int paidPiasters = 0,
     String? notes,
   }) async {
+    _require(AppPermission.purchasing, 'المشتريات متاحة لحساب المدير فقط');
     if (invoiceNumber.trim().isEmpty) {
       throw const InventoryValidationException('رقم فاتورة المورد مطلوب');
     }
@@ -402,6 +448,7 @@ class InventoryActions {
     String method = 'cash',
     String? note,
   }) async {
+    _require(AppPermission.purchasing, 'مدفوعات الموردين متاحة للمدير فقط');
     if (amountPiasters <= 0) {
       throw const InventoryValidationException(
         'مبلغ الدفعة يجب أن يكون أكبر من صفر',
@@ -424,6 +471,7 @@ class InventoryActions {
     required int amountPiasters,
     String? reason,
   }) async {
+    _require(AppPermission.purchasing, 'مرتجعات الموردين متاحة للمدير فقط');
     if (quantity <= 0) {
       throw const InventoryValidationException(
         'الكمية يجب أن تكون أكبر من صفر',
@@ -484,6 +532,7 @@ class InventoryActions {
   }
 
   Future<int> addSupplier(String name, {String? phone}) async {
+    _require(AppPermission.purchasing, 'إدارة الموردين متاحة للمدير فقط');
     if (name.trim().isEmpty) {
       throw const InventoryValidationException('اسم المورد مطلوب');
     }
@@ -499,6 +548,7 @@ class InventoryActions {
     String? phone,
     String? address,
   }) async {
+    _require(AppPermission.purchasing, 'إدارة الموردين متاحة للمدير فقط');
     final clean = name.trim();
     if (clean.isEmpty) {
       throw const InventoryValidationException('اسم المورد مطلوب');
@@ -519,6 +569,7 @@ class InventoryActions {
 
   /// حذف مورد — مسموح فقط إن لم تكن له تشغيلات (وإلا يبقى للسجل).
   Future<bool> deleteSupplier(int id) async {
+    _require(AppPermission.purchasing, 'إدارة الموردين متاحة للمدير فقط');
     final deleted = await _db.deleteSupplier(id);
     if (deleted) _changed();
     return deleted;

@@ -75,9 +75,8 @@ class UsersSettingsView extends ConsumerWidget {
                     ? const Padding(
                         padding: EdgeInsets.symmetric(vertical: 24),
                         child: Text(
-                          'لا يوجد مستخدمون بعد — الوضع المفتوح يعطي كل '
-                          'الصلاحيات. أضف مدير نظام أولًا ثم فعّل '
-                          '«إلزام الدخول» من إعدادات البيع.',
+                          'لا يوجد مستخدمون بعد — سيُطلب إنشاء حساب المدير '
+                          'عند بدء التشغيل، ثم يمكنك إضافة حسابات الموظفين هنا.',
                           textAlign: TextAlign.center,
                           style: TextStyle(color: AppColors.textMuted),
                         ),
@@ -151,28 +150,22 @@ class _ModeBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (color, icon, text) = switch (auth) {
-      AuthState(loginRequired: false, activeUsers: 0) => (
+      AuthState(activeUsers: 0) => (
         AppColors.warning,
         Icons.lock_open,
-        'الوضع المفتوح: لا يوجد مستخدمون — كل الصلاحيات متاحة للجميع. '
-            'أضف مدير نظام، ثم فعّل «إلزام الدخول» من قسم البيع والطباعة.',
-      ),
-      AuthState(loginRequired: false) => (
-        AppColors.warning,
-        Icons.lock_open,
-        'تسجيل الدخول غير مفعّل — يوجد ${Fmt.number(auth.activeUsers)} '
-            'مستخدم نشط لكن البرنامج يفتح مباشرة. فعّل «إلزام الدخول» لتفعيل '
-            'الصلاحيات.',
+        'لم يُنشأ حساب مدير بعد — ستظهر شاشة إنشاء الحساب عند بدء التشغيل. '
+            'أنشئ حساب المدير أولًا ثم أضف حسابات الموظفين من هنا.',
       ),
       AuthState(user: final u?) => (
         AppColors.success,
         Icons.verified_user_outlined,
-        'مسجّل الدخول الآن: ${u.name} — ${u.role.label}',
+        'مسجّل الدخول الآن: ${u.name} — ${u.role.label}. '
+            'تسجيل الدخول إلزامي لكل مستخدم نشط.',
       ),
       _ => (
         AppColors.primary,
         Icons.lock_outline,
-        'تسجيل الدخول مطلوب — اختر مستخدمك وأدخل الرقم السري من شاشة القفل.',
+        'تسجيل الدخول مطلوب — اختر مستخدمك وأدخل الرقم السري من شاشة الدخول.',
       ),
     };
 

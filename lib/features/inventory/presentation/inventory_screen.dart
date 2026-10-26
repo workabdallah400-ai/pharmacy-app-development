@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../users/application/users_providers.dart';
+import '../../users/domain/user_models.dart';
 import '../application/inventory_providers.dart';
 import 'inventory_ui_actions.dart';
 import 'widgets/inventory_stats_bar.dart';
@@ -28,6 +30,7 @@ class InventoryScreen extends ConsumerWidget {
     BuildContext context,
     WidgetRef ref,
   ) {
+    final auth = ref.read(authProvider);
     return {
       const SingleActivator(LogicalKeyboardKey.keyN, control: true): () =>
           openAddProduct(context, ref),
@@ -43,18 +46,20 @@ class InventoryScreen extends ConsumerWidget {
       },
       const SingleActivator(LogicalKeyboardKey.keyF, control: true): () =>
           ref.read(inventorySearchFocusProvider).requestFocus(),
-      const SingleActivator(
-        LogicalKeyboardKey.keyP,
-        control: true,
-        shift: true,
-      ): () =>
-          openPricing(context),
-      const SingleActivator(
-        LogicalKeyboardKey.keyJ,
-        control: true,
-        shift: true,
-      ): () =>
-          openStocktake(context),
+      if (auth.can(AppPermission.pricing))
+        const SingleActivator(
+          LogicalKeyboardKey.keyP,
+          control: true,
+          shift: true,
+        ): () =>
+            openPricing(context),
+      if (auth.can(AppPermission.stocktake))
+        const SingleActivator(
+          LogicalKeyboardKey.keyJ,
+          control: true,
+          shift: true,
+        ): () =>
+            openStocktake(context),
       const SingleActivator(LogicalKeyboardKey.escape): () =>
           ref.read(selectedProductIdProvider.notifier).clear(),
     };

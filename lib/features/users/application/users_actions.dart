@@ -12,9 +12,9 @@ class UsersActions {
 
   DatabaseHelper get _db => _ref.read(databaseHelperProvider);
 
-  void _refresh() {
+  Future<void> _refresh() async {
     _ref.read(usersRevisionProvider.notifier).bump();
-    _ref.read(authProvider.notifier).load();
+    await _ref.read(authProvider.notifier).load();
   }
 
   Future<int> create({
@@ -35,7 +35,7 @@ class UsersActions {
       entityId: id,
       details: '${name.trim()} — $role',
     );
-    _refresh();
+    await _refresh();
     return id;
   }
 
@@ -62,7 +62,7 @@ class UsersActions {
           '${name.trim()} — $role${isActive ? '' : ' (موقوف)'}'
           '${changedPin ? ' — تغيير الرقم السري' : ''}',
     );
-    _refresh();
+    await _refresh();
   }
 
   Future<void> delete(int id, {required String name}) async {
@@ -76,7 +76,7 @@ class UsersActions {
       entityId: id,
       details: name,
     );
-    _refresh();
+    await _refresh();
   }
 
   /// تغيير الرقم السري للمستخدم الحالي (يتحقق من القديم).
@@ -97,7 +97,7 @@ class UsersActions {
         entityId: userId,
         details: 'تغيير الرقم السري',
       );
-      _refresh();
+      await _refresh();
     }
     return ok;
   }

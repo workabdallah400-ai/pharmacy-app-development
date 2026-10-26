@@ -1,9 +1,10 @@
-/// المستخدمون وصلاحياتهم — يعمل النظام بلا مستخدمين (وضع مفتوح) حتى يُضاف
-/// أول مستخدم، وبعدها يمكن إلزام تسجيل الدخول برقم سري.
+/// المستخدمون وصلاحياتهم — عند وجود مستخدم نشط واحد على الأقل تصبح شاشة
+/// تسجيل الدخول إلزامية. بلا مستخدمين يُطلب إنشاء حساب المدير أول مرة.
 library;
 
 /// صلاحية منفصلة يمكن منحها لدور.
 enum AppPermission {
+  dashboard('لوحة المدير'),
   pos('نقطة البيع'),
   inventory('المخزون'),
   sales('الفواتير'),
@@ -27,8 +28,11 @@ enum AppPermission {
 /// أدوار جاهزة تغطي الاستخدام اليومي في الصيدلية.
 enum UserRole {
   admin('مدير النظام', 'كل الصلاحيات بما فيها إدارة المستخدمين'),
-  manager('مدير الصيدلية', 'كل شيء عدا إدارة المستخدمين'),
-  cashier('كاشير', 'البيع والفواتير والعملاء والوردية فقط');
+  manager('مدير الصيدلية', 'كل الصلاحيات: الأسعار والجرد والمشتريات والموظفون'),
+  cashier(
+    'موظف',
+    'البيع واستلام البضاعة وإضافة الأصناف — دون تغيير الأسعار أو الجرد',
+  );
 
   const UserRole(this.label, this.description);
   final String label;
@@ -39,15 +43,11 @@ enum UserRole {
 
   Set<AppPermission> get permissions => switch (this) {
     admin => AppPermission.values.toSet(),
-    manager =>
-      AppPermission.values.where((p) => p != AppPermission.manageUsers).toSet(),
+    manager => AppPermission.values.toSet(),
     cashier => {
       AppPermission.pos,
-      AppPermission.sales,
-      AppPermission.customers,
+      AppPermission.inventory,
       AppPermission.discount,
-      AppPermission.returns,
-      AppPermission.credit,
     },
   };
 

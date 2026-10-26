@@ -324,7 +324,6 @@ class _PreferencesFormState extends ConsumerState<_PreferencesForm> {
   late bool _arabicDigits = widget.initial['use_arabic_digits'] == '1';
   late bool _autoBackup = (widget.initial['auto_backup'] ?? '1') == '1';
   late bool _taxInclusive = (widget.initial['tax_inclusive'] ?? '1') == '1';
-  late bool _requireLogin = widget.initial['require_login'] == '1';
   late bool _startupAlerts = (widget.initial['startup_alerts'] ?? '1') == '1';
   late final TextEditingController _taxRate = TextEditingController(
     text: (((int.tryParse(widget.initial['tax_rate_bp'] ?? '') ?? 1400)) / 100)
@@ -358,7 +357,6 @@ class _PreferencesFormState extends ConsumerState<_PreferencesForm> {
         'auto_backup': _autoBackup ? '1' : '0',
         'tax_rate_bp': '$rateBp',
         'tax_inclusive': _taxInclusive ? '1' : '0',
-        'require_login': _requireLogin ? '1' : '0',
         'startup_alerts': _startupAlerts ? '1' : '0',
       });
       if (mounted) {
@@ -408,15 +406,6 @@ class _PreferencesFormState extends ConsumerState<_PreferencesForm> {
                 title: const Text('فتح طباعة الإيصال تلقائياً بعد كل بيع'),
                 subtitle: const Text(
                   'تظهر معاينة الطباعة مباشرة — اضغط Enter للطباعة',
-                ),
-              ),
-              SwitchListTile(
-                value: _requireLogin,
-                onChanged: (v) => setState(() => _requireLogin = v),
-                title: const Text('إلزام تسجيل الدخول برقم سري'),
-                subtitle: const Text(
-                  'يتطلب وجود مستخدم نشط واحد على الأقل (الإعدادات ← '
-                  'المستخدمون والصلاحيات). حلّل كل مستخدم على شاشته فقط.',
                 ),
               ),
             ],

@@ -8,6 +8,8 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../customers/application/customer_providers.dart';
 import '../../../customers/domain/customer_models.dart';
+import '../../../users/application/users_providers.dart';
+import '../../../users/domain/user_models.dart';
 import '../../application/cart_notifier.dart';
 import '../../domain/cart_item.dart';
 
@@ -157,6 +159,7 @@ class _CheckoutDialogState extends ConsumerState<_CheckoutDialog> {
     final change = paid - total;
     final insufficient =
         !_onCredit && _method == PaymentMethod.cash && paid < total;
+    final canCredit = ref.watch(authProvider).can(AppPermission.credit);
 
     return CallbackShortcuts(
       bindings: {
@@ -190,27 +193,28 @@ class _CheckoutDialogState extends ConsumerState<_CheckoutDialog> {
                   const _Label('طريقة الدفع'),
                   SegmentedButton<_PayKind>(
                     showSelectedIcon: false,
-                    segments: const [
-                      ButtonSegment(
+                    segments: [
+                      const ButtonSegment(
                         value: _PayKind.cash,
                         icon: Icon(Icons.payments_outlined),
                         label: Text('نقدي'),
                       ),
-                      ButtonSegment(
+                      const ButtonSegment(
                         value: _PayKind.card,
                         icon: Icon(Icons.credit_card),
                         label: Text('بطاقة'),
                       ),
-                      ButtonSegment(
+                      const ButtonSegment(
                         value: _PayKind.wallet,
                         icon: Icon(Icons.account_balance_wallet_outlined),
                         label: Text('محفظة'),
                       ),
-                      ButtonSegment(
-                        value: _PayKind.credit,
-                        icon: Icon(Icons.request_quote_outlined),
-                        label: Text('آجل'),
-                      ),
+                      if (canCredit)
+                        const ButtonSegment(
+                          value: _PayKind.credit,
+                          icon: Icon(Icons.request_quote_outlined),
+                          label: Text('آجل'),
+                        ),
                     ],
                     selected: {_kind},
                     onSelectionChanged: _busy

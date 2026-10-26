@@ -5,6 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/database/database_helper.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../users/application/users_providers.dart';
+import '../../../users/domain/user_models.dart';
 import '../../application/inventory_providers.dart';
 import '../inventory_ui_actions.dart';
 
@@ -42,6 +44,10 @@ class _InventoryToolbarState extends ConsumerState<InventoryToolbar> {
     final categories =
         ref.watch(inventoryLookupsProvider).value?.categories ?? const [];
     final focus = ref.watch(inventorySearchFocusProvider);
+    final auth = ref.watch(authProvider);
+    final canPurchase = auth.can(AppPermission.purchasing);
+    final canPrice = auth.can(AppPermission.pricing);
+    final canStocktake = auth.can(AppPermission.stocktake);
 
     // عند "مسح الفلاتر" من مكان آخر نمسح نص البحث أيضاً
     ref.listen(inventoryQueryProvider.select((q) => q.search), (_, next) {
@@ -81,12 +87,14 @@ class _InventoryToolbarState extends ConsumerState<InventoryToolbar> {
               icon: const Icon(Icons.category_outlined),
               label: const Text('التصنيفات'),
             ),
-            const SizedBox(width: 8),
-            OutlinedButton.icon(
-              onPressed: () => openSuppliers(context),
-              icon: const Icon(Icons.local_shipping_outlined),
-              label: const Text('الموردون'),
-            ),
+            if (canPurchase) ...[
+              const SizedBox(width: 8),
+              OutlinedButton.icon(
+                onPressed: () => openSuppliers(context),
+                icon: const Icon(Icons.local_shipping_outlined),
+                label: const Text('الموردون'),
+              ),
+            ],
             const SizedBox(width: 8),
             OutlinedButton.icon(
               onPressed: () => openCatalogImport(context, ref),
@@ -99,24 +107,30 @@ class _InventoryToolbarState extends ConsumerState<InventoryToolbar> {
               tooltip: 'استيراد أصناف من Excel',
               icon: const Icon(Icons.upload_file_outlined),
             ),
-            const SizedBox(width: 8),
-            IconButton(
-              onPressed: () => openPurchaseInvoices(context),
-              tooltip: 'فواتير المشتريات',
-              icon: const Icon(Icons.receipt_long_outlined),
-            ),
-            const SizedBox(width: 8),
-            IconButton(
-              onPressed: () => openPricing(context),
-              tooltip: 'تسعير سريع (Ctrl+Shift+P)',
-              icon: const Icon(Icons.sell_outlined),
-            ),
-            const SizedBox(width: 8),
-            IconButton(
-              onPressed: () => openStocktake(context),
-              tooltip: 'الجرد الشامل (Ctrl+Shift+J)',
-              icon: const Icon(Icons.fact_check_outlined),
-            ),
+            if (canPurchase) ...[
+              const SizedBox(width: 8),
+              IconButton(
+                onPressed: () => openPurchaseInvoices(context),
+                tooltip: 'فواتير المشتريات',
+                icon: const Icon(Icons.receipt_long_outlined),
+              ),
+            ],
+            if (canPrice) ...[
+              const SizedBox(width: 8),
+              IconButton(
+                onPressed: () => openPricing(context),
+                tooltip: 'تسعير سريع (Ctrl+Shift+P)',
+                icon: const Icon(Icons.sell_outlined),
+              ),
+            ],
+            if (canStocktake) ...[
+              const SizedBox(width: 8),
+              IconButton(
+                onPressed: () => openStocktake(context),
+                tooltip: 'الجرد الشامل (Ctrl+Shift+J)',
+                icon: const Icon(Icons.fact_check_outlined),
+              ),
+            ],
             const SizedBox(width: 8),
             OutlinedButton.icon(
               onPressed: () => openReceive(context, ref),

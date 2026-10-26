@@ -114,10 +114,6 @@ class SettingsActions {
     );
     _ref.invalidate(settingsProvider);
     _ref.read(stockRevisionProvider.notifier).bump();
-    // إلزام الدخول قد تغيّر ← إعادة تقييم بوابة الدخول
-    if (values.containsKey('require_login')) {
-      await _ref.read(authProvider.notifier).load();
-    }
   }
 
   /// نسخة داخل مجلد النسخ الاحتياطية

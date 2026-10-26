@@ -121,7 +121,7 @@ erDiagram
 | `supplier_payments` / `supplier_returns` | `supplier_id`, `amount_piasters`, `method`, `batch_id`, `quantity` | رصيد المورد = مشتريات − دفعات − مرتجعات |
 | `customers` / `customer_ledger` | `name`, `phone`, `credit_limit_piasters`, `kind`, `amount_piasters` | الرصيد موجب = مديونية على العميل |
 | `held_carts` | `label`, `customer_name`, `items_json`, `total_piasters`, `item_count` | لقطات JSON تُعاد قراءتها بأسعار حية |
-| `users` | `name`, `pin_hash`, `pin_salt`, `role`, `is_active` | PIN ببصمة SHA-256 وملح مستقل؛ الأدوار admin/manager/cashier |
+| `users` | `name`, `pin_hash`, `pin_salt`, `role`, `is_active` | PIN ببصمة SHA-256 وملح مستقل؛ الأدوار admin/manager/cashier (موظف) |
 | `audit_log` | `user_id`, `user_name`, `action`, `entity`, `entity_id`, `details` | يُسجَّل عبر `recordAudit` باسم المستخدم الحالي |
 | `products_fts` | `product_id UNINDEXED`, `body` | جدول FTS5 بلا إصدار؛ يُعاد بناؤه عند كل فتح |
 | `settings` | `key`, `value` | إعدادات نصية بسيطة |
@@ -167,6 +167,20 @@ erDiagram
 
 قبل أي ترحيل يُنشأ نسخة أمان تلقائية: `pharmacy_before_migration_vN_*.db`.
 فتح قاعدة من إصدار أحدث يُرفض برسالة عربية دون تعديل الملف.
+
+### الصلاحيات والدخول (1.2)
+
+- `AppPermission` تضم الآن `dashboard` و`pos` و`inventory` و`pricing` و`stocktake`
+  و`purchasing` و`sales` و`reports` و`customers` و`manageUsers` وغيرها.
+- `UserRole.manager` يملك كل الصلاحيات، و`UserRole.cashier` (يُعرض باسم
+  «موظف») يملك `pos + inventory + discount` فقط.
+- `AuthNotifier.load()` يجعل `loginRequired = activeUsers > 0`؛ أي أن الدخول
+  إلزامي بمجرد وجود مستخدم نشط. إعداد `require_login` بقي في المخطط للتوافق
+  فقط ولا يؤثر على المنطق. صفر مستخدمين = شاشة إنشاء حساب المدير.
+- الحماية على طبقتين: `AppSection.visibleFor` / `SettingsSection.visibleFor`
+  تخفي الشاشات، و`InventoryActions._require` ترفض العملية نفسها (أسعار، جرد،
+  مشتريات، موردون) حتى لو نودي عليها برمجيًا. تعديل الموظف لصنف يُبقي
+  `sell_price_piasters` الحالي كما هو، والصنف الجديد يُنشأ بسعر صفر.
 
 ## 6) الاختبارات
 

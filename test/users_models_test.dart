@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pharmacy_pos/app/navigation.dart';
 import 'package:pharmacy_pos/core/security/pin_hash.dart';
 import 'package:pharmacy_pos/features/users/domain/user_models.dart';
 
@@ -53,18 +54,24 @@ void main() {
       }
     });
 
-    test('مدير الصيدلية يملك كل شيء عدا إدارة المستخدمين', () {
-      expect(UserRole.manager.can(AppPermission.manageUsers), isFalse);
-      expect(UserRole.manager.can(AppPermission.auditLog), isTrue);
-      expect(UserRole.manager.can(AppPermission.backup), isTrue);
+    test('مدير الصيدلية يملك كل الصلاحيات بما فيها إدارة المستخدمين', () {
+      for (final p in AppPermission.values) {
+        expect(UserRole.manager.can(p), isTrue, reason: p.name);
+      }
     });
 
-    test('الكاشير محدود بالبيع والفواتير والعملاء', () {
+    test('الموظف: بيع ومخزون فقط — دون أسعار أو جرد أو مشتريات', () {
       expect(UserRole.cashier.can(AppPermission.pos), isTrue);
-      expect(UserRole.cashier.can(AppPermission.sales), isTrue);
-      expect(UserRole.cashier.can(AppPermission.customers), isTrue);
-      expect(UserRole.cashier.can(AppPermission.credit), isTrue);
-      expect(UserRole.cashier.can(AppPermission.inventory), isFalse);
+      expect(UserRole.cashier.can(AppPermission.inventory), isTrue);
+      expect(UserRole.cashier.can(AppPermission.discount), isTrue);
+
+      expect(UserRole.cashier.can(AppPermission.pricing), isFalse);
+      expect(UserRole.cashier.can(AppPermission.stocktake), isFalse);
+      expect(UserRole.cashier.can(AppPermission.purchasing), isFalse);
+      expect(UserRole.cashier.can(AppPermission.dashboard), isFalse);
+      expect(UserRole.cashier.can(AppPermission.sales), isFalse);
+      expect(UserRole.cashier.can(AppPermission.customers), isFalse);
+      expect(UserRole.cashier.can(AppPermission.credit), isFalse);
       expect(UserRole.cashier.can(AppPermission.reports), isFalse);
       expect(UserRole.cashier.can(AppPermission.settings), isFalse);
       expect(UserRole.cashier.can(AppPermission.backup), isFalse);
@@ -75,6 +82,26 @@ void main() {
       expect(UserRole.fromCode('owner'), UserRole.cashier);
       expect(UserRole.fromCode(null), UserRole.cashier);
       expect(UserRole.fromCode('admin'), UserRole.admin);
+    });
+  });
+
+  group('أقسام التطبيق حسب الدور', () {
+    test('المدير يرى لوحة المدير والموظف لا يراها', () {
+      const manager = User(id: 1, name: 'مدير', role: UserRole.manager);
+      const employee = User(id: 2, name: 'موظف', role: UserRole.cashier);
+
+      expect(AppSection.dashboard.visibleFor(manager), isTrue);
+      expect(AppSection.dashboard.visibleFor(employee), isFalse);
+      expect(AppSection.pos.visibleFor(employee), isTrue);
+      expect(AppSection.inventory.visibleFor(employee), isTrue);
+      for (final s in [
+        AppSection.sales,
+        AppSection.reports,
+        AppSection.customers,
+        AppSection.settings,
+      ]) {
+        expect(s.visibleFor(employee), isFalse, reason: s.name);
+      }
     });
   });
 
@@ -94,7 +121,7 @@ void main() {
       expect(u.isActive, isFalse);
       expect(u.lastLoginAt, '2026-01-01 10:00:00');
       expect(u.createdAt, isNull);
-      expect(u.can(AppPermission.manageUsers), isFalse);
+      expect(u.can(AppPermission.manageUsers), isTrue);
     });
 
     test('AuditEntry.fromRow ونص الفاعل', () {

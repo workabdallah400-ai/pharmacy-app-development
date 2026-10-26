@@ -7,6 +7,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../shared/export/xlsx_export.dart';
 import '../../../../shared/widgets/app_snackbar.dart';
+import '../../application/inventory_actions.dart';
 import '../../domain/stocktake_models.dart';
 
 /// ورقة الجرد الشامل: كل التشغيلات برصيد، إدخال الجرد الفعلي لكل تشغيلة،
@@ -235,9 +236,8 @@ class _StocktakeDialogState extends ConsumerState<_StocktakeDialog> {
     });
     try {
       final result = await ref
-          .read(databaseHelperProvider)
+          .read(inventoryActionsProvider)
           .applyStocktake(counts: changes, reason: _reason.text);
-      ref.read(stockRevisionProvider.notifier).bump();
       if (!mounted) return;
       Navigator.of(context).pop(true);
       showAppSnack(

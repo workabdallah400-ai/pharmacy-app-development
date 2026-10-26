@@ -9,6 +9,7 @@ import '../features/pos/application/cart_notifier.dart';
 import '../core/providers/core_providers.dart';
 import '../core/theme/app_colors.dart';
 import '../core/utils/formatters.dart';
+import '../features/dashboard/presentation/dashboard_screen.dart';
 import '../features/inventory/application/inventory_providers.dart';
 import '../features/inventory/domain/startup_alerts.dart';
 import '../features/inventory/presentation/inventory_screen.dart';
@@ -20,7 +21,9 @@ import '../features/reports/presentation/reports_screen.dart';
 import '../features/settings/application/settings_actions.dart';
 import '../features/settings/presentation/settings_screen.dart';
 import '../features/shifts/application/shift_providers.dart';
+import '../features/shifts/presentation/widgets/current_shift_view.dart';
 import '../features/users/application/users_providers.dart';
+import '../features/users/domain/user_models.dart';
 import '../features/users/presentation/login_gate.dart';
 import 'navigation.dart';
 
@@ -136,9 +139,20 @@ class _AppShellState extends ConsumerState<AppShell> with WindowListener {
 
     ref.listen<AppSection>(navigationProvider, (_, _) => _restoreFocusIfLost());
 
-    // عند تغيّر المستخدم: إن كان القسم الحالي غير مسموح انتقل لأول قسم متاح
-    ref.listen<AuthState>(authProvider, (_, next) {
+    // عند تغيّر المستخدم: المدير يبدأ من لوحة المدير، والموظف من نقطة البيع.
+    ref.listen<AuthState>(authProvider, (prev, next) {
       final current = ref.read(navigationProvider);
+      final nextId = next.user?.id;
+      final justSignedIn = nextId != null && prev?.user?.id != nextId;
+      if (justSignedIn) {
+        final landing = next.can(AppPermission.dashboard)
+            ? AppSection.dashboard
+            : AppSection.pos;
+        if (landing.visibleFor(next.user)) {
+          ref.read(navigationProvider.notifier).go(landing);
+          return;
+        }
+      }
       if (!current.visibleFor(next.user)) {
         final fallback = AppSection.values.firstWhere(
           (s) => s.visibleFor(next.user),
@@ -160,7 +174,7 @@ class _AppShellState extends ConsumerState<AppShell> with WindowListener {
         !auth.loading &&
         auth.error == null &&
         dbState.hasValue &&
-        !(auth.loginRequired && auth.user == null);
+        auth.signedIn;
     if (readyForAlerts && !_alertsChecked) {
       _alertsChecked = true;
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -214,6 +228,7 @@ class _AppShellState extends ConsumerState<AppShell> with WindowListener {
                             index: section.index,
                             children: [
                               for (final (s, screen) in const [
+                                (AppSection.dashboard, DashboardScreen()),
                                 (AppSection.pos, PosScreen()),
                                 (AppSection.inventory, InventoryScreen()),
                                 (AppSection.sales, SalesScreen()),
@@ -440,10 +455,25 @@ class _ShiftPill extends ConsumerWidget {
       child: InkWell(
         borderRadius: BorderRadius.circular(999),
         onTap: () {
-          ref
-              .read(settingsSectionProvider.notifier)
-              .select(SettingsSection.shift);
-          ref.read(navigationProvider.notifier).go(AppSection.settings);
+          if (ref.read(authProvider).can(AppPermission.settings)) {
+            ref
+                .read(settingsSectionProvider.notifier)
+                .select(SettingsSection.shift);
+            ref.read(navigationProvider.notifier).go(AppSection.settings);
+          } else {
+            // الموظف لا يرى شاشة الإعدادات — تُعرض الوردية في حوار مستقل.
+            showDialog<void>(
+              context: context,
+              builder: (_) => const AlertDialog(
+                title: Text('الوردية الحالية'),
+                content: SizedBox(
+                  width: 640,
+                  height: 540,
+                  child: CurrentShiftView(),
+                ),
+              ),
+            );
+          }
         },
         child: shift != null
             ? _Pill(
@@ -484,12 +514,11 @@ class _UserPill extends ConsumerWidget {
           color: AppColors.primary,
           text: '${user.name} • ${user.role.label}',
         ),
-        if (auth.loginRequired)
-          IconButton(
-            tooltip: 'قفل الشاشة / تسجيل الخروج',
-            onPressed: () => ref.read(authProvider.notifier).signOut(),
-            icon: const Icon(Icons.lock_outline, size: 20),
-          ),
+        IconButton(
+          tooltip: 'تسجيل الخروج',
+          onPressed: () => ref.read(authProvider.notifier).signOut(),
+          icon: const Icon(Icons.logout, size: 20),
+        ),
       ],
     );
   }
