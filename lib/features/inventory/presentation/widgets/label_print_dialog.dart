@@ -71,11 +71,11 @@ class _LabelPrintDialogState extends ConsumerState<_LabelPrintDialog> {
   Widget build(BuildContext context) {
     final p = widget.product;
     return AlertDialog(
-      title: const Row(
+      title: Row(
         children: [
           Icon(Icons.qr_code_2, color: AppColors.primary),
-          SizedBox(width: 8),
-          Text('طباعة ملصقات'),
+          const SizedBox(width: 8),
+          const Text('طباعة ملصقات'),
         ],
       ),
       content: SizedBox(
@@ -89,10 +89,7 @@ class _LabelPrintDialogState extends ConsumerState<_LabelPrintDialog> {
             Text(
               '${Fmt.egp(p.sellPricePiasters)} / ${p.unitName} · '
               '${Fmt.quantity(p.sellableQuantity, perUnit: p.perUnit, unitName: p.unitName, subUnitName: p.subUnitName)}',
-              style: const TextStyle(
-                fontSize: 12,
-                color: AppColors.textSecondary,
-              ),
+              style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
             ),
             const SizedBox(height: 16),
             if (!_hasBarcode) ...[
@@ -105,7 +102,7 @@ class _LabelPrintDialogState extends ConsumerState<_LabelPrintDialog> {
                     color: AppColors.danger.withValues(alpha: 0.4),
                   ),
                 ),
-                child: const Text(
+                child: Text(
                   'هذا الصنف بدون باركود. أضف باركود (أو ولّد باركود داخلي) من '
                   'نموذج تعديل الصنف أولًا.',
                   style: TextStyle(fontSize: 12, color: AppColors.danger),

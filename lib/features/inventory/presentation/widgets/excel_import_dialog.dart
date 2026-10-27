@@ -175,7 +175,7 @@ class _ExcelImportDialogState extends ConsumerState<_ExcelImportDialog> {
       titlePadding: const EdgeInsets.fromLTRB(24, 20, 24, 0),
       title: Row(
         children: [
-          const Icon(Icons.grid_on_outlined, color: AppColors.primary),
+          Icon(Icons.grid_on_outlined, color: AppColors.primary),
           const SizedBox(width: 10),
           const Text('استيراد أصناف من Excel'),
           const Spacer(),
@@ -185,10 +185,7 @@ class _ExcelImportDialogState extends ConsumerState<_ExcelImportDialog> {
                 _fileName!,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontSize: 12,
-                  color: AppColors.textSecondary,
-                ),
+                style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
               ),
             ),
         ],
@@ -222,7 +219,7 @@ class _ExcelImportDialogState extends ConsumerState<_ExcelImportDialog> {
                 ),
                 child: Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.error_outline,
                       size: 18,
                       color: AppColors.danger,
@@ -231,7 +228,7 @@ class _ExcelImportDialogState extends ConsumerState<_ExcelImportDialog> {
                     Expanded(
                       child: Text(
                         _error!,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12.5,
                           color: AppColors.danger,
                         ),
@@ -254,7 +251,7 @@ class _ExcelImportDialogState extends ConsumerState<_ExcelImportDialog> {
               ),
             ] else if (!_busy) ...[
               const Spacer(),
-              const Text(
+              Text(
                 'اختر ملف Excel لإظهار معاينة قبل الإضافة.',
                 textAlign: TextAlign.center,
                 style: TextStyle(color: AppColors.textMuted, fontSize: 13),
@@ -284,7 +281,7 @@ class _ExcelImportDialogState extends ConsumerState<_ExcelImportDialog> {
         FilledButton.icon(
           onPressed: _busy || plan == null || plan.isEmpty ? null : _import,
           icon: _busy
-              ? const SizedBox(
+              ? SizedBox(
                   width: 18,
                   height: 18,
                   child: CircularProgressIndicator(
@@ -330,11 +327,11 @@ class _IntroCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Row(
+          Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Icon(Icons.info_outline, size: 18, color: AppColors.primary),
-              SizedBox(width: 8),
+              const SizedBox(width: 8),
               Expanded(
                 child: Text(
                   'الأعمدة المتوقعة في أول صف: الاسم (إلزامي)، الباركود، المادة '
@@ -368,13 +365,13 @@ class _IntroCard extends StatelessWidget {
               ),
               if (fileName != null) ...[
                 const SizedBox(width: 12),
-                const Icon(
+                Icon(
                   Icons.check_circle_outline,
                   size: 18,
                   color: AppColors.success,
                 ),
                 const SizedBox(width: 4),
-                const Flexible(
+                Flexible(
                   child: Text(
                     'تم تحميل الملف',
                     style: TextStyle(fontSize: 12, color: AppColors.success),
@@ -465,7 +462,7 @@ class _Preview extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (plan.rows.isEmpty) {
-      return const Center(
+      return Center(
         child: Text(
           'لا توجد صفوف بيانات في الملف',
           style: TextStyle(color: AppColors.textMuted),
@@ -481,7 +478,7 @@ class _Preview extends StatelessWidget {
       child: Column(
         children: [
           const _HeaderRow(),
-          const Divider(height: 1, color: AppColors.border),
+          Divider(height: 1, color: AppColors.border),
           Expanded(
             child: Scrollbar(
               child: ListView.builder(
@@ -510,8 +507,8 @@ class _HeaderRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Padding(
-      padding: EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       child: Row(
         children: [
           SizedBox(width: 46, child: Text('الصف', style: _headerCellStyle)),
@@ -532,7 +529,7 @@ class _HeaderRow extends StatelessWidget {
   }
 }
 
-const _headerCellStyle = TextStyle(
+final _headerCellStyle = TextStyle(
   fontSize: 11.5,
   fontWeight: FontWeight.w700,
   color: AppColors.textMuted,
@@ -554,7 +551,7 @@ class _PreviewRow extends StatelessWidget {
     final ok = row.isValid;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         border: Border(bottom: BorderSide(color: AppColors.borderSoft)),
       ),
       child: Row(
@@ -563,10 +560,7 @@ class _PreviewRow extends StatelessWidget {
             width: 46,
             child: Text(
               '${row.sourceRow}',
-              style: const TextStyle(
-                fontSize: 11.5,
-                color: AppColors.textMuted,
-              ),
+              style: TextStyle(fontSize: 11.5, color: AppColors.textMuted),
             ),
           ),
           Expanded(
@@ -585,10 +579,7 @@ class _PreviewRow extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               textDirection: TextDirection.ltr,
-              style: const TextStyle(
-                fontSize: 11.5,
-                color: AppColors.textSecondary,
-              ),
+              style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary),
             ),
           ),
           Expanded(

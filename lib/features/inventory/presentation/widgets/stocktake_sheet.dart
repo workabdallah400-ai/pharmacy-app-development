@@ -199,7 +199,7 @@ class _StocktakeDialogState extends ConsumerState<_StocktakeDialog> {
                 style: const TextStyle(fontSize: 13),
               ),
               const SizedBox(height: 10),
-              const Text(
+              Text(
                 'كل فرق يُسجَّل كحركة «تسوية جرد» في سجل المخزون باسم السبب.',
                 style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
               ),
@@ -299,7 +299,7 @@ class _StocktakeDialogState extends ConsumerState<_StocktakeDialog> {
       titlePadding: const EdgeInsets.fromLTRB(24, 18, 24, 0),
       title: Row(
         children: [
-          const Icon(Icons.fact_check_outlined, color: AppColors.primary),
+          Icon(Icons.fact_check_outlined, color: AppColors.primary),
           const SizedBox(width: 10),
           const Text('الجرد الشامل'),
           const SizedBox(width: 12),
@@ -308,10 +308,7 @@ class _StocktakeDialogState extends ConsumerState<_StocktakeDialog> {
               '${Fmt.number(_all.length)} تشغيلة برصيد • '
               '${Fmt.number(diffCount)} بها فرق',
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                fontSize: 12.5,
-                color: AppColors.textSecondary,
-              ),
+              style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
             ),
           ),
           const Spacer(),
@@ -374,7 +371,7 @@ class _StocktakeDialogState extends ConsumerState<_StocktakeDialog> {
                   ? Center(
                       child: Text(
                         'تعذّر تحميل الجرد: $_error',
-                        style: const TextStyle(color: AppColors.danger),
+                        style: TextStyle(color: AppColors.danger),
                       ),
                     )
                   : visible.isEmpty
@@ -383,16 +380,14 @@ class _StocktakeDialogState extends ConsumerState<_StocktakeDialog> {
                         _all.isEmpty
                             ? 'لا توجد تشغيلات برصيد — استلم بضاعة أولًا'
                             : 'لا توجد صفوف مطابقة',
-                        style: const TextStyle(color: AppColors.textMuted),
+                        style: TextStyle(color: AppColors.textMuted),
                       ),
                     )
                   : Scrollbar(
                       child: ListView.separated(
                         itemCount: visible.length,
-                        separatorBuilder: (_, _) => const Divider(
-                          height: 1,
-                          color: AppColors.borderSoft,
-                        ),
+                        separatorBuilder: (_, _) =>
+                            Divider(height: 1, color: AppColors.borderSoft),
                         itemBuilder: (_, i) => _StocktakeRow(
                           line: visible[i],
                           controller: _counts.putIfAbsent(
@@ -409,7 +404,7 @@ class _StocktakeDialogState extends ConsumerState<_StocktakeDialog> {
               const SizedBox(height: 6),
               Text(
                 _error!,
-                style: const TextStyle(color: AppColors.danger, fontSize: 12),
+                style: TextStyle(color: AppColors.danger, fontSize: 12),
               ),
             ],
           ],
@@ -435,13 +430,13 @@ class _Header extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const style = TextStyle(
+    final style = TextStyle(
       fontSize: 11.5,
       fontWeight: FontWeight.w700,
       color: AppColors.textMuted,
     );
-    return const Padding(
-      padding: EdgeInsets.symmetric(horizontal: 8),
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 8),
       child: Row(
         children: [
           Expanded(flex: 4, child: Text('الصنف', style: style)),
@@ -525,7 +520,7 @@ class _StocktakeRow extends StatelessWidget {
                           color: AppColors.danger.withValues(alpha: 0.12),
                           borderRadius: BorderRadius.circular(5),
                         ),
-                        child: const Text(
+                        child: Text(
                           'منتهي',
                           style: TextStyle(
                             fontSize: 9.5,
@@ -541,7 +536,7 @@ class _StocktakeRow extends StatelessWidget {
                     line.genericName!,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 10.5,
                       color: AppColors.textMuted,
                     ),

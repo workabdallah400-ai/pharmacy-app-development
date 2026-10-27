@@ -37,7 +37,7 @@ class SalesTable extends ConsumerWidget {
                   error: (e, _) => Center(
                     child: Text(
                       'تعذر تحميل الفواتير: $e',
-                      style: const TextStyle(color: AppColors.danger),
+                      style: TextStyle(color: AppColors.danger),
                     ),
                   ),
                   data: (items) => items.isEmpty
@@ -85,7 +85,7 @@ class _Header extends StatelessWidget {
       flex: flex,
       child: Text(
         t,
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 12.5,
           fontWeight: FontWeight.w700,
           color: AppColors.textSecondary,
@@ -185,10 +185,7 @@ class _Row extends ConsumerWidget {
                   color: selected ? AppColors.primary : Colors.transparent,
                   width: 3,
                 ),
-                bottom: const BorderSide(
-                  color: AppColors.borderSoft,
-                  width: 0.6,
-                ),
+                bottom: BorderSide(color: AppColors.borderSoft, width: 0.6),
               ),
             ),
             child: Row(
@@ -279,7 +276,7 @@ class _Empty extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Center(
+    return Center(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -288,12 +285,12 @@ class _Empty extends StatelessWidget {
             size: 56,
             color: AppColors.textMuted,
           ),
-          SizedBox(height: 12),
-          Text(
+          const SizedBox(height: 12),
+          const Text(
             'لا توجد فواتير في هذه الفترة',
             style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
           ),
-          SizedBox(height: 4),
+          const SizedBox(height: 4),
           Text(
             'غيّر الفترة أو امسح باركود إيصال للبحث في كل التواريخ',
             style: TextStyle(color: AppColors.textSecondary),
@@ -320,14 +317,14 @@ class _Footer extends StatelessWidget {
                 : count! >= maxSalesRows
                 ? 'أحدث ${Fmt.number(maxSalesRows)} فاتورة — ضيّق الفترة لعرض الأقدم'
                 : '${Fmt.number(count!)} فاتورة',
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 12,
               color: AppColors.textSecondary,
               fontWeight: FontWeight.w600,
             ),
           ),
           const Spacer(),
-          const Text(
+          Text(
             'نقرة: التفاصيل • نقرتان: إعادة طباعة • زر الفأرة الأيمن: المزيد',
             style: TextStyle(fontSize: 12, color: AppColors.textMuted),
           ),

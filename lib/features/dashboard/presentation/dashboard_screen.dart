@@ -209,7 +209,7 @@ class DashboardScreen extends ConsumerWidget {
           ),
         ),
         const SizedBox(height: 16),
-        const SectionCard(
+        SectionCard(
           title: 'صلاحيات الموظفين',
           icon: Icons.info_outline,
           child: Text(
@@ -252,7 +252,7 @@ class _WelcomeCard extends StatelessWidget {
               user == null || user!.name.isEmpty
                   ? '?'
                   : user!.name.characters.first,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 22,
                 color: AppColors.primary,
                 fontWeight: FontWeight.w700,
@@ -275,7 +275,7 @@ class _WelcomeCard extends StatelessWidget {
                 Text(
                   '${user?.role.label ?? 'مدير'} — كل التعديلات الحساسة '
                   'مسجّلة في سجل التدقيق.',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
                     color: AppColors.textSecondary,
                   ),
@@ -360,10 +360,7 @@ class _ActionTile extends StatelessWidget {
                     action.subtitle,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 11,
-                      color: AppColors.textMuted,
-                    ),
+                    style: TextStyle(fontSize: 11, color: AppColors.textMuted),
                   ),
                 ],
               ),

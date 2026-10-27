@@ -85,11 +85,7 @@ class ShiftHistoryView extends ConsumerWidget {
                   padding: const EdgeInsets.fromLTRB(16, 10, 8, 10),
                   child: Row(
                     children: [
-                      const Icon(
-                        Icons.history,
-                        color: AppColors.primary,
-                        size: 20,
-                      ),
+                      Icon(Icons.history, color: AppColors.primary, size: 20),
                       const SizedBox(width: 8),
                       const Text(
                         'سجل الورديات',
@@ -167,7 +163,7 @@ class ShiftHistoryView extends ConsumerWidget {
                   child: async.isLoading && list.isEmpty
                       ? const Center(child: CircularProgressIndicator())
                       : list.isEmpty
-                      ? const Center(
+                      ? Center(
                           child: Text(
                             'لا توجد ورديات بعد',
                             style: TextStyle(color: AppColors.textMuted),
@@ -210,7 +206,7 @@ class _Header extends StatelessWidget {
       flex: flex,
       child: Text(
         t,
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 12.5,
           fontWeight: FontWeight.w700,
           color: AppColors.textSecondary,
@@ -254,7 +250,7 @@ class _Row extends StatelessWidget {
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         border: Border(
           bottom: BorderSide(color: AppColors.borderSoft, width: 0.6),
         ),
@@ -291,10 +287,7 @@ class _Row extends StatelessWidget {
             flex: _C.duration,
             child: Text(
               s.durationLabel,
-              style: const TextStyle(
-                fontSize: 12.5,
-                color: AppColors.textSecondary,
-              ),
+              style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
             ),
           ),
           Expanded(
@@ -334,7 +327,7 @@ class _Row extends StatelessWidget {
                         color: AppColors.success.withValues(alpha: 0.12),
                         borderRadius: BorderRadius.circular(999),
                       ),
-                      child: const Text(
+                      child: Text(
                         'مفتوحة',
                         style: TextStyle(
                           fontSize: 11.5,

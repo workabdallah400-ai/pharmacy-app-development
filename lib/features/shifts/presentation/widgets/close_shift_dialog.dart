@@ -103,14 +103,14 @@ class _CloseShiftDialogState extends ConsumerState<_CloseShiftDialog> {
     return AlertDialog(
       title: Row(
         children: [
-          const Icon(Icons.lock_outline, color: AppColors.danger),
+          Icon(Icons.lock_outline, color: AppColors.danger),
           const SizedBox(width: 10),
           const Text('إغلاق الوردية'),
           const SizedBox(width: 10),
           Text(
             widget.shift.number,
             textDirection: TextDirection.ltr,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 15,
               color: AppColors.primary,
               fontWeight: FontWeight.w700,
@@ -119,10 +119,7 @@ class _CloseShiftDialogState extends ConsumerState<_CloseShiftDialog> {
           const Spacer(),
           Text(
             'الكاشير: ${widget.shift.cashierName}',
-            style: const TextStyle(
-              fontSize: 13,
-              color: AppColors.textSecondary,
-            ),
+            style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
           ),
         ],
       ),
@@ -208,7 +205,7 @@ class _CloseShiftDialogState extends ConsumerState<_CloseShiftDialog> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const Text(
+                              Text(
                                 'النقدية الفعلية',
                                 style: TextStyle(
                                   fontSize: 12,
@@ -310,7 +307,7 @@ class _CloseShiftDialogState extends ConsumerState<_CloseShiftDialog> {
             ),
           ),
           const SizedBox(width: 10),
-          const Text(
+          Text(
             '×',
             style: TextStyle(color: AppColors.textSecondary, fontSize: 16),
           ),
@@ -326,7 +323,7 @@ class _CloseShiftDialogState extends ConsumerState<_CloseShiftDialog> {
             ),
           ),
           const SizedBox(width: 10),
-          const Text(
+          Text(
             '=',
             style: TextStyle(color: AppColors.textSecondary, fontSize: 16),
           ),
@@ -393,7 +390,7 @@ class _ExpectedSummary extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Text(
+            Text(
               'ملخص الوردية',
               style: TextStyle(
                 fontWeight: FontWeight.w700,
@@ -410,7 +407,7 @@ class _ExpectedSummary extends StatelessWidget {
             ),
             row('صافي المبيعات', Fmt.egp(t.netSalesPiasters), big: true),
             const Divider(height: 22),
-            const Text(
+            Text(
               'حساب الدرج',
               style: TextStyle(
                 fontWeight: FontWeight.w700,
@@ -447,7 +444,7 @@ class _ExpectedSummary extends StatelessWidget {
               color: AppColors.primary,
             ),
             const Divider(height: 22),
-            const Text(
+            Text(
               'للمطابقة مع الماكينة والمحفظة',
               style: TextStyle(
                 fontWeight: FontWeight.w700,

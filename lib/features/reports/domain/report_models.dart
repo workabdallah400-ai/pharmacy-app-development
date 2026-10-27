@@ -344,14 +344,21 @@ class SlowMover {
 }
 
 enum ExpiryBucket {
-  expired('منتهية الصلاحية', AppColors.danger),
-  within30('خلال 30 يوماً', Color(0xFFF97316)),
-  within90('من 31 إلى 90 يوماً', AppColors.warning),
-  within180('من 91 إلى 180 يوماً', AppColors.info);
+  expired('منتهية الصلاحية'),
+  within30('خلال 30 يوماً'),
+  within90('من 31 إلى 90 يوماً'),
+  within180('من 91 إلى 180 يوماً');
 
-  const ExpiryBucket(this.label, this.color);
+  const ExpiryBucket(this.label);
   final String label;
-  final Color color;
+
+  /// لون الشريحة حسب وضع العرض الحالي (داكن/فاتح)
+  Color get color => switch (this) {
+    ExpiryBucket.expired => AppColors.danger,
+    ExpiryBucket.within30 => const Color(0xFFF97316),
+    ExpiryBucket.within90 => AppColors.warning,
+    ExpiryBucket.within180 => AppColors.info,
+  };
 
   static ExpiryBucket of(int daysLeft) {
     if (daysLeft < 0) return expired;

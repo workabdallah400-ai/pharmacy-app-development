@@ -39,17 +39,14 @@ class _DrugCatalogDialogState extends ConsumerState<_DrugCatalogDialog> {
       titlePadding: const EdgeInsets.fromLTRB(24, 20, 24, 0),
       title: Row(
         children: [
-          const Icon(Icons.local_pharmacy_outlined, color: AppColors.primary),
+          Icon(Icons.local_pharmacy_outlined, color: AppColors.primary),
           const SizedBox(width: 10),
           const Text('دليل الأدوية'),
           const SizedBox(width: 10),
           if (catalog.value != null)
             Text(
               '${catalog.value!.entries.length} صنفًا شائعًا',
-              style: const TextStyle(
-                fontSize: 13,
-                color: AppColors.textSecondary,
-              ),
+              style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
             ),
         ],
       ),
@@ -98,7 +95,7 @@ class _DrugCatalogDialogState extends ConsumerState<_DrugCatalogDialog> {
                 ),
               ),
               const SizedBox(height: 8),
-              const Text(
+              Text(
                 'الدليل يحتوي الأسماء التجارية الشائعة والمادة الفعالة فقط — '
                 'أكمل السعر والكمية والصلاحية بنفسك.',
                 style: TextStyle(fontSize: 12, color: AppColors.textMuted),
@@ -175,12 +172,12 @@ class _ResultList extends StatelessWidget {
   Widget build(BuildContext context) {
     final results = index.search(query, category: category);
     if (results.isEmpty) {
-      return const Center(
+      return Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(Icons.search_off, size: 40, color: AppColors.textMuted),
-            SizedBox(height: 10),
+            const SizedBox(height: 10),
             Text(
               'لا توجد نتائج مطابقة — جرّب كلمة أقصر أو ابحث بالإنجليزية',
               style: TextStyle(color: AppColors.textSecondary),
@@ -193,16 +190,12 @@ class _ResultList extends StatelessWidget {
     return Scrollbar(
       child: ListView.separated(
         itemCount: results.length,
-        separatorBuilder: (_, _) =>
-            const Divider(height: 1, color: AppColors.border),
+        separatorBuilder: (_, _) => Divider(height: 1, color: AppColors.border),
         itemBuilder: (context, i) {
           final e = results[i];
           return ListTile(
             dense: true,
-            leading: const Icon(
-              Icons.medication_outlined,
-              color: AppColors.primary,
-            ),
+            leading: Icon(Icons.medication_outlined, color: AppColors.primary),
             title: Text(
               e.arabicName,
               style: const TextStyle(fontWeight: FontWeight.w600),
@@ -213,10 +206,7 @@ class _ResultList extends StatelessWidget {
               textAlign: TextAlign.right,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                fontSize: 12.5,
-                color: AppColors.textSecondary,
-              ),
+              style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
             ),
             trailing: SizedBox(
               width: 260,
@@ -228,7 +218,7 @@ class _ResultList extends StatelessWidget {
                       e.summary,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
                         color: AppColors.textMuted,
                       ),
@@ -260,7 +250,7 @@ class _ErrorState extends StatelessWidget {
         child: Text(
           message,
           textAlign: TextAlign.center,
-          style: const TextStyle(color: AppColors.danger),
+          style: TextStyle(color: AppColors.danger),
         ),
       ),
     );

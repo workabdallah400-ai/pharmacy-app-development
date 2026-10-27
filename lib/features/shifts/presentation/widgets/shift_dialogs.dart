@@ -108,11 +108,11 @@ class _OpenShiftDialogState extends ConsumerState<_OpenShiftDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: const Row(
+      title: Row(
         children: [
           Icon(Icons.lock_open, color: AppColors.success),
-          SizedBox(width: 10),
-          Text('فتح وردية جديدة'),
+          const SizedBox(width: 10),
+          const Text('فتح وردية جديدة'),
         ],
       ),
       content: SizedBox(
@@ -251,11 +251,11 @@ class _CashMovementDialogState extends ConsumerState<_CashMovementDialog> {
     final color = _isIn ? AppColors.success : AppColors.warning;
 
     return AlertDialog(
-      title: const Row(
+      title: Row(
         children: [
           Icon(Icons.swap_vert, color: AppColors.primary),
-          SizedBox(width: 10),
-          Text('إيداع أو سحب نقدية من الدرج'),
+          const SizedBox(width: 10),
+          const Text('إيداع أو سحب نقدية من الدرج'),
         ],
       ),
       content: SizedBox(

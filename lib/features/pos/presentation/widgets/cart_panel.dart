@@ -29,7 +29,7 @@ class CartPanel extends ConsumerWidget {
             padding: const EdgeInsets.fromLTRB(16, 12, 8, 12),
             child: Row(
               children: [
-                const Icon(Icons.receipt_long, color: AppColors.primary),
+                Icon(Icons.receipt_long, color: AppColors.primary),
                 const SizedBox(width: 10),
                 const Text(
                   'الفاتورة الحالية',
@@ -48,7 +48,7 @@ class CartPanel extends ConsumerWidget {
                     ),
                     child: Text(
                       '${Fmt.number(cart.linesCount)} صنف',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
                         color: AppColors.primary,
                         fontWeight: FontWeight.w700,
@@ -169,11 +169,11 @@ class _EmptyCart extends StatelessWidget {
             Container(
               width: 76,
               height: 76,
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 color: AppColors.primarySoft,
                 shape: BoxShape.circle,
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.shopping_basket_outlined,
                 size: 38,
                 color: AppColors.primary,
@@ -185,7 +185,7 @@ class _EmptyCart extends StatelessWidget {
               style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 6),
-            const Text(
+            Text(
               'امسح باركود الصنف أو ابحث عنه\nثم اضغط Enter أو انقر على البطاقة',
               textAlign: TextAlign.center,
               style: TextStyle(color: AppColors.textSecondary, height: 1.6),
@@ -220,7 +220,7 @@ class _Totals extends ConsumerWidget {
             padding: const EdgeInsets.symmetric(vertical: 2),
             child: Row(
               children: [
-                const Text(
+                Text(
                   'خصم الفاتورة',
                   style: TextStyle(color: AppColors.textSecondary),
                 ),
@@ -274,7 +274,7 @@ class _Totals extends ConsumerWidget {
               const Spacer(),
               Text(
                 Fmt.egp(cart.totalPiasters),
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 26,
                   fontWeight: FontWeight.w700,
                   color: AppColors.primary,
@@ -287,7 +287,7 @@ class _Totals extends ConsumerWidget {
               alignment: AlignmentDirectional.centerEnd,
               child: Text(
                 'وفّر العميل ${Fmt.egp(cart.totalDiscountPiasters)}',
-                style: const TextStyle(fontSize: 12, color: AppColors.success),
+                style: TextStyle(fontSize: 12, color: AppColors.success),
               ),
             ),
         ],
@@ -300,7 +300,7 @@ class _Totals extends ConsumerWidget {
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Row(
         children: [
-          Text(label, style: const TextStyle(color: AppColors.textSecondary)),
+          Text(label, style: TextStyle(color: AppColors.textSecondary)),
           const Spacer(),
           Text(
             value,

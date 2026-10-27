@@ -143,9 +143,9 @@ class _SalesChartCard extends ConsumerWidget {
       icon: Icons.bar_chart,
       subtitle: 'تمرير المؤشر فوق العمود يعرض التفاصيل',
       actions: [
-        const LegendDot(color: AppColors.primary, label: 'المبيعات'),
+        LegendDot(color: AppColors.primary, label: 'المبيعات'),
         const SizedBox(width: 10),
-        const LegendDot(color: AppColors.danger, label: 'المرتجعات'),
+        LegendDot(color: AppColors.danger, label: 'المرتجعات'),
         const SizedBox(width: 6),
         ExportExcelButton(
           onPressed: points.isEmpty
@@ -234,7 +234,7 @@ class _PaymentCard extends StatelessWidget {
               center: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Text(
+                  Text(
                     'الإجمالي',
                     style: TextStyle(
                       fontSize: 11,
@@ -286,7 +286,7 @@ class _PaymentCard extends StatelessWidget {
                                     : Fmt.percent(
                                         (e.value * 10000 / total).round(),
                                       ),
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 11,
                                   color: AppColors.textMuted,
                                 ),
@@ -385,7 +385,7 @@ class _CategoryCard extends ConsumerWidget {
       child: SizedBox(
         height: 200,
         child: top.isEmpty
-            ? const Center(
+            ? Center(
                 child: Text(
                   'لا توجد مبيعات في هذه الفترة',
                   style: TextStyle(color: AppColors.textMuted),

@@ -38,27 +38,27 @@ class ProductDetailsPanel extends ConsumerWidget {
                   children: [
                     _Header(product: p),
                     const Divider(height: 1),
-                    const TabBar(
+                    TabBar(
                       indicatorColor: AppColors.primary,
                       labelColor: AppColors.primary,
                       unselectedLabelColor: AppColors.textSecondary,
                       indicatorSize: TabBarIndicatorSize.tab,
-                      labelStyle: TextStyle(
+                      labelStyle: const TextStyle(
                         fontFamily: 'Cairo',
                         fontWeight: FontWeight.w700,
                         fontSize: 13,
                       ),
-                      unselectedLabelStyle: TextStyle(
+                      unselectedLabelStyle: const TextStyle(
                         fontFamily: 'Cairo',
                         fontWeight: FontWeight.w600,
                         fontSize: 13,
                       ),
                       tabs: [
-                        Tab(
+                        const Tab(
                           icon: Icon(Icons.layers_outlined, size: 20),
                           text: 'التشغيلات (FEFO)',
                         ),
-                        Tab(
+                        const Tab(
                           icon: Icon(Icons.history, size: 20),
                           text: 'سجل الحركات',
                         ),
@@ -93,7 +93,7 @@ class _ErrorView extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.error_outline, color: AppColors.danger, size: 32),
+            Icon(Icons.error_outline, color: AppColors.danger, size: 32),
             const SizedBox(height: 8),
             Text(message, textAlign: TextAlign.center),
             if (onRetry != null) ...[
@@ -151,7 +151,7 @@ class _Header extends ConsumerWidget {
                         p.genericName!,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: AppColors.textSecondary,
                           fontSize: 13,
                         ),
@@ -177,7 +177,7 @@ class _Header extends ConsumerWidget {
               ),
               _Chip(label: p.stockLevel.label, color: p.stockLevel.color),
               if (p.requiresPrescription)
-                const _Chip(label: 'روشتة', color: AppColors.info),
+                _Chip(label: 'روشتة', color: AppColors.info),
               if (p.barcode != null && p.barcode!.trim().isNotEmpty)
                 _Chip(
                   label: p.barcode!,
@@ -327,10 +327,7 @@ class _MiniStat extends StatelessWidget {
               label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                fontSize: 11,
-                color: AppColors.textSecondary,
-              ),
+              style: TextStyle(fontSize: 11, color: AppColors.textSecondary),
             ),
             Text(
               value,
@@ -347,10 +344,7 @@ class _MiniStat extends StatelessWidget {
                 hint!,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontSize: 10.5,
-                  color: AppColors.textMuted,
-                ),
+                style: TextStyle(fontSize: 10.5, color: AppColors.textMuted),
               ),
           ],
         ),
@@ -388,13 +382,9 @@ class _BatchesTabState extends ConsumerState<_BatchesTab> {
           padding: const EdgeInsets.fromLTRB(16, 8, 8, 0),
           child: Row(
             children: [
-              const Icon(
-                Icons.info_outline,
-                size: 16,
-                color: AppColors.textMuted,
-              ),
+              Icon(Icons.info_outline, size: 16, color: AppColors.textMuted),
               const SizedBox(width: 6),
-              const Expanded(
+              Expanded(
                 child: Text(
                   'الكاشير يصرف دائماً من التشغيلة الأقرب انتهاءً',
                   style: TextStyle(fontSize: 12, color: AppColors.textMuted),
@@ -431,7 +421,7 @@ class _BatchesTabState extends ConsumerState<_BatchesTab> {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.layers_clear_outlined,
                         size: 44,
                         color: AppColors.textMuted,
@@ -540,7 +530,7 @@ class _BatchCard extends ConsumerWidget {
                         )
                       : Text(
                           Fmt.number(fefoOrder!),
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12,
                             color: AppColors.primary,
                             fontWeight: FontWeight.w700,
@@ -571,7 +561,7 @@ class _BatchCard extends ConsumerWidget {
                       color: AppColors.primary,
                       borderRadius: BorderRadius.circular(999),
                     ),
-                    child: const Text(
+                    child: Text(
                       'التالية في الصرف',
                       style: TextStyle(
                         fontSize: 10.5,
@@ -593,7 +583,7 @@ class _BatchCard extends ConsumerWidget {
                       }
                     },
                     itemBuilder: (_) => [
-                      const PopupMenuItem(
+                      PopupMenuItem(
                         value: 'edit',
                         child: Row(
                           children: [
@@ -602,8 +592,8 @@ class _BatchCard extends ConsumerWidget {
                               size: 18,
                               color: AppColors.textSecondary,
                             ),
-                            SizedBox(width: 10),
-                            Text('تعديل التشغيلة'),
+                            const SizedBox(width: 10),
+                            const Text('تعديل التشغيلة'),
                           ],
                         ),
                       ),
@@ -612,7 +602,7 @@ class _BatchCard extends ConsumerWidget {
                           value: 'writeoff',
                           child: Row(
                             children: [
-                              const Icon(
+                              Icon(
                                 Icons.delete_forever_outlined,
                                 size: 18,
                                 color: AppColors.danger,
@@ -675,7 +665,7 @@ class _BatchCard extends ConsumerWidget {
               '${b.supplierName ?? 'مورد غير محدد'} • استلام ${Fmt.date(b.receivedAt)}',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: 11, color: AppColors.textMuted),
+              style: TextStyle(fontSize: 11, color: AppColors.textMuted),
             ),
           ],
         ),
@@ -687,10 +677,7 @@ class _BatchCard extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          k,
-          style: const TextStyle(fontSize: 11, color: AppColors.textSecondary),
-        ),
+        Text(k, style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
         Text(
           v,
           maxLines: 1,
@@ -706,7 +693,7 @@ class _BatchCard extends ConsumerWidget {
             sub,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontSize: 10.5, color: AppColors.textMuted),
+            style: TextStyle(fontSize: 10.5, color: AppColors.textMuted),
           ),
       ],
     );
@@ -735,7 +722,7 @@ class _MovementsTab extends ConsumerWidget {
         onRetry: () => ref.invalidate(productMovementsProvider(product.id)),
       ),
       data: (list) => list.isEmpty
-          ? const Center(
+          ? Center(
               child: Text(
                 'لا توجد حركات بعد',
                 style: TextStyle(color: AppColors.textMuted),
@@ -788,7 +775,7 @@ class _MovementsTab extends ConsumerWidget {
                                       textDirection: TextDirection.ltr,
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         fontSize: 11,
                                         color: AppColors.textMuted,
                                       ),
@@ -806,7 +793,7 @@ class _MovementsTab extends ConsumerWidget {
                               ].join(' • '),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 11.5,
                                 color: AppColors.textSecondary,
                               ),

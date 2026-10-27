@@ -117,11 +117,11 @@ class _SupplierReturnDialogState extends ConsumerState<_SupplierReturnDialog> {
     final batch = widget.batch;
 
     return AlertDialog(
-      title: const Row(
+      title: Row(
         children: [
           Icon(Icons.undo, color: AppColors.warning),
-          SizedBox(width: 10),
-          Text('إرجاع للمورد'),
+          const SizedBox(width: 10),
+          const Text('إرجاع للمورد'),
         ],
       ),
       content: SizedBox(
@@ -137,10 +137,7 @@ class _SupplierReturnDialogState extends ConsumerState<_SupplierReturnDialog> {
             const SizedBox(height: 4),
             Text(
               'المورد: ${batch.supplierName ?? 'غير محدد'} • المتاح ${Fmt.number(batch.quantity)} ${product.subUnitName ?? product.unitName}',
-              style: const TextStyle(
-                fontSize: 12,
-                color: AppColors.textSecondary,
-              ),
+              style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
             ),
             const SizedBox(height: 14),
             DualQuantityField(

@@ -96,11 +96,11 @@ class _HoldCartDialogState extends ConsumerState<_HoldCartDialog> {
   Widget build(BuildContext context) {
     final cart = ref.watch(cartProvider);
     return AlertDialog(
-      title: const Row(
+      title: Row(
         children: [
           Icon(Icons.pause_circle_outline, color: AppColors.primary),
-          SizedBox(width: 10),
-          Text('تعليق الفاتورة الحالية'),
+          const SizedBox(width: 10),
+          const Text('تعليق الفاتورة الحالية'),
         ],
       ),
       content: SizedBox(
@@ -112,10 +112,7 @@ class _HoldCartDialogState extends ConsumerState<_HoldCartDialog> {
             Text(
               '${Fmt.number(cart.linesCount)} صنف • '
               '${Fmt.egp(cart.totalPiasters)}',
-              style: const TextStyle(
-                fontSize: 12.5,
-                color: AppColors.textSecondary,
-              ),
+              style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
             ),
             const SizedBox(height: 14),
             TextField(
@@ -141,7 +138,7 @@ class _HoldCartDialogState extends ConsumerState<_HoldCartDialog> {
               const SizedBox(height: 10),
               Text(
                 _error!,
-                style: const TextStyle(color: AppColors.danger, fontSize: 12.5),
+                style: TextStyle(color: AppColors.danger, fontSize: 12.5),
               ),
             ],
           ],
@@ -174,11 +171,11 @@ class _HeldCartsDialog extends ConsumerWidget {
     final async = ref.watch(heldCartsProvider);
     return AlertDialog(
       titlePadding: const EdgeInsets.fromLTRB(24, 18, 24, 0),
-      title: const Row(
+      title: Row(
         children: [
           Icon(Icons.pause_circle_outline, color: AppColors.primary),
-          SizedBox(width: 10),
-          Text('الفواتير المعلّقة'),
+          const SizedBox(width: 10),
+          const Text('الفواتير المعلّقة'),
         ],
       ),
       content: SizedBox(
@@ -189,11 +186,11 @@ class _HeldCartsDialog extends ConsumerWidget {
           error: (e, _) => Center(
             child: Text(
               'تعذّر تحميل الفواتير المعلّقة: $e',
-              style: const TextStyle(color: AppColors.danger),
+              style: TextStyle(color: AppColors.danger),
             ),
           ),
           data: (carts) => carts.isEmpty
-              ? const Center(
+              ? Center(
                   child: Text(
                     'لا توجد فواتير معلّقة — استخدم زر «تعليق» لحفظ سلة '
                     'واستكمالها لاحقًا',
@@ -204,7 +201,7 @@ class _HeldCartsDialog extends ConsumerWidget {
               : ListView.separated(
                   itemCount: carts.length,
                   separatorBuilder: (_, _) =>
-                      const Divider(height: 1, color: AppColors.borderSoft),
+                      Divider(height: 1, color: AppColors.borderSoft),
                   itemBuilder: (_, i) => _HeldCartTile(cart: carts[i]),
                 ),
         ),
@@ -340,7 +337,7 @@ class _HeldCartTile extends ConsumerWidget {
                       ),
                       child: Text(
                         '${Fmt.number(cart.itemCount)} صنف',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 10.5,
                           color: AppColors.primary,
                           fontWeight: FontWeight.w700,
@@ -358,10 +355,7 @@ class _HeldCartTile extends ConsumerWidget {
                   ].join(' • '),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 11.5,
-                    color: AppColors.textMuted,
-                  ),
+                  style: TextStyle(fontSize: 11.5, color: AppColors.textMuted),
                 ),
               ],
             ),
@@ -369,11 +363,7 @@ class _HeldCartTile extends ConsumerWidget {
           IconButton(
             tooltip: 'حذف',
             onPressed: () => _delete(context, ref),
-            icon: const Icon(
-              Icons.delete_outline,
-              size: 18,
-              color: AppColors.danger,
-            ),
+            icon: Icon(Icons.delete_outline, size: 18, color: AppColors.danger),
           ),
           const SizedBox(width: 4),
           FilledButton.icon(

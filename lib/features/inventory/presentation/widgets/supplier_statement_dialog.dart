@@ -116,10 +116,7 @@ class _SupplierStatementDialogState
       titlePadding: const EdgeInsets.fromLTRB(24, 18, 24, 0),
       title: Row(
         children: [
-          const Icon(
-            Icons.account_balance_wallet_outlined,
-            color: AppColors.primary,
-          ),
+          Icon(Icons.account_balance_wallet_outlined, color: AppColors.primary),
           const SizedBox(width: 10),
           Flexible(child: Text('كشف حساب — ${widget.supplierName}')),
         ],
@@ -131,10 +128,7 @@ class _SupplierStatementDialogState
             ? const Center(child: CircularProgressIndicator())
             : _error != null
             ? Center(
-                child: Text(
-                  _error!,
-                  style: const TextStyle(color: AppColors.danger),
-                ),
+                child: Text(_error!, style: TextStyle(color: AppColors.danger)),
               )
             : Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -174,7 +168,7 @@ class _SupplierStatementDialogState
                   const Divider(height: 8),
                   Expanded(
                     child: _entries.isEmpty
-                        ? const Center(
+                        ? Center(
                             child: Text(
                               'لا توجد حركات مسجلة — سجّل فاتورة مشتريات أو دفعة',
                               style: TextStyle(color: AppColors.textMuted),
@@ -182,10 +176,8 @@ class _SupplierStatementDialogState
                           )
                         : ListView.separated(
                             itemCount: _entries.length,
-                            separatorBuilder: (_, _) => const Divider(
-                              height: 1,
-                              color: AppColors.borderSoft,
-                            ),
+                            separatorBuilder: (_, _) =>
+                                Divider(height: 1, color: AppColors.borderSoft),
                             itemBuilder: (context, i) {
                               final e = _entries[i];
                               return Padding(
@@ -223,7 +215,7 @@ class _SupplierStatementDialogState
                                       width: 150,
                                       child: Text(
                                         Fmt.date(e.occurredAt),
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           fontSize: 11.5,
                                           color: AppColors.textSecondary,
                                         ),
@@ -246,7 +238,7 @@ class _SupplierStatementDialogState
                                             ? Fmt.egp(e.creditPiasters)
                                             : '—',
                                         textAlign: TextAlign.end,
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           fontSize: 12,
                                           color: AppColors.success,
                                         ),
@@ -289,13 +281,13 @@ class _Header extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const style = TextStyle(
+    final style = TextStyle(
       fontSize: 11.5,
       fontWeight: FontWeight.w700,
       color: AppColors.textMuted,
     );
-    return const Padding(
-      padding: EdgeInsets.symmetric(horizontal: 8),
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 8),
       child: Row(
         children: [
           SizedBox(width: 80, child: Text('النوع', style: style)),
@@ -343,10 +335,7 @@ class _Stat extends StatelessWidget {
           children: [
             Text(
               label,
-              style: const TextStyle(
-                fontSize: 11,
-                color: AppColors.textSecondary,
-              ),
+              style: TextStyle(fontSize: 11, color: AppColors.textSecondary),
             ),
             const SizedBox(height: 4),
             Text(

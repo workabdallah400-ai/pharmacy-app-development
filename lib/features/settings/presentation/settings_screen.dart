@@ -61,7 +61,7 @@ class SettingsScreen extends ConsumerWidget {
                         padding: const EdgeInsets.fromLTRB(10, 12, 10, 6),
                         child: Text(
                           group,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12,
                             color: AppColors.textMuted,
                             fontWeight: FontWeight.w700,

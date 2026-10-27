@@ -103,7 +103,7 @@ class _DiscountDialogState extends State<_DiscountDialog> {
     return AlertDialog(
       title: Row(
         children: [
-          const Icon(Icons.discount_outlined, color: AppColors.primary),
+          Icon(Icons.discount_outlined, color: AppColors.primary),
           const SizedBox(width: 10),
           Expanded(child: Text(widget.title)),
         ],
@@ -117,7 +117,7 @@ class _DiscountDialogState extends State<_DiscountDialog> {
             if (widget.subtitle != null) ...[
               Text(
                 widget.subtitle!,
-                style: const TextStyle(color: AppColors.textSecondary),
+                style: TextStyle(color: AppColors.textSecondary),
               ),
               const SizedBox(height: 12),
             ],
@@ -213,7 +213,7 @@ class _DiscountDialogState extends State<_DiscountDialog> {
   Widget _previewRow(String label, String value, Color color) {
     return Row(
       children: [
-        Text(label, style: const TextStyle(color: AppColors.textSecondary)),
+        Text(label, style: TextStyle(color: AppColors.textSecondary)),
         const Spacer(),
         Text(
           value,

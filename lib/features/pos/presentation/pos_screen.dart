@@ -199,7 +199,7 @@ class _ShortcutsHint extends StatelessWidget {
                 const SizedBox(width: 5),
                 Text(
                   label,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
                     color: AppColors.textSecondary,
                   ),

@@ -55,7 +55,7 @@ class _NoShift extends ConsumerWidget {
                     color: AppColors.warning.withValues(alpha: 0.14),
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.lock_clock,
                     size: 40,
                     color: AppColors.warning,
@@ -72,10 +72,7 @@ class _NoShift extends ConsumerWidget {
                       ? 'إتمام البيع في الكاشير يتطلب وردية مفتوحة.\nيمكن تغيير ذلك من «البيع والطباعة والمخزون».'
                       : 'الورديات اختيارية حالياً — ويُنصح بها لضبط حساب النقدية بالدرج.',
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    color: AppColors.textSecondary,
-                    height: 1.7,
-                  ),
+                  style: TextStyle(color: AppColors.textSecondary, height: 1.7),
                 ),
                 const SizedBox(height: 22),
                 FilledButton.icon(
@@ -147,7 +144,7 @@ class _OpenShift extends ConsumerWidget {
                     color: AppColors.success.withValues(alpha: 0.14),
                     borderRadius: BorderRadius.circular(14),
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.lock_open,
                     color: AppColors.success,
                     size: 28,
@@ -171,7 +168,7 @@ class _OpenShift extends ConsumerWidget {
                           Text(
                             shift.number,
                             textDirection: TextDirection.ltr,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.w700,
                               color: AppColors.primary,
@@ -187,7 +184,7 @@ class _OpenShift extends ConsumerWidget {
                               color: AppColors.success.withValues(alpha: 0.14),
                               borderRadius: BorderRadius.circular(999),
                             ),
-                            child: const Text(
+                            child: Text(
                               'مفتوحة',
                               style: TextStyle(
                                 fontSize: 11.5,
@@ -200,7 +197,7 @@ class _OpenShift extends ConsumerWidget {
                       ),
                       Text(
                         'الكاشير: ${shift.cashierName}  •  بدأت ${Fmt.digits(_time.format(shift.openedAt))}',
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: AppColors.textSecondary,
                           fontSize: 13,
                         ),
@@ -315,7 +312,7 @@ class _DurationText extends ConsumerWidget {
     ref.watch(clockProvider); // تحديث المدة كل ثانية
     return Text(
       'المدة: ${shift.durationLabel}',
-      style: const TextStyle(color: AppColors.textMuted, fontSize: 12.5),
+      style: TextStyle(color: AppColors.textMuted, fontSize: 12.5),
     );
   }
 }
@@ -407,8 +404,8 @@ class _MovementsCard extends StatelessWidget {
         ),
       ],
       child: moves.isEmpty
-          ? const Padding(
-              padding: EdgeInsets.all(24),
+          ? Padding(
+              padding: const EdgeInsets.all(24),
               child: Center(
                 child: Text(
                   'لا توجد حركات نقدية في هذه الوردية',
@@ -456,7 +453,7 @@ class _MovementsCard extends StatelessWidget {
                               ),
                               Text(
                                 Fmt.digits(_fmt.format(m.createdAt)),
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 11.5,
                                   color: AppColors.textMuted,
                                 ),

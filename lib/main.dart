@@ -20,6 +20,7 @@ import 'app/app_shell.dart';
 import 'core/database/database_helper.dart';
 import 'core/theme/app_colors.dart';
 import 'core/theme/app_theme.dart';
+import 'core/theme/theme_mode.dart';
 import 'core/utils/app_logger.dart';
 import 'core/utils/formatters.dart';
 import 'core/utils/window_placement.dart';
@@ -95,6 +96,16 @@ Future<void> main() async {
     // -------------------------------------------------------------------------
     final settings = await DatabaseHelper.instance.getSettings();
     Fmt.useArabicDigits = settings['use_arabic_digits'] == '1';
+    // وضع العرض (داكن/فاتح) + النسخ الاحتياطي بعد كل عملية
+    ThemeModeController.initial = ThemeModeController.parse(
+      settings['theme_mode'],
+    );
+    AppColors.brightness = ThemeModeController.initial == ThemeMode.light
+        ? Brightness.light
+        : Brightness.dark;
+    DatabaseHelper.instance.setOperationBackupEnabled(
+      settings[DatabaseHelper.operationBackupSetting] == '1',
+    );
     unawaited(DatabaseHelper.instance.autoBackupIfDue());
   } catch (e, st) {
     AppLogger.error('تعذر تهيئة قاعدة البيانات', e, st);
@@ -107,19 +118,25 @@ Future<void> main() async {
   );
 }
 
-class PharmacyApp extends StatelessWidget {
+class PharmacyApp extends ConsumerWidget {
   const PharmacyApp({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final mode = ref.watch(themeModeProvider);
+    // نضبط اللوحة النشطة قبل بناء أي واجهة تقرأ AppColors
+    AppColors.brightness = mode == ThemeMode.light
+        ? Brightness.light
+        : Brightness.dark;
+
     return MaterialApp(
       title: 'صيدليتي',
       debugShowCheckedModeBanner: false,
 
-      // ---------------- الثيم: وضع داكن فقط ----------------
-      theme: AppTheme.dark,
+      // ---------------- الثيم: داكن / فاتح ----------------
+      theme: AppTheme.light,
       darkTheme: AppTheme.dark,
-      themeMode: ThemeMode.dark,
+      themeMode: mode,
 
       // ---------------- التعريب الكامل ----------------
       locale: kArabicEgypt,

@@ -226,13 +226,13 @@ class _PurchaseInvoiceDialogState
       contentPadding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
       title: Row(
         children: [
-          const Icon(Icons.receipt_long_outlined, color: AppColors.primary),
+          Icon(Icons.receipt_long_outlined, color: AppColors.primary),
           const SizedBox(width: 10),
           const Text('فاتورة مشتريات جديدة'),
           const Spacer(),
           Text(
             '${Fmt.number(_lines.length)} صنف • ${Fmt.egp(_total)}',
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w600,
               color: AppColors.textSecondary,
@@ -318,7 +318,7 @@ class _PurchaseInvoiceDialogState
                   label: const Text('إضافة صنف'),
                 ),
                 const SizedBox(width: 12),
-                const Expanded(
+                Expanded(
                   child: Text(
                     'التشغيلة والصلاحية إلزاميتان. البونص يُضاف للمخزون بلا تكلفة.',
                     style: TextStyle(
@@ -334,7 +334,7 @@ class _PurchaseInvoiceDialogState
             const Divider(height: 10),
             Expanded(
               child: _lines.isEmpty
-                  ? const Center(
+                  ? Center(
                       child: Text(
                         'أضف أصناف الفاتورة — يمكنك مسح باركود الصنف مباشرة',
                         style: TextStyle(color: AppColors.textMuted),
@@ -366,7 +366,7 @@ class _PurchaseInvoiceDialogState
                 const SizedBox(width: 16),
                 Text(
                   'المدفوع: ${Fmt.egp(Fmt.parseEgp(_paid.text))}',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 13,
                     color: AppColors.textSecondary,
                   ),
@@ -374,7 +374,7 @@ class _PurchaseInvoiceDialogState
                 const SizedBox(width: 16),
                 Text(
                   'المتبقي: ${Fmt.egp((_total - Fmt.parseEgp(_paid.text)).clamp(0, _total))}',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 13,
                     color: AppColors.textSecondary,
                   ),
@@ -386,10 +386,7 @@ class _PurchaseInvoiceDialogState
                       _error!,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: AppColors.danger,
-                        fontSize: 12.5,
-                      ),
+                      style: TextStyle(color: AppColors.danger, fontSize: 12.5),
                     ),
                   ),
               ],
@@ -405,7 +402,7 @@ class _PurchaseInvoiceDialogState
         FilledButton.icon(
           onPressed: _busy || _lines.isEmpty ? null : _save,
           icon: _busy
-              ? const SizedBox(
+              ? SizedBox(
                   width: 16,
                   height: 16,
                   child: CircularProgressIndicator(
@@ -426,13 +423,13 @@ class _PurchaseInvoiceDialogState
 class _ItemHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    const style = TextStyle(
+    final style = TextStyle(
       fontSize: 11.5,
       fontWeight: FontWeight.w700,
       color: AppColors.textMuted,
     );
-    return const Padding(
-      padding: EdgeInsets.symmetric(horizontal: 8),
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 8),
       child: Row(
         children: [
           Expanded(flex: 4, child: Text('الصنف', style: style)),
@@ -461,7 +458,7 @@ class _ItemHeader extends StatelessWidget {
             width: 84,
             child: Text('الإجمالي', style: style, textAlign: TextAlign.center),
           ),
-          SizedBox(width: 40),
+          const SizedBox(width: 40),
         ],
       ),
     );
@@ -487,7 +484,7 @@ class _LineRow extends StatelessWidget {
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         border: Border(bottom: BorderSide(color: AppColors.borderSoft)),
       ),
       child: Row(
@@ -509,10 +506,7 @@ class _LineRow extends StatelessWidget {
                   'رصيد ${Fmt.number(line.product.sellableQuantity)}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 10.5,
-                    color: AppColors.textMuted,
-                  ),
+                  style: TextStyle(fontSize: 10.5, color: AppColors.textMuted),
                 ),
               ],
             ),
@@ -590,7 +584,7 @@ class _LineRow extends StatelessWidget {
             child: IconButton(
               tooltip: 'حذف البند',
               onPressed: onRemove,
-              icon: const Icon(
+              icon: Icon(
                 Icons.delete_outline,
                 size: 18,
                 color: AppColors.danger,

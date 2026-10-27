@@ -240,7 +240,7 @@ class _PricingDialogState extends ConsumerState<_PricingDialog> {
       contentPadding: const EdgeInsets.fromLTRB(20, 14, 20, 0),
       title: Row(
         children: [
-          const Icon(Icons.sell_outlined, color: AppColors.primary),
+          Icon(Icons.sell_outlined, color: AppColors.primary),
           const SizedBox(width: 10),
           const Text('التسعير السريع'),
           const SizedBox(width: 12),
@@ -249,10 +249,7 @@ class _PricingDialogState extends ConsumerState<_PricingDialog> {
               summary.isEmpty
                   ? ''
                   : 'معروض ${Fmt.number(summary.total)} • بلا سعر ${Fmt.number(summary.withoutPrice)} • بلا باركود ${Fmt.number(summary.withoutBarcode)}',
-              style: const TextStyle(
-                fontSize: 12.5,
-                color: AppColors.textSecondary,
-              ),
+              style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
             ),
           ),
         ],
@@ -341,13 +338,9 @@ class _PricingDialogState extends ConsumerState<_PricingDialog> {
             // ---------------- تسعير بهامش ----------------
             Row(
               children: [
-                const Icon(
-                  Icons.percent,
-                  size: 17,
-                  color: AppColors.textSecondary,
-                ),
+                Icon(Icons.percent, size: 17, color: AppColors.textSecondary),
                 const SizedBox(width: 6),
-                const Text(
+                Text(
                   'تسعير بهامش',
                   style: TextStyle(
                     fontSize: 12.5,
@@ -375,7 +368,7 @@ class _PricingDialogState extends ConsumerState<_PricingDialog> {
                   label: const Text('تطبيق على المعروض'),
                 ),
                 const SizedBox(width: 8),
-                const Expanded(
+                Expanded(
                   child: Text(
                     'السعر = آخر سعر شراء + الهامش (يُقرَّب لأقرب 0.25 ج.م)',
                     style: TextStyle(
@@ -398,11 +391,11 @@ class _PricingDialogState extends ConsumerState<_PricingDialog> {
                   ? Center(
                       child: Text(
                         _error!,
-                        style: const TextStyle(color: AppColors.danger),
+                        style: TextStyle(color: AppColors.danger),
                       ),
                     )
                   : _rows.isEmpty
-                  ? const Center(
+                  ? Center(
                       child: Text(
                         'لا توجد أصناف مطابقة — جرّب إلغاء الفلاتر',
                         style: TextStyle(color: AppColors.textMuted),
@@ -438,10 +431,7 @@ class _PricingDialogState extends ConsumerState<_PricingDialog> {
                 padding: const EdgeInsets.only(top: 8),
                 child: Text(
                   _error!,
-                  style: const TextStyle(
-                    color: AppColors.danger,
-                    fontSize: 12.5,
-                  ),
+                  style: TextStyle(color: AppColors.danger, fontSize: 12.5),
                 ),
               ),
           ],
@@ -461,7 +451,7 @@ class _PricingDialogState extends ConsumerState<_PricingDialog> {
         FilledButton.icon(
           onPressed: _busy || _loading ? null : _save,
           icon: _busy
-              ? const SizedBox(
+              ? SizedBox(
                   width: 16,
                   height: 16,
                   child: CircularProgressIndicator(
@@ -482,13 +472,13 @@ class _PricingDialogState extends ConsumerState<_PricingDialog> {
 class _HeaderRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    const style = TextStyle(
+    final style = TextStyle(
       fontSize: 11.5,
       fontWeight: FontWeight.w700,
       color: AppColors.textMuted,
     );
-    return const Padding(
-      padding: EdgeInsets.symmetric(horizontal: 8),
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 8),
       child: Row(
         children: [
           Expanded(flex: 4, child: Text('الصنف', style: style)),
@@ -548,7 +538,7 @@ class _PricingRowTile extends StatelessWidget {
         color: changed
             ? AppColors.primary.withValues(alpha: 0.06)
             : Colors.transparent,
-        border: const Border(
+        border: Border(
           bottom: BorderSide(color: AppColors.borderSoft, width: 1),
         ),
       ),
@@ -590,10 +580,10 @@ class _PricingRowTile extends StatelessWidget {
                     row.barcode!,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 11,
                       color: AppColors.textSecondary,
-                      fontFeatures: [FontFeature.tabularFigures()],
+                      fontFeatures: [const FontFeature.tabularFigures()],
                     ),
                   )
                 : TextButton(
@@ -627,10 +617,7 @@ class _PricingRowTile extends StatelessWidget {
             child: Text(
               row.hasCost ? Fmt.egp(row.costPiasters) : '—',
               textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontSize: 11.5,
-                color: AppColors.textSecondary,
-              ),
+              style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary),
             ),
           ),
           SizedBox(
@@ -640,7 +627,7 @@ class _PricingRowTile extends StatelessWidget {
               textAlign: TextAlign.center,
               inputFormatters: moneyInputFormatters,
               style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 isDense: true,
                 hintText: '0.00',
                 prefixText: 'ج.م ',

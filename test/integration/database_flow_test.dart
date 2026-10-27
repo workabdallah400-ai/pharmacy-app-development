@@ -99,6 +99,7 @@ void main() {
   setUpAll(() {
     sqfliteFfiInit();
     DatabaseHelper.seedDemoData = false;
+    DatabaseHelper.seedCatalogData = false;
   });
 
   setUp(() async {

@@ -76,17 +76,14 @@ class _DrugCatalogImportDialogState
       titlePadding: const EdgeInsets.fromLTRB(24, 20, 24, 0),
       title: Row(
         children: [
-          const Icon(Icons.playlist_add, color: AppColors.primary),
+          Icon(Icons.playlist_add, color: AppColors.primary),
           const SizedBox(width: 10),
           const Text('إضافة أصناف إلى المخزون'),
           const Spacer(),
           if (index != null)
             Text(
               '${Fmt.number(index.entries.length)} صنفًا في الدليل',
-              style: const TextStyle(
-                fontSize: 12.5,
-                color: AppColors.textSecondary,
-              ),
+              style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
             ),
         ],
       ),
@@ -104,7 +101,7 @@ class _DrugCatalogImportDialogState
                       color: AppColors.primarySoft,
                       borderRadius: BorderRadius.circular(10),
                     ),
-                    child: const Row(
+                    child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Icon(
@@ -112,7 +109,7 @@ class _DrugCatalogImportDialogState
                           size: 18,
                           color: AppColors.primary,
                         ),
-                        SizedBox(width: 8),
+                        const SizedBox(width: 8),
                         Expanded(
                           child: Text(
                             'تُضاف الأصناف برصيد صفر وبدون سعر بيع — استلم الكميات '
@@ -149,10 +146,7 @@ class _DrugCatalogImportDialogState
                     const SizedBox(height: 8),
                     Text(
                       _error!,
-                      style: const TextStyle(
-                        color: AppColors.danger,
-                        fontSize: 12.5,
-                      ),
+                      style: TextStyle(color: AppColors.danger, fontSize: 12.5),
                     ),
                   ],
                 ],
@@ -168,7 +162,7 @@ class _DrugCatalogImportDialogState
               ? null
               : () => _import(entries),
           icon: _busy
-              ? const SizedBox(
+              ? SizedBox(
                   width: 18,
                   height: 18,
                   child: CircularProgressIndicator(
@@ -202,7 +196,7 @@ class _PlanList extends StatelessWidget {
         border: Border.all(color: AppColors.border),
       ),
       child: plan.isEmpty
-          ? const Center(
+          ? Center(
               child: Text(
                 'كل أصناف هذا التصنيف مضافة بالفعل',
                 style: TextStyle(color: AppColors.textMuted),
@@ -213,7 +207,7 @@ class _PlanList extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(vertical: 4),
                 itemCount: plan.rows.length,
                 separatorBuilder: (_, _) =>
-                    const Divider(height: 1, color: AppColors.borderSoft),
+                    Divider(height: 1, color: AppColors.borderSoft),
                 itemBuilder: (context, i) {
                   final row = plan.rows[i];
                   return ListTile(
@@ -229,7 +223,7 @@ class _PlanList extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(fontSize: 11.5),
                     ),
-                    trailing: const Text(
+                    trailing: Text(
                       'رصيد 0',
                       style: TextStyle(
                         fontSize: 11,

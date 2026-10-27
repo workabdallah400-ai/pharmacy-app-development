@@ -39,17 +39,18 @@ class BarDatum {
 
 /// رسم أعمدة مع خطوط شبكة وقيم على المحور وتلميح عند المرور
 class SimpleBarChart extends StatelessWidget {
-  const SimpleBarChart({
+  SimpleBarChart({
     super.key,
     required this.data,
     this.height = 220,
-    this.color = AppColors.primary,
-    this.secondaryColor = AppColors.danger,
+    Color? color,
+    Color? secondaryColor,
     this.axisFormatter = compactMoney,
     this.maxLabels = 12,
     this.emptyText = 'لا توجد بيانات في هذه الفترة',
     this.highlightIndex,
-  });
+  }) : color = color ?? AppColors.primary,
+       secondaryColor = secondaryColor ?? AppColors.danger;
 
   final List<BarDatum> data;
   final double height;
@@ -73,10 +74,7 @@ class SimpleBarChart extends StatelessWidget {
       return SizedBox(
         height: height,
         child: Center(
-          child: Text(
-            emptyText,
-            style: const TextStyle(color: AppColors.textMuted),
-          ),
+          child: Text(emptyText, style: TextStyle(color: AppColors.textMuted)),
         ),
       );
     }
@@ -108,13 +106,13 @@ class SimpleBarChart extends StatelessWidget {
                                 axisFormatter(maxValue * f),
                                 maxLines: 1,
                                 overflow: TextOverflow.clip,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 10,
                                   color: AppColors.textMuted,
                                 ),
                               ),
                             ),
-                            const Expanded(
+                            Expanded(
                               child: Divider(
                                 height: 1,
                                 color: AppColors.borderSoft,
@@ -164,7 +162,7 @@ class SimpleBarChart extends StatelessWidget {
                               maxLines: 1,
                               softWrap: false,
                               overflow: TextOverflow.visible,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 10,
                                 color: AppColors.textSecondary,
                               ),
@@ -321,15 +319,15 @@ class _DonutPainter extends CustomPainter {
 
 /// صف بشريط أفقي (أعلى التصنيفات، أسباب المرتجع ...)
 class HBarRow extends StatelessWidget {
-  const HBarRow({
+  HBarRow({
     super.key,
     required this.label,
     required this.value,
     required this.fraction,
-    this.color = AppColors.primary,
+    Color? color,
     this.hint,
     this.leadingColor,
-  });
+  }) : color = color ?? AppColors.primary;
 
   final String label;
   final String value;
@@ -372,10 +370,7 @@ class HBarRow extends StatelessWidget {
               if (hint != null) ...[
                 Text(
                   hint!,
-                  style: const TextStyle(
-                    fontSize: 11.5,
-                    color: AppColors.textMuted,
-                  ),
+                  style: TextStyle(fontSize: 11.5, color: AppColors.textMuted),
                 ),
                 const SizedBox(width: 10),
               ],
@@ -425,7 +420,7 @@ class LegendDot extends StatelessWidget {
       const SizedBox(width: 6),
       Text(
         label,
-        style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+        style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
       ),
     ],
   );

@@ -256,7 +256,7 @@ class _ProductFormDialogState extends ConsumerState<_ProductFormDialog> {
                 child: Text(
                   widget.product!.name,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 14,
                     color: AppColors.textSecondary,
                   ),
@@ -296,7 +296,7 @@ class _ProductFormDialogState extends ConsumerState<_ProductFormDialog> {
           FilledButton.icon(
             onPressed: _saving || lookups == null ? null : _save,
             icon: _saving
-                ? const SizedBox(
+                ? SizedBox(
                     width: 18,
                     height: 18,
                     child: CircularProgressIndicator(
@@ -320,7 +320,7 @@ class _ProductFormDialogState extends ConsumerState<_ProductFormDialog> {
     ),
     Row(
       children: [
-        const Expanded(
+        Expanded(
           child: Text(
             'اكتب البيانات يدويًا، أو اختر صنفًا جاهزًا من دليل الأدوية '
             'الشائع في مصر (عربي + إنجليزي).',
@@ -382,7 +382,7 @@ class _ProductFormDialogState extends ConsumerState<_ProductFormDialog> {
               prefixIcon: const Icon(Icons.qr_code_2),
               suffixIcon: IconButton(
                 tooltip: 'إنشاء باركود داخلي (EAN-13)',
-                icon: const Icon(Icons.auto_awesome, color: AppColors.primary),
+                icon: Icon(Icons.auto_awesome, color: AppColors.primary),
                 onPressed: () => setState(
                   () =>
                       _barcode.text = InventoryUtils.generateInternalBarcode(),
@@ -753,14 +753,11 @@ class _InfoTile extends StatelessWidget {
         children: [
           Text(
             label,
-            style: const TextStyle(
-              fontSize: 12,
-              color: AppColors.textSecondary,
-            ),
+            style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
           ),
           Text(
             value,
-            style: const TextStyle(
+            style: TextStyle(
               fontWeight: FontWeight.w700,
               color: AppColors.primary,
             ),

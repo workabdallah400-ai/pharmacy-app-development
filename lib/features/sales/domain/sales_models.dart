@@ -13,13 +13,19 @@ DateTime _dt(Object? v) =>
 
 /// حالة الفاتورة
 enum SaleState {
-  completed('مكتملة', AppColors.success),
-  partial('مرتجع جزئي', AppColors.warning),
-  returned('مرتجعة بالكامل', AppColors.danger);
+  completed('مكتملة'),
+  partial('مرتجع جزئي'),
+  returned('مرتجعة بالكامل');
 
-  const SaleState(this.label, this.color);
+  const SaleState(this.label);
   final String label;
-  final Color color;
+
+  /// لون الحالة حسب وضع العرض الحالي (داكن/فاتح)
+  Color get color => switch (this) {
+    SaleState.completed => AppColors.success,
+    SaleState.partial => AppColors.warning,
+    SaleState.returned => AppColors.danger,
+  };
 
   static SaleState of({required String? status, required int returnsCount}) {
     if (status == 'returned') return returned;

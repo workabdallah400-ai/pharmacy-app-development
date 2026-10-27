@@ -172,11 +172,11 @@ class _CheckoutDialogState extends ConsumerState<_CheckoutDialog> {
       child: Focus(
         focusNode: _rootFocus,
         child: AlertDialog(
-          title: const Row(
+          title: Row(
             children: [
               Icon(Icons.payments_outlined, color: AppColors.primary),
-              SizedBox(width: 10),
-              Text('إتمام البيع والدفع'),
+              const SizedBox(width: 10),
+              const Text('إتمام البيع والدفع'),
             ],
           ),
           content: SizedBox(
@@ -369,15 +369,12 @@ class _CheckoutDialogState extends ConsumerState<_CheckoutDialog> {
                       ),
                       child: Row(
                         children: [
-                          const Icon(
-                            Icons.error_outline,
-                            color: AppColors.danger,
-                          ),
+                          Icon(Icons.error_outline, color: AppColors.danger),
                           const SizedBox(width: 10),
                           Expanded(
                             child: Text(
                               _error!,
-                              style: const TextStyle(color: AppColors.danger),
+                              style: TextStyle(color: AppColors.danger),
                             ),
                           ),
                         ],
@@ -396,7 +393,7 @@ class _CheckoutDialogState extends ConsumerState<_CheckoutDialog> {
             FilledButton.icon(
               onPressed: _busy || insufficient ? null : _confirm,
               icon: _busy
-                  ? const SizedBox(
+                  ? SizedBox(
                       width: 18,
                       height: 18,
                       child: CircularProgressIndicator(
@@ -423,7 +420,7 @@ class _Label extends StatelessWidget {
     padding: const EdgeInsets.only(bottom: 8),
     child: Text(
       text,
-      style: const TextStyle(
+      style: TextStyle(
         color: AppColors.textSecondary,
         fontWeight: FontWeight.w600,
       ),
@@ -451,14 +448,14 @@ class _TotalCard extends StatelessWidget {
       ),
       child: Column(
         children: [
-          const Text(
+          Text(
             'الإجمالي المستحق',
             style: TextStyle(color: AppColors.textSecondary),
           ),
           const SizedBox(height: 4),
           Text(
             Fmt.egp(cart.totalPiasters),
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 34,
               fontWeight: FontWeight.w700,
               color: AppColors.primary,
@@ -468,10 +465,7 @@ class _TotalCard extends StatelessWidget {
           Text(
             '${Fmt.number(cart.linesCount)} صنف'
             '${cart.totalDiscountPiasters > 0 ? ' • وفّر العميل ${Fmt.egp(cart.totalDiscountPiasters)}' : ''}',
-            style: const TextStyle(
-              color: AppColors.textSecondary,
-              fontSize: 13,
-            ),
+            style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
           ),
         ],
       ),
@@ -542,7 +536,7 @@ class _CustomerCreditPicker extends ConsumerWidget {
       loading: () => const LinearProgressIndicator(),
       error: (e, _) => Text(
         'تعذّر تحميل العملاء: $e',
-        style: const TextStyle(color: AppColors.danger, fontSize: 12),
+        style: TextStyle(color: AppColors.danger, fontSize: 12),
       ),
       data: (customers) {
         Customer? selected;

@@ -144,10 +144,7 @@ class _PosSearchBarState extends ConsumerState<PosSearchBar> {
                 horizontal: 16,
                 vertical: 18,
               ),
-              prefixIcon: const Icon(
-                Icons.qr_code_scanner,
-                color: AppColors.primary,
-              ),
+              prefixIcon: Icon(Icons.qr_code_scanner, color: AppColors.primary),
               suffixIcon: _controller.text.isEmpty
                   ? null
                   : IconButton(

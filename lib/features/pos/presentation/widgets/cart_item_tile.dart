@@ -61,7 +61,7 @@ class CartItemTile extends ConsumerWidget {
                       ),
                       child: Text(
                         Fmt.number(index + 1),
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 11,
                           color: AppColors.textSecondary,
                         ),
@@ -80,8 +80,8 @@ class CartItemTile extends ConsumerWidget {
                       ),
                     ),
                     if (p.requiresPrescription)
-                      const Padding(
-                        padding: EdgeInsetsDirectional.only(start: 6),
+                      Padding(
+                        padding: const EdgeInsetsDirectional.only(start: 6),
                         child: Tooltip(
                           message: 'يُصرف بروشتة',
                           child: Icon(
@@ -171,7 +171,7 @@ class CartItemTile extends ConsumerWidget {
                         if (hasDiscount)
                           Text(
                             Fmt.egp(item.grossPiasters),
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 11,
                               color: AppColors.textMuted,
                               decoration: TextDecoration.lineThrough,
@@ -195,7 +195,7 @@ class CartItemTile extends ConsumerWidget {
                   children: [
                     Text(
                       '${Fmt.egp(item.unitPricePiasters)} / ${item.unitLabel}',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
                         color: AppColors.textSecondary,
                       ),

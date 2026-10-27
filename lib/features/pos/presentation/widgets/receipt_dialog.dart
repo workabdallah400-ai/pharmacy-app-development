@@ -39,7 +39,7 @@ class _ReceiptDialog extends StatelessWidget {
               color: AppColors.success.withValues(alpha: 0.15),
               shape: BoxShape.circle,
             ),
-            child: const Icon(
+            child: Icon(
               Icons.check_rounded,
               color: AppColors.success,
               size: 40,
@@ -51,7 +51,7 @@ class _ReceiptDialog extends StatelessWidget {
           Text(
             'فاتورة رقم ${r.invoiceNumber}',
             textDirection: TextDirection.rtl,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 14,
               color: AppColors.primary,
               fontWeight: FontWeight.w600,
@@ -59,10 +59,7 @@ class _ReceiptDialog extends StatelessWidget {
           ),
           Text(
             '${Fmt.dayName(r.createdAt)} — ${Fmt.time(r.createdAt)}',
-            style: const TextStyle(
-              fontSize: 12,
-              color: AppColors.textSecondary,
-            ),
+            style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
           ),
         ],
       ),
@@ -208,7 +205,7 @@ class _Section extends StatelessWidget {
               Expanded(
                 child: Text(
                   title,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AppColors.textSecondary,
                     fontWeight: FontWeight.w700,
                     fontSize: 13,
@@ -246,7 +243,7 @@ class _ItemRow extends StatelessWidget {
                 Text(
                   '${Fmt.number(item.quantity)} ${item.unitLabel} × ${Fmt.egp(item.unitPricePiasters)}'
                   '${item.discountPiasters > 0 ? ' • خصم ${item.discount.label}' : ''}',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
                     color: AppColors.textSecondary,
                   ),
@@ -335,20 +332,17 @@ class _FefoBlock extends StatelessWidget {
                     width: 22,
                     height: 22,
                     alignment: Alignment.center,
-                    decoration: const BoxDecoration(
+                    decoration: BoxDecoration(
                       color: AppColors.primarySoft,
                       shape: BoxShape.circle,
                     ),
                     child: Text(
                       Fmt.number(i + 1),
-                      style: const TextStyle(
-                        fontSize: 11,
-                        color: AppColors.primary,
-                      ),
+                      style: TextStyle(fontSize: 11, color: AppColors.primary),
                     ),
                   ),
                   const SizedBox(width: 8),
-                  const Text('تشغيلة ', style: _muted),
+                  Text('تشغيلة ', style: _muted),
                   Text(
                     allocations[i].batchNumber,
                     textDirection: TextDirection.ltr,
@@ -365,7 +359,7 @@ class _FefoBlock extends StatelessWidget {
                   const Spacer(),
                   Text(
                     product.formatQuantity(allocations[i].quantity),
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: AppColors.primary,
                       fontWeight: FontWeight.w700,
                       fontSize: 12,
@@ -379,5 +373,6 @@ class _FefoBlock extends StatelessWidget {
     );
   }
 
-  static const _muted = TextStyle(color: AppColors.textSecondary, fontSize: 12);
+  static TextStyle get _muted =>
+      TextStyle(color: AppColors.textSecondary, fontSize: 12);
 }

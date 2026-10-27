@@ -110,7 +110,7 @@ class _PrintPreviewDialogState extends State<_PrintPreviewDialog> {
         child: AlertDialog(
           title: Row(
             children: [
-              const Icon(Icons.print_outlined, color: AppColors.primary),
+              Icon(Icons.print_outlined, color: AppColors.primary),
               const SizedBox(width: 10),
               Expanded(
                 child: Text(widget.title, overflow: TextOverflow.ellipsis),
@@ -143,7 +143,7 @@ class _PrintPreviewDialogState extends State<_PrintPreviewDialog> {
                 canDebug: false,
                 maxPageWidth: _isRoll ? 340 : 540,
                 pdfFileName: '${widget.fileName}.pdf',
-                scrollViewDecoration: const BoxDecoration(
+                scrollViewDecoration: BoxDecoration(
                   color: AppColors.background,
                 ),
                 pdfPreviewPageDecoration: const BoxDecoration(
@@ -157,10 +157,7 @@ class _PrintPreviewDialogState extends State<_PrintPreviewDialog> {
                     child: Text(
                       'تعذر إنشاء الإيصال.\nتأكد من وجود ملفات خط Cairo داخل assets/fonts\n\n$error',
                       textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        color: AppColors.danger,
-                        height: 1.6,
-                      ),
+                      style: TextStyle(color: AppColors.danger, height: 1.6),
                     ),
                   ),
                 ),
@@ -180,7 +177,7 @@ class _PrintPreviewDialogState extends State<_PrintPreviewDialog> {
             FilledButton.icon(
               onPressed: _busy ? null : _print,
               icon: _busy
-                  ? const SizedBox(
+                  ? SizedBox(
                       width: 18,
                       height: 18,
                       child: CircularProgressIndicator(

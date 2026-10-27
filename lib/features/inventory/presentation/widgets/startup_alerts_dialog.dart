@@ -41,10 +41,7 @@ class _StartupAlertsDialog extends StatelessWidget {
       titlePadding: const EdgeInsets.fromLTRB(24, 18, 24, 0),
       title: Row(
         children: [
-          const Icon(
-            Icons.notifications_active_outlined,
-            color: AppColors.warning,
-          ),
+          Icon(Icons.notifications_active_outlined, color: AppColors.warning),
           const SizedBox(width: 10),
           const Text('تنبيهات بدء التشغيل'),
           const SizedBox(width: 12),
@@ -52,10 +49,7 @@ class _StartupAlertsDialog extends StatelessWidget {
             child: Text(
               '${Fmt.number(alerts.total)} ملاحظة تحتاج انتباهك',
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                fontSize: 12.5,
-                color: AppColors.textSecondary,
-              ),
+              style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
             ),
           ),
         ],
@@ -238,7 +232,7 @@ class _BatchRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         border: Border(bottom: BorderSide(color: AppColors.borderSoft)),
       ),
       child: Row(
@@ -262,10 +256,7 @@ class _BatchRow extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               textDirection: TextDirection.ltr,
-              style: const TextStyle(
-                fontSize: 11.5,
-                color: AppColors.textSecondary,
-              ),
+              style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary),
             ),
           ),
           SizedBox(
@@ -300,10 +291,7 @@ class _BatchRow extends StatelessWidget {
             child: Text(
               Fmt.egp(batch.valuePiasters),
               textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontSize: 11.5,
-                color: AppColors.textSecondary,
-              ),
+              style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary),
             ),
           ),
         ],
@@ -330,7 +318,7 @@ class _LowStockSection extends StatelessWidget {
         for (final p in items)
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               border: Border(bottom: BorderSide(color: AppColors.borderSoft)),
             ),
             child: Row(
@@ -357,7 +345,7 @@ class _LowStockSection extends StatelessWidget {
                   width: 130,
                   child: Text(
                     'حد الطلب: ${_qty(p.reorderLevel, p.perUnit, p.unitName, p.subUnitName)}',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 11.5,
                       color: AppColors.textSecondary,
                     ),
@@ -371,7 +359,7 @@ class _LowStockSection extends StatelessWidget {
                         : Fmt.expiry(p.nearestExpiry!),
                     textAlign: TextAlign.center,
                     textDirection: TextDirection.ltr,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 11.5,
                       color: AppColors.textMuted,
                     ),

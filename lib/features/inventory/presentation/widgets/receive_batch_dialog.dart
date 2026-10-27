@@ -307,7 +307,7 @@ class _ReceiveBatchDialogState extends ConsumerState<_ReceiveBatchDialog> {
       child: AlertDialog(
         title: Row(
           children: [
-            const Icon(Icons.local_shipping_outlined, color: AppColors.primary),
+            Icon(Icons.local_shipping_outlined, color: AppColors.primary),
             const SizedBox(width: 10),
             const Text('استلام بضاعة'),
             const Spacer(),
@@ -323,7 +323,7 @@ class _ReceiveBatchDialogState extends ConsumerState<_ReceiveBatchDialog> {
                 ),
                 child: Text(
                   'تم استلام ${Fmt.number(_receivedCount)} بند',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
                     color: AppColors.success,
                     fontWeight: FontWeight.w700,
@@ -458,7 +458,7 @@ class _ReceiveBatchDialogState extends ConsumerState<_ReceiveBatchDialog> {
                           icon: Icons.calculate_outlined,
                         ),
                         if (p == null)
-                          const Text(
+                          Text(
                             'اختر الصنف لإدخال الكمية',
                             style: TextStyle(color: AppColors.textMuted),
                           )
@@ -538,7 +538,7 @@ class _ReceiveBatchDialogState extends ConsumerState<_ReceiveBatchDialog> {
           FilledButton.icon(
             onPressed: _saving ? null : () => _save(another: false),
             icon: _saving
-                ? const SizedBox(
+                ? SizedBox(
                     width: 18,
                     height: 18,
                     child: CircularProgressIndicator(
@@ -597,7 +597,7 @@ class _ProductPicker extends StatelessWidget {
             prefixIcon: const Icon(Icons.search),
             suffixIcon: selected == null
                 ? null
-                : const Icon(Icons.check_circle, color: AppColors.success),
+                : Icon(Icons.check_circle, color: AppColors.success),
           ),
           onSubmitted: (_) => onSubmit(),
         );
@@ -663,7 +663,7 @@ class _SelectedProductCard extends StatelessWidget {
       ),
       child: Row(
         children: [
-          const Icon(Icons.medication, color: AppColors.primary),
+          Icon(Icons.medication, color: AppColors.primary),
           const SizedBox(width: 10),
           Expanded(
             child: Column(
@@ -675,7 +675,7 @@ class _SelectedProductCard extends StatelessWidget {
                 ),
                 Text(
                   'الرصيد الحالي: ${product.formatQuantity(product.sellableQuantity)}',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
                     color: AppColors.textSecondary,
                   ),
@@ -710,7 +710,7 @@ class _ExistingBatchNote extends StatelessWidget {
       ),
       child: Row(
         children: [
-          const Icon(Icons.merge_type, color: AppColors.info),
+          Icon(Icons.merge_type, color: AppColors.info),
           const SizedBox(width: 10),
           Expanded(
             child: Text(
@@ -761,10 +761,7 @@ class _CostSummary extends StatelessWidget {
         children: [
           Text(
             label,
-            style: const TextStyle(
-              fontSize: 12,
-              color: AppColors.textSecondary,
-            ),
+            style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
           ),
           const SizedBox(height: 4),
           Text(

@@ -93,7 +93,7 @@ class PosProduct {
       nearestExpiry == null ? null : Fmt.daysUntil(nearestExpiry!);
 
   Color get categoryColor {
-    const palette = AppColors.categoryPalette;
+    final palette = AppColors.categoryPalette;
     final i = categoryColorIndex ?? 0;
     return palette[i.abs() % palette.length];
   }

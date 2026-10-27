@@ -11,7 +11,7 @@ import '../../../../shared/widgets/dashboard_cards.dart';
 import '../../application/report_providers.dart';
 import '../../domain/report_models.dart';
 
-const _muted = TextStyle(color: AppColors.textMuted);
+TextStyle get _muted => TextStyle(color: AppColors.textMuted);
 
 /// تبويب المخزون والصلاحية: تقرير الصلاحية + التقييم حسب التصنيف + الأصناف الراكدة
 class StockTab extends ConsumerStatefulWidget {
@@ -98,7 +98,7 @@ class _StockTabState extends ConsumerState<StockTab> {
               SizedBox(
                 height: 320,
                 child: shown.isEmpty
-                    ? const Center(
+                    ? Center(
                         child: Text(
                           'لا توجد تشغيلات في هذه الفئة',
                           style: _muted,
@@ -178,7 +178,7 @@ class _BucketTile extends StatelessWidget {
               ),
               Text(
                 'بالتكلفة ${Fmt.egp(value)}',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 11.5,
                   color: AppColors.textSecondary,
                 ),
@@ -209,7 +209,7 @@ class _ExpiryHeader extends StatelessWidget {
       flex: flex,
       child: Text(
         t,
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 12,
           fontWeight: FontWeight.w700,
           color: AppColors.textSecondary,
@@ -245,7 +245,7 @@ class _ExpiryRow extends StatelessWidget {
     final b = batch;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         border: Border(
           bottom: BorderSide(color: AppColors.borderSoft, width: 0.6),
         ),
@@ -270,10 +270,7 @@ class _ExpiryRow extends StatelessWidget {
                 Text(
                   b.batchNumber,
                   textDirection: TextDirection.ltr,
-                  style: const TextStyle(
-                    fontSize: 11.5,
-                    color: AppColors.textMuted,
-                  ),
+                  style: TextStyle(fontSize: 11.5, color: AppColors.textMuted),
                 ),
               ],
             ),
@@ -284,10 +281,7 @@ class _ExpiryRow extends StatelessWidget {
               b.supplierName ?? '—',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                fontSize: 12.5,
-                color: AppColors.textSecondary,
-              ),
+              style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
             ),
           ),
           Expanded(
@@ -305,10 +299,7 @@ class _ExpiryRow extends StatelessWidget {
                 ),
                 Text(
                   b.daysLabel,
-                  style: const TextStyle(
-                    fontSize: 11,
-                    color: AppColors.textMuted,
-                  ),
+                  style: TextStyle(fontSize: 11, color: AppColors.textMuted),
                 ),
               ],
             ),
@@ -336,10 +327,7 @@ class _ExpiryRow extends StatelessWidget {
             flex: _E.retail,
             child: Text(
               Fmt.egp(b.retailValuePiasters),
-              style: const TextStyle(
-                fontSize: 12.5,
-                color: AppColors.textSecondary,
-              ),
+              style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
             ),
           ),
         ],
@@ -373,10 +361,7 @@ class _ValuationCard extends ConsumerWidget {
           children: [
             Text(
               label,
-              style: const TextStyle(
-                fontSize: 11.5,
-                color: AppColors.textSecondary,
-              ),
+              style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary),
             ),
             FittedBox(
               fit: BoxFit.scaleDown,
@@ -440,8 +425,8 @@ class _ValuationCard extends ConsumerWidget {
           ),
           const SizedBox(height: 10),
           if (vals.isEmpty)
-            const Padding(
-              padding: EdgeInsets.all(20),
+            Padding(
+              padding: const EdgeInsets.all(20),
               child: Center(child: Text('لا يوجد مخزون', style: _muted)),
             )
           else
@@ -527,7 +512,7 @@ class _SlowMoversCard extends ConsumerWidget {
           SizedBox(
             height: 340,
             child: items.isEmpty
-                ? const Center(
+                ? Center(
                     child: Text(
                       'لا توجد أصناف راكدة في هذه المدة',
                       style: _muted,
@@ -559,7 +544,7 @@ class _SlowMoversCard extends ConsumerWidget {
                                   Text(
                                     '${m.formatQuantity(m.stockQty)} • '
                                     '${days == null ? 'لم يُبع أبداً' : 'آخر بيع منذ ${Fmt.number(days)} يوم'}',
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 11.5,
                                       color: AppColors.textSecondary,
                                     ),
@@ -569,7 +554,7 @@ class _SlowMoversCard extends ConsumerWidget {
                             ),
                             Text(
                               Fmt.egp(m.stockCostPiasters),
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontWeight: FontWeight.w700,
                                 color: AppColors.warning,
                               ),

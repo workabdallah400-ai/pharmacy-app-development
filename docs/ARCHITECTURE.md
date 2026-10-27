@@ -164,6 +164,7 @@ erDiagram
 | v8 | العملاء والآجل: `customers`, `customer_ledger`, `sales.customer_id`, `sales.credit_piasters`, `returns.credit_refund_piasters` |
 | v9 | تعليق السلات: `held_carts` (عناصر JSON + الإجمالي والعدد) |
 | v10 | المستخدمون والصلاحيات: `users` (PIN مُملَّح) و`audit_log` وإعداد `require_login` |
+| v11 | إعدادات العرض: `theme_mode` (dark/light) و`backup_after_each_operation` |
 
 قبل أي ترحيل يُنشأ نسخة أمان تلقائية: `pharmacy_before_migration_vN_*.db`.
 فتح قاعدة من إصدار أحدث يُرفض برسالة عربية دون تعديل الملف.
@@ -182,8 +183,25 @@ erDiagram
   مشتريات، موردون) حتى لو نودي عليها برمجيًا. تعديل الموظف لصنف يُبقي
   `sell_price_piasters` الحالي كما هو، والصنف الجديد يُنشأ بسعر صفر.
 
-## 6) الاختبارات
+### العرض (داكن/فاتح) والنسخ بعد كل عملية (1.3)
 
+- `AppPalette` يحمل لوحة كاملة (خلفيات، أسطح، نصوص، حالات، تصنيفات) في نسختين:
+  `AppPalette.dark` و`AppPalette.light`. `AppColors` يعرض كل لون كـ getter يقرأ
+  اللوحة النشطة حسب `AppColors.brightness`، لذلك لا تحتاج الشاشات أي تعديل عند
+  تبديل الوضع — يكفي إعادة بناء الجذر.
+- `ThemeModeController` (`themeModeProvider`) يحفظ الاختيار في الذاكرة، و`main()`
+  يقرأ `theme_mode` من الإعدادات قبل `runApp` ويضبط `AppColors.brightness`،
+  و`PharmacyApp` يعيد ضبطها ويبني `theme: AppTheme.light` / `darkTheme`.
+  `AppTheme._build(palette, brightness)` يبني الثيم من اللوحة مباشرة، لذلك بناء
+  الثيمين لا يتأثر بالوضع العام.
+- النسخ بعد كل عملية: `DatabaseHelper.recordAudit()` (نقطة الكتابة المركزية)
+  ينادي `scheduleOperationBackup()`، الذي يجدول نسخة بعد
+  `operationBackupDebounce` (3 ثوانٍ) لدمج العمليات المتتابعة. النسخة تُحفظ في
+  `backups/operations/pharmacy_op_<stamp>.db` ويُحتفظ بآخر 30 مع تدوير.
+  الإعداد يُقرأ عند بدء التشغيل وعند تغييره عبر `setSetting`، و`close()` يلغي
+  أي مؤقّت معلّق.
+
+## 6) الاختبارات
 | الملف | يغطي |
 |---|---|
 | `test/pos_cart_test.dart` | السلة، الخصومات، توزيع الدفع |
@@ -201,6 +219,9 @@ erDiagram
 | `test/startup_alerts_test.dart` | حصر المنتهي/قريب الانتهاء/منخفض الرصيد وترتيبه |
 | `test/integration/database_flow_test.dart` | SQLite حقيقي: FEFO، Rollback، الترحيل، الاستعادة، المشتريات، الآجل، السلات، المستخدمون، Excel، FTS5 |
 | `test/widgets_test.dart` | دخان الواجهات (تفتح الشاشات الرئيسية بلا استثناءات) |
+| `test/theme_mode_test.dart` | لوحة الألوان، الثيم الفاتح/الداكن، تحويل وضع العرض |
+| `test/operation_backup_test.dart` | النسخ بعد كل عملية: التفعيل، الدمج، التدوير |
+| `test/login_gate_test.dart` | أول تشغيل، شاشة الدخول، الانتقال بعد الدخول |
 
 ```bash
 flutter test                                   # الكل

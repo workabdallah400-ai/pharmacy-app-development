@@ -141,7 +141,7 @@ class _BatchEditDialogState extends ConsumerState<_BatchEditDialog> {
     return AlertDialog(
       title: Row(
         children: [
-          const Icon(Icons.fact_check_outlined, color: AppColors.primary),
+          Icon(Icons.fact_check_outlined, color: AppColors.primary),
           const SizedBox(width: 10),
           const Text('تعديل التشغيلة والجرد'),
           const SizedBox(width: 10),
@@ -149,10 +149,7 @@ class _BatchEditDialogState extends ConsumerState<_BatchEditDialog> {
             child: Text(
               p.name,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                fontSize: 14,
-                color: AppColors.textSecondary,
-              ),
+              style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
             ),
           ),
         ],
@@ -253,7 +250,7 @@ class _BatchEditDialogState extends ConsumerState<_BatchEditDialog> {
                         children: [
                           Text(
                             'بالنظام: ${p.formatQuantity(widget.batch.quantity)}',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 12,
                               color: AppColors.textSecondary,
                             ),

@@ -1,5 +1,9 @@
+import 'dart:io';
+
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
+import '../../features/inventory/domain/drug_catalog.dart';
 import 'db_schema.dart';
 
 /// البيانات الافتراضية التي تُدرج عند إنشاء قاعدة البيانات لأول مرة
@@ -62,6 +66,8 @@ abstract final class SeedData {
     'last_auto_backup': '',
     'last_cashier_name': '',
     'use_arabic_digits': '0', // 0 = أرقام 123 ، 1 = أرقام ١٢٣
+    'theme_mode': 'dark', // dark | light
+    'backup_after_each_operation': '0', // نسخة احتياطية بعد كل عملية
     'invoice_footer': 'شكراً لزيارتكم — نتمنى لكم دوام الصحة',
   };
 
@@ -88,6 +94,72 @@ abstract final class SeedData {
       }, conflictAlgorithm: ConflictAlgorithm.ignore);
     });
     await batch.commit(noResult: true);
+  }
+
+  /// إدراج دليل الأدوية القياسي (311 صنف) في المخزون برصيد صفر وبدون أسعار
+  /// لتبدأ به كل الصيدليات تلقائياً.
+  static Future<int> insertCatalogProducts(DatabaseExecutor txn) async {
+    String? rawJson;
+    try {
+      final file = File('assets/data/drug_catalog.json');
+      if (file.existsSync()) {
+        rawJson = await file.readAsString();
+      }
+    } catch (_) {}
+
+    if (rawJson == null) {
+      try {
+        final exeDir = File(Platform.resolvedExecutable).parent;
+        final bundledFile = File(
+          '${exeDir.path}/data/flutter_assets/assets/data/drug_catalog.json',
+        );
+        if (bundledFile.existsSync()) {
+          rawJson = await bundledFile.readAsString();
+        }
+      } catch (_) {}
+    }
+
+    if (rawJson == null) {
+      try {
+        rawJson = await rootBundle.loadString('assets/data/drug_catalog.json');
+      } catch (_) {}
+    }
+
+    if (rawJson == null || rawJson.isEmpty) return 0;
+
+    final catalog = DrugCatalogIndex.parse(rawJson);
+
+    final catRows = await txn.query(
+      DbSchema.categories,
+      columns: ['id', 'name'],
+    );
+    final catMap = {
+      for (final r in catRows) r['name'] as String: r['id'] as int,
+    };
+
+    final unitRows = await txn.query(DbSchema.units, columns: ['id', 'name']);
+    final unitMap = {
+      for (final r in unitRows) r['name'] as String: r['id'] as int,
+    };
+
+    final existingRows = await txn.query(DbSchema.products, columns: ['name']);
+    final existingNames = [for (final r in existingRows) r['name'] as String];
+
+    final plan = planCatalogImport(
+      entries: catalog.entries,
+      existingProductNames: existingNames,
+      categoryIdsByName: catMap,
+      unitIdsByName: unitMap,
+    );
+
+    if (plan.isEmpty) return 0;
+
+    final batch = txn.batch();
+    for (final row in plan.rows) {
+      batch.insert(DbSchema.products, row);
+    }
+    await batch.commit(noResult: true);
+    return plan.count;
   }
 
   /// إدراج أصناف تجريبية مع تشغيلات بتواريخ صلاحية متفاوتة لاختبار FEFO

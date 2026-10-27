@@ -102,7 +102,7 @@ class _SalesToolbarState extends ConsumerState<SalesToolbar> {
                 decoration: InputDecoration(
                   hintText:
                       'رقم الفاتورة أو المرتجع، اسم العميل، أو صنف — امسح باركود الإيصال  (Ctrl+F)',
-                  prefixIcon: const Icon(
+                  prefixIcon: Icon(
                     Icons.qr_code_scanner,
                     color: AppColors.primary,
                   ),
@@ -228,7 +228,7 @@ class _SalesToolbarState extends ConsumerState<SalesToolbar> {
               ),
             ),
             const SizedBox(width: 12),
-            const Icon(
+            Icon(
               Icons.calendar_month_outlined,
               size: 18,
               color: AppColors.textSecondary,
@@ -238,7 +238,7 @@ class _SalesToolbarState extends ConsumerState<SalesToolbar> {
               RegExp(r'^(INV|RET)-', caseSensitive: false).hasMatch(q.search)
                   ? 'بحث برقم مستند — كل التواريخ'
                   : _rangeLabel(q),
-              style: const TextStyle(
+              style: TextStyle(
                 color: AppColors.textSecondary,
                 fontWeight: FontWeight.w600,
               ),

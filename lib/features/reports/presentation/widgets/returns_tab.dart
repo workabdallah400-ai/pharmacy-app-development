@@ -84,8 +84,8 @@ class ReturnsTab extends ConsumerWidget {
                 title: 'أسباب المرتجع',
                 icon: Icons.help_outline,
                 child: reasons.isEmpty
-                    ? const Padding(
-                        padding: EdgeInsets.all(24),
+                    ? Padding(
+                        padding: const EdgeInsets.all(24),
                         child: Center(
                           child: Text(
                             'لا توجد مرتجعات في هذه الفترة',
@@ -141,8 +141,8 @@ class ReturnsTab extends ConsumerWidget {
                   ),
                 ],
                 child: products.isEmpty
-                    ? const Padding(
-                        padding: EdgeInsets.all(24),
+                    ? Padding(
+                        padding: const EdgeInsets.all(24),
                         child: Center(
                           child: Text(
                             'لا توجد أصناف مرتجعة',
@@ -155,7 +155,7 @@ class ReturnsTab extends ConsumerWidget {
                           for (final p in products.take(15))
                             Container(
                               padding: const EdgeInsets.symmetric(vertical: 9),
-                              decoration: const BoxDecoration(
+                              decoration: BoxDecoration(
                                 border: Border(
                                   bottom: BorderSide(
                                     color: AppColors.borderSoft,
@@ -182,7 +182,7 @@ class ReturnsTab extends ConsumerWidget {
                                         Text(
                                           'مرتجع ${p.formatQuantity(p.returnedQty)}'
                                           '${p.damagedQty > 0 ? ' • تالف ${p.formatQuantity(p.damagedQty)}' : ''}',
-                                          style: const TextStyle(
+                                          style: TextStyle(
                                             fontSize: 11.5,
                                             color: AppColors.textSecondary,
                                           ),
@@ -209,7 +209,7 @@ class ReturnsTab extends ConsumerWidget {
                                       ),
                                       child: Text(
                                         'إرجاع ${Fmt.percent(p.returnRateBp)}',
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           fontSize: 11,
                                           color: AppColors.danger,
                                           fontWeight: FontWeight.w700,

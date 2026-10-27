@@ -18,13 +18,13 @@ class ReportsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const DefaultTabController(
+    return DefaultTabController(
       length: 5,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: EdgeInsets.fromLTRB(16, 8, 16, 0),
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
             child: TabBar(
               isScrollable: true,
               tabAlignment: TabAlignment.start,
@@ -32,41 +32,41 @@ class ReportsScreen extends StatelessWidget {
               labelColor: AppColors.primary,
               unselectedLabelColor: AppColors.textSecondary,
               dividerColor: Colors.transparent,
-              labelStyle: TextStyle(
+              labelStyle: const TextStyle(
                 fontFamily: 'Cairo',
                 fontWeight: FontWeight.w700,
                 fontSize: 14,
               ),
               tabs: [
-                Tab(
+                const Tab(
                   icon: Icon(Icons.dashboard_outlined, size: 20),
                   text: 'نظرة عامة',
                 ),
-                Tab(
+                const Tab(
                   icon: Icon(Icons.leaderboard_outlined, size: 20),
                   text: 'أداء الأصناف',
                 ),
-                Tab(
+                const Tab(
                   icon: Icon(Icons.inventory_2_outlined, size: 20),
                   text: 'المخزون والصلاحية',
                 ),
-                Tab(
+                const Tab(
                   icon: Icon(Icons.assignment_return_outlined, size: 20),
                   text: 'المرتجعات',
                 ),
-                Tab(
+                const Tab(
                   icon: Icon(Icons.account_balance_outlined, size: 20),
                   text: 'التقرير الضريبي',
                 ),
               ],
             ),
           ),
-          Padding(
+          const Padding(
             padding: EdgeInsets.fromLTRB(16, 8, 16, 0),
             child: _RangeBar(),
           ),
-          Divider(height: 17),
-          Expanded(
+          const Divider(height: 17),
+          const Expanded(
             child: TabBarView(
               children: [
                 OverviewTab(),
@@ -174,10 +174,7 @@ class _RangeBar extends ConsumerWidget {
             ),
             Text(
               'مقارنة بـ ${_label(prev.from, prev.to)}',
-              style: const TextStyle(
-                fontSize: 11.5,
-                color: AppColors.textMuted,
-              ),
+              style: TextStyle(fontSize: 11.5, color: AppColors.textMuted),
             ),
           ],
         ),

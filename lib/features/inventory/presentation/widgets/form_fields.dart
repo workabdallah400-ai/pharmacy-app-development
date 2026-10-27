@@ -33,7 +33,7 @@ class FormSectionTitle extends StatelessWidget {
           ],
           Text(
             title,
-            style: const TextStyle(
+            style: TextStyle(
               fontWeight: FontWeight.w700,
               color: AppColors.textSecondary,
             ),
@@ -174,10 +174,7 @@ class ExpiryPicker extends StatelessWidget {
                 days < 0
                     ? 'منذ ${Fmt.number(-days)} يوم'
                     : 'بعد ${Fmt.number(days)} يوم',
-                style: const TextStyle(
-                  fontSize: 11,
-                  color: AppColors.textSecondary,
-                ),
+                style: TextStyle(fontSize: 11, color: AppColors.textSecondary),
               ),
             ],
           ),
@@ -243,8 +240,8 @@ class DualQuantityField extends StatelessWidget {
           ),
         ),
         if (_hasSub) ...[
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 8),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8),
             child: Text(
               '+',
               style: TextStyle(fontSize: 18, color: AppColors.textSecondary),
@@ -323,13 +320,10 @@ class FormErrorBox extends StatelessWidget {
       ),
       child: Row(
         children: [
-          const Icon(Icons.error_outline, color: AppColors.danger),
+          Icon(Icons.error_outline, color: AppColors.danger),
           const SizedBox(width: 10),
           Expanded(
-            child: Text(
-              message,
-              style: const TextStyle(color: AppColors.danger),
-            ),
+            child: Text(message, style: TextStyle(color: AppColors.danger)),
           ),
         ],
       ),

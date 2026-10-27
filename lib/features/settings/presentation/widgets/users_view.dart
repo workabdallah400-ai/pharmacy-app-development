@@ -68,12 +68,12 @@ class UsersSettingsView extends ConsumerWidget {
                   padding: const EdgeInsets.all(16),
                   child: Text(
                     'تعذّر تحميل المستخدمين: $e',
-                    style: const TextStyle(color: AppColors.danger),
+                    style: TextStyle(color: AppColors.danger),
                   ),
                 ),
                 data: (users) => users.isEmpty
-                    ? const Padding(
-                        padding: EdgeInsets.symmetric(vertical: 24),
+                    ? Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 24),
                         child: Text(
                           'لا يوجد مستخدمون بعد — سيُطلب إنشاء حساب المدير '
                           'عند بدء التشغيل، ثم يمكنك إضافة حسابات الموظفين هنا.',
@@ -205,7 +205,7 @@ class _RoleLine extends StatelessWidget {
           ),
           child: Text(
             role.label,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 11,
               color: AppColors.primary,
               fontWeight: FontWeight.w700,
@@ -216,10 +216,7 @@ class _RoleLine extends StatelessWidget {
         Expanded(
           child: Text(
             '${role.description}${extra == null ? '' : ' — $extra'}',
-            style: const TextStyle(
-              fontSize: 12.5,
-              color: AppColors.textSecondary,
-            ),
+            style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
           ),
         ),
       ],
@@ -271,7 +268,7 @@ class _UserRow extends ConsumerWidget {
                     ),
                     if (isMe) ...[
                       const SizedBox(width: 6),
-                      const Text(
+                      Text(
                         '(أنت)',
                         style: TextStyle(
                           fontSize: 11,
@@ -291,7 +288,7 @@ class _UserRow extends ConsumerWidget {
                       ),
                       child: Text(
                         user.role.label,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 10.5,
                           color: AppColors.primary,
                           fontWeight: FontWeight.w700,
@@ -309,7 +306,7 @@ class _UserRow extends ConsumerWidget {
                           color: AppColors.danger.withValues(alpha: 0.12),
                           borderRadius: BorderRadius.circular(999),
                         ),
-                        child: const Text(
+                        child: Text(
                           'موقوف',
                           style: TextStyle(
                             fontSize: 10.5,
@@ -328,10 +325,7 @@ class _UserRow extends ConsumerWidget {
                     if (user.createdAt != null)
                       'أُضيف: ${Fmt.date(user.createdAt!.split(' ').first)}',
                   ].join(' • '),
-                  style: const TextStyle(
-                    fontSize: 11,
-                    color: AppColors.textMuted,
-                  ),
+                  style: TextStyle(fontSize: 11, color: AppColors.textMuted),
                 ),
               ],
             ),
@@ -356,11 +350,7 @@ class _UserRow extends ConsumerWidget {
           IconButton(
             tooltip: 'حذف',
             onPressed: () => _delete(context, ref),
-            icon: const Icon(
-              Icons.delete_outline,
-              size: 19,
-              color: AppColors.danger,
-            ),
+            icon: Icon(Icons.delete_outline, size: 19, color: AppColors.danger),
           ),
         ],
       ),
@@ -472,7 +462,7 @@ class _UserDialogState extends ConsumerState<_UserDialog> {
     return AlertDialog(
       title: Row(
         children: [
-          const Icon(Icons.manage_accounts, color: AppColors.primary),
+          Icon(Icons.manage_accounts, color: AppColors.primary),
           const SizedBox(width: 10),
           Text(isNew ? 'إضافة مستخدم' : 'تعديل المستخدم'),
         ],
@@ -540,7 +530,7 @@ class _UserDialogState extends ConsumerState<_UserDialog> {
               const SizedBox(height: 8),
               Text(
                 _error!,
-                style: const TextStyle(color: AppColors.danger, fontSize: 12.5),
+                style: TextStyle(color: AppColors.danger, fontSize: 12.5),
               ),
             ],
           ],
@@ -676,7 +666,7 @@ class _ChangePinDialogState extends ConsumerState<_ChangePinDialog> {
               const SizedBox(height: 10),
               Text(
                 _error!,
-                style: const TextStyle(color: AppColors.danger, fontSize: 12.5),
+                style: TextStyle(color: AppColors.danger, fontSize: 12.5),
               ),
             ],
           ],

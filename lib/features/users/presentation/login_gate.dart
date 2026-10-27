@@ -37,7 +37,7 @@ class LoginGate extends ConsumerWidget {
           child: Text(
             auth.error!,
             textAlign: TextAlign.center,
-            style: const TextStyle(color: AppColors.danger),
+            style: TextStyle(color: AppColors.danger),
           ),
         ),
       );
@@ -80,12 +80,12 @@ class _AuthShell extends StatelessWidget {
                   width: 76,
                   height: 76,
                   decoration: BoxDecoration(
-                    gradient: const LinearGradient(
+                    gradient: LinearGradient(
                       colors: [AppColors.primary, AppColors.secondary],
                     ),
                     borderRadius: BorderRadius.circular(22),
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.local_pharmacy,
                     size: 40,
                     color: AppColors.onPrimary,
@@ -109,7 +109,7 @@ class _AuthShell extends StatelessWidget {
                 Text(
                   subtitle,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12.5,
                     color: AppColors.textSecondary,
                   ),
@@ -122,7 +122,7 @@ class _AuthShell extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 22),
-                const Text(
+                Text(
                   'البرنامج يعمل دون إنترنت • البيانات محفوظة محليًا',
                   style: TextStyle(fontSize: 11, color: AppColors.textMuted),
                 ),
@@ -239,7 +239,7 @@ class _FirstRunSetupState extends ConsumerState<_FirstRunSetup> {
             onSubmitted: (_) => _submit(),
           ),
           const SizedBox(height: 8),
-          const Text(
+          Text(
             'من $pinMinLength إلى $pinMaxLength أرقام — احفظه جيدًا، '
             'به تدخل للبرنامج وتدير الموظفين.',
             style: TextStyle(fontSize: 11.5, color: AppColors.textMuted),
@@ -249,7 +249,7 @@ class _FirstRunSetupState extends ConsumerState<_FirstRunSetup> {
             Text(
               _error!,
               textAlign: TextAlign.center,
-              style: const TextStyle(color: AppColors.danger, fontSize: 12.5),
+              style: TextStyle(color: AppColors.danger, fontSize: 12.5),
             ),
           ],
           const SizedBox(height: 18),
@@ -349,7 +349,7 @@ class _LoginScreenState extends ConsumerState<_LoginScreen> {
         error: (e, _) => Text(
           'تعذّر تحميل المستخدمين: $e',
           textAlign: TextAlign.center,
-          style: const TextStyle(color: AppColors.danger),
+          style: TextStyle(color: AppColors.danger),
         ),
         data: (all) {
           final active = [
@@ -357,7 +357,7 @@ class _LoginScreenState extends ConsumerState<_LoginScreen> {
               if (u.isActive) u,
           ];
           if (active.isEmpty) {
-            return const Text(
+            return Text(
               'لا يوجد مستخدم نشط — أعد تشغيل البرنامج أو استعد نسخة احتياطية.',
               textAlign: TextAlign.center,
               style: TextStyle(color: AppColors.warning),
@@ -395,7 +395,7 @@ class _LoginScreenState extends ConsumerState<_LoginScreen> {
                     children: [
                       Row(
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.lock_outline,
                             size: 18,
                             color: AppColors.primary,
@@ -429,10 +429,7 @@ class _LoginScreenState extends ConsumerState<_LoginScreen> {
                 Text(
                   _error!,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    color: AppColors.danger,
-                    fontSize: 12.5,
-                  ),
+                  style: TextStyle(color: AppColors.danger, fontSize: 12.5),
                 ),
               ],
               const SizedBox(height: 16),
@@ -448,7 +445,7 @@ class _LoginScreenState extends ConsumerState<_LoginScreen> {
                 label: const Text('دخول'),
               ),
               const SizedBox(height: 14),
-              const Text(
+              Text(
                 'المدير: كل الصلاحيات (الأسعار، الجرد، المشتريات، الموظفون).\n'
                 'الموظف: البيع واستلام البضاعة وإضافة الأصناف فقط.',
                 textAlign: TextAlign.center,
@@ -533,7 +530,7 @@ class _UserCard extends StatelessWidget {
               backgroundColor: AppColors.primarySoft,
               child: Text(
                 user.name.isEmpty ? '?' : user.name.characters.first,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 20,
                   color: AppColors.primary,
                   fontWeight: FontWeight.w700,
@@ -553,10 +550,7 @@ class _UserCard extends StatelessWidget {
             const SizedBox(height: 2),
             Text(
               user.role.label,
-              style: const TextStyle(
-                fontSize: 11.5,
-                color: AppColors.textMuted,
-              ),
+              style: TextStyle(fontSize: 11.5, color: AppColors.textMuted),
             ),
           ],
         ),

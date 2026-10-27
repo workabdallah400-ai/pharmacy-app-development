@@ -122,11 +122,11 @@ class _CategoriesDialogState extends ConsumerState<_CategoriesDialog> {
     final editing = _editingId != null;
 
     return AlertDialog(
-      title: const Row(
+      title: Row(
         children: [
           Icon(Icons.category_outlined, color: AppColors.primary),
-          SizedBox(width: 10),
-          Text('التصنيفات الدوائية'),
+          const SizedBox(width: 10),
+          const Text('التصنيفات الدوائية'),
         ],
       ),
       content: SizedBox(
@@ -152,7 +152,7 @@ class _CategoriesDialogState extends ConsumerState<_CategoriesDialog> {
                 children: [
                   Text(
                     editing ? 'تعديل التصنيف' : 'إضافة تصنيف جديد',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontWeight: FontWeight.w700,
                       color: AppColors.textSecondary,
                     ),
@@ -209,7 +209,7 @@ class _CategoriesDialogState extends ConsumerState<_CategoriesDialog> {
                               ),
                             ),
                             child: _colorIndex == i
-                                ? const Icon(
+                                ? Icon(
                                     Icons.check,
                                     size: 16,
                                     color: AppColors.background,
@@ -227,13 +227,13 @@ class _CategoriesDialogState extends ConsumerState<_CategoriesDialog> {
               children: [
                 Text(
                   '${Fmt.number(categories.length)} تصنيف',
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AppColors.textSecondary,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
                 const Spacer(),
-                const Text(
+                Text(
                   'اسحب ⠿ لإعادة الترتيب (يظهر بنفس الترتيب في الكاشير)',
                   style: TextStyle(fontSize: 12, color: AppColors.textMuted),
                 ),
@@ -264,7 +264,7 @@ class _CategoriesDialogState extends ConsumerState<_CategoriesDialog> {
                       dense: true,
                       leading: ReorderableDragStartListener(
                         index: i,
-                        child: const Icon(
+                        child: Icon(
                           Icons.drag_indicator,
                           color: AppColors.textMuted,
                         ),

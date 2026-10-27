@@ -9,20 +9,27 @@ int _int(Object? v) => (v as num?)?.toInt() ?? 0;
 int? _intOrNull(Object? v) => (v as num?)?.toInt();
 
 Color paletteColor(int? index) {
-  const palette = AppColors.categoryPalette;
+  final palette = AppColors.categoryPalette;
   return palette[(index ?? 0).abs() % palette.length];
 }
 
 /// حالة رصيد الصنف
 enum StockLevel {
-  ok('متوفر', AppColors.success),
-  low('رصيد منخفض', AppColors.warning),
-  out('نفد', AppColors.danger),
-  inactive('موقوف', AppColors.textMuted);
+  ok('متوفر'),
+  low('رصيد منخفض'),
+  out('نفد'),
+  inactive('موقوف');
 
-  const StockLevel(this.label, this.color);
+  const StockLevel(this.label);
   final String label;
-  final Color color;
+
+  /// لون الحالة حسب وضع العرض الحالي (داكن/فاتح)
+  Color get color => switch (this) {
+    StockLevel.ok => AppColors.success,
+    StockLevel.low => AppColors.warning,
+    StockLevel.out => AppColors.danger,
+    StockLevel.inactive => AppColors.textMuted,
+  };
 }
 
 /// صنف في شاشة المخزون (من العرض v_product_stock)
@@ -128,14 +135,20 @@ class InventoryItem {
 
 /// حالة صلاحية التشغيلة
 enum ExpiryStatus {
-  expired('منتهية', AppColors.danger),
-  critical('أقل من 30 يوم', AppColors.danger),
-  near('قاربت على الانتهاء', AppColors.warning),
-  ok('صالحة', AppColors.success);
+  expired('منتهية'),
+  critical('أقل من 30 يوم'),
+  near('قاربت على الانتهاء'),
+  ok('صالحة');
 
-  const ExpiryStatus(this.label, this.color);
+  const ExpiryStatus(this.label);
   final String label;
-  final Color color;
+
+  /// لون الحالة حسب وضع العرض الحالي (داكن/فاتح)
+  Color get color => switch (this) {
+    ExpiryStatus.expired || ExpiryStatus.critical => AppColors.danger,
+    ExpiryStatus.near => AppColors.warning,
+    ExpiryStatus.ok => AppColors.success,
+  };
 
   static ExpiryStatus of(int daysLeft, {int nearDays = 90}) {
     if (daysLeft < 0) return expired;
@@ -200,16 +213,24 @@ class BatchInfo {
 
 /// أنواع حركات المخزون
 enum MovementType {
-  purchase('purchase', 'استلام', AppColors.success),
-  sale('sale', 'بيع', AppColors.info),
-  returned('return', 'مرتجع', AppColors.secondary),
-  adjustment('adjustment', 'تسوية جرد', AppColors.warning),
-  expired('expired', 'إعدام منتهي', AppColors.danger);
+  purchase('purchase', 'استلام'),
+  sale('sale', 'بيع'),
+  returned('return', 'مرتجع'),
+  adjustment('adjustment', 'تسوية جرد'),
+  expired('expired', 'إعدام منتهي');
 
-  const MovementType(this.code, this.label, this.color);
+  const MovementType(this.code, this.label);
   final String code;
   final String label;
-  final Color color;
+
+  /// لون الحركة حسب وضع العرض الحالي (داكن/فاتح)
+  Color get color => switch (this) {
+    MovementType.purchase => AppColors.success,
+    MovementType.sale => AppColors.info,
+    MovementType.returned => AppColors.secondary,
+    MovementType.adjustment => AppColors.warning,
+    MovementType.expired => AppColors.danger,
+  };
 
   static MovementType fromCode(String? code) =>
       values.firstWhere((t) => t.code == code, orElse: () => adjustment);

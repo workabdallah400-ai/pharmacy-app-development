@@ -136,10 +136,7 @@ class _SuppliersDialogState extends ConsumerState<_SuppliersDialog> {
               padding: const EdgeInsets.fromLTRB(20, 16, 12, 12),
               child: Row(
                 children: [
-                  const Icon(
-                    Icons.local_shipping_outlined,
-                    color: AppColors.primary,
-                  ),
+                  Icon(Icons.local_shipping_outlined, color: AppColors.primary),
                   const SizedBox(width: 10),
                   const Text(
                     'الموردون',
@@ -197,12 +194,12 @@ class _SuppliersDialogState extends ConsumerState<_SuppliersDialog> {
                               child: Text(
                                 'تعذر تحميل الموردين\n$e',
                                 textAlign: TextAlign.center,
-                                style: const TextStyle(color: AppColors.danger),
+                                style: TextStyle(color: AppColors.danger),
                               ),
                             ),
                             data: (list) {
                               if (list.isEmpty) {
-                                return const Center(
+                                return Center(
                                   child: Text(
                                     'لا يوجد موردون بعد',
                                     style: TextStyle(
@@ -317,7 +314,7 @@ class _SuppliersDialogState extends ConsumerState<_SuppliersDialog> {
             const SizedBox(height: 10),
             Text(
               _error!,
-              style: const TextStyle(color: AppColors.danger, fontSize: 13),
+              style: TextStyle(color: AppColors.danger, fontSize: 13),
             ),
           ],
           const SizedBox(height: 16),
@@ -360,7 +357,7 @@ class _SuppliersDialogState extends ConsumerState<_SuppliersDialog> {
                 Text(
                   '${Fmt.number(selected.batchCount)} توريد · '
                   '${Fmt.egp(selected.purchaseValue)}',
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AppColors.textSecondary,
                     fontSize: 12,
                   ),
@@ -373,11 +370,7 @@ class _SuppliersDialogState extends ConsumerState<_SuppliersDialog> {
             const SizedBox(height: 8),
             Row(
               children: [
-                const Icon(
-                  Icons.history,
-                  size: 18,
-                  color: AppColors.textSecondary,
-                ),
+                Icon(Icons.history, size: 18, color: AppColors.textSecondary),
                 const SizedBox(width: 8),
                 const Text(
                   'آخر التوريدات',
@@ -387,10 +380,7 @@ class _SuppliersDialogState extends ConsumerState<_SuppliersDialog> {
                 if (selected.lastDelivery != null)
                   Text(
                     'آخر توريد: ${Fmt.date(selected.lastDelivery!)}',
-                    style: const TextStyle(
-                      color: AppColors.textMuted,
-                      fontSize: 12,
-                    ),
+                    style: TextStyle(color: AppColors.textMuted, fontSize: 12),
                   ),
               ],
             ),
@@ -418,12 +408,12 @@ class _DeliveriesList extends ConsumerWidget {
       ),
       error: (e, _) => Text(
         'تعذر تحميل التوريدات: $e',
-        style: const TextStyle(color: AppColors.danger, fontSize: 12),
+        style: TextStyle(color: AppColors.danger, fontSize: 12),
       ),
       data: (list) {
         if (list.isEmpty) {
-          return const Padding(
-            padding: EdgeInsets.symmetric(vertical: 12),
+          return Padding(
+            padding: const EdgeInsets.symmetric(vertical: 12),
             child: Text(
               'لا توجد توريدات مسجّلة لهذا المورد بعد.',
               style: TextStyle(color: AppColors.textMuted, fontSize: 12),
@@ -458,7 +448,7 @@ class _DeliveriesList extends ConsumerWidget {
                           ),
                           Text(
                             'تشغيلة ${d.batchNumber} · صلاحية ${Fmt.expiry(d.expiryDate)}',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 11,
                               color: AppColors.textMuted,
                             ),
@@ -474,10 +464,7 @@ class _DeliveriesList extends ConsumerWidget {
                     const SizedBox(width: 16),
                     Text(
                       Fmt.egp(d.valuePiasters),
-                      style: const TextStyle(
-                        fontSize: 12,
-                        color: AppColors.primary,
-                      ),
+                      style: TextStyle(fontSize: 12, color: AppColors.primary),
                     ),
                     const SizedBox(width: 16),
                     SizedBox(
@@ -485,7 +472,7 @@ class _DeliveriesList extends ConsumerWidget {
                       child: Text(
                         Fmt.date(d.receivedAt),
                         textAlign: TextAlign.end,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 11,
                           color: AppColors.textSecondary,
                         ),

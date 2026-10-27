@@ -36,7 +36,7 @@ class InventoryTable extends ConsumerWidget {
                   error: (e, _) => Center(
                     child: Text(
                       'تعذر تحميل المخزون: $e',
-                      style: const TextStyle(color: AppColors.danger),
+                      style: TextStyle(color: AppColors.danger),
                     ),
                   ),
                   data: (items) => items.isEmpty
@@ -85,7 +85,7 @@ class _HeaderRow extends StatelessWidget {
       flex: flex,
       child: Text(
         t,
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 12.5,
           fontWeight: FontWeight.w700,
           color: AppColors.textSecondary,
@@ -223,10 +223,7 @@ class _ProductRow extends ConsumerWidget {
                   color: selected ? AppColors.primary : Colors.transparent,
                   width: 3,
                 ),
-                bottom: const BorderSide(
-                  color: AppColors.borderSoft,
-                  width: 0.6,
-                ),
+                bottom: BorderSide(color: AppColors.borderSoft, width: 0.6),
               ),
             ),
             child: Opacity(
@@ -255,7 +252,7 @@ class _ProductRow extends ConsumerWidget {
                             ),
                             if (item.requiresPrescription) ...[
                               const SizedBox(width: 6),
-                              const Tooltip(
+                              Tooltip(
                                 message: 'يُصرف بروشتة',
                                 child: Icon(
                                   Icons.description_outlined,
@@ -273,7 +270,7 @@ class _ProductRow extends ConsumerWidget {
                           ].whereType<String>().join(' • '),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12,
                             color: AppColors.textMuted,
                           ),
@@ -291,7 +288,7 @@ class _ProductRow extends ConsumerWidget {
                         child: Text(
                           item.barcode ?? '—',
                           textDirection: TextDirection.ltr,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12.5,
                             color: AppColors.textSecondary,
                             letterSpacing: 0.5,
@@ -363,7 +360,7 @@ class _ProductRow extends ConsumerWidget {
                             '+ ${item.formatQuantity(item.expiredQuantity)} منتهي',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 11,
                               color: AppColors.danger,
                             ),
@@ -376,7 +373,7 @@ class _ProductRow extends ConsumerWidget {
                   Expanded(
                     flex: _Cols.expiry,
                     child: days == null
-                        ? const Text(
+                        ? Text(
                             '—',
                             style: TextStyle(color: AppColors.textMuted),
                           )
@@ -395,7 +392,7 @@ class _ProductRow extends ConsumerWidget {
                               ),
                               Text(
                                 'بعد ${Fmt.number(days)} يوم',
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 11,
                                   color: AppColors.textMuted,
                                 ),
@@ -491,14 +488,14 @@ class _Footer extends StatelessWidget {
         children: [
           Text(
             count == null ? '...' : '${Fmt.number(count!)} صنف',
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 12,
               color: AppColors.textSecondary,
               fontWeight: FontWeight.w600,
             ),
           ),
           const Spacer(),
-          const Text(
+          Text(
             'نقرة: التفاصيل • نقرتان: تعديل • زر الفأرة الأيمن: المزيد',
             style: TextStyle(fontSize: 12, color: AppColors.textMuted),
           ),

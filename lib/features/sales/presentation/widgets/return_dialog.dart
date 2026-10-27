@@ -158,16 +158,13 @@ class _ReturnDialogState extends ConsumerState<_ReturnDialog> {
       child: AlertDialog(
         title: Row(
           children: [
-            const Icon(
-              Icons.assignment_return_outlined,
-              color: AppColors.primary,
-            ),
+            Icon(Icons.assignment_return_outlined, color: AppColors.primary),
             const SizedBox(width: 10),
             const Text('مرتجع من الفاتورة'),
             const SizedBox(width: 10),
             DocNumber(
               sale.invoiceNumber,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 15,
                 color: AppColors.primary,
                 fontWeight: FontWeight.w700,
@@ -219,7 +216,7 @@ class _ReturnDialogState extends ConsumerState<_ReturnDialog> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
+                        Text(
                           'سبب المرتجع',
                           style: TextStyle(
                             color: AppColors.textSecondary,
@@ -260,7 +257,7 @@ class _ReturnDialogState extends ConsumerState<_ReturnDialog> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        const Text(
+                        Text(
                           'طريقة رد المبلغ',
                           style: TextStyle(
                             color: AppColors.textSecondary,
@@ -294,7 +291,7 @@ class _ReturnDialogState extends ConsumerState<_ReturnDialog> {
                           ),
                           child: Column(
                             children: [
-                              const Text(
+                              Text(
                                 'المبلغ المسترد للعميل',
                                 style: TextStyle(
                                   color: AppColors.textSecondary,
@@ -302,7 +299,7 @@ class _ReturnDialogState extends ConsumerState<_ReturnDialog> {
                               ),
                               Text(
                                 Fmt.egp(total),
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 26,
                                   fontWeight: FontWeight.w700,
                                   color: AppColors.primary,
@@ -310,7 +307,7 @@ class _ReturnDialogState extends ConsumerState<_ReturnDialog> {
                               ),
                               Text(
                                 '${Fmt.number(_selectedLines)} بند • المتاح للرد ${Fmt.egp(sale.refundablePiasters)}',
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 11.5,
                                   color: AppColors.textSecondary,
                                 ),
@@ -336,12 +333,12 @@ class _ReturnDialogState extends ConsumerState<_ReturnDialog> {
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.error_outline, color: AppColors.danger),
+                      Icon(Icons.error_outline, color: AppColors.danger),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
                           _error!,
-                          style: const TextStyle(color: AppColors.danger),
+                          style: TextStyle(color: AppColors.danger),
                         ),
                       ),
                     ],
@@ -412,7 +409,7 @@ class _ReturnDialogState extends ConsumerState<_ReturnDialog> {
                   const SizedBox(height: 2),
                   Row(
                     children: [
-                      const Text(
+                      Text(
                         'تشغيلة ',
                         style: TextStyle(
                           fontSize: 12,
@@ -436,7 +433,7 @@ class _ReturnDialogState extends ConsumerState<_ReturnDialog> {
                         ),
                       ),
                       if (l.isBatchExpired)
-                        const Text(
+                        Text(
                           ' (منتهية)',
                           style: TextStyle(
                             fontSize: 12,
@@ -448,7 +445,7 @@ class _ReturnDialogState extends ConsumerState<_ReturnDialog> {
                   Text(
                     'مباع ${l.formatQuantity(l.quantity)} بـ ${Fmt.egp(l.paidPiasters)}'
                     '${l.returnedQuantity > 0 ? '  •  مرتجع سابقاً ${l.formatQuantity(l.returnedQuantity)}' : ''}',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 11.5,
                       color: AppColors.textMuted,
                     ),
@@ -457,7 +454,7 @@ class _ReturnDialogState extends ConsumerState<_ReturnDialog> {
               ),
             ),
             if (done)
-              const Expanded(
+              Expanded(
                 flex: 4,
                 child: Text(
                   'تم إرجاعه بالكامل',
@@ -590,10 +587,7 @@ class _SaleInfo extends StatelessWidget {
         children: [
           Text(
             k,
-            style: const TextStyle(
-              fontSize: 11.5,
-              color: AppColors.textSecondary,
-            ),
+            style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary),
           ),
           Text(
             v,

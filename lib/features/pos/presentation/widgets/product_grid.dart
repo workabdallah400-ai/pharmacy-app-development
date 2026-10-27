@@ -23,7 +23,7 @@ class ProductGrid extends ConsumerWidget {
       error: (e, _) => Center(
         child: Text(
           'تعذر تحميل الأصناف: $e',
-          style: const TextStyle(color: AppColors.danger),
+          style: TextStyle(color: AppColors.danger),
         ),
       ),
       data: (products) {
@@ -66,17 +66,17 @@ class _EmptyResults extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Center(
+    return Center(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(Icons.search_off, size: 56, color: AppColors.textMuted),
-          SizedBox(height: 12),
-          Text(
+          const SizedBox(height: 12),
+          const Text(
             'لا توجد أصناف مطابقة',
             style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
           ),
-          SizedBox(height: 4),
+          const SizedBox(height: 4),
           Text(
             'جرّب البحث بالمادة الفعالة أو اختر تصنيفاً آخر',
             style: TextStyle(color: AppColors.textSecondary),
@@ -170,7 +170,7 @@ class _ProductCardState extends State<ProductCard> {
                             p.categoryName ?? 'بدون تصنيف',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 11,
                               color: AppColors.textSecondary,
                             ),
@@ -180,8 +180,10 @@ class _ProductCardState extends State<ProductCard> {
                           Tooltip(
                             message:
                                 'أقرب صلاحية: ${Fmt.expiry(p.nearestExpiry!)} (${Fmt.number(days)} يوم)',
-                            child: const Padding(
-                              padding: EdgeInsetsDirectional.only(start: 4),
+                            child: Padding(
+                              padding: const EdgeInsetsDirectional.only(
+                                start: 4,
+                              ),
                               child: Icon(
                                 Icons.hourglass_bottom,
                                 size: 16,
@@ -217,7 +219,7 @@ class _ProductCardState extends State<ProductCard> {
                         p.genericName!,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 11.5,
                           color: AppColors.textMuted,
                         ),
@@ -230,7 +232,7 @@ class _ProductCardState extends State<ProductCard> {
                       children: [
                         Text(
                           Fmt.egp(p.sellPricePiasters),
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 17,
                             fontWeight: FontWeight.w700,
                             color: AppColors.primary,
@@ -241,7 +243,7 @@ class _ProductCardState extends State<ProductCard> {
                           padding: const EdgeInsets.only(bottom: 2),
                           child: Text(
                             '/ ${p.unitName}',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 11,
                               color: AppColors.textSecondary,
                             ),
@@ -299,7 +301,7 @@ class _ProductCardState extends State<ProductCard> {
                                 ),
                                 child: Text(
                                   '+ ${p.subUnitName}',
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 11,
                                     color: AppColors.primary,
                                     fontWeight: FontWeight.w700,
@@ -333,7 +335,7 @@ class _RxBadge extends StatelessWidget {
         color: AppColors.info.withValues(alpha: 0.15),
         borderRadius: BorderRadius.circular(4),
       ),
-      child: const Text(
+      child: Text(
         'روشتة',
         style: TextStyle(
           fontSize: 10,

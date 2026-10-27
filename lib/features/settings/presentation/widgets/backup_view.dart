@@ -1,11 +1,13 @@
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' hide TextDirection;
 import 'package:path/path.dart' as p;
 
 import '../../../../core/app_info.dart';
 import '../../../../core/providers/core_providers.dart';
+import '../../../../core/providers/license_provider.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../shared/widgets/app_snackbar.dart';
@@ -177,7 +179,7 @@ class BackupSettingsView extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
+                    Text(
                       'المسار',
                       style: TextStyle(
                         fontSize: 12,
@@ -196,7 +198,7 @@ class BackupSettingsView extends ConsumerWidget {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  const Text(
+                  Text(
                     'الحجم',
                     style: TextStyle(
                       fontSize: 12,
@@ -264,8 +266,8 @@ class BackupSettingsView extends ConsumerWidget {
             ),
           ],
           child: backups.isEmpty
-              ? const Padding(
-                  padding: EdgeInsets.all(20),
+              ? Padding(
+                  padding: const EdgeInsets.all(20),
                   child: Center(
                     child: Text(
                       'لا توجد نسخ محفوظة بعد',
@@ -308,7 +310,7 @@ class _BackupRow extends StatelessWidget {
 
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 8),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         border: Border(
           bottom: BorderSide(color: AppColors.borderSoft, width: 0.6),
         ),
@@ -339,10 +341,7 @@ class _BackupRow extends StatelessWidget {
                 Text(
                   name,
                   textDirection: TextDirection.ltr,
-                  style: const TextStyle(
-                    fontSize: 11,
-                    color: AppColors.textMuted,
-                  ),
+                  style: TextStyle(fontSize: 11, color: AppColors.textMuted),
                 ),
               ],
             ),
@@ -367,10 +366,7 @@ class _BackupRow extends StatelessWidget {
             width: 70,
             child: Text(
               formatBytes(file.size),
-              style: const TextStyle(
-                fontSize: 12,
-                color: AppColors.textSecondary,
-              ),
+              style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
             ),
           ),
           TextButton.icon(
@@ -410,7 +406,7 @@ class AboutView extends ConsumerWidget {
           const SizedBox(width: 6),
           Text(
             text,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 12,
               color: AppColors.primary,
               fontWeight: FontWeight.w600,
@@ -431,12 +427,12 @@ class AboutView extends ConsumerWidget {
                   width: 76,
                   height: 76,
                   decoration: BoxDecoration(
-                    gradient: const LinearGradient(
+                    gradient: LinearGradient(
                       colors: [AppColors.primary, AppColors.secondary],
                     ),
                     borderRadius: BorderRadius.circular(20),
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.local_pharmacy,
                     size: 42,
                     color: AppColors.onPrimary,
@@ -454,13 +450,13 @@ class AboutView extends ConsumerWidget {
                           fontWeight: FontWeight.w700,
                         ),
                       ),
-                      const Text(
+                      Text(
                         'نظام إدارة الصيدليات ونقاط البيع لسطح المكتب',
                         style: TextStyle(color: AppColors.textSecondary),
                       ),
                       Text(
                         'الإصدار ${Fmt.digits(AppInfo.version)}',
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: AppColors.textMuted,
                           fontSize: 12.5,
                         ),
@@ -546,7 +542,108 @@ class AboutView extends ConsumerWidget {
           ),
         ),
         const SizedBox(height: 16),
-        const SectionCard(
+        Consumer(
+          builder: (context, ref, _) {
+            final lic = ref.watch(licenseProvider).value;
+            if (lic == null) return const SizedBox.shrink();
+            return SectionCard(
+              title: 'ترخيص البرنامج للجهاز',
+              icon: Icons.verified_user_outlined,
+              actions: [
+                OutlinedButton.icon(
+                  onPressed: () {
+                    Clipboard.setData(
+                      ClipboardData(text: lic.primaryMachineId),
+                    );
+                    showAppSnack(
+                      context,
+                      'تم نسخ كود الجهاز',
+                      kind: SnackKind.success,
+                    );
+                  },
+                  icon: const Icon(Icons.copy_rounded, size: 16),
+                  label: const Text('نسخ كود الجهاز'),
+                ),
+              ],
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 4,
+                              ),
+                              decoration: BoxDecoration(
+                                color: lic.isActivated
+                                    ? AppColors.success.withValues(alpha: 0.15)
+                                    : AppColors.warning.withValues(alpha: 0.15),
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    lic.isActivated
+                                        ? Icons.check_circle_rounded
+                                        : Icons.lock_outline,
+                                    size: 16,
+                                    color: lic.isActivated
+                                        ? AppColors.success
+                                        : AppColors.warning,
+                                  ),
+                                  const SizedBox(width: 6),
+                                  Text(
+                                    lic.isActivated
+                                        ? 'البرنامج مفعّل (ترخيص دائم)'
+                                        : 'غير مفعّل',
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 13,
+                                      color: lic.isActivated
+                                          ? AppColors.success
+                                          : AppColors.warning,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 10),
+                        SelectableText(
+                          'كود هذا الجهاز (Machine Code): ${lic.primaryMachineId}',
+                          style: TextStyle(
+                            fontFamily: 'monospace',
+                            fontSize: 13,
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
+                        if (lic.licenseKey != null) ...[
+                          const SizedBox(height: 4),
+                          SelectableText(
+                            'مفتاح التفعيل: ${lic.licenseKey}',
+                            style: TextStyle(
+                              fontFamily: 'monospace',
+                              fontSize: 12,
+                              color: AppColors.textMuted,
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
+        ),
+        const SizedBox(height: 16),
+        SectionCard(
           title: 'التقنيات',
           icon: Icons.memory,
           child: Text(

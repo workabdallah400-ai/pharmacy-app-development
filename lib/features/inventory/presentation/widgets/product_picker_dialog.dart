@@ -81,7 +81,7 @@ class _ProductPickerDialogState extends ConsumerState<_ProductPickerDialog> {
       titlePadding: const EdgeInsets.fromLTRB(24, 18, 24, 0),
       title: Row(
         children: [
-          const Icon(Icons.inventory_2_outlined, color: AppColors.primary),
+          Icon(Icons.inventory_2_outlined, color: AppColors.primary),
           const SizedBox(width: 10),
           Text(widget.title),
         ],
@@ -125,11 +125,11 @@ class _ProductPickerDialogState extends ConsumerState<_ProductPickerDialog> {
                   ? Center(
                       child: Text(
                         _error!,
-                        style: const TextStyle(color: AppColors.danger),
+                        style: TextStyle(color: AppColors.danger),
                       ),
                     )
                   : _rows.isEmpty
-                  ? const Center(
+                  ? Center(
                       child: Text(
                         'لا توجد أصناف مطابقة',
                         style: TextStyle(color: AppColors.textMuted),

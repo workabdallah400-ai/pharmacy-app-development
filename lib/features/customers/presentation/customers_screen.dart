@@ -41,7 +41,7 @@ class _CustomersScreenState extends ConsumerState<CustomersScreen> {
           // ---------------- العنوان والأدوات ----------------
           Row(
             children: [
-              const Icon(Icons.people_alt_outlined, color: AppColors.primary),
+              Icon(Icons.people_alt_outlined, color: AppColors.primary),
               const SizedBox(width: 10),
               const Text(
                 'العملاء والحسابات الآجلة',
@@ -115,11 +115,11 @@ class _CustomersScreenState extends ConsumerState<CustomersScreen> {
               error: (e, _) => Center(
                 child: Text(
                   'تعذّر تحميل العملاء: $e',
-                  style: const TextStyle(color: AppColors.danger),
+                  style: TextStyle(color: AppColors.danger),
                 ),
               ),
               data: (customers) => customers.isEmpty
-                  ? const Center(
+                  ? Center(
                       child: Text(
                         'لا يوجد عملاء مطابقون — أضف عميلًا للبدء',
                         style: TextStyle(color: AppColors.textMuted),
@@ -128,10 +128,8 @@ class _CustomersScreenState extends ConsumerState<CustomersScreen> {
                   : Scrollbar(
                       child: ListView.separated(
                         itemCount: customers.length,
-                        separatorBuilder: (_, _) => const Divider(
-                          height: 1,
-                          color: AppColors.borderSoft,
-                        ),
+                        separatorBuilder: (_, _) =>
+                            Divider(height: 1, color: AppColors.borderSoft),
                         itemBuilder: (context, i) => _CustomerRow(
                           customer: customers[i],
                           onOpen: () => _openLedger(context, customers[i]),
@@ -281,7 +279,7 @@ class _StatCard extends StatelessWidget {
                 children: [
                   Text(
                     label,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 11.5,
                       color: AppColors.textSecondary,
                     ),
@@ -316,13 +314,13 @@ class _Header extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const style = TextStyle(
+    final style = TextStyle(
       fontSize: 11.5,
       fontWeight: FontWeight.w700,
       color: AppColors.textMuted,
     );
-    return const Padding(
-      padding: EdgeInsets.symmetric(horizontal: 10),
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 10),
       child: Row(
         children: [
           Expanded(flex: 3, child: Text('العميل', style: style)),
@@ -396,7 +394,7 @@ class _CustomerRow extends StatelessWidget {
                       ),
                       if (!customer.isActive) ...[
                         const SizedBox(width: 6),
-                        const _Badge(text: 'موقوف', color: AppColors.textMuted),
+                        _Badge(text: 'موقوف', color: AppColors.textMuted),
                       ],
                     ],
                   ),
@@ -404,10 +402,7 @@ class _CustomerRow extends StatelessWidget {
                     customer.address ?? '—',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 11,
-                      color: AppColors.textMuted,
-                    ),
+                    style: TextStyle(fontSize: 11, color: AppColors.textMuted),
                   ),
                 ],
               ),
@@ -443,10 +438,7 @@ class _CustomerRow extends StatelessWidget {
                     ? Fmt.egp(customer.creditLimitPiasters)
                     : 'بلا حد',
                 textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontSize: 12,
-                  color: AppColors.textSecondary,
-                ),
+                style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
               ),
             ),
             SizedBox(
@@ -482,7 +474,7 @@ class _CustomerRow extends StatelessWidget {
                   IconButton(
                     tooltip: 'حذف',
                     onPressed: onDelete,
-                    icon: const Icon(
+                    icon: Icon(
                       Icons.delete_outline,
                       size: 18,
                       color: AppColors.danger,
@@ -595,7 +587,7 @@ class _CustomerFormDialogState extends ConsumerState<_CustomerFormDialog> {
     return AlertDialog(
       title: Row(
         children: [
-          const Icon(Icons.person_outline, color: AppColors.primary),
+          Icon(Icons.person_outline, color: AppColors.primary),
           const SizedBox(width: 10),
           Text(_isNew ? 'عميل جديد' : 'تعديل بيانات العميل'),
         ],
@@ -671,10 +663,7 @@ class _CustomerFormDialogState extends ConsumerState<_CustomerFormDialog> {
                 const SizedBox(height: 10),
                 Text(
                   _error!,
-                  style: const TextStyle(
-                    color: AppColors.danger,
-                    fontSize: 12.5,
-                  ),
+                  style: TextStyle(color: AppColors.danger, fontSize: 12.5),
                 ),
               ],
             ],
@@ -713,10 +702,7 @@ class _CustomerLedgerDialog extends ConsumerWidget {
       titlePadding: const EdgeInsets.fromLTRB(24, 18, 24, 0),
       title: Row(
         children: [
-          const Icon(
-            Icons.account_balance_wallet_outlined,
-            color: AppColors.primary,
-          ),
+          Icon(Icons.account_balance_wallet_outlined, color: AppColors.primary),
           const SizedBox(width: 10),
           Flexible(child: Text('كشف حساب — ${customer.name}')),
         ],
@@ -768,11 +754,11 @@ class _CustomerLedgerDialog extends ConsumerWidget {
                 error: (e, _) => Center(
                   child: Text(
                     'تعذّر تحميل الحركات: $e',
-                    style: const TextStyle(color: AppColors.danger),
+                    style: TextStyle(color: AppColors.danger),
                   ),
                 ),
                 data: (rows) => rows.isEmpty
-                    ? const Center(
+                    ? Center(
                         child: Text(
                           'لا توجد حركات بعد — بِع بالآجل أو سجّل سدادًا',
                           style: TextStyle(color: AppColors.textMuted),
@@ -780,10 +766,8 @@ class _CustomerLedgerDialog extends ConsumerWidget {
                       )
                     : ListView.separated(
                         itemCount: rows.length,
-                        separatorBuilder: (_, _) => const Divider(
-                          height: 1,
-                          color: AppColors.borderSoft,
-                        ),
+                        separatorBuilder: (_, _) =>
+                            Divider(height: 1, color: AppColors.borderSoft),
                         itemBuilder: (context, i) => _LedgerRow(entry: rows[i]),
                       ),
               ),
@@ -853,10 +837,7 @@ class _LedgerStat extends StatelessWidget {
           children: [
             Text(
               label,
-              style: const TextStyle(
-                fontSize: 11,
-                color: AppColors.textSecondary,
-              ),
+              style: TextStyle(fontSize: 11, color: AppColors.textSecondary),
             ),
             const SizedBox(height: 4),
             Text(
@@ -879,13 +860,13 @@ class _LedgerHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const style = TextStyle(
+    final style = TextStyle(
       fontSize: 11.5,
       fontWeight: FontWeight.w700,
       color: AppColors.textMuted,
     );
-    return const Padding(
-      padding: EdgeInsets.symmetric(horizontal: 8),
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 8),
       child: Row(
         children: [
           SizedBox(width: 100, child: Text('النوع', style: style)),
@@ -949,20 +930,14 @@ class _LedgerRow extends StatelessWidget {
               entry.note ?? '',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                fontSize: 11.5,
-                color: AppColors.textMuted,
-              ),
+              style: TextStyle(fontSize: 11.5, color: AppColors.textMuted),
             ),
           ),
           SizedBox(
             width: 150,
             child: Text(
               Fmt.date(entry.createdAt),
-              style: const TextStyle(
-                fontSize: 11.5,
-                color: AppColors.textSecondary,
-              ),
+              style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary),
             ),
           ),
           SizedBox(
@@ -978,7 +953,7 @@ class _LedgerRow extends StatelessWidget {
             child: Text(
               !isDebit ? Fmt.egp(-entry.amountPiasters) : '—',
               textAlign: TextAlign.end,
-              style: const TextStyle(fontSize: 12, color: AppColors.success),
+              style: TextStyle(fontSize: 12, color: AppColors.success),
             ),
           ),
         ],
@@ -1063,10 +1038,7 @@ class _CustomerPaymentDialogState
           children: [
             Text(
               'المديونية الحالية: ${Fmt.egp(widget.customer.balancePiasters)}',
-              style: const TextStyle(
-                fontSize: 12.5,
-                color: AppColors.textSecondary,
-              ),
+              style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
             ),
             const SizedBox(height: 12),
             TextField(
@@ -1091,7 +1063,7 @@ class _CustomerPaymentDialogState
               const SizedBox(height: 10),
               Text(
                 _error!,
-                style: const TextStyle(color: AppColors.danger, fontSize: 12.5),
+                style: TextStyle(color: AppColors.danger, fontSize: 12.5),
               ),
             ],
           ],
@@ -1169,7 +1141,7 @@ class _CustomerAdjustDialogState extends ConsumerState<_CustomerAdjustDialog> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Text(
+            Text(
               'استخدمها لتصحيح رصيد قديم أو خصم/إضافة مبلغ باتفاق. '
               'كل تسوية تُسجَّل باسم سببها.',
               style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
@@ -1217,7 +1189,7 @@ class _CustomerAdjustDialogState extends ConsumerState<_CustomerAdjustDialog> {
               const SizedBox(height: 10),
               Text(
                 _error!,
-                style: const TextStyle(color: AppColors.danger, fontSize: 12.5),
+                style: TextStyle(color: AppColors.danger, fontSize: 12.5),
               ),
             ],
           ],

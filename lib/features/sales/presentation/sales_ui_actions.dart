@@ -58,11 +58,11 @@ Future<bool> _askPrint(BuildContext context, ReturnResult result) async {
   final answer = await showDialog<bool>(
     context: context,
     builder: (ctx) => AlertDialog(
-      title: const Row(
+      title: Row(
         children: [
           Icon(Icons.check_circle, color: AppColors.success),
-          SizedBox(width: 10),
-          Text('تم تسجيل المرتجع'),
+          const SizedBox(width: 10),
+          const Text('تم تسجيل المرتجع'),
         ],
       ),
       content: SizedBox(
@@ -72,13 +72,13 @@ Future<bool> _askPrint(BuildContext context, ReturnResult result) async {
           children: [
             Text(
               Fmt.egp(result.refundPiasters),
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 30,
                 fontWeight: FontWeight.w700,
                 color: AppColors.primary,
               ),
             ),
-            const Text(
+            Text(
               'المبلغ المسترد للعميل',
               style: TextStyle(color: AppColors.textSecondary),
             ),

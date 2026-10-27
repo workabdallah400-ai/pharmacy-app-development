@@ -142,8 +142,8 @@ class TaxTab extends ConsumerWidget {
             ),
           ],
           child: months.isEmpty
-              ? const Padding(
-                  padding: EdgeInsets.all(24),
+              ? Padding(
+                  padding: const EdgeInsets.all(24),
                   child: Center(
                     child: Text(
                       'لا توجد مبيعات في هذه الفترة',
@@ -180,14 +180,14 @@ class TaxTab extends ConsumerWidget {
                           'الوعاء = صافي المبيعات ÷ (1 + النسبة) — الضريبة = صافي المبيعات − الوعاء.'
                     : 'أسعار البيع لا تشمل الضريبة:\n'
                           'الضريبة = صافي المبيعات × النسبة — الإجمالي = صافي المبيعات + الضريبة.',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12.5,
                   height: 1.7,
                   color: AppColors.textSecondary,
                 ),
               ),
               const SizedBox(height: 10),
-              const Text(
+              Text(
                 'غيّر النسبة أو طريقة الحساب من: الإعدادات ← البيع والطباعة والمخزون.',
                 style: TextStyle(fontSize: 12, color: AppColors.textMuted),
               ),
@@ -204,17 +204,17 @@ class _HeaderRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const style = TextStyle(
+    final style = TextStyle(
       fontSize: 12,
       fontWeight: FontWeight.w700,
       color: AppColors.textSecondary,
     );
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 10),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         border: Border(bottom: BorderSide(color: AppColors.border)),
       ),
-      child: const Row(
+      child: Row(
         children: [
           Expanded(flex: 3, child: Text('الشهر', style: style)),
           Expanded(flex: 2, child: Text('صافي المبيعات', style: style)),
@@ -242,7 +242,7 @@ class _MonthRow extends StatelessWidget {
     );
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 10),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         border: Border(
           bottom: BorderSide(color: AppColors.borderSoft, width: 0.6),
         ),

@@ -22,7 +22,7 @@ abstract final class DbSchema {
   ///   - ALTER TABLE ... ADD COLUMN يتخطاها المنفذ تلقائياً إن كان العمود موجوداً
   ///   - INSERT دائماً OR IGNORE ، و UPDATE للتعبئة يجب أن يكون شرطياً (WHERE ... IS NULL)
   ///   - لا تعدّل أبداً ترحيلاً سبق إصداره — أضف إصداراً جديداً
-  static const int version = 10;
+  static const int version = 11;
 
   /// ترحيلات الإصدارات — المفتاح = رقم الإصدار الجديد
   static const Map<int, List<String>> migrations = {
@@ -143,6 +143,10 @@ abstract final class DbSchema {
       _createAuditLog,
       ..._usersIndexes,
       "INSERT OR IGNORE INTO $settings (key, value) VALUES ('require_login', '0')",
+    ],
+    11: [
+      "INSERT OR IGNORE INTO $settings (key, value) VALUES ('theme_mode', 'dark')",
+      "INSERT OR IGNORE INTO $settings (key, value) VALUES ('backup_after_each_operation', '0')",
     ],
   };
 

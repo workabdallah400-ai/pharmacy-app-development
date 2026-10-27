@@ -109,10 +109,7 @@ class _Header extends ConsumerWidget {
           ),
           Text(
             Fmt.digits(_fmt.format(sale.createdAt)),
-            style: const TextStyle(
-              color: AppColors.textSecondary,
-              fontSize: 12.5,
-            ),
+            style: TextStyle(color: AppColors.textSecondary, fontSize: 12.5),
           ),
           const SizedBox(height: 8),
           Wrap(
@@ -124,7 +121,7 @@ class _Header extends ConsumerWidget {
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.person_outline,
                     size: 15,
                     color: AppColors.textSecondary,
@@ -160,7 +157,7 @@ class _Header extends ConsumerWidget {
               ),
               child: Text(
                 'تجاوزت مهلة الاسترجاع (${Fmt.number(window)} يوم) — المرتجع يحتاج استثناء',
-                style: const TextStyle(fontSize: 12, color: AppColors.warning),
+                style: TextStyle(fontSize: 12, color: AppColors.warning),
               ),
             ),
           ],
@@ -263,37 +260,25 @@ class _LineCard extends StatelessWidget {
             children: [
               Text(
                 l.formatQuantity(l.quantity),
-                style: const TextStyle(
-                  fontSize: 12,
-                  color: AppColors.textSecondary,
-                ),
+                style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
               ),
-              const Text(
+              Text(
                 '  •  تشغيلة ',
                 style: TextStyle(fontSize: 12, color: AppColors.textMuted),
               ),
               DocNumber(
                 l.batchNumber,
-                style: const TextStyle(
-                  fontSize: 12,
-                  color: AppColors.textSecondary,
-                ),
+                style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
               ),
               Text(
                 '  •  ${Fmt.expiry(l.expiryDate)}',
-                style: const TextStyle(
-                  fontSize: 12,
-                  color: AppColors.textMuted,
-                ),
+                style: TextStyle(fontSize: 12, color: AppColors.textMuted),
               ),
               const Spacer(),
               if (l.discountPiasters > 0)
                 Text(
                   'خصم ${Fmt.egp(l.discountPiasters)}',
-                  style: const TextStyle(
-                    fontSize: 11.5,
-                    color: AppColors.warning,
-                  ),
+                  style: TextStyle(fontSize: 11.5, color: AppColors.warning),
                 ),
             ],
           ),
@@ -308,7 +293,7 @@ class _LineCard extends StatelessWidget {
               child: Text(
                 'مرتجع ${l.formatQuantity(l.returnedQuantity)} — رُدّ ${Fmt.egp(l.refundedPiasters)}'
                 '${l.isFullyReturned ? '' : '  •  المتبقي ${l.formatQuantity(l.remainingQuantity)}'}',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 11.5,
                   color: AppColors.danger,
                   fontWeight: FontWeight.w600,
@@ -411,7 +396,7 @@ class _ReturnsTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (sale.returns.isEmpty) {
-      return const Center(
+      return Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -420,7 +405,7 @@ class _ReturnsTab extends StatelessWidget {
               size: 44,
               color: AppColors.textMuted,
             ),
-            SizedBox(height: 8),
+            const SizedBox(height: 8),
             Text(
               'لا توجد مرتجعات على هذه الفاتورة',
               style: TextStyle(color: AppColors.textMuted),
@@ -447,7 +432,7 @@ class _ReturnsTab extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.assignment_return_outlined,
                     size: 18,
                     color: AppColors.danger,
@@ -457,7 +442,7 @@ class _ReturnsTab extends StatelessWidget {
                   const Spacer(),
                   Text(
                     '− ${Fmt.egp(r.refundPiasters)}',
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: AppColors.danger,
                       fontWeight: FontWeight.w700,
                     ),
@@ -476,7 +461,7 @@ class _ReturnsTab extends StatelessWidget {
               ),
               Text(
                 '${Fmt.digits(_fmt.format(r.createdAt))} • رُدّ ${r.refundMethod.label}',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 11.5,
                   color: AppColors.textSecondary,
                 ),
@@ -484,7 +469,7 @@ class _ReturnsTab extends StatelessWidget {
               if (r.reason != null)
                 Text(
                   'السبب: ${r.reason}${r.notes != null ? ' — ${r.notes}' : ''}',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 11.5,
                     color: AppColors.textSecondary,
                   ),

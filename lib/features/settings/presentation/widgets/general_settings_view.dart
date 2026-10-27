@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/providers/core_providers.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/theme_mode.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../shared/widgets/app_snackbar.dart';
 import '../../../../shared/widgets/dashboard_cards.dart';
@@ -193,7 +194,7 @@ class _PharmacyFormState extends ConsumerState<_PharmacyForm> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const Text(
+                    Text(
                       'معاينة رأس الإيصال',
                       style: TextStyle(
                         fontSize: 12,
@@ -323,6 +324,11 @@ class _PreferencesFormState extends ConsumerState<_PreferencesForm> {
   late String _format = widget.initial['receipt_format'] ?? 'roll80';
   late bool _arabicDigits = widget.initial['use_arabic_digits'] == '1';
   late bool _autoBackup = (widget.initial['auto_backup'] ?? '1') == '1';
+  late bool _opBackup =
+      (widget.initial['backup_after_each_operation'] ?? '0') == '1';
+  late String _themeMode = (widget.initial['theme_mode'] ?? 'dark') == 'light'
+      ? 'light'
+      : 'dark';
   late bool _taxInclusive = (widget.initial['tax_inclusive'] ?? '1') == '1';
   late bool _startupAlerts = (widget.initial['startup_alerts'] ?? '1') == '1';
   late final TextEditingController _taxRate = TextEditingController(
@@ -341,6 +347,26 @@ class _PreferencesFormState extends ConsumerState<_PreferencesForm> {
     super.dispose();
   }
 
+  /// تبديل وضع الألوان فوراً (بدون انتظار زر الحفظ) مع حفظ الاختيار.
+  Future<void> _applyTheme(String mode) async {
+    if (mode == _themeMode) return;
+    setState(() => _themeMode = mode);
+    ref
+        .read(themeModeProvider.notifier)
+        .set(mode == 'light' ? ThemeMode.light : ThemeMode.dark);
+    try {
+      await ref.read(settingsActionsProvider).save({'theme_mode': mode});
+    } catch (e) {
+      if (mounted) {
+        showAppSnack(
+          context,
+          'تعذر حفظ وضع الألوان: $e',
+          kind: SnackKind.error,
+        );
+      }
+    }
+  }
+
   Future<void> _save() async {
     setState(() => _saving = true);
     try {
@@ -355,6 +381,8 @@ class _PreferencesFormState extends ConsumerState<_PreferencesForm> {
         'receipt_format': _format,
         'use_arabic_digits': _arabicDigits ? '1' : '0',
         'auto_backup': _autoBackup ? '1' : '0',
+        'backup_after_each_operation': _opBackup ? '1' : '0',
+        'theme_mode': _themeMode,
         'tax_rate_bp': '$rateBp',
         'tax_inclusive': _taxInclusive ? '1' : '0',
         'startup_alerts': _startupAlerts ? '1' : '0',
@@ -534,6 +562,48 @@ class _PreferencesFormState extends ConsumerState<_PreferencesForm> {
           icon: Icons.display_settings_outlined,
           child: Column(
             children: [
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text('وضع الألوان'),
+                          const SizedBox(height: 2),
+                          Text(
+                            'الداكن مريح للعين ليلاً والفاتح أوضح في الإضاءة القوية',
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: AppColors.textSecondary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    SegmentedButton<String>(
+                      showSelectedIcon: false,
+                      segments: const [
+                        ButtonSegment(
+                          value: 'dark',
+                          icon: Icon(Icons.dark_mode_outlined),
+                          label: Text('داكن'),
+                        ),
+                        ButtonSegment(
+                          value: 'light',
+                          icon: Icon(Icons.light_mode_outlined),
+                          label: Text('فاتح'),
+                        ),
+                      ],
+                      selected: {_themeMode},
+                      onSelectionChanged: (s) => _applyTheme(s.first),
+                    ),
+                  ],
+                ),
+              ),
+              const Divider(height: 24),
               SwitchListTile(
                 value: _arabicDigits,
                 onChanged: (v) => setState(() => _arabicDigits = v),
@@ -548,6 +618,15 @@ class _PreferencesFormState extends ConsumerState<_PreferencesForm> {
                 title: const Text('نسخة احتياطية تلقائية يومية'),
                 subtitle: const Text(
                   'تُحفظ عند أول تشغيل في اليوم مع الاحتفاظ بآخر 7 نسخ',
+                ),
+              ),
+              SwitchListTile(
+                value: _opBackup,
+                onChanged: (v) => setState(() => _opBackup = v),
+                title: const Text('نسخة احتياطية بعد كل عملية'),
+                subtitle: const Text(
+                  'تُنسخ قاعدة البيانات تلقائياً بعد كل بيع أو تعديل '
+                  '(خلال ثوانٍ من آخر عملية) مع الاحتفاظ بآخر 30 نسخة',
                 ),
               ),
             ],

@@ -60,7 +60,7 @@ void main() {
     testWidgets('يعرض القيمة والتسمية ونسبة التغير', (tester) async {
       await tester.pumpWidget(
         _host(
-          const KpiTile(
+          KpiTile(
             icon: Icons.payments_outlined,
             color: AppColors.primary,
             label: 'صافي المبيعات',
@@ -82,8 +82,8 @@ void main() {
     testWidgets('SimpleBarChart يرسم بيانات ولا يرمي استثناء', (tester) async {
       await tester.pumpWidget(
         _host(
-          const SimpleBarChart(
-            data: [
+          SimpleBarChart(
+            data: const [
               BarDatum(label: 'السبت', value: 1200),
               BarDatum(label: 'الأحد', value: 900, secondary: 150),
               BarDatum(label: 'الاثنين', value: 0),
@@ -101,7 +101,7 @@ void main() {
       tester,
     ) async {
       await tester.pumpWidget(
-        _host(const SimpleBarChart(data: [], emptyText: 'لا توجد مبيعات')),
+        _host(SimpleBarChart(data: const [], emptyText: 'لا توجد مبيعات')),
       );
       expect(find.text('لا توجد مبيعات'), findsOneWidget);
     });
@@ -109,12 +109,12 @@ void main() {
     testWidgets('DonutChart يرسم القطاعات', (tester) async {
       await tester.pumpWidget(
         _host(
-          const DonutChart(
+          DonutChart(
             segments: [
               DonutSegment(value: 60, color: AppColors.primary, label: 'نقدي'),
               DonutSegment(value: 40, color: AppColors.info, label: 'بطاقة'),
             ],
-            center: Text('100%'),
+            center: const Text('100%'),
           ),
         ),
       );
@@ -125,7 +125,7 @@ void main() {
 
     testWidgets('LegendDot يعرض التسمية', (tester) async {
       await tester.pumpWidget(
-        _host(const LegendDot(color: AppColors.success, label: 'نقدي')),
+        _host(LegendDot(color: AppColors.success, label: 'نقدي')),
       );
       expect(find.text('نقدي'), findsOneWidget);
     });

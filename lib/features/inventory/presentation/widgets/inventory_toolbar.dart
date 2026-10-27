@@ -245,11 +245,7 @@ class _InventoryToolbarState extends ConsumerState<InventoryToolbar> {
                 ),
                 child: Row(
                   children: [
-                    const Icon(
-                      Icons.sort,
-                      size: 20,
-                      color: AppColors.textSecondary,
-                    ),
+                    Icon(Icons.sort, size: 20, color: AppColors.textSecondary),
                     const SizedBox(width: 6),
                     Text(
                       query.sort.label,

@@ -9,7 +9,7 @@
 
 #define AppName "صيدليتي"
 #define AppNameEn "Pharmacy POS"
-#define AppVersion "1.2.0"
+#define AppVersion "1.3.0"
 #define AppPublisher "صيدليتي"
 #define AppExe "pharmacy_pos.exe"
 #define BuildDir "..\build\windows\x64\runner\Release"

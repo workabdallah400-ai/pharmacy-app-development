@@ -127,12 +127,12 @@ class _AuditLogViewState extends ConsumerState<AuditLogView> {
                   padding: const EdgeInsets.all(16),
                   child: Text(
                     'تعذّر تحميل السجل: $e',
-                    style: const TextStyle(color: AppColors.danger),
+                    style: TextStyle(color: AppColors.danger),
                   ),
                 ),
                 data: (entries) => entries.isEmpty
-                    ? const Padding(
-                        padding: EdgeInsets.symmetric(vertical: 24),
+                    ? Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 24),
                         child: Text(
                           'لا توجد حركات مسجّلة بعد',
                           textAlign: TextAlign.center,
@@ -162,7 +162,7 @@ class _AuditRow extends StatelessWidget {
     final color = _actionColor(entry.action);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 7),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         border: Border(bottom: BorderSide(color: AppColors.borderSoft)),
       ),
       child: Row(
@@ -198,7 +198,7 @@ class _AuditRow extends StatelessWidget {
                     const SizedBox(width: 8),
                     Text(
                       entry.actorLabel,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 11.5,
                         color: AppColors.primary,
                         fontWeight: FontWeight.w600,
@@ -211,7 +211,7 @@ class _AuditRow extends StatelessWidget {
                     entry.details!,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 11.5,
                       color: AppColors.textSecondary,
                     ),
@@ -223,7 +223,7 @@ class _AuditRow extends StatelessWidget {
           Text(
             entry.createdAt,
             textDirection: TextDirection.ltr,
-            style: const TextStyle(fontSize: 10.5, color: AppColors.textMuted),
+            style: TextStyle(fontSize: 10.5, color: AppColors.textMuted),
           ),
         ],
       ),

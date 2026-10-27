@@ -52,7 +52,14 @@ class DatabaseHelper {
   /// - للتحكم يدوياً: flutter run --dart-define=SEED_DEMO=true|false
   static bool seedDemoData = const bool.fromEnvironment(
     'SEED_DEMO',
-    defaultValue: kDebugMode,
+    defaultValue: false,
+  );
+
+  /// إدراج دليل الأدوية القياسي (311 صنف برصيد صفر وبلا سعر) لجميع الصيدليات.
+  /// يمكن تعطيله في الاختبارات المعزولة عبر DatabaseHelper.seedCatalogData = false.
+  static bool seedCatalogData = const bool.fromEnvironment(
+    'SEED_CATALOG',
+    defaultValue: true,
   );
 
   final String? _pathOverride;
@@ -123,9 +130,26 @@ class DatabaseHelper {
           ),
         )
         .then((db) async {
+          await _ensureCatalogProducts(db);
           await _ensureSearchIndex(db);
           return db;
         });
+  }
+
+  /// إدراج دليل الأدوية الأولي (311 صنف برصيد صفر وبلا سعر) إن كان جدول الأصناف فارغاً.
+  Future<void> _ensureCatalogProducts(Database db) async {
+    if (!seedCatalogData) return;
+    try {
+      final rows = await db.rawQuery(
+        'SELECT COUNT(*) AS c FROM ${DbSchema.products}',
+      );
+      final count = (rows.first['c'] as int?) ?? 0;
+      if (count == 0) {
+        await SeedData.insertCatalogProducts(db);
+      }
+    } catch (e) {
+      debugPrint('⚠️ تعذر إدراج دليل الأدوية الأولي: $e');
+    }
   }
 
   // ===========================================================================
@@ -274,6 +298,9 @@ class DatabaseHelper {
       await db.execute(sql);
     }
     await SeedData.insertDefaults(db);
+    if (seedCatalogData) {
+      await SeedData.insertCatalogProducts(db);
+    }
     if (seedDemoData) {
       await SeedData.insertDemoProducts(db);
     }
@@ -311,6 +338,8 @@ class DatabaseHelper {
   }
 
   Future<void> close() async {
+    _opBackupTimer?.cancel();
+    _opBackupTimer = null;
     final db = _db;
     _db = null;
     if (db == null || !db.isOpen) return;
@@ -579,6 +608,85 @@ class DatabaseHelper {
       'key': key,
       'value': value,
     }, conflictAlgorithm: ConflictAlgorithm.replace);
+    if (key == operationBackupSetting) {
+      setOperationBackupEnabled(value == '1');
+    }
+  }
+
+  // ===========================================================================
+  //  النسخ الاحتياطي بعد كل عملية
+  // ===========================================================================
+
+  /// مفتاح الإعداد: نسخة احتياطية تلقائية بعد كل عملية.
+  static const String operationBackupSetting = 'backup_after_each_operation';
+
+  static const int _opBackupKeep = 30;
+
+  /// مهلة الهدوء قبل تنفيذ النسخة (قابلة للتعديل في الاختبارات).
+  static Duration operationBackupDebounce = const Duration(seconds: 3);
+
+  Timer? _opBackupTimer;
+  bool _opBackupEnabled = false;
+  bool _opBackupRunning = false;
+
+  bool get operationBackupEnabled => _opBackupEnabled;
+
+  /// تشغيل/إيقاف النسخ بعد كل عملية (يُقرأ من الإعدادات عند بدء التشغيل).
+  void setOperationBackupEnabled(bool enabled) {
+    _opBackupEnabled = enabled;
+    if (!enabled) {
+      _opBackupTimer?.cancel();
+      _opBackupTimer = null;
+    }
+  }
+
+  /// يُستدعى بعد كل عملية كتابة: يجدول نسخة احتياطية بعد فترة هدوء قصيرة
+  /// حتى لا ننسخ عشرات المرات أثناء عملية واحدة (مثل استيراد أصناف).
+  void scheduleOperationBackup() {
+    if (!_opBackupEnabled || _opBackupRunning) return;
+    _opBackupTimer?.cancel();
+    _opBackupTimer = Timer(operationBackupDebounce, () {
+      unawaited(_runOperationBackup());
+    });
+  }
+
+  /// مجلد النسخ اللحظية: `<backups>/operations`
+  Future<String> get operationBackupsDirectory async {
+    final dir = Directory(p.join(await backupsDirectory, 'operations'));
+    if (!await dir.exists()) await dir.create(recursive: true);
+    return dir.path;
+  }
+
+  Future<void> _runOperationBackup() async {
+    if (_opBackupRunning || !_opBackupEnabled) return;
+    _opBackupRunning = true;
+    try {
+      final dir = await operationBackupsDirectory;
+      final path = p.join(dir, 'pharmacy_op_${_stamp(DateTime.now())}.db');
+      await backupTo(path);
+
+      // الاحتفاظ بآخر [_opBackupKeep] نسخة فقط
+      final files = <File>[];
+      await for (final e in Directory(dir).list()) {
+        if (e is File && e.path.toLowerCase().endsWith('.db')) files.add(e);
+      }
+      final stats = await Future.wait(files.map((f) => f.stat()));
+      final ordered = <({File file, DateTime modified})>[
+        for (var i = 0; i < files.length; i++)
+          (file: files[i], modified: stats[i].modified),
+      ]..sort((a, b) => b.modified.compareTo(a.modified));
+      for (final old in ordered.skip(_opBackupKeep)) {
+        try {
+          await old.file.delete();
+        } catch (_) {
+          // نسخة مشغولة — نتركها للدورة القادمة
+        }
+      }
+    } catch (e) {
+      debugPrint('⚠️ فشل النسخ الاحتياطي بعد العملية: $e');
+    } finally {
+      _opBackupRunning = false;
+    }
   }
 
   // ===========================================================================
@@ -597,7 +705,7 @@ class DatabaseHelper {
     DatabaseExecutor? executor,
   }) async {
     final ex = executor ?? await database;
-    return ex.insert(DbSchema.auditLog, {
+    final id = await ex.insert(DbSchema.auditLog, {
       'user_id': AuditSession.userId,
       'user_name': AuditSession.userName,
       'action': action,
@@ -605,6 +713,9 @@ class DatabaseHelper {
       'entity_id': entityId,
       'details': details,
     });
+    // نسخة احتياطية تلقائية بعد كل عملية (إن كانت مفعّلة)
+    scheduleOperationBackup();
+    return id;
   }
 
   /// سجل التدقيق — الأحدث أولًا، مع بحث نصي اختياري.

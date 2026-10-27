@@ -187,7 +187,7 @@ class _ProductsTabState extends ConsumerState<ProductsTab> {
                     child: async.isLoading && all.isEmpty
                         ? const Center(child: CircularProgressIndicator())
                         : items.isEmpty
-                        ? const Center(
+                        ? Center(
                             child: Text(
                               'لا توجد مبيعات في هذه الفترة',
                               style: TextStyle(color: AppColors.textMuted),
@@ -231,7 +231,7 @@ class _Header extends StatelessWidget {
       flex: flex,
       child: Text(
         t,
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 12.5,
           fontWeight: FontWeight.w700,
           color: AppColors.textSecondary,
@@ -280,7 +280,7 @@ class _Row extends StatelessWidget {
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         border: Border(
           bottom: BorderSide(color: AppColors.borderSoft, width: 0.6),
         ),
@@ -334,7 +334,7 @@ class _Row extends StatelessWidget {
                     p.genericName!,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 11.5,
                       color: AppColors.textMuted,
                     ),
@@ -400,10 +400,7 @@ class _Row extends StatelessWidget {
             flex: _C.cost,
             child: Text(
               Fmt.egp(p.netCostPiasters),
-              style: const TextStyle(
-                fontSize: 13,
-                color: AppColors.textSecondary,
-              ),
+              style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
             ),
           ),
           Expanded(

@@ -99,16 +99,13 @@ class _PurchaseInvoicesDialogState
       titlePadding: const EdgeInsets.fromLTRB(24, 18, 24, 0),
       title: Row(
         children: [
-          const Icon(Icons.receipt_long_outlined, color: AppColors.primary),
+          Icon(Icons.receipt_long_outlined, color: AppColors.primary),
           const SizedBox(width: 10),
           const Text('فواتير المشتريات'),
           const Spacer(),
           Text(
             '${Fmt.number(_rows.length)} فاتورة • الإجمالي ${Fmt.egp(total)} • غير مسدد ${Fmt.egp(remaining)}',
-            style: const TextStyle(
-              fontSize: 12.5,
-              color: AppColors.textSecondary,
-            ),
+            style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
           ),
         ],
       ),
@@ -119,13 +116,10 @@ class _PurchaseInvoicesDialogState
             ? const Center(child: CircularProgressIndicator())
             : _error != null
             ? Center(
-                child: Text(
-                  _error!,
-                  style: const TextStyle(color: AppColors.danger),
-                ),
+                child: Text(_error!, style: TextStyle(color: AppColors.danger)),
               )
             : _rows.isEmpty
-            ? const Center(
+            ? Center(
                 child: Text(
                   'لا توجد فواتير مشتريات بعد',
                   style: TextStyle(color: AppColors.textMuted),
@@ -139,7 +133,7 @@ class _PurchaseInvoicesDialogState
                     child: ListView.separated(
                       itemCount: _rows.length,
                       separatorBuilder: (_, _) =>
-                          const Divider(height: 1, color: AppColors.borderSoft),
+                          Divider(height: 1, color: AppColors.borderSoft),
                       itemBuilder: (context, i) {
                         final r = _rows[i];
                         return InkWell(
@@ -166,7 +160,7 @@ class _PurchaseInvoicesDialogState
                                       ),
                                       Text(
                                         r.invoiceNumber,
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           fontSize: 11,
                                           color: AppColors.textMuted,
                                         ),
@@ -210,7 +204,7 @@ class _PurchaseInvoicesDialogState
                                     ),
                                   ),
                                 ),
-                                const Icon(
+                                Icon(
                                   Icons.chevron_left,
                                   size: 18,
                                   color: AppColors.textMuted,
@@ -245,13 +239,13 @@ class _Header extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const style = TextStyle(
+    final style = TextStyle(
       fontSize: 11.5,
       fontWeight: FontWeight.w700,
       color: AppColors.textMuted,
     );
-    return const Padding(
-      padding: EdgeInsets.symmetric(horizontal: 8),
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 8),
       child: Row(
         children: [
           Expanded(flex: 3, child: Text('المورد / رقم الفاتورة', style: style)),
@@ -259,7 +253,7 @@ class _Header extends StatelessWidget {
           SizedBox(width: 60, child: Text('الأصناف', style: style)),
           SizedBox(width: 110, child: Text('الإجمالي', style: style)),
           SizedBox(width: 110, child: Text('المتبقي', style: style)),
-          SizedBox(width: 18),
+          const SizedBox(width: 18),
         ],
       ),
     );
@@ -284,7 +278,7 @@ class _InvoiceDetailsDialog extends StatelessWidget {
           children: [
             Text(
               '${invoice.supplierName ?? 'بدون مورد'} • ${Fmt.date(invoice.invoiceDate)}',
-              style: const TextStyle(color: AppColors.textSecondary),
+              style: TextStyle(color: AppColors.textSecondary),
             ),
             const SizedBox(height: 10),
             Expanded(
