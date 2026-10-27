@@ -22,6 +22,7 @@ import '../features/settings/application/settings_actions.dart';
 import '../features/settings/presentation/settings_screen.dart';
 import '../features/shifts/application/shift_providers.dart';
 import '../features/shifts/presentation/widgets/current_shift_view.dart';
+import '../features/license/presentation/license_gate.dart';
 import '../features/users/application/users_providers.dart';
 import '../features/users/domain/user_models.dart';
 import '../features/users/presentation/login_gate.dart';
@@ -182,72 +183,74 @@ class _AppShellState extends ConsumerState<AppShell> with WindowListener {
       });
     }
 
-    return LoginGate(
-      child: CallbackShortcuts(
-        // اختصارات لوحة المفاتيح F1..F6 للتنقل السريع (المسموح فقط)
-        bindings: <ShortcutActivator, VoidCallback>{
-          for (final s in visibleSections)
-            SingleActivator(s.shortcut): () =>
-                ref.read(navigationProvider.notifier).go(s),
-        },
-        child: Focus(
-          focusNode: _shellFocus,
-          autofocus: true,
-          child: Scaffold(
-            body: Row(
-              children: [
-                _SideNavigation(sections: visibleSections, selected: section),
-                const VerticalDivider(width: 1),
-                Expanded(
-                  child: Column(
-                    children: [
-                      _TopBar(section: section),
-                      const Divider(height: 1),
-                      Expanded(
-                        child: dbState.when(
-                          loading: () => const Center(
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
+    return LicenseGate(
+      child: LoginGate(
+        child: CallbackShortcuts(
+          // اختصارات لوحة المفاتيح F1..F6 للتنقل السريع (المسموح فقط)
+          bindings: <ShortcutActivator, VoidCallback>{
+            for (final s in visibleSections)
+              SingleActivator(s.shortcut): () =>
+                  ref.read(navigationProvider.notifier).go(s),
+          },
+          child: Focus(
+            focusNode: _shellFocus,
+            autofocus: true,
+            child: Scaffold(
+              body: Row(
+                children: [
+                  _SideNavigation(sections: visibleSections, selected: section),
+                  const VerticalDivider(width: 1),
+                  Expanded(
+                    child: Column(
+                      children: [
+                        _TopBar(section: section),
+                        const Divider(height: 1),
+                        Expanded(
+                          child: dbState.when(
+                            loading: () => const Center(
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  CircularProgressIndicator(),
+                                  SizedBox(height: 16),
+                                  Text('جارِ تهيئة قاعدة البيانات...'),
+                                ],
+                              ),
+                            ),
+                            error: (e, _) => Center(
+                              child: Text(
+                                'تعذر فتح قاعدة البيانات:\n$e',
+                                textAlign: TextAlign.center,
+                                style: TextStyle(color: AppColors.danger),
+                              ),
+                            ),
+                            // IndexedStack يحافظ على حالة كل شاشة (مثل سلة الكاشير)
+                            // + _SectionHost يعزل التركيز ويوقف المؤقتات للشاشات المخفية
+                            data: (_) => IndexedStack(
+                              index: section.index,
                               children: [
-                                CircularProgressIndicator(),
-                                SizedBox(height: 16),
-                                Text('جارِ تهيئة قاعدة البيانات...'),
+                                for (final (s, screen) in const [
+                                  (AppSection.dashboard, DashboardScreen()),
+                                  (AppSection.pos, PosScreen()),
+                                  (AppSection.inventory, InventoryScreen()),
+                                  (AppSection.sales, SalesScreen()),
+                                  (AppSection.reports, ReportsScreen()),
+                                  (AppSection.customers, CustomersScreen()),
+                                  (AppSection.settings, SettingsScreen()),
+                                ])
+                                  _SectionHost(
+                                    active: section == s,
+                                    child: screen,
+                                  ),
                               ],
                             ),
                           ),
-                          error: (e, _) => Center(
-                            child: Text(
-                              'تعذر فتح قاعدة البيانات:\n$e',
-                              textAlign: TextAlign.center,
-                              style: const TextStyle(color: AppColors.danger),
-                            ),
-                          ),
-                          // IndexedStack يحافظ على حالة كل شاشة (مثل سلة الكاشير)
-                          // + _SectionHost يعزل التركيز ويوقف المؤقتات للشاشات المخفية
-                          data: (_) => IndexedStack(
-                            index: section.index,
-                            children: [
-                              for (final (s, screen) in const [
-                                (AppSection.dashboard, DashboardScreen()),
-                                (AppSection.pos, PosScreen()),
-                                (AppSection.inventory, InventoryScreen()),
-                                (AppSection.sales, SalesScreen()),
-                                (AppSection.reports, ReportsScreen()),
-                                (AppSection.customers, CustomersScreen()),
-                                (AppSection.settings, SettingsScreen()),
-                              ])
-                                _SectionHost(
-                                  active: section == s,
-                                  child: screen,
-                                ),
-                            ],
-                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
@@ -296,11 +299,11 @@ class _SideNavigation extends ConsumerWidget {
           padding: EdgeInsets.fromLTRB(16, 20, 16, 24),
           child: _Brand(),
         ),
-        trailing: const Expanded(
+        trailing: Expanded(
           child: Align(
             alignment: Alignment.bottomCenter,
             child: Padding(
-              padding: EdgeInsets.only(bottom: 20),
+              padding: const EdgeInsets.only(bottom: 20),
               child: Text(
                 'يعمل دون إنترنت • SQLite',
                 style: TextStyle(color: AppColors.textMuted, fontSize: 12),
@@ -333,18 +336,18 @@ class _Brand extends StatelessWidget {
           width: 42,
           height: 42,
           decoration: BoxDecoration(
-            gradient: const LinearGradient(
+            gradient: LinearGradient(
               colors: [AppColors.primary, AppColors.secondary],
             ),
             borderRadius: BorderRadius.circular(12),
           ),
-          child: const Icon(Icons.local_pharmacy, color: AppColors.onPrimary),
+          child: Icon(Icons.local_pharmacy, color: AppColors.onPrimary),
         ),
         const SizedBox(width: 12),
-        const Column(
+        Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
+            const Text(
               'صيدليتي',
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
             ),
@@ -481,7 +484,7 @@ class _ShiftPill extends ConsumerWidget {
                 color: AppColors.success,
                 text: 'وردية ${shift.number} • ${shift.cashierName}',
               )
-            : const _Pill(
+            : _Pill(
                 icon: Icons.lock_outline,
                 color: AppColors.warning,
                 text: 'لا توجد وردية مفتوحة',
@@ -500,7 +503,7 @@ class _UserPill extends ConsumerWidget {
     final auth = ref.watch(authProvider);
     final user = auth.user;
     if (user == null) {
-      return const _Pill(
+      return _Pill(
         icon: Icons.shield_outlined,
         color: AppColors.textMuted,
         text: 'وضع مفتوح',

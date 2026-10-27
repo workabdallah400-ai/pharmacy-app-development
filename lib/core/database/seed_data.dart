@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/services.dart' show rootBundle;
@@ -24,6 +25,9 @@ abstract final class SeedData {
     'قطرة العين والأذن',
     'أدوية المسالك البولية',
     'أدوية الغدة والهرمونات',
+    'أدوية المخ والأعصاب',
+    'أدوية الأورام والمناعة',
+    'أدوية أخرى',
   ];
 
   // ---------------- وحدات القياس ----------------
@@ -121,7 +125,10 @@ abstract final class SeedData {
 
     if (rawJson == null) {
       try {
-        rawJson = await rootBundle.loadString('assets/data/drug_catalog.json');
+        final bd = await rootBundle.load('assets/data/drug_catalog.json');
+        rawJson = utf8.decode(
+          bd.buffer.asUint8List(bd.offsetInBytes, bd.lengthInBytes),
+        );
       } catch (_) {}
     }
 
@@ -136,6 +143,18 @@ abstract final class SeedData {
     final catMap = {
       for (final r in catRows) r['name'] as String: r['id'] as int,
     };
+
+    // التأكد من وجود أي تصنيف جديد ورد في الدليل
+    for (final c in catalog.categories) {
+      if (!catMap.containsKey(c)) {
+        final id = await txn.insert(DbSchema.categories, {
+          'name': c,
+          'sort_order': catMap.length,
+          'color': catMap.length % 14,
+        }, conflictAlgorithm: ConflictAlgorithm.ignore);
+        catMap[c] = id;
+      }
+    }
 
     final unitRows = await txn.query(DbSchema.units, columns: ['id', 'name']);
     final unitMap = {
@@ -154,11 +173,17 @@ abstract final class SeedData {
 
     if (plan.isEmpty) return 0;
 
-    final batch = txn.batch();
-    for (final row in plan.rows) {
-      batch.insert(DbSchema.products, row);
+    const chunkSize = 2000;
+    for (var i = 0; i < plan.rows.length; i += chunkSize) {
+      final end = (i + chunkSize < plan.rows.length)
+          ? i + chunkSize
+          : plan.rows.length;
+      final batch = txn.batch();
+      for (var j = i; j < end; j++) {
+        batch.insert(DbSchema.products, plan.rows[j]);
+      }
+      await batch.commit(noResult: true);
     }
-    await batch.commit(noResult: true);
     return plan.count;
   }
 

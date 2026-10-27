@@ -13,6 +13,7 @@ class DrugCatalogEntry {
     required this.category,
     required this.form,
     required this.activeIngredient,
+    this.manufacturer = '',
   });
 
   factory DrugCatalogEntry.fromJson(Map<String, Object?> json) {
@@ -23,6 +24,7 @@ class DrugCatalogEntry {
       category: read('category'),
       form: read('form'),
       activeIngredient: read('active'),
+      manufacturer: read('mfr'),
     );
   }
 
@@ -40,6 +42,18 @@ class DrugCatalogEntry {
 
   /// المادة الفعالة والتركيز.
   final String activeIngredient;
+
+  /// الشركة المصنعة (إن وُجدت).
+  final String manufacturer;
+
+  /// الاسم الثنائي الموحد (عربي + إنجليزي معاً)
+  String get displayName {
+    if (englishName.isNotEmpty &&
+        arabicName.trim().toUpperCase() != englishName.trim().toUpperCase()) {
+      return '$arabicName - $englishName';
+    }
+    return arabicName.isNotEmpty ? arabicName : englishName;
+  }
 
   /// وصف مختصر يظهر تحت الاسم في قائمة الاختيار.
   String get summary => [
@@ -154,6 +168,8 @@ String normalizeDrugText(String input) => normalizeArabicText(input);
 /// مرادفات عربية للمواد الفعالة — تسمح بالبحث «باراسيتامول» فيجد «Panadol».
 /// المفاتيح مكتوبة بصيغة [normalizeDrugText] (ألف بدون همزة، ة ← ه، ى ← ي).
 const Map<String, String> _ingredientAliases = {
+  'بنادول': 'panadol',
+  'بانادول': 'panadol',
   'باراسيتامول': 'paracetamol',
   'ايبوبروفين': 'ibuprofen',
   'ديكلوفيناك': 'diclofenac',
@@ -304,15 +320,23 @@ CatalogImportPlan planCatalogImport({
   var skipped = 0;
 
   for (final entry in entries) {
-    final key = normalizeDrugText(entry.arabicName);
+    final combinedName = entry.displayName;
+    final key = normalizeDrugText(combinedName);
+    final arKey = normalizeDrugText(entry.arabicName);
+    final enKey = normalizeDrugText(entry.englishName);
     if (key.isEmpty || !seen.add(key)) continue;
-    if (existing.contains(key)) {
+    if (existing.contains(key) ||
+        (arKey.isNotEmpty && existing.contains(arKey)) ||
+        (enKey.isNotEmpty && existing.contains(enKey))) {
       skipped++;
       continue;
     }
     rows.add({
-      'name': entry.arabicName,
-      'generic_name': entry.genericLine,
+      'name': combinedName,
+      'generic_name': entry.activeIngredient.isNotEmpty
+          ? entry.activeIngredient
+          : entry.genericLine,
+      'manufacturer': entry.manufacturer.isNotEmpty ? entry.manufacturer : null,
       'category_id': categoryIdsByName[entry.category],
       'unit_id':
           unitIdsByName[suggestedUnitName(entry.form) ?? ''] ?? fallbackUnit,

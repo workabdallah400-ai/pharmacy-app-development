@@ -83,8 +83,11 @@ void main() {
       find.textContaining('سيُضاف 1 صنفًا — 1 موجود بالفعل'),
       findsOneWidget,
     );
-    expect(find.widgetWithText(ListTile, 'أوجمنتين'), findsOneWidget);
-    expect(find.widgetWithText(ListTile, 'بنادول'), findsNothing);
+    expect(
+      find.widgetWithText(ListTile, 'أوجمنتين - Augmentin'),
+      findsOneWidget,
+    );
+    expect(find.widgetWithText(ListTile, 'بنادول - Panadol'), findsNothing);
     expect(find.textContaining('إضافة 1 صنفًا'), findsOneWidget);
 
     await tester.tap(find.widgetWithText(ChoiceChip, 'مضادات حيوية'));

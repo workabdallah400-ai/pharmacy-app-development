@@ -136,7 +136,7 @@ class DatabaseHelper {
         });
   }
 
-  /// إدراج دليل الأدوية الأولي (311 صنف برصيد صفر وبلا سعر) إن كان جدول الأصناف فارغاً.
+  /// إدراج دليل الأدوية الشامل (أكثر من 25 ألف صنف برصيد صفر وبلا سعر بالعربي والإنجليزي).
   Future<void> _ensureCatalogProducts(Database db) async {
     if (!seedCatalogData) return;
     try {
@@ -144,11 +144,11 @@ class DatabaseHelper {
         'SELECT COUNT(*) AS c FROM ${DbSchema.products}',
       );
       final count = (rows.first['c'] as int?) ?? 0;
-      if (count == 0) {
+      if (count < 1000) {
         await SeedData.insertCatalogProducts(db);
       }
     } catch (e) {
-      debugPrint('⚠️ تعذر إدراج دليل الأدوية الأولي: $e');
+      debugPrint('⚠️ تعذر إدراج دليل الأدوية الشامل: $e');
     }
   }
 

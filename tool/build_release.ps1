@@ -1,34 +1,40 @@
 # =============================================================================
-#  سكربت إصدار كامل: تنسيق ← تحليل ← اختبارات ← بناء ← مُثبّت (إن وُجد Inno)
-#  الاستخدام:  powershell -ExecutionPolicy Bypass -File tool\build_release.ps1
+#  Complete Release Build: Format -> Analyze -> Test -> Build Release -> Installer
 # =============================================================================
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 Set-Location $root
+
+if (-not (Get-Command flutter -ErrorAction SilentlyContinue)) {
+  $flutterCandidate = "C:\Users\abdal\Downloads\flutter_windows_3.47.7-stable\flutter\bin"
+  if (Test-Path $flutterCandidate) {
+    $env:PATH = "$flutterCandidate;$flutterCandidate\cache\dart-sdk\bin;$env:PATH"
+  }
+}
 
 function Step($title) {
   Write-Host ""
   Write-Host "=== $title ===" -ForegroundColor Cyan
 }
 
-Step '1/4 تنسيق الكود'
-dart format --output=none --set-exit-if-changed lib test
-if ($LASTEXITCODE -ne 0) { throw 'الكود غير منسّق — شغّل: dart format lib test' }
+Step "1/4 Code Formatting"
+dart format --output=none --set-exit-if-changed lib test tool
+if ($LASTEXITCODE -ne 0) { throw "Code formatting check failed. Run: dart format lib test tool" }
 
-Step '2/4 التحليل الساكن'
+Step "2/4 Static Analysis"
 flutter analyze
-if ($LASTEXITCODE -ne 0) { throw 'flutter analyze فشل' }
+if ($LASTEXITCODE -ne 0) { throw "flutter analyze failed" }
 
-Step '3/4 الاختبارات'
+Step "3/4 Tests"
 flutter test
-if ($LASTEXITCODE -ne 0) { throw 'الاختبارات فشلت' }
+if ($LASTEXITCODE -ne 0) { throw "flutter test failed" }
 
-Step '4/4 بناء Windows (Release)'
+Step "4/4 Build Windows (Release)"
 flutter build windows --release
-if ($LASTEXITCODE -ne 0) { throw 'البناء فشل' }
+if ($LASTEXITCODE -ne 0) { throw "flutter build windows failed" }
 
-$release = Join-Path $root 'build\windows\x64\runner\Release'
-Write-Host "الحزمة جاهزة: $release" -ForegroundColor Green
+$release = Join-Path $root "build\windows\x64\runner\Release"
+Write-Host "Release built successfully at: $release" -ForegroundColor Green
 Get-ChildItem $release | Select-Object Name, Length | Format-Table -AutoSize
 
 $isccPath = $null
@@ -36,18 +42,16 @@ $isccCmd = Get-Command iscc.exe -ErrorAction SilentlyContinue
 if ($isccCmd) {
   $isccPath = $isccCmd.Source
 } else {
-  # Inno Setup يُثبَّت افتراضيًا لمستخدم واحد خارج PATH
-  $candidate = Join-Path $env:LOCALAPPDATA 'Programs\Inno Setup 6\ISCC.exe'
+  $candidate = Join-Path $env:LOCALAPPDATA "Programs\Inno Setup 6\ISCC.exe"
   if (Test-Path $candidate) { $isccPath = $candidate }
 }
 
 if ($isccPath) {
-  Step 'إضافي: إنشاء المُثبّت (Inno Setup)'
-  & $isccPath (Join-Path $root 'installer\pharmacy_pos.iss')
-  if ($LASTEXITCODE -ne 0) { throw 'إنشاء المُثبّت فشل' }
-  Write-Host 'المُثبّت في: installer\output' -ForegroundColor Green
+  Step "5/5 Packaging Installer with Inno Setup"
+  & $isccPath (Join-Path $root "installer\pharmacy_pos.iss")
+  if ($LASTEXITCODE -ne 0) { throw "Inno Setup compiler failed" }
+  Write-Host "Installer created successfully in: installer\output" -ForegroundColor Green
+  Get-ChildItem (Join-Path $root "installer\output") | Select-Object Name, Length, LastWriteTime | Format-Table -AutoSize
 } else {
-  Write-Host ''
-  Write-Host 'Inno Setup غير مثبّت — تخطّي إنشاء المُثبّت.' -ForegroundColor Yellow
-  Write-Host 'حمّله من https://jrsoftware.org/isdl.php ثم شغّل: iscc installer\pharmacy_pos.iss'
+  Write-Host "Inno Setup not found. Skipped installer creation." -ForegroundColor Yellow
 }
