@@ -29,6 +29,8 @@ target_compile_definitions(${BINARY_NAME} PRIVATE "FLUTTER_VERSION_BUILD=${FLUTT
 
 # Disable Windows macros that collide with C++ standard library functions.
 target_compile_definitions(${BINARY_NAME} PRIVATE "NOMINMAX")
+target_compile_definitions(${BINARY_NAME} PRIVATE "WINVER=0x0601")
+target_compile_definitions(${BINARY_NAME} PRIVATE "_WIN32_WINNT=0x0601")
 
 # Add dependency libraries and include directories. Add any application-specific
 # dependencies here.
