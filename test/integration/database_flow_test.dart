@@ -804,6 +804,7 @@ void main() {
               quantity: 10, // 5 علب × 2
               bonusQuantity: 2, // علبة بونص
               costPiasters: 5000,
+              discountPercent: 0.0,
             ),
           ],
         );
@@ -869,6 +870,7 @@ void main() {
               quantity: 20,
               bonusQuantity: 0,
               costPiasters: 5000,
+              discountPercent: 0.0,
             ),
           ],
         );
@@ -916,6 +918,7 @@ void main() {
             quantity: 4,
             bonusQuantity: 0,
             costPiasters: 5000,
+            discountPercent: 0.0,
           ),
         ],
       );
@@ -950,6 +953,7 @@ void main() {
             quantity: 10,
             bonusQuantity: 0,
             costPiasters: 5000,
+            discountPercent: 0.0,
           ),
         ],
       );
@@ -984,6 +988,7 @@ void main() {
             quantity: 2,
             bonusQuantity: 0,
             costPiasters: 5000,
+            discountPercent: 0.0,
           ),
         ],
       );

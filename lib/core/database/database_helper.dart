@@ -26,6 +26,7 @@ export 'db_models.dart';
 /// فلاتر شاشة المخزون
 enum InventoryFilter {
   all('الكل'),
+  noBarcode('بلا باركود'),
   lowStock('رصيد منخفض'),
   nearExpiry('قارب على الانتهاء'),
   expired('يحتوي تشغيلات منتهية'),
@@ -870,6 +871,8 @@ class DatabaseHelper {
   ///
   /// الكميات [quantity]/[bonusQuantity] **بالوحدة الصغرى**، و[costPiasters]
   /// لسعر شراء الوحدة الكبرى (كما في بقية النظام).
+  /// [discountPercent] نسبة الخصم % للبند (0 إلى 100).
+  /// [discountPiasters] خصم إضافي إجمالي على الفاتورة بالقرش.
   Future<int> createPurchaseInvoice({
     required String invoiceNumber,
     int? supplierId,
@@ -882,9 +885,11 @@ class DatabaseHelper {
         int quantity,
         int bonusQuantity,
         int costPiasters,
+        double? discountPercent,
       })
     >
     lines,
+    int discountPiasters = 0,
     int paidPiasters = 0,
     String? notes,
   }) async {
@@ -894,14 +899,17 @@ class DatabaseHelper {
     final number = invoiceNumber.trim();
     if (number.isEmpty) throw ArgumentError('رقم فاتورة المورد مطلوب');
     if (paidPiasters < 0) throw ArgumentError('المدفوع لا يكون سالباً');
+    if (discountPiasters < 0) throw ArgumentError('الخصم لا يكون سالباً');
 
     final db = await database;
     return db.transaction((txn) async {
-      var total = 0;
+      var subtotal = 0;
       final invoiceId = await txn.insert(DbSchema.purchaseInvoices, {
         'invoice_number': number,
         'supplier_id': supplierId,
         'invoice_date': isoDate(invoiceDate),
+        'subtotal_piasters': 0,
+        'discount_piasters': discountPiasters,
         'total_piasters': 0,
         'paid_piasters': 0,
         'notes': (notes?.trim().isEmpty ?? true) ? null : notes!.trim(),
@@ -926,13 +934,24 @@ class DatabaseHelper {
             );
 
         final totalQty = line.quantity + line.bonusQuantity;
+        final discountPct = (line.discountPercent ?? 0.0).clamp(0.0, 100.0);
+
+        final grossLineTotal = (line.costPiasters * line.quantity / perUnit)
+            .round();
+        final lineDiscount = (grossLineTotal * (discountPct / 100.0)).round();
+        final netLineTotal = grossLineTotal - lineDiscount;
+
+        // سعر شراء الوحدة الكبرى في التشغيلة بعد خصم الصنف
+        final netUnitCostPiasters =
+            (line.costPiasters * (1.0 - (discountPct / 100.0))).round();
+
         final batchId = await _upsertBatchTxn(
           txn,
           productId: line.productId,
           batchNumber: line.batchNumber,
           expiryDate: line.expiryDate,
           quantity: totalQty,
-          costPiasters: line.costPiasters,
+          costPiasters: netUnitCostPiasters,
           supplierId: supplierId,
           reference: 'فاتورة مشتريات $number',
         );
@@ -944,15 +963,23 @@ class DatabaseHelper {
           'expiry_date': isoDate(line.expiryDate),
           'quantity': line.quantity,
           'bonus_quantity': line.bonusQuantity,
+          'discount_percent': discountPct,
           'cost_piasters': line.costPiasters,
         });
-        total += (line.costPiasters * line.quantity / perUnit).round();
+        subtotal += netLineTotal;
       }
 
-      final paid = paidPiasters.clamp(0, total);
+      final invoiceDiscount = discountPiasters.clamp(0, subtotal);
+      final finalTotal = (subtotal - invoiceDiscount).clamp(0, 1 << 50);
+      final paid = paidPiasters.clamp(0, finalTotal);
       await txn.update(
         DbSchema.purchaseInvoices,
-        {'total_piasters': total, 'paid_piasters': paid},
+        {
+          'subtotal_piasters': subtotal,
+          'discount_piasters': invoiceDiscount,
+          'total_piasters': finalTotal,
+          'paid_piasters': paid,
+        },
         where: 'id = ?',
         whereArgs: [invoiceId],
       );
@@ -969,7 +996,7 @@ class DatabaseHelper {
         entity: 'purchase_invoice',
         entityId: invoiceId,
         details:
-            '$number — ${(total / 100).toStringAsFixed(2)} ج.م '
+            '$number — ${(finalTotal / 100).toStringAsFixed(2)} ج.م '
             '(${lines.length} بند)',
         executor: txn,
       );
@@ -1597,6 +1624,8 @@ class DatabaseHelper {
     switch (filter) {
       case InventoryFilter.all:
         break;
+      case InventoryFilter.noBarcode:
+        where.add("(barcode IS NULL OR TRIM(barcode) = '')");
       case InventoryFilter.lowStock:
         where.add(
           'sellable_quantity > 0 AND sellable_quantity <= reorder_level',
@@ -1929,6 +1958,22 @@ class DatabaseHelper {
       );
     }
     return assigned;
+  }
+
+  /// مسح جميع الباركودات المسجلة لتبدأ الصيدلية قاعدة بياناتها خالية من أي كود
+  /// ويقوم الصيدلي بإدخال باركود كل صنف بنفسه.
+  Future<int> clearAllBarcodes() async {
+    final db = await database;
+    final count = await db.rawUpdate(
+      "UPDATE ${DbSchema.products} SET barcode = NULL WHERE barcode IS NOT NULL AND barcode != ''",
+    );
+    if (_ftsReady) await _rebuildSearchIndex(db);
+    await recordAudit(
+      action: 'barcode_clear_all',
+      entity: 'product',
+      details: '$count صنف',
+    );
+    return count;
   }
 
   // ===========================================================================

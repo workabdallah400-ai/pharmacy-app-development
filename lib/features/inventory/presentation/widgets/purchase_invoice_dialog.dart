@@ -11,6 +11,7 @@ import '../../domain/inventory_models.dart';
 import '../../domain/purchase_models.dart';
 import 'form_fields.dart';
 import 'product_picker_dialog.dart';
+import 'quick_barcode_dialog.dart';
 
 /// فتح نموذج فاتورة مشتريات جديدة (عدة أصناف من مورد واحد).
 /// يعيد معرّف الفاتورة أو null عند الإلغاء.
@@ -40,18 +41,20 @@ class _LineDraft {
     : cost = TextEditingController(
         text: lastCost > 0 ? Fmt.editableAmount(lastCost) : '',
       ),
+      discount = TextEditingController(),
       expiry = TextEditingController(
         text: formatExpiryInput(
           DateTime(DateTime.now().year + 1, DateTime.now().month + 1, 0),
         ),
       );
 
-  final InventoryItem product;
+  InventoryItem product;
   final int lastCost;
   final TextEditingController batch = TextEditingController();
   final TextEditingController quantity = TextEditingController(text: '1');
   final TextEditingController bonus = TextEditingController();
   final TextEditingController cost;
+  final TextEditingController discount;
   final TextEditingController expiry;
 
   int get qtySubUnits {
@@ -61,10 +64,27 @@ class _LineDraft {
 
   int get bonusSubUnits => (Fmt.parseInt(bonus.text) ?? 0) * product.perUnit;
 
+  double get discountPercent =>
+      double.tryParse(discount.text.trim())?.clamp(0.0, 100.0) ?? 0.0;
+
+  int get lineGrossTotal => purchaseLineGrossTotal(
+    costPiasters: Fmt.parseEgp(cost.text),
+    quantitySubUnits: qtySubUnits,
+    perUnit: product.perUnit,
+  );
+
+  int get lineDiscountAmount => purchaseLineDiscountAmount(
+    costPiasters: Fmt.parseEgp(cost.text),
+    quantitySubUnits: qtySubUnits,
+    perUnit: product.perUnit,
+    discountPercent: discountPercent,
+  );
+
   int get lineTotal => purchaseLineTotal(
     costPiasters: Fmt.parseEgp(cost.text),
     quantitySubUnits: qtySubUnits,
     perUnit: product.perUnit,
+    discountPercent: discountPercent,
   );
 
   void dispose() {
@@ -72,6 +92,7 @@ class _LineDraft {
     quantity.dispose();
     bonus.dispose();
     cost.dispose();
+    discount.dispose();
     expiry.dispose();
   }
 }
@@ -81,6 +102,7 @@ class _PurchaseInvoiceDialogState
   final _invoiceNumber = TextEditingController();
   final _notes = TextEditingController();
   final _paid = TextEditingController();
+  final _invoiceDiscount = TextEditingController();
 
   final List<_LineDraft> _lines = [];
   int? _supplierId;
@@ -111,13 +133,21 @@ class _PurchaseInvoiceDialogState
     _invoiceNumber.dispose();
     _notes.dispose();
     _paid.dispose();
+    _invoiceDiscount.dispose();
     for (final l in _lines) {
       l.dispose();
     }
     super.dispose();
   }
 
-  int get _total => _lines.fold(0, (s, l) => s + l.lineTotal);
+  int get _linesGross => _lines.fold(0, (s, l) => s + l.lineGrossTotal);
+  int get _linesDiscount => _lines.fold(0, (s, l) => s + l.lineDiscountAmount);
+  int get _linesSubtotal => _lines.fold(0, (s, l) => s + l.lineTotal);
+  int get _invoiceDiscountPiasters => Fmt.parseEgp(_invoiceDiscount.text);
+  int get _total =>
+      (_linesSubtotal - _invoiceDiscountPiasters).clamp(0, 1 << 50);
+  int get _paidPiasters => Fmt.parseEgp(_paid.text);
+  int get _remaining => (_total - _paidPiasters).clamp(0, _total);
 
   Future<void> _addProduct() async {
     final product = await showProductPickerDialog(
@@ -138,6 +168,22 @@ class _PurchaseInvoiceDialogState
         .lastCostForProduct(product.id);
     if (!mounted) return;
     setState(() => _lines.add(_LineDraft(product: product, lastCost: cost)));
+  }
+
+  Future<void> _editBarcode(_LineDraft line) async {
+    final newCode = await showQuickBarcodeDialog(
+      context,
+      productId: line.product.id,
+      productName: line.product.name,
+      currentBarcode: line.product.barcode,
+    );
+    if (newCode != null && mounted) {
+      setState(() {
+        line.product = line.product.copyWith(
+          barcode: newCode.isEmpty ? null : newCode,
+        );
+      });
+    }
   }
 
   Future<void> _pickDate() async {
@@ -176,6 +222,7 @@ class _PurchaseInvoiceDialogState
           quantity: l.qtySubUnits,
           bonusQuantity: l.bonusSubUnits,
           costPiasters: Fmt.parseEgp(l.cost.text),
+          discountPercent: l.discountPercent,
         ),
       );
     }
@@ -195,7 +242,8 @@ class _PurchaseInvoiceDialogState
             invoiceDate: _date,
             lines: lines,
             supplierId: _supplierId,
-            paidPiasters: Fmt.parseEgp(_paid.text),
+            discountPiasters: _invoiceDiscountPiasters,
+            paidPiasters: _paidPiasters,
             notes: _notes.text,
           );
       if (!mounted) return;
@@ -241,15 +289,18 @@ class _PurchaseInvoiceDialogState
         ],
       ),
       content: SizedBox(
-        width: 1100,
-        height: 660,
+        width: 1140,
+        height: 670,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Row(
+            Wrap(
+              spacing: 10,
+              runSpacing: 10,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 SizedBox(
-                  width: 240,
+                  width: 220,
                   child: DropdownButtonFormField<int?>(
                     initialValue: _supplierId,
                     isExpanded: true,
@@ -271,9 +322,8 @@ class _PurchaseInvoiceDialogState
                     onChanged: (v) => setState(() => _supplierId = v),
                   ),
                 ),
-                const SizedBox(width: 10),
                 SizedBox(
-                  width: 200,
+                  width: 190,
                   child: TextField(
                     controller: _invoiceNumber,
                     decoration: const InputDecoration(
@@ -282,26 +332,32 @@ class _PurchaseInvoiceDialogState
                     ),
                   ),
                 ),
-                const SizedBox(width: 10),
                 OutlinedButton.icon(
                   onPressed: _pickDate,
                   icon: const Icon(Icons.event_outlined, size: 18),
                   label: Text(Fmt.date(DateFormatIso.of(_date))),
                 ),
-                const SizedBox(width: 10),
                 SizedBox(
-                  width: 168,
+                  width: 150,
+                  child: MoneyField(
+                    controller: _invoiceDiscount,
+                    label: 'خصم الفاتورة (ج.م)',
+                    onChanged: (_) => setState(() {}),
+                  ),
+                ),
+                SizedBox(
+                  width: 150,
                   child: MoneyField(
                     controller: _paid,
                     label: 'مدفوع الآن',
                     helper: _total > 0
-                        ? 'المتبقي ${Fmt.egp((_total - Fmt.parseEgp(_paid.text)).clamp(0, _total))}'
+                        ? 'المتبقي ${Fmt.egp(_remaining)}'
                         : null,
                     onChanged: (_) => setState(() {}),
                   ),
                 ),
-                const SizedBox(width: 10),
-                Expanded(
+                SizedBox(
+                  width: 200,
                   child: TextField(
                     controller: _notes,
                     decoration: const InputDecoration(labelText: 'ملاحظات'),
@@ -320,7 +376,7 @@ class _PurchaseInvoiceDialogState
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(
-                    'التشغيلة والصلاحية إلزاميتان. البونص يُضاف للمخزون بلا تكلفة.',
+                    'يدعم النظام: بونص مجاني (يُضاف للمخزون) • خصم % على الصنف • خصم إجمالي على الفاتورة • تعيين الباركود فوريًا.',
                     style: TextStyle(
                       fontSize: 11.5,
                       color: AppColors.textMuted,
@@ -336,7 +392,7 @@ class _PurchaseInvoiceDialogState
               child: _lines.isEmpty
                   ? Center(
                       child: Text(
-                        'أضف أصناف الفاتورة — يمكنك مسح باركود الصنف مباشرة',
+                        'أضف أصناف الفاتورة — يمكنك مسح باركود كل صنف مباشرة بجهاز الاسكانر',
                         style: TextStyle(color: AppColors.textMuted),
                       ),
                     )
@@ -349,6 +405,7 @@ class _PurchaseInvoiceDialogState
                           onRemove: () {
                             setState(() => _lines.removeAt(i).dispose());
                           },
+                          onEditBarcode: () => _editBarcode(_lines[i]),
                         ),
                       ),
                     ),
@@ -357,26 +414,60 @@ class _PurchaseInvoiceDialogState
             Row(
               children: [
                 Text(
-                  'الإجمالي: ${Fmt.egp(_total)}',
+                  'إجمالي الأصناف: ${Fmt.egp(_linesGross)}',
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+                if (_linesDiscount > 0 || _invoiceDiscountPiasters > 0) ...[
+                  const SizedBox(width: 14),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 2,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColors.success.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                    child: Text(
+                      'وفرت: ${Fmt.egp(_linesDiscount + _invoiceDiscountPiasters)}',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.success,
+                      ),
+                    ),
+                  ),
+                ],
+                const SizedBox(width: 14),
+                Text(
+                  'الصافي: ${Fmt.egp(_total)}',
                   style: const TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w800,
                   ),
                 ),
-                const SizedBox(width: 16),
+                const SizedBox(width: 14),
                 Text(
-                  'المدفوع: ${Fmt.egp(Fmt.parseEgp(_paid.text))}',
+                  'المدفوع: ${Fmt.egp(_paidPiasters)}',
                   style: TextStyle(
-                    fontSize: 13,
+                    fontSize: 12.5,
                     color: AppColors.textSecondary,
                   ),
                 ),
-                const SizedBox(width: 16),
+                const SizedBox(width: 14),
                 Text(
-                  'المتبقي: ${Fmt.egp((_total - Fmt.parseEgp(_paid.text)).clamp(0, _total))}',
+                  'المتبقي: ${Fmt.egp(_remaining)}',
                   style: TextStyle(
-                    fontSize: 13,
-                    color: AppColors.textSecondary,
+                    fontSize: 12.5,
+                    fontWeight: _remaining > 0
+                        ? FontWeight.w700
+                        : FontWeight.w500,
+                    color: _remaining > 0
+                        ? AppColors.warning
+                        : AppColors.textSecondary,
                   ),
                 ),
                 const Spacer(),
@@ -433,21 +524,32 @@ class _ItemHeader extends StatelessWidget {
       child: Row(
         children: [
           Expanded(flex: 4, child: Text('الصنف', style: style)),
-          SizedBox(width: 116, child: Text('التشغيلة *', style: style)),
           SizedBox(
-            width: 106,
+            width: 80,
+            child: Text('الباركود', style: style, textAlign: TextAlign.center),
+          ),
+          SizedBox(
+            width: 104,
+            child: Text(
+              'التشغيلة *',
+              style: style,
+              textAlign: TextAlign.center,
+            ),
+          ),
+          SizedBox(
+            width: 96,
             child: Text('الصلاحية', style: style, textAlign: TextAlign.center),
           ),
           SizedBox(
-            width: 64,
+            width: 58,
             child: Text('كمية', style: style, textAlign: TextAlign.center),
           ),
           SizedBox(
-            width: 58,
+            width: 54,
             child: Text('بونص', style: style, textAlign: TextAlign.center),
           ),
           SizedBox(
-            width: 92,
+            width: 84,
             child: Text(
               'سعر الشراء',
               style: style,
@@ -455,10 +557,14 @@ class _ItemHeader extends StatelessWidget {
             ),
           ),
           SizedBox(
-            width: 84,
-            child: Text('الإجمالي', style: style, textAlign: TextAlign.center),
+            width: 62,
+            child: Text('خصم %', style: style, textAlign: TextAlign.center),
           ),
-          const SizedBox(width: 40),
+          SizedBox(
+            width: 84,
+            child: Text('الصافي', style: style, textAlign: TextAlign.center),
+          ),
+          const SizedBox(width: 36),
         ],
       ),
     );
@@ -470,17 +576,21 @@ class _LineRow extends StatelessWidget {
     required this.line,
     required this.onChanged,
     required this.onRemove,
+    required this.onEditBarcode,
   });
 
   final _LineDraft line;
   final VoidCallback onChanged;
   final VoidCallback onRemove;
+  final VoidCallback onEditBarcode;
 
   @override
   Widget build(BuildContext context) {
     final cost = Fmt.parseEgp(line.cost.text);
     final qty = Fmt.parseInt(line.quantity.text) ?? 0;
     final total = line.lineTotal;
+    final hasBarcode =
+        line.product.barcode != null && line.product.barcode!.isNotEmpty;
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
@@ -498,7 +608,10 @@ class _LineRow extends StatelessWidget {
                   line.product.name,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 13),
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
                 Text(
                   '${line.product.unitName} = ${Fmt.number(line.product.perUnit)} '
@@ -512,7 +625,62 @@ class _LineRow extends StatelessWidget {
             ),
           ),
           SizedBox(
-            width: 116,
+            width: 80,
+            child: Center(
+              child: hasBarcode
+                  ? Tooltip(
+                      message: 'تعديل الباركود: ${line.product.barcode}',
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(4),
+                        onTap: onEditBarcode,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 4,
+                            vertical: 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppColors.primary.withValues(alpha: 0.08),
+                            borderRadius: BorderRadius.circular(4),
+                            border: Border.all(
+                              color: AppColors.primary.withValues(alpha: 0.25),
+                            ),
+                          ),
+                          child: Text(
+                            line.product.barcode!,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 10.5,
+                              fontFamily: 'monospace',
+                              color: AppColors.primary,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ),
+                    )
+                  : Tooltip(
+                      message: 'مسح أو إدخال باركود العلبة',
+                      child: OutlinedButton(
+                        style: OutlinedButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(horizontal: 4),
+                          minimumSize: const Size(64, 28),
+                        ),
+                        onPressed: onEditBarcode,
+                        child: const Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(Icons.qr_code_scanner, size: 12),
+                            SizedBox(width: 2),
+                            Text('+ كود', style: TextStyle(fontSize: 10)),
+                          ],
+                        ),
+                      ),
+                    ),
+            ),
+          ),
+          SizedBox(
+            width: 104,
             child: TextField(
               controller: line.batch,
               textAlign: TextAlign.center,
@@ -523,7 +691,7 @@ class _LineRow extends StatelessWidget {
             ),
           ),
           SizedBox(
-            width: 106,
+            width: 96,
             child: TextField(
               controller: line.expiry,
               textAlign: TextAlign.center,
@@ -534,7 +702,7 @@ class _LineRow extends StatelessWidget {
             ),
           ),
           SizedBox(
-            width: 64,
+            width: 58,
             child: TextField(
               controller: line.quantity,
               textAlign: TextAlign.center,
@@ -544,16 +712,20 @@ class _LineRow extends StatelessWidget {
             ),
           ),
           SizedBox(
-            width: 58,
-            child: TextField(
-              controller: line.bonus,
-              textAlign: TextAlign.center,
-              inputFormatters: intInputFormatters,
-              decoration: const InputDecoration(isDense: true, hintText: '0'),
+            width: 54,
+            child: Tooltip(
+              message: 'علب بونص مجانية تُضاف للمخزون بلا تكلفة',
+              child: TextField(
+                controller: line.bonus,
+                textAlign: TextAlign.center,
+                inputFormatters: intInputFormatters,
+                decoration: const InputDecoration(isDense: true, hintText: '0'),
+                onChanged: (_) => onChanged(),
+              ),
             ),
           ),
           SizedBox(
-            width: 92,
+            width: 84,
             child: TextField(
               controller: line.cost,
               textAlign: TextAlign.center,
@@ -566,21 +738,54 @@ class _LineRow extends StatelessWidget {
             ),
           ),
           SizedBox(
-            width: 84,
-            child: Text(
-              Fmt.egp(total),
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                color: cost <= 0 || qty <= 0
-                    ? AppColors.textMuted
-                    : AppColors.textPrimary,
+            width: 62,
+            child: Tooltip(
+              message: 'نسبة الخصم % على الصنف',
+              child: TextField(
+                controller: line.discount,
+                textAlign: TextAlign.center,
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+                decoration: const InputDecoration(
+                  isDense: true,
+                  hintText: '0%',
+                  suffixText: '%',
+                ),
+                onChanged: (_) => onChanged(),
               ),
             ),
           ),
           SizedBox(
-            width: 40,
+            width: 84,
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  Fmt.egp(total),
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    color: cost <= 0 || qty <= 0
+                        ? AppColors.textMuted
+                        : AppColors.textPrimary,
+                  ),
+                ),
+                if (line.discountPercent > 0)
+                  Text(
+                    'وفر ${Fmt.egp(line.lineDiscountAmount)}',
+                    style: TextStyle(
+                      fontSize: 9.5,
+                      color: AppColors.success,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          SizedBox(
+            width: 36,
             child: IconButton(
               tooltip: 'حذف البند',
               onPressed: onRemove,

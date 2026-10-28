@@ -1,8 +1,11 @@
+// ignore_for_file: avoid_print
 import 'dart:io';
 import 'dart:typed_data';
 
 void inspectFile(File file) {
-  print('\n================== ${file.uri.pathSegments.last} ==================');
+  print(
+    '\n================== ${file.uri.pathSegments.last} ==================',
+  );
   final bytes = file.readAsBytesSync();
   final data = ByteData.sublistView(bytes);
 

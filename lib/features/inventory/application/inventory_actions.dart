@@ -196,6 +196,29 @@ class InventoryActions {
     return saved;
   }
 
+  /// تعيين أو تعديل باركود صنف محدد.
+  Future<void> setProductBarcode(int productId, String? barcode) async {
+    _require(AppPermission.inventory, 'ليس لديك صلاحية تعديل المخزون');
+    final code = barcode?.trim();
+    if (code != null && code.isNotEmpty) {
+      if (await _db.barcodeExists(code, excludeProductId: productId)) {
+        throw InventoryValidationException('الباركود "$code" مسجل لصنف آخر');
+      }
+    }
+    await _db.updateProduct(productId, {
+      'barcode': (code == null || code.isEmpty) ? null : code,
+    });
+    _changed();
+  }
+
+  /// مسح كافة الباركودات المسجلة للبدء بدون أي باركود مسبق.
+  Future<int> clearAllBarcodes() async {
+    _require(AppPermission.pricing, 'تعديل الباركود متاح لحساب المدير فقط');
+    final cleared = await _db.clearAllBarcodes();
+    if (cleared > 0) _changed();
+    return cleared;
+  }
+
   /// توليد باركود داخلي للأصناف التي لا باركود لها ([productId] لصنف واحد).
   Future<int> fillMissingBarcodes({int? productId}) async {
     _require(AppPermission.pricing, 'توليد الباركود متاح لحساب المدير فقط');
@@ -391,6 +414,7 @@ class InventoryActions {
     required DateTime invoiceDate,
     required List<PurchaseLineInput> lines,
     int? supplierId,
+    int discountPiasters = 0,
     int paidPiasters = 0,
     String? notes,
   }) async {
@@ -411,6 +435,9 @@ class InventoryActions {
       );
       if (error != null) throw InventoryValidationException(error);
     }
+    if (discountPiasters < 0) {
+      throw const InventoryValidationException('الخصم لا يكون سالبًا');
+    }
     if (paidPiasters < 0) {
       throw const InventoryValidationException('المدفوع لا يكون سالبًا');
     }
@@ -419,6 +446,7 @@ class InventoryActions {
         invoiceNumber: invoiceNumber,
         supplierId: supplierId,
         invoiceDate: invoiceDate,
+        discountPiasters: discountPiasters,
         paidPiasters: paidPiasters,
         notes: notes,
         lines: [
@@ -430,6 +458,7 @@ class InventoryActions {
               quantity: l.quantity,
               bonusQuantity: l.bonusQuantity,
               costPiasters: l.costPiasters,
+              discountPercent: l.discountPercent,
             ),
         ],
       );

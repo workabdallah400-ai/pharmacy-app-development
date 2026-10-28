@@ -179,10 +179,57 @@ class _Header extends ConsumerWidget {
               if (p.requiresPrescription)
                 _Chip(label: 'روشتة', color: AppColors.info),
               if (p.barcode != null && p.barcode!.trim().isNotEmpty)
-                _Chip(
-                  label: p.barcode!,
-                  color: AppColors.textSecondary,
-                  ltr: true,
+                Tooltip(
+                  message: 'انقر لمسح أو تعديل الباركود',
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(999),
+                    onTap: () => openQuickBarcode(context, ref, p),
+                    child: _Chip(
+                      label: '📷 ${p.barcode!}',
+                      color: AppColors.primary,
+                      ltr: true,
+                    ),
+                  ),
+                )
+              else
+                Tooltip(
+                  message: 'امسح الباركود بجهاز الاسكانر',
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(999),
+                    onTap: () => openQuickBarcode(context, ref, p),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 3,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.primary.withValues(alpha: 0.12),
+                        borderRadius: BorderRadius.circular(999),
+                        border: Border.all(
+                          color: AppColors.primary.withValues(alpha: 0.4),
+                        ),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.qr_code_scanner,
+                            size: 14,
+                            color: AppColors.primary,
+                          ),
+                          const SizedBox(width: 4),
+                          Text(
+                            '+ تعيين باركود (F3)',
+                            style: TextStyle(
+                              fontSize: 11.5,
+                              color: AppColors.primary,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
                 ),
               if (p.manufacturer != null && p.manufacturer!.trim().isNotEmpty)
                 _Chip(label: p.manufacturer!, color: AppColors.textSecondary),
@@ -244,6 +291,12 @@ class _Header extends ConsumerWidget {
                   icon: const Icon(Icons.edit_outlined, size: 18),
                   label: const Text('تعديل'),
                 ),
+              ),
+              const SizedBox(width: 8),
+              IconButton.outlined(
+                tooltip: 'مسح / تعيين باركود (F3)',
+                onPressed: () => openQuickBarcode(context, ref, p),
+                icon: const Icon(Icons.qr_code_scanner),
               ),
               const SizedBox(width: 8),
               IconButton.outlined(

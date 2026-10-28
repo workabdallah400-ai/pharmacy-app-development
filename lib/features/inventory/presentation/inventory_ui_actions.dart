@@ -14,6 +14,7 @@ import 'widgets/form_fields.dart';
 import 'widgets/pricing_dialog.dart';
 import 'widgets/product_form_dialog.dart';
 import 'widgets/purchase_invoices_dialog.dart';
+import 'widgets/quick_barcode_dialog.dart';
 import 'widgets/receive_batch_dialog.dart';
 import 'widgets/suppliers_dialog.dart';
 import 'widgets/stocktake_sheet.dart';
@@ -27,6 +28,18 @@ Future<void> openAddProduct(BuildContext context, WidgetRef ref) async {
   ref.read(selectedProductIdProvider.notifier).select(id);
   showAppSnack(context, 'تمت إضافة الصنف بنجاح', kind: SnackKind.success);
 }
+
+/// F3 — مسح أو تعيين باركود الصنف
+Future<String?> openQuickBarcode(
+  BuildContext context,
+  WidgetRef ref,
+  InventoryItem item,
+) => showQuickBarcodeDialog(
+  context,
+  productId: item.id,
+  productName: item.name,
+  currentBarcode: item.barcode,
+);
 
 /// تعديل صنف (نقر مزدوج أو زر التعديل)
 Future<void> openEditProduct(

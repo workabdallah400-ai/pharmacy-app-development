@@ -10,6 +10,7 @@ class PurchaseLineInput {
     required this.quantity,
     required this.bonusQuantity,
     required this.costPiasters,
+    this.discountPercent = 0.0,
   });
 
   final int productId;
@@ -23,6 +24,9 @@ class PurchaseLineInput {
   /// سعر شراء الوحدة الكبرى.
   final int costPiasters;
 
+  /// نسبة الخصم للبند (مثلاً 20.0 = 20%).
+  final double discountPercent;
+
   Map<String, Object?> toDbLine() => {
     'productId': productId,
     'batchNumber': batchNumber.trim(),
@@ -30,6 +34,7 @@ class PurchaseLineInput {
     'quantity': quantity,
     'bonusQuantity': bonusQuantity,
     'costPiasters': costPiasters,
+    'discountPercent': discountPercent,
   };
 }
 
@@ -63,8 +68,8 @@ DateTime? parseExpiryInput(String input) {
 String formatExpiryInput(DateTime date) =>
     '${date.month.toString().padLeft(2, '0')}/${date.year}';
 
-/// قيمة بند الفاتورة = سعر الوحدة الكبرى × عدد الوحدات الكبرى.
-int purchaseLineTotal({
+/// إجمالي البند قبل الخصم = سعر الوحدة الكبرى × عدد الوحدات الكبرى.
+int purchaseLineGrossTotal({
   required int costPiasters,
   required int quantitySubUnits,
   required int perUnit,
@@ -72,6 +77,42 @@ int purchaseLineTotal({
   if (costPiasters <= 0 || quantitySubUnits <= 0) return 0;
   final per = perUnit <= 0 ? 1 : perUnit;
   return (costPiasters * quantitySubUnits / per).round();
+}
+
+/// قيمة الخصم المالي للبند بالقرش.
+int purchaseLineDiscountAmount({
+  required int costPiasters,
+  required int quantitySubUnits,
+  required int perUnit,
+  double discountPercent = 0.0,
+}) {
+  final gross = purchaseLineGrossTotal(
+    costPiasters: costPiasters,
+    quantitySubUnits: quantitySubUnits,
+    perUnit: perUnit,
+  );
+  if (discountPercent <= 0) return 0;
+  final pct = discountPercent.clamp(0.0, 100.0);
+  return (gross * (pct / 100.0)).round();
+}
+
+/// صافي قيمة بند الفاتورة بعد الخصم.
+int purchaseLineTotal({
+  required int costPiasters,
+  required int quantitySubUnits,
+  required int perUnit,
+  double discountPercent = 0.0,
+}) {
+  final gross = purchaseLineGrossTotal(
+    costPiasters: costPiasters,
+    quantitySubUnits: quantitySubUnits,
+    perUnit: perUnit,
+  );
+  if (gross <= 0) return 0;
+  if (discountPercent <= 0) return gross;
+  final pct = discountPercent.clamp(0.0, 100.0);
+  final discountAmount = (gross * (pct / 100.0)).round();
+  return (gross - discountAmount).clamp(0, gross);
 }
 
 /// تحقق من بند واحد — يعيد رسالة عربية أو null.
@@ -101,17 +142,23 @@ class PurchaseInvoiceSummary {
     required this.totalPiasters,
     required this.paidPiasters,
     required this.itemsCount,
+    this.subtotalPiasters = 0,
+    this.discountPiasters = 0,
     this.supplierName,
   });
 
   factory PurchaseInvoiceSummary.fromRow(Map<String, Object?> r) {
     int asInt(String k) => (r[k] as num?)?.toInt() ?? 0;
     final supplier = (r['supplier_name'] as String?)?.trim();
+    final total = asInt('total_piasters');
+    final subtotal = asInt('subtotal_piasters');
     return PurchaseInvoiceSummary(
       id: asInt('id'),
       invoiceNumber: (r['invoice_number'] as String?) ?? '',
       invoiceDate: (r['invoice_date'] as String?) ?? '',
-      totalPiasters: asInt('total_piasters'),
+      subtotalPiasters: subtotal > 0 ? subtotal : total,
+      discountPiasters: asInt('discount_piasters'),
+      totalPiasters: total,
       paidPiasters: asInt('paid_piasters'),
       itemsCount: asInt('items_count'),
       supplierName: (supplier == null || supplier.isEmpty) ? null : supplier,
@@ -121,6 +168,8 @@ class PurchaseInvoiceSummary {
   final int id;
   final String invoiceNumber;
   final String invoiceDate;
+  final int subtotalPiasters;
+  final int discountPiasters;
   final int totalPiasters;
   final int paidPiasters;
   final int itemsCount;

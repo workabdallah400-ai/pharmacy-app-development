@@ -22,7 +22,7 @@ abstract final class DbSchema {
   ///   - ALTER TABLE ... ADD COLUMN يتخطاها المنفذ تلقائياً إن كان العمود موجوداً
   ///   - INSERT دائماً OR IGNORE ، و UPDATE للتعبئة يجب أن يكون شرطياً (WHERE ... IS NULL)
   ///   - لا تعدّل أبداً ترحيلاً سبق إصداره — أضف إصداراً جديداً
-  static const int version = 11;
+  static const int version = 12;
 
   /// ترحيلات الإصدارات — المفتاح = رقم الإصدار الجديد
   static const Map<int, List<String>> migrations = {
@@ -148,6 +148,12 @@ abstract final class DbSchema {
       "INSERT OR IGNORE INTO $settings (key, value) VALUES ('theme_mode', 'dark')",
       "INSERT OR IGNORE INTO $settings (key, value) VALUES ('backup_after_each_operation', '0')",
     ],
+    12: [
+      'ALTER TABLE $purchaseItems ADD COLUMN discount_percent REAL NOT NULL DEFAULT 0',
+      'ALTER TABLE $purchaseInvoices ADD COLUMN discount_piasters INTEGER NOT NULL DEFAULT 0',
+      'ALTER TABLE $purchaseInvoices ADD COLUMN subtotal_piasters INTEGER NOT NULL DEFAULT 0',
+      'UPDATE $products SET barcode = NULL WHERE barcode LIKE \'62210000000%\'',
+    ],
   };
 
   static const String shifts = 'shifts';
@@ -243,14 +249,16 @@ abstract final class DbSchema {
   static const String _createPurchaseInvoices =
       '''
     CREATE TABLE IF NOT EXISTS $purchaseInvoices (
-      id              INTEGER PRIMARY KEY AUTOINCREMENT,
-      invoice_number  TEXT    NOT NULL,
-      supplier_id     INTEGER REFERENCES $suppliers(id) ON DELETE SET NULL,
-      invoice_date    TEXT    NOT NULL,
-      total_piasters  INTEGER NOT NULL DEFAULT 0 CHECK (total_piasters >= 0),
-      paid_piasters   INTEGER NOT NULL DEFAULT 0 CHECK (paid_piasters >= 0),
-      notes           TEXT,
-      created_at      TEXT    NOT NULL DEFAULT (datetime('now','localtime'))
+      id                 INTEGER PRIMARY KEY AUTOINCREMENT,
+      invoice_number     TEXT    NOT NULL,
+      supplier_id        INTEGER REFERENCES $suppliers(id) ON DELETE SET NULL,
+      invoice_date       TEXT    NOT NULL,
+      subtotal_piasters  INTEGER NOT NULL DEFAULT 0 CHECK (subtotal_piasters >= 0),
+      discount_piasters  INTEGER NOT NULL DEFAULT 0 CHECK (discount_piasters >= 0),
+      total_piasters     INTEGER NOT NULL DEFAULT 0 CHECK (total_piasters >= 0),
+      paid_piasters      INTEGER NOT NULL DEFAULT 0 CHECK (paid_piasters >= 0),
+      notes              TEXT,
+      created_at         TEXT    NOT NULL DEFAULT (datetime('now','localtime'))
     )
   ''';
 
@@ -266,6 +274,7 @@ abstract final class DbSchema {
       expiry_date         TEXT    NOT NULL,
       quantity            INTEGER NOT NULL CHECK (quantity > 0),   -- بالوحدة الصغرى
       bonus_quantity      INTEGER NOT NULL DEFAULT 0,               -- بونص مجاني
+      discount_percent    REAL    NOT NULL DEFAULT 0,               -- نسبة الخصم %
       cost_piasters       INTEGER NOT NULL CHECK (cost_piasters >= 0)  -- للوحدة الكبرى
     )
   ''';

@@ -44,6 +44,10 @@ class InventoryScreen extends ConsumerWidget {
         final p = ref.read(selectedProductProvider).value;
         if (p != null) openEditProduct(context, ref, p);
       },
+      const SingleActivator(LogicalKeyboardKey.f3): () {
+        final p = ref.read(selectedProductProvider).value;
+        if (p != null) openQuickBarcode(context, ref, p);
+      },
       const SingleActivator(LogicalKeyboardKey.keyF, control: true): () =>
           ref.read(inventorySearchFocusProvider).requestFocus(),
       if (auth.can(AppPermission.pricing))

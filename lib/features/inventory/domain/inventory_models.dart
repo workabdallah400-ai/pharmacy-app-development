@@ -113,6 +113,55 @@ class InventoryItem {
 
   bool get hasSubUnit => perUnit > 1 && subUnitName != null;
 
+  InventoryItem copyWith({
+    String? name,
+    String? barcode,
+    String? genericName,
+    String? manufacturer,
+    int? categoryId,
+    String? categoryName,
+    int? categoryColorIndex,
+    int? unitId,
+    String? unitName,
+    int? subUnitId,
+    String? subUnitName,
+    int? perUnit,
+    int? sellPricePiasters,
+    bool? allowSubUnitSale,
+    int? reorderLevel,
+    bool? requiresPrescription,
+    bool? isActive,
+    int? sellableQuantity,
+    int? expiredQuantity,
+    int? activeBatches,
+    String? nearestExpiry,
+  }) {
+    return InventoryItem(
+      id: id,
+      name: name ?? this.name,
+      barcode: barcode ?? this.barcode,
+      genericName: genericName ?? this.genericName,
+      manufacturer: manufacturer ?? this.manufacturer,
+      categoryId: categoryId ?? this.categoryId,
+      categoryName: categoryName ?? this.categoryName,
+      categoryColorIndex: categoryColorIndex ?? this.categoryColorIndex,
+      unitId: unitId ?? this.unitId,
+      unitName: unitName ?? this.unitName,
+      subUnitId: subUnitId ?? this.subUnitId,
+      subUnitName: subUnitName ?? this.subUnitName,
+      perUnit: perUnit ?? this.perUnit,
+      sellPricePiasters: sellPricePiasters ?? this.sellPricePiasters,
+      allowSubUnitSale: allowSubUnitSale ?? this.allowSubUnitSale,
+      reorderLevel: reorderLevel ?? this.reorderLevel,
+      requiresPrescription: requiresPrescription ?? this.requiresPrescription,
+      isActive: isActive ?? this.isActive,
+      sellableQuantity: sellableQuantity ?? this.sellableQuantity,
+      expiredQuantity: expiredQuantity ?? this.expiredQuantity,
+      activeBatches: activeBatches ?? this.activeBatches,
+      nearestExpiry: nearestExpiry ?? this.nearestExpiry,
+    );
+  }
+
   Color get categoryColor => paletteColor(categoryColorIndex);
 
   int? get daysToExpiry =>

@@ -248,7 +248,7 @@ abstract final class SeedData {
 
   static const List<_DemoProduct> _demoProducts = [
     _DemoProduct(
-      '6221000000011',
+      null,
       'بانادول اكسترا 24 قرص',
       'باراسيتامول + كافيين',
       'جلاكسو سميث كلاين',
@@ -266,7 +266,7 @@ abstract final class SeedData {
       ],
     ),
     _DemoProduct(
-      '6221000000028',
+      null,
       'كتافلام 50 مجم 20 قرص',
       'ديكلوفيناك بوتاسيوم',
       'نوفارتس',
@@ -280,7 +280,7 @@ abstract final class SeedData {
       [_DemoBatch('CT-1188', 60, 5), _DemoBatch('CT-1210', 300, 20)],
     ),
     _DemoProduct(
-      '6221000000035',
+      null,
       'أوجمنتين 1 جم 14 قرص',
       'أموكسيسيلين + حمض الكلافولانيك',
       'جلاكسو سميث كلاين',
@@ -294,7 +294,7 @@ abstract final class SeedData {
       [_DemoBatch('AG-7731', 45, 3), _DemoBatch('AG-7790', 510, 15)],
     ),
     _DemoProduct(
-      '6221000000042',
+      null,
       'كونكور 5 مجم 30 قرص',
       'بيسوبرولول',
       'ميرك',
@@ -308,7 +308,7 @@ abstract final class SeedData {
       [_DemoBatch('CN-5002', 200, 12)],
     ),
     _DemoProduct(
-      '6221000000059',
+      null,
       'جلوكوفاج 500 مجم 50 قرص',
       'ميتفورمين',
       'ميرك',
@@ -322,7 +322,7 @@ abstract final class SeedData {
       [_DemoBatch('GL-3011', 15, 2), _DemoBatch('GL-3050', 365, 25)],
     ),
     _DemoProduct(
-      '6221000000066',
+      null,
       'سي ريتارد 500 مجم 20 كبسولة',
       'فيتامين سي',
       'أمون للأدوية',
@@ -336,7 +336,7 @@ abstract final class SeedData {
       [_DemoBatch('CR-0907', 280, 18)],
     ),
     _DemoProduct(
-      '6221000000073',
+      null,
       'بروسبان شراب 100 مل',
       'خلاصة أوراق اللبلاب',
       'إنجلهارد',
@@ -350,7 +350,7 @@ abstract final class SeedData {
       [_DemoBatch('PR-4420', 80, 3), _DemoBatch('PR-4471', 400, 10)],
     ),
     _DemoProduct(
-      '6221000000080',
+      null,
       'أنتينال 24 كبسولة',
       'نيفوروكسازيد',
       'أمون للأدوية',
@@ -364,7 +364,7 @@ abstract final class SeedData {
       [_DemoBatch('AN-1102', 150, 14)],
     ),
     _DemoProduct(
-      '6221000000097',
+      null,
       'ميبو مرهم 15 جم',
       'زيت السمسم + بيتا سيتوستيرول',
       'جلفار',
@@ -378,7 +378,7 @@ abstract final class SeedData {
       [_DemoBatch('MB-2290', 330, 8)],
     ),
     _DemoProduct(
-      '6221000000103',
+      null,
       'سرنجة 5 مل',
       null,
       'ميديكال يونيون',
@@ -410,7 +410,7 @@ class _DemoProduct {
     this.batches,
   );
 
-  final String barcode;
+  final String? barcode;
   final String name;
   final String? generic;
   final String manufacturer;

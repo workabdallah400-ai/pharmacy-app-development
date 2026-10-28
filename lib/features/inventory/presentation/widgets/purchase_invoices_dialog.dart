@@ -287,11 +287,31 @@ class _InvoiceDetailsDialog extends StatelessWidget {
                 itemBuilder: (context, i) {
                   final it = items[i];
                   int asInt(String k) => (it[k] as num?)?.toInt() ?? 0;
+                  double asDouble(String k) =>
+                      (it[k] as num?)?.toDouble() ?? 0.0;
                   final per = asInt('sub_units_per_unit').clamp(1, 100000);
                   final qty = asInt('quantity');
                   final bonus = asInt('bonus_quantity');
                   final cost = asInt('cost_piasters');
-                  final total = (cost * qty / per).round();
+                  final discountPct = asDouble('discount_percent');
+
+                  final gross = (cost * qty / per).round();
+                  final discountAmt = (gross * (discountPct / 100.0)).round();
+                  final lineTotal = gross - discountAmt;
+
+                  final formulaParts = <String>[];
+                  formulaParts.add(Fmt.number(qty));
+                  if (bonus > 0) {
+                    formulaParts.add('+ ${Fmt.number(bonus)} بونص');
+                  }
+                  formulaParts.add('× ${Fmt.egp(cost)}');
+                  if (discountPct > 0) {
+                    final dStr = discountPct.toStringAsFixed(
+                      discountPct.truncateToDouble() == discountPct ? 0 : 1,
+                    );
+                    formulaParts.add('(-$dStr%)');
+                  }
+
                   return ListTile(
                     dense: true,
                     title: Text((it['product_name'] as String?) ?? ''),
@@ -300,11 +320,29 @@ class _InvoiceDetailsDialog extends StatelessWidget {
                       style: const TextStyle(fontSize: 11.5),
                     ),
                     trailing: SizedBox(
-                      width: 250,
-                      child: Text(
-                        '${Fmt.number(qty)} + ${Fmt.number(bonus)} بونص × ${Fmt.egp(cost)} = ${Fmt.egp(total)}',
-                        textAlign: TextAlign.end,
-                        style: const TextStyle(fontSize: 12),
+                      width: 290,
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          Text(
+                            '${formulaParts.join(' ')} = ${Fmt.egp(lineTotal)}',
+                            textAlign: TextAlign.end,
+                            style: const TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          if (discountAmt > 0)
+                            Text(
+                              'وفر ${Fmt.egp(discountAmt)}',
+                              style: TextStyle(
+                                fontSize: 10.5,
+                                color: AppColors.success,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                        ],
                       ),
                     ),
                   );
@@ -313,9 +351,15 @@ class _InvoiceDetailsDialog extends StatelessWidget {
             ),
             const Divider(),
             Text(
-              'الإجمالي ${Fmt.egp(invoice.totalPiasters)} • '
-              'المدفوع ${Fmt.egp(invoice.paidPiasters)} • '
-              'المتبقي ${Fmt.egp(invoice.remainingPiasters)}',
+              invoice.discountPiasters > 0
+                  ? 'الإجمالي قبل الخصم: ${Fmt.egp(invoice.subtotalPiasters)} • '
+                        'خصم الفاتورة: ${Fmt.egp(invoice.discountPiasters)} • '
+                        'الصافي: ${Fmt.egp(invoice.totalPiasters)} • '
+                        'المدفوع: ${Fmt.egp(invoice.paidPiasters)} • '
+                        'المتبقي: ${Fmt.egp(invoice.remainingPiasters)}'
+                  : 'الإجمالي: ${Fmt.egp(invoice.totalPiasters)} • '
+                        'المدفوع: ${Fmt.egp(invoice.paidPiasters)} • '
+                        'المتبقي: ${Fmt.egp(invoice.remainingPiasters)}',
               style: const TextStyle(fontWeight: FontWeight.w600),
             ),
           ],
