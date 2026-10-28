@@ -101,6 +101,41 @@ class UsersActions {
     }
     return ok;
   }
+
+  /// إعادة تعيين وحذف حساب المدير بتصريح صاحب ومطور البرنامج
+  Future<void> emergencyResetManager({bool wipeAllUsers = false}) async {
+    await _db.emergencyResetManager(wipeAllUsers: wipeAllUsers);
+    await _db.recordAudit(
+      action: 'manager_emergency_reset',
+      entity: 'user',
+      details: wipeAllUsers
+          ? 'إعادة تعيين شاملة لكافة المستخدمين بتصريح المطور'
+          : 'حذف وإعادة تعيين حساب المدير بتصريح المطور',
+    );
+    await _refresh();
+  }
+
+  /// استبدال المدير بحساب مدير جديد مباشرة بتصريح صاحب ومطور البرنامج
+  Future<int> emergencyReplaceManager({
+    required String newName,
+    required String newPin,
+    bool wipeAllUsers = false,
+  }) async {
+    await _db.emergencyResetManager(wipeAllUsers: wipeAllUsers);
+    final newId = await _db.createUser(
+      name: newName.trim(),
+      pin: newPin.trim(),
+      role: 'admin',
+    );
+    await _db.recordAudit(
+      action: 'manager_emergency_replace',
+      entity: 'user',
+      entityId: newId,
+      details: 'تم تعيين مدير جديد «$newName» بتصريح المطور',
+    );
+    await _refresh();
+    return newId;
+  }
 }
 
 final usersActionsProvider = Provider<UsersActions>(UsersActions.new);

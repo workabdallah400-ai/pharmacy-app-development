@@ -7,6 +7,7 @@ import '../../../core/theme/app_colors.dart';
 import '../application/users_actions.dart';
 import '../application/users_providers.dart';
 import '../domain/user_models.dart';
+import 'emergency_reset_dialog.dart';
 
 /// بوابة الدخول:
 /// - أول تشغيل (لا مستخدمين) ← إنشاء حساب المدير.
@@ -450,6 +451,19 @@ class _LoginScreenState extends ConsumerState<_LoginScreen> {
                 'الموظف: البيع واستلام البضاعة وإضافة الأصناف فقط.',
                 textAlign: TextAlign.center,
                 style: TextStyle(fontSize: 11.5, color: AppColors.textMuted),
+              ),
+              const SizedBox(height: 12),
+              const Divider(height: 1),
+              const SizedBox(height: 6),
+              Center(
+                child: TextButton.icon(
+                  onPressed: () => showEmergencyResetManagerDialog(context),
+                  icon: const Icon(Icons.lock_reset, size: 16),
+                  label: const Text(
+                    'استعادة وتغيير حساب المدير (خدمة المطور)',
+                    style: TextStyle(fontSize: 12),
+                  ),
+                ),
               ),
             ],
           );

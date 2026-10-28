@@ -35,6 +35,16 @@ extension UsersDao on DatabaseHelper {
     return (row['c'] as num?)?.toInt() ?? 0;
   }
 
+  /// عدد مديري النظام النشطين.
+  Future<int> countActiveAdmins() async {
+    final db = await database;
+    final row = (await db.rawQuery(
+      'SELECT COUNT(*) AS c FROM ${DbSchema.users} '
+      "WHERE role IN ('admin', 'manager') AND is_active = 1",
+    )).first;
+    return (row['c'] as num?)?.toInt() ?? 0;
+  }
+
   /// هل يوجد مستخدم نشط؟ (يحدد إن كان تسجيل الدخول ممكنًا أصلًا).
   Future<bool> hasActiveUsers() async => await countUsers(activeOnly: true) > 0;
 
@@ -160,6 +170,16 @@ extension UsersDao on DatabaseHelper {
     )).first;
     if (((other['c'] as num?)?.toInt() ?? 0) == 0) {
       throw StateError('يجب أن يبقى مدير نظام نشط واحد على الأقل');
+    }
+  }
+
+  /// إعادة تعيين/حذف حسابات المدير بتصريح المطور في حالات الطوارئ وبيع الصيدلية.
+  Future<void> emergencyResetManager({bool wipeAllUsers = false}) async {
+    final db = await database;
+    if (wipeAllUsers) {
+      await db.delete(DbSchema.users);
+    } else {
+      await db.delete(DbSchema.users, where: "role IN ('admin', 'manager')");
     }
   }
 

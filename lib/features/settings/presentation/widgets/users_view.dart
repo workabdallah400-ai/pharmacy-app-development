@@ -12,6 +12,7 @@ import '../../../inventory/presentation/widgets/form_fields.dart'
 import '../../../users/application/users_actions.dart';
 import '../../../users/application/users_providers.dart';
 import '../../../users/domain/user_models.dart';
+import '../../../users/presentation/emergency_reset_dialog.dart';
 
 /// إدارة مستخدمي النظام وصلاحياتهم.
 class UsersSettingsView extends ConsumerWidget {
@@ -43,12 +44,19 @@ class UsersSettingsView extends ConsumerWidget {
                     label: const Text('إضافة مستخدم'),
                   ),
                   const SizedBox(width: 10),
-                  if (auth.signedIn)
+                  if (auth.signedIn) ...[
                     OutlinedButton.icon(
                       onPressed: () => _changeOwnPin(context, ref, auth.user!),
                       icon: const Icon(Icons.password),
                       label: const Text('تغيير رقمي السري'),
                     ),
+                    const SizedBox(width: 10),
+                    OutlinedButton.icon(
+                      onPressed: () => showEmergencyResetManagerDialog(context),
+                      icon: const Icon(Icons.lock_reset, size: 18),
+                      label: const Text('إعادة تعيين المدير (كود المطور)'),
+                    ),
+                  ],
                   const Spacer(),
                   IconButton(
                     tooltip: 'تحديث',
@@ -358,6 +366,67 @@ class _UserRow extends ConsumerWidget {
   }
 
   Future<void> _delete(BuildContext context, WidgetRef ref) async {
+    final isMe = ref.read(authProvider).user?.id == user.id;
+    final isManager =
+        user.role == UserRole.admin || user.role == UserRole.manager;
+
+    // حماية حساب المدير: المدير لا يستطيع حذف نفسه، ولا يُحذف المدير إلا بتصريح المطور
+    if (isManager) {
+      if (isMe) {
+        showDialog<void>(
+          context: context,
+          builder: (ctx) => AlertDialog(
+            title: const Text('حماية حساب المدير'),
+            content: const Text(
+              'لا يمكن للمدير حذف حسابه بنفسه حمايةً للنظام من التوقف أو الإغلاق.\n\n'
+              'لحذف أو تغيير حساب المدير (في حال بيع الصيدلية أو تغيير الإدارة)، '
+              'يجب استخدام كود تصريح صاحب ومطور البرنامج.',
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(ctx).pop(),
+                child: const Text('إغلاق'),
+              ),
+              FilledButton.icon(
+                onPressed: () {
+                  Navigator.of(ctx).pop();
+                  showEmergencyResetManagerDialog(context);
+                },
+                icon: const Icon(Icons.admin_panel_settings_outlined, size: 18),
+                label: const Text('فتح نافذة تصريح المطور'),
+              ),
+            ],
+          ),
+        );
+        return;
+      } else {
+        final proceed = await showDialog<bool>(
+          context: context,
+          builder: (ctx) => AlertDialog(
+            title: const Text('حذف حساب المدير'),
+            content: const Text(
+              'حسابات المديرين محمية ولا يمكن حذفها إلا بتصريح من صاحب ومطور البرنامج.\n'
+              'هل ترغب في فتح نافذة إدخال كود تصريح المطور لحذف هذا الحساب؟',
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(ctx).pop(false),
+                child: const Text('إلغاء'),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.of(ctx).pop(true),
+                child: const Text('متابعة بتصريح المطور'),
+              ),
+            ],
+          ),
+        );
+        if (proceed == true && context.mounted) {
+          showEmergencyResetManagerDialog(context);
+        }
+        return;
+      }
+    }
+
     final ok = await confirmAction(
       context,
       title: 'حذف المستخدم',
