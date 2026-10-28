@@ -22,6 +22,7 @@ enum SettingsSection {
   preferences('البيع والطباعة والمخزون', Icons.tune, 'الإعدادات'),
   backup('النسخ الاحتياطي والاستعادة', Icons.backup_outlined, 'النظام'),
   users('المستخدمون والصلاحيات', Icons.manage_accounts_outlined, 'النظام'),
+  license('التراخيص وبوابة المطور', Icons.verified_user_outlined, 'النظام'),
   audit('سجل التدقيق', Icons.policy_outlined, 'النظام'),
   about('حول البرنامج', Icons.info_outline, 'النظام');
 
@@ -39,6 +40,7 @@ extension SettingsSectionAccess on SettingsSection {
     SettingsSection.preferences => AppPermission.settings,
     SettingsSection.backup => AppPermission.backup,
     SettingsSection.users => AppPermission.manageUsers,
+    SettingsSection.license => AppPermission.settings,
     SettingsSection.audit => AppPermission.auditLog,
     SettingsSection.about => AppPermission.settings,
   };

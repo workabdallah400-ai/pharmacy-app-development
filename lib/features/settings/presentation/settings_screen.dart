@@ -10,6 +10,7 @@ import '../application/settings_actions.dart';
 import 'widgets/audit_log_view.dart';
 import 'widgets/backup_view.dart';
 import 'widgets/general_settings_view.dart';
+import 'widgets/license_settings_view.dart';
 import 'widgets/users_view.dart';
 
 /// شاشة إعدادات النظام والورديات
@@ -40,6 +41,7 @@ class SettingsScreen extends ConsumerWidget {
       SettingsSection.preferences => const PreferencesSettingsView(),
       SettingsSection.backup => const BackupSettingsView(),
       SettingsSection.users => const UsersSettingsView(),
+      SettingsSection.license => const LicenseSettingsView(),
       SettingsSection.audit => const AuditLogView(),
       SettingsSection.about => const AboutView(),
     };
