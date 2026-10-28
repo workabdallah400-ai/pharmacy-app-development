@@ -13,10 +13,19 @@ late Directory tmp;
 late DatabaseHelper db;
 
 Future<void> waitFor(bool Function() condition) async {
-  for (var i = 0; i < 60; i++) {
+  for (var i = 0; i < 80; i++) {
     if (condition()) return;
     await Future<void>.delayed(const Duration(milliseconds: 50));
   }
+}
+
+/// ينتظر حتى يكتمل كتابة النسخة (قد يظهر الملف فارغًا لحظة إنشاء VACUUM INTO).
+Future<int> waitForBytes(File file) async {
+  for (var i = 0; i < 80; i++) {
+    if (file.existsSync() && file.lengthSync() > 0) return file.lengthSync();
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+  }
+  return file.existsSync() ? file.lengthSync() : 0;
 }
 
 void main() {
@@ -62,7 +71,7 @@ void main() {
         .toList();
     expect(files, isNotEmpty);
     expect(p.basename(files.first.path), startsWith('pharmacy_op_'));
-    expect(await files.first.length(), greaterThan(0));
+    expect(await waitForBytes(files.first), greaterThan(0));
   });
 
   test('عدة عمليات متتابعة تُدمج في نسخة واحدة (مهلة هدوء)', () async {

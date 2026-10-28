@@ -1,63 +1,74 @@
 @echo off
 chcp 65001 >nul
-title أداة تجهيز ويندوز 7 لتشغيل برنامج صيدليتي
+title تجهيز Windows 7 لتشغيل برنامج صيدليتي
 color 0B
 
 echo =====================================================================
-echo           أداة فحص وتجهيز نظام Windows 7 لتشغيل برنامج صيدليتي
+echo        تجهيز Windows 7 (64-bit) لتشغيل برنامج صيدليتي
 echo =====================================================================
 echo.
+echo  سبب رسالة الخطأ:
+echo    GetHostNameW could not be located in WS2_32.dll
+echo  هو أن محرك Flutter يحتاج دوال موجودة في Windows 8/10 فقط.
+echo  بدون أداة التوافق VxKex لن يفتح البرنامج على Windows 7.
+echo.
 
-:: 1. فحص معمارية النظام (32 بت أم 64 بت)
-if "%PROCESSOR_ARCHITECTURE%"=="x86" if "%PROCESSOR_ARCHITEW6432"=="" (
+:: 1. فحص معمارية النظام (32 أم 64)
+if "%PROCESSOR_ARCHITECTURE%"=="x86" if "%PROCESSOR_ARCHITEW6432%"=="" (
     color 0C
-    echo [خطأ جسيم]: نظام التشغيل المثبت هو 32-bit (x86).
-    echo برنامج صيدليتي مبني بنواة 64-bit ولا يعمل إطلاقاً على أنظمة 32-bit.
-    echo الحل: يجب تثبيت نسخة Windows 64-bit على هذا الجهاز.
-    echo معالج جهازك (البروسيسور) يدعم 64-bit غالباً.
+    echo [خطأ]: نظام التشغيل المثبّت 32-bit (x86).
+    echo البرنامج مبني 64-bit ولا يعمل على نظام 32-bit إطلاقًا.
+    echo الحل: تثبيت Windows 10/11 64-bit أو ترقية الجهاز.
     echo.
     pause
     exit /b 1
 )
 
-echo [+] معمارية النظام: 64-bit (متوافق مع المعالج).
+echo [+] معمارية النظام: 64-bit.
+echo.
 
 :: 2. فحص إصدار الويندوز
 for /f "tokens=4-5 delims=[.] " %%i in ('ver') do set WINVER=%%i.%%j
-echo [+] إصدار الويندوز المكتشف: %WINVER%
+echo [+] إصدار الويندوز: %WINVER%
 
 if "%WINVER%"=="6.1" (
-    echo [+] تم تأكيد أن النظام هو Windows 7.
+    echo [+] تم التعرف على Windows 7. ستحتاج VxKex كما هو موضح بالأسفل.
 ) else (
-    echo [i] النظام ليس Windows 7 (قد يكون Windows 10/11 أو أحدث).
+    echo [i] الجهاز ليس Windows 7 ^(غالبًا Windows 10/11^).
+    echo     إن لم يكن البرنامج يعمل، راجع دليل التشغيل المرفق.
 )
 
 echo.
 echo =====================================================================
-echo              المتطلبات الأساسية الإلزامية لويندوز 7:
+echo              الأدوات المطلوبة بالترتيب على Windows 7:
 echo =====================================================================
-echo 1. حزمة الخدمة الأولى Windows 7 Service Pack 1 (SP1).
-echo 2. تحديث مايكروسوفت لدعم DirectX 11.1 (رقم التحديث: KB2670838).
-echo 3. حزمة تشغيل البرامج Microsoft Visual C++ 2015-2022 Redistributable (x64).
-echo 4. أداة التوافق الموسع VxKex (API Extension for Windows 7).
+echo 1. حزمة Service Pack 1 (إن لم تكن مثبتة).
+echo 2. Visual C++ 2015-2022 Redistributable (x64).
+echo 3. تحديث DirectX 11.1 لويندوز 7 (KB2670838).
+echo 4. برنامج VxKex ثم تفعيله لملف pharmacy_pos.exe.
 echo =====================================================================
 echo.
 
-echo هل ترغب في فتح روابط التنزيل الرسمية للمتطلبات تلقائياً؟
-echo اضغط [1] لتحميل وتثبيت الحزم المطلوبة لويندوز 7.
-echo اضغط [2] للخروج.
-set /p choice=اختر (1 أو 2): 
+choice /c 12 /n /m "اضغط [1] لفتح صفحات التحميل الثلاثة، أو [2] للخروج: "
+if errorlevel 2 goto :end
+if errorlevel 1 goto :downloads
 
-if "%choice%"=="1" (
-    echo.
-    echo [*] جاري فتح صفحات التحميل الرسمية والمباشرة...
-    start https://aka.ms/vs/17/release/vc_redist.x64.exe
-    start https://www.catalog.update.microsoft.com/Search.aspx?q=KB2670838
-    start https://github.com/vxiiduu/VxKex/releases/latest
-    echo.
-    echo [+] تم فتح الروابط في المتصفح.
-    echo بمجرد تثبيت Visual C++ وأداة VxKex، سيعمل البرنامج على ويندوز 7 مباشرة.
-)
+:downloads
+echo.
+echo [*] جارٍ فتح صفحات التحميل في المتصفح...
+start https://aka.ms/vs/17/release/vc_redist.x64.exe
+start https://www.catalog.update.microsoft.com/Search.aspx?q=KB2670838
+start https://github.com/vxiiduu/VxKex/releases/latest
+echo.
+echo [+] بعد تثبيت الأدوات الثلاثة:
+echo     - افتح مجلد تثبيت البرنامج من قائمة ابدأ ^(صيدليتي^).
+echo     - اضغط بزر الفأرة الأيمن على pharmacy_pos.exe ثم Properties.
+echo     - تبويب VxKex ثم فعّل [Enable VxKex for this program] واختر Windows 10.
+echo     - شغّل البرنامج من الاختصار.
+echo.
 
+:end
+echo.
+echo للتفاصيل الكاملة افتح ملف: دليل_تشغيل_ويندوز_7.txt
 echo.
 pause

@@ -4,6 +4,25 @@
 Windows و Linux و macOS، بقاعدة بيانات **SQLite** محلية عبر `sqflite_common_ffi`
 وإدارة حالة بـ **Riverpod 3**.
 
+## متطلبات التشغيل
+
+| العنصر | المطلوب |
+|---|---|
+| نظام التشغيل | **Windows 10 أو 11 (64-bit)** — النظام المدعوم والمُختبَر |
+| المعالج/الذاكرة | 64-bit، ذاكرة 4 GB أو أكثر (8 GB مُستحسنة مع دليل الأدوية الكامل) |
+| مساحة القرص | 300 MB للبرنامج + مساحة قاعدة البيانات والنسخ الاحتياطية |
+| الشاشة | 1366×768 أو أعلى |
+| الطباعة | أي طابعة مثبتة على ويندوز (حرارية 80mm أو A4/A5) |
+
+> ⚠️ **Windows 7/8 غير مدعومَين رسميًا.** محرك Flutter المستخدم في البناء
+> يستورد دوالًا أُضيفت في Windows 8 (`GetHostNameW`، `PathCchCombineEx`،
+> `WaitOnAddress`)، لذلك على Windows 7 يظهر خطأ
+> `Entry Point Not Found — GetHostNameW ... WS2_32.dll` ولا يفتح البرنامج.
+> الحل: الترقية إلى Windows 10/11، أو — على ويندوز 7 64-bit فقط — تثبيت
+> **VxKex** وتفعيله لملف `pharmacy_pos.exe` (الخطوات في
+> `installer/Win7_Compatibility_Kit`). مُثبّت البرنامج يكتشف Windows 7
+> ويشرح ذلك تلقائيًا.
+
 ## خطوات التشغيل
 
 ```bash
@@ -375,6 +394,7 @@ test/
 | الملف | المحتوى |
 |---|---|
 | [docs/USER_GUIDE.md](docs/USER_GUIDE.md) | دليل المستخدم خطوة بخطوة |
+| [docs/CLIENT_INSTALL_GUIDE.md](docs/CLIENT_INSTALL_GUIDE.md) | دليل التثبيت والتشغيل الذي يُسلَّم للعميل |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | الطبقات، مخطط قاعدة البيانات، قواعد العمل |
 | [CHANGELOG.md](CHANGELOG.md) | سجل التغييرات |
 | [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md) | قائمة الجاهزية والاختبار اليدوي |

@@ -124,10 +124,10 @@ flutter build macos --release
   ```bash
   flutter build windows --release
   "%LOCALAPPDATA%\Programs\Inno Setup 6\ISCC.exe" installer\pharmacy_pos.iss
-  # الناتج: installer\output\PharmacyPOS-Setup-1.2.0.exe
+  # الناتج: installer\output\PharmacyPOS-Setup-1.4.1.exe
   ```
 - التثبيت الصامت للاختبار:
-  `PharmacyPOS-Setup-1.2.0.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART`
+  `PharmacyPOS-Setup-1.4.1.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART`
   (الافتراضي `%LOCALAPPDATA%\Programs\PharmacyPOS` بدون طلب صلاحيات مدير).
 - الترقية فوق 1.0 تستخدم نفس `AppId` وتحافظ على قاعدة البيانات في
   `%APPDATA%\Saidaliti\Saidaliti Pharmacy POS`؛ الترحيل v6 ← v10 تلقائي مع
