@@ -5,8 +5,8 @@
 abstract final class AppInfo {
   static const String name = 'صيدليتي';
   static const String nameEn = 'Saidaliti Pharmacy POS';
-  static const String version = '1.4.1';
-  static const int buildNumber = 6;
+  static const String version = '1.4.2';
+  static const int buildNumber = 7;
 
   static String get fullVersion => '$version+$buildNumber';
 

@@ -63,3 +63,6 @@ app.*.map.json
 
 # مخرجات المُثبّت (تُبنى من installer\pharmacy_pos.iss)
 /installer/output/
+
+# حِزَم التثبيت الخارجية (vc_redist + KexSetup) — لا تُرفع للمستودع
+/installer/redist/

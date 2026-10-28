@@ -408,8 +408,16 @@ powershell -ExecutionPolicy Bypass -File tool\build_release.ps1
 
 # أو يدويًا
 flutter build windows --release
-iscc installer\pharmacy_pos.iss          # installer\output\PharmacyPOS-Setup-1.3.0.exe
+iscc installer\pharmacy_pos.iss          # installer\output\PharmacyPOS-Setup-1.4.2.exe
 ```
+
+- **مُثبّت واحد يكفي كل شيء**: يجب أن يحتوي `installer\redist\` على
+  `vc_redist.x64.exe` و`KexSetup_Release_1_2_2_2316.exe` قبل تشغيل `ISCC`؛
+  يُضمّنان داخل ملف التثبيت (والحزمة الأولى تُثبَّت تلقائيًا عند الحاجة،
+  والثانية تُنسخ على Windows 7 فقط). المجلد مستثنى من git لأن الملفات خارجية
+  وكبيرة — أعد تحميلها عند بناء نسخة جديدة:
+  - `https://aka.ms/vs/17/release/vc_redist.x64.exe`
+  - `https://github.com/i486/VxKex/releases`
 
 - **أيقونة التطبيق والشعار**: تُعاد توليدها بأمر `py tool\make_brand_assets.py`
   (تحتاج `pillow`) — تحدّث `windows/runner/resources/app_icon.ico` وmacOS iconset

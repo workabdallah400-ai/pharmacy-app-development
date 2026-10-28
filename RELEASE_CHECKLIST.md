@@ -123,12 +123,18 @@ flutter build macos --release
 - البناء:
   ```bash
   flutter build windows --release
+  # يجب وجود installer\redist\vc_redist.x64.exe و KexSetup_Release_1_2_2_2316.exe
   "%LOCALAPPDATA%\Programs\Inno Setup 6\ISCC.exe" installer\pharmacy_pos.iss
-  # الناتج: installer\output\PharmacyPOS-Setup-1.4.1.exe
+  # الناتج: installer\output\PharmacyPOS-Setup-1.4.2.exe (~41 MB، ملف واحد يكفي)
   ```
+- **الملف الواحد يحتوي**: ملفات البرنامج + حزمة VC++ (تُثبَّت تلقائيًا عند
+  غيابها أو عند تمرير `/FORCEVC` للاختبار) + `دليل_التشغيل.txt` +
+  `Win7_Compatibility_Kit\` كاملة (دليل ويندوز 7 + السكربت + `KexSetup` +
+  `VxKex_NOTICE.txt`).
 - التثبيت الصامت للاختبار:
-  `PharmacyPOS-Setup-1.4.1.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART`
-  (الافتراضي `%LOCALAPPDATA%\Programs\PharmacyPOS` بدون طلب صلاحيات مدير).
+  `PharmacyPOS-Setup-1.4.2.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART`
+  (الافتراضي `%LOCALAPPDATA%\Programs\PharmacyPOS` بدون طلب صلاحيات مدير؛
+  تثبيت VC++ وحده قد يطلب UAC).
 - الترقية فوق 1.0 تستخدم نفس `AppId` وتحافظ على قاعدة البيانات في
   `%APPDATA%\Saidaliti\Saidaliti Pharmacy POS`؛ الترحيل v6 ← v10 تلقائي مع
   نسخة أمان قبل الترحيل.

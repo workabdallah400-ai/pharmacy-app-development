@@ -10,6 +10,10 @@
 *.bat    text eol=crlf
 *.cmd    text eol=crlf
 
+# نصوص تُنسخ مع مُثبّت الويندوز وتُقرأ في Notepad — يجب أن تبقى CRLF
+installer/*.txt      text eol=crlf
+installer/**/*.txt   text eol=crlf
+
 *.png    binary
 *.jpg    binary
 *.ico    binary
