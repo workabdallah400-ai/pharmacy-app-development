@@ -8,6 +8,8 @@ import '../features/pos/application/cart_notifier.dart';
 
 import '../core/providers/core_providers.dart';
 import '../core/theme/app_colors.dart';
+import '../core/updater/update_dialog.dart';
+import '../core/updater/updater_providers.dart';
 import '../core/utils/formatters.dart';
 import '../features/dashboard/presentation/dashboard_screen.dart';
 import '../features/inventory/application/inventory_providers.dart';
@@ -86,6 +88,28 @@ class _AppShellState extends ConsumerState<AppShell> with WindowListener {
     } catch (e) {
       // التنبيهات مساعدة — لا تمنع فتح البرنامج عند أي خطأ
       debugPrint('⚠️ تعذّر عرض تنبيهات بدء التشغيل: $e');
+    }
+  }
+
+  /// فحص التحديثات الأونلاين تلقائياً بهدوء في الخلفية عند بدء التشغيل
+  Future<void> _checkAutoUpdates() async {
+    if (!mounted) return;
+    try {
+      final db = ref.read(databaseHelperProvider);
+      final settings = await db.getSettings();
+      if (settings['auto_check_updates'] == '0') return;
+
+      final result = await ref
+          .read(updaterProvider.notifier)
+          .checkForUpdates(userInitiated: false);
+
+      if (result.isAvailable && result.manifest != null && mounted) {
+        if (result.manifest!.mandatory) {
+          showUpdateDialog(context, manifest: result.manifest);
+        }
+      }
+    } catch (e) {
+      debugPrint('⚠️ فحص التحديثات التلقائي: $e');
     }
   }
 
@@ -180,6 +204,7 @@ class _AppShellState extends ConsumerState<AppShell> with WindowListener {
       _alertsChecked = true;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         _showStartupAlerts();
+        _checkAutoUpdates();
       });
     }
 
@@ -400,6 +425,7 @@ class _TopBar extends ConsumerWidget {
                   'مبيعات اليوم: ${Fmt.egp(summary.totalPiasters)}'
                   ' • ${Fmt.number(summary.invoices)} فاتورة',
             ),
+          const _UpdatePill(),
           const SizedBox(width: 12),
           const _ShiftPill(),
           const SizedBox(width: 12),
@@ -441,6 +467,60 @@ class _Pill extends StatelessWidget {
             style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// شارة توفر تحديث جديد في الشريط العلوي — النقر يفتح تفاصيل التحديث والتثبيت
+class _UpdatePill extends ConsumerWidget {
+  const _UpdatePill();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final updater = ref.watch(updaterProvider);
+    final manifest = updater.manifest;
+    if (manifest == null || !updater.isAvailable) {
+      return const SizedBox.shrink();
+    }
+
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(end: 12),
+      child: Tooltip(
+        message: 'يتوفر تحديث جديد للنظام — انقر للتثبيت',
+        child: InkWell(
+          borderRadius: BorderRadius.circular(999),
+          onTap: () => showUpdateDialog(context, manifest: manifest),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+            decoration: BoxDecoration(
+              color: AppColors.warning.withValues(alpha: 0.15),
+              borderRadius: BorderRadius.circular(999),
+              border: Border.all(
+                color: AppColors.warning.withValues(alpha: 0.5),
+              ),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  Icons.system_update_alt_rounded,
+                  size: 18,
+                  color: AppColors.warning,
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  'تحديث متوفر: v${Fmt.digits(manifest.version)}',
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.warning,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }

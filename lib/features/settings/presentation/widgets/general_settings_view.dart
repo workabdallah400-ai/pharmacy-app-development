@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/app_info.dart';
 import '../../../../core/providers/core_providers.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/theme_mode.dart';
@@ -331,6 +332,11 @@ class _PreferencesFormState extends ConsumerState<_PreferencesForm> {
       : 'dark';
   late bool _taxInclusive = (widget.initial['tax_inclusive'] ?? '1') == '1';
   late bool _startupAlerts = (widget.initial['startup_alerts'] ?? '1') == '1';
+  late bool _autoCheckUpdates =
+      (widget.initial['auto_check_updates'] ?? '1') == '1';
+  late final TextEditingController _updateUrl = TextEditingController(
+    text: widget.initial['update_manifest_url'] ?? '',
+  );
   late final TextEditingController _taxRate = TextEditingController(
     text: (((int.tryParse(widget.initial['tax_rate_bp'] ?? '') ?? 1400)) / 100)
         .toStringAsFixed(2)
@@ -344,6 +350,7 @@ class _PreferencesFormState extends ConsumerState<_PreferencesForm> {
   @override
   void dispose() {
     _taxRate.dispose();
+    _updateUrl.dispose();
     super.dispose();
   }
 
@@ -386,6 +393,8 @@ class _PreferencesFormState extends ConsumerState<_PreferencesForm> {
         'tax_rate_bp': '$rateBp',
         'tax_inclusive': _taxInclusive ? '1' : '0',
         'startup_alerts': _startupAlerts ? '1' : '0',
+        'auto_check_updates': _autoCheckUpdates ? '1' : '0',
+        'update_manifest_url': _updateUrl.text.trim(),
       });
       if (mounted) {
         showAppSnack(
@@ -628,6 +637,50 @@ class _PreferencesFormState extends ConsumerState<_PreferencesForm> {
                   'تُنسخ قاعدة البيانات تلقائياً بعد كل بيع أو تعديل '
                   '(خلال ثوانٍ من آخر عملية) مع الاحتفاظ بآخر 30 نسخة',
                 ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 16),
+        SectionCard(
+          title: 'التحديثات الأونلاين',
+          icon: Icons.system_update_alt_outlined,
+          subtitle: 'التحكم في فحص وتنزيل تحديثات النظام تلقائياً عبر الإنترنت',
+          child: Column(
+            children: [
+              SwitchListTile(
+                value: _autoCheckUpdates,
+                contentPadding: EdgeInsets.zero,
+                onChanged: (v) => setState(() => _autoCheckUpdates = v),
+                title: const Text(
+                  'التحقق التلقائي من التحديثات عند بدء التشغيل',
+                ),
+                subtitle: const Text(
+                  'فحص هادئ في الخلفية عند فتح البرنامج لإشعارك فور توفر إصدار أحدث',
+                ),
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: _updateUrl,
+                textDirection: TextDirection.ltr,
+                decoration: InputDecoration(
+                  labelText: 'رابط خادم التحديثات المخصص (اختياري)',
+                  hintText: AppInfo.defaultUpdateUrl,
+                  helperText:
+                      'اتركه فارغاً للاعتماد على الرابط الافتراضي الرسمي للبرنامج',
+                  prefixIcon: const Icon(Icons.link_outlined),
+                  suffixIcon: _updateUrl.text.isNotEmpty
+                      ? IconButton(
+                          icon: const Icon(Icons.clear, size: 18),
+                          onPressed: () {
+                            _updateUrl.clear();
+                            setState(() {});
+                          },
+                          tooltip: 'استعادة الرابط الافتراضي',
+                        )
+                      : null,
+                ),
+                onChanged: (_) => setState(() {}),
               ),
             ],
           ),

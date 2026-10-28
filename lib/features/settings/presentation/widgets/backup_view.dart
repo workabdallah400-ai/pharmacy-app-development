@@ -9,6 +9,8 @@ import '../../../../core/app_info.dart';
 import '../../../../core/providers/core_providers.dart';
 import '../../../../core/providers/license_provider.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/updater/update_dialog.dart';
+import '../../../../core/updater/updater_providers.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../shared/widgets/app_snackbar.dart';
 import '../../../../shared/widgets/dashboard_cards.dart';
@@ -480,6 +482,8 @@ class AboutView extends ConsumerWidget {
           ),
         ),
         const SizedBox(height: 16),
+        const _OnlineUpdateCard(),
+        const SizedBox(height: 16),
         SectionCard(
           title: 'إحصائيات البيانات',
           icon: Icons.analytics_outlined,
@@ -709,6 +713,179 @@ class _ExternalBackupCard extends StatelessWidget {
           ),
           const SizedBox(width: 12),
           Switch(value: enabled && hasDir, onChanged: hasDir ? onToggle : null),
+        ],
+      ),
+    );
+  }
+}
+
+// =============================================================================
+//  بطاقة التحديث الأونلاين التلقائي
+// =============================================================================
+class _OnlineUpdateCard extends ConsumerWidget {
+  const _OnlineUpdateCard();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final updater = ref.watch(updaterProvider);
+    final notifier = ref.read(updaterProvider.notifier);
+
+    return SectionCard(
+      title: 'التحديث الأونلاين (تحديث النظام عبر الإنترنت)',
+      icon: Icons.cloud_download_outlined,
+      subtitle:
+          'فحص التحديثات الجديدة وتنزيلها وتثبيتها بنقرة واحدة دون الحاجة لتثبيت يدوي',
+      actions: [
+        if (updater.isChecking)
+          const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 12),
+            child: SizedBox(
+              width: 20,
+              height: 20,
+              child: CircularProgressIndicator(strokeWidth: 2.2),
+            ),
+          )
+        else
+          FilledButton.icon(
+            onPressed: () async {
+              final res = await notifier.checkForUpdates(userInitiated: true);
+              if (res.isAvailable && res.manifest != null && context.mounted) {
+                showUpdateDialog(context, manifest: res.manifest);
+              }
+            },
+            icon: const Icon(Icons.sync_rounded, size: 18),
+            label: const Text('فحص وجود تحديثات الآن'),
+          ),
+      ],
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color:
+                      (updater.isAvailable
+                              ? AppColors.warning
+                              : updater.isUpToDate
+                              ? AppColors.success
+                              : AppColors.primary)
+                          .withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Icon(
+                  updater.isAvailable
+                      ? Icons.new_releases_outlined
+                      : updater.isUpToDate
+                      ? Icons.check_circle_outline
+                      : Icons.cloud_done_outlined,
+                  color: updater.isAvailable
+                      ? AppColors.warning
+                      : updater.isUpToDate
+                      ? AppColors.success
+                      : AppColors.primary,
+                  size: 24,
+                ),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (updater.isChecking) ...[
+                      const Text(
+                        'جاري فحص خادم التحديثات بحثاً عن إصدارات جديدة...',
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 13.5,
+                        ),
+                      ),
+                    ] else if (updater.isAvailable) ...[
+                      Wrap(
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        spacing: 12,
+                        runSpacing: 8,
+                        children: [
+                          Text(
+                            'يتوفر إصدار جديد: v${Fmt.digits(updater.manifest!.version)} (رقم ${Fmt.digits('${updater.manifest!.buildNumber}')})',
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 14,
+                              color: AppColors.warning,
+                            ),
+                          ),
+                          OutlinedButton.icon(
+                            onPressed: () => showUpdateDialog(
+                              context,
+                              manifest: updater.manifest,
+                            ),
+                            icon: const Icon(
+                              Icons.arrow_forward_rounded,
+                              size: 16,
+                            ),
+                            label: const Text('عرض التفاصيل والتنزيل'),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        updater.manifest!.title,
+                        style: TextStyle(
+                          color: AppColors.textSecondary,
+                          fontSize: 12,
+                        ),
+                      ),
+                    ] else if (updater.isUpToDate) ...[
+                      Text(
+                        'أنت تعمل على أحدث إصدار متاح حالياً (v${Fmt.digits(AppInfo.version)})',
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 13.5,
+                          color: AppColors.success,
+                        ),
+                      ),
+                      if (updater.lastChecked != null) ...[
+                        const SizedBox(height: 3),
+                        Text(
+                          'آخر فحص: ${_dateFmt.format(updater.lastChecked!)}',
+                          style: TextStyle(
+                            color: AppColors.textMuted,
+                            fontSize: 12,
+                          ),
+                        ),
+                      ],
+                    ] else if (updater.hasError) ...[
+                      Text(
+                        'تعذر فحص التحديثات: ${updater.errorMessage}',
+                        style: TextStyle(
+                          color: AppColors.danger,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ] else ...[
+                      Text(
+                        'الإصدار الحالي مثبت بنجاح: v${Fmt.digits(AppInfo.version)} (بناء ${Fmt.digits('${AppInfo.buildNumber}')})',
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w600,
+                          fontSize: 13.5,
+                        ),
+                      ),
+                      const SizedBox(height: 3),
+                      Text(
+                        'يمكنك التحقق من وجود تحديثات بضغطة زر وتثبيتها دون الحاجة لملفات Setup يدوية.',
+                        style: TextStyle(
+                          color: AppColors.textMuted,
+                          fontSize: 12,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ],
+          ),
         ],
       ),
     );

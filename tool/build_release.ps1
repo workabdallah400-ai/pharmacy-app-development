@@ -51,6 +51,10 @@ if ($isccPath) {
   & $isccPath (Join-Path $root "installer\pharmacy_pos.iss")
   if ($LASTEXITCODE -ne 0) { throw "Inno Setup compiler failed" }
   Write-Host "Installer created successfully in: installer\output" -ForegroundColor Green
+
+  # Generate online auto-update manifest (version.json)
+  dart run (Join-Path $root "tool\generate_manifest.dart")
+
   Get-ChildItem (Join-Path $root "installer\output") | Select-Object Name, Length, LastWriteTime | Format-Table -AutoSize
 } else {
   Write-Host "Inno Setup not found. Skipped installer creation." -ForegroundColor Yellow
