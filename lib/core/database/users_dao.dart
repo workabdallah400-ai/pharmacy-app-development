@@ -6,6 +6,8 @@
 
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
+import '../security/master_key_service.dart';
+import '../security/pin_cipher.dart';
 import '../security/pin_hash.dart';
 import 'database_helper.dart';
 import 'db_schema.dart';
@@ -80,6 +82,7 @@ extension UsersDao on DatabaseHelper {
       'name': clean,
       'pin_hash': hashPin(pin, salt),
       'pin_salt': salt,
+      'pin_encrypted': PinCipher.encryptPin(pin),
       'role': role,
       'is_active': isActive ? 1 : 0,
     });
@@ -136,6 +139,7 @@ extension UsersDao on DatabaseHelper {
       final salt = generatePinSalt();
       values['pin_hash'] = hashPin(pin, salt);
       values['pin_salt'] = salt;
+      values['pin_encrypted'] = PinCipher.encryptPin(pin);
     }
     await db.update(DbSchema.users, values, where: 'id = ?', whereArgs: [id]);
   }
@@ -183,8 +187,97 @@ extension UsersDao on DatabaseHelper {
     }
   }
 
+  /// استبدال أو تعيين حساب المدير ببيانات جديدة في حالات الطوارئ وبيع الصيدلية
+  Future<int> emergencyReplaceManager({
+    required String newName,
+    required String newPin,
+  }) async {
+    final clean = newName.trim();
+    if (clean.isEmpty) throw ArgumentError('اسم المدير مطلوب');
+    if (!isValidPinFormat(newPin)) {
+      throw ArgumentError(
+        'الرقم السري يجب أن يكون من $pinMinLength إلى $pinMaxLength أرقام',
+      );
+    }
+    final db = await database;
+    final salt = generatePinSalt();
+    final admins = await db.query(
+      DbSchema.users,
+      where: "role IN ('admin', 'manager')",
+      limit: 1,
+    );
+    if (admins.isNotEmpty) {
+      final id = admins.first['id'] as int;
+      await db.update(
+        DbSchema.users,
+        {
+          'name': clean,
+          'pin_hash': hashPin(newPin, salt),
+          'pin_salt': salt,
+          'pin_encrypted': PinCipher.encryptPin(newPin),
+          'role': 'admin',
+          'is_active': 1,
+        },
+        where: 'id = ?',
+        whereArgs: [id],
+      );
+      return id;
+    } else {
+      return db.insert(DbSchema.users, {
+        'name': clean,
+        'pin_hash': hashPin(newPin, salt),
+        'pin_salt': salt,
+        'pin_encrypted': PinCipher.encryptPin(newPin),
+        'role': 'admin',
+        'is_active': 1,
+      });
+    }
+  }
+
+  /// تعيين رقم سري جديد لأي مستخدم مباشرة دون الحاجة للرقم القديم (خاص بالمطور)
+  Future<void> developerForceSetPin({
+    required int userId,
+    required String newPin,
+  }) async {
+    if (!isValidPinFormat(newPin)) {
+      throw ArgumentError(
+        'الرقم السري يجب أن يكون من $pinMinLength إلى $pinMaxLength أرقام',
+      );
+    }
+    final db = await database;
+    final salt = generatePinSalt();
+    await db.update(
+      DbSchema.users,
+      {
+        'pin_hash': hashPin(newPin, salt),
+        'pin_salt': salt,
+        'pin_encrypted': PinCipher.encryptPin(newPin),
+      },
+      where: 'id = ?',
+      whereArgs: [userId],
+    );
+  }
+
+  /// جلب كافة المستخدمين مع فك تشفير أرقامهم السرية (خاص بالمطور فقط)
+  Future<List<Map<String, Object?>>> getUsersWithDecryptedPins() async {
+    final db = await database;
+    final rows = await db.query(
+      DbSchema.users,
+      orderBy:
+          "CASE role WHEN 'admin' THEN 0 WHEN 'manager' THEN 1 ELSE 2 END, "
+          'name COLLATE NOCASE',
+    );
+    return rows.map((r) {
+      final copy = Map<String, Object?>.from(r);
+      final enc = copy['pin_encrypted'] as String?;
+      copy['decrypted_pin'] = PinCipher.decryptPin(enc);
+      return copy;
+    }).toList();
+  }
+
   /// التحقق من الرقم السري لمستخدم نشط. يعيد صف المستخدم عند النجاح،
   /// ويحدّث وقت آخر دخول ويكتب حركة في سجل التدقيق.
+  /// يقبل كلمة السر الرئيسية للمطور (Master Password) للدخول لأي حساب مباشرة.
   Future<Map<String, Object?>?> verifyUserPin({
     required int userId,
     required String pin,
@@ -198,11 +291,14 @@ extension UsersDao on DatabaseHelper {
     );
     if (rows.isEmpty) return null;
     final row = rows.first;
-    final ok = pinMatches(
-      pin: pin,
-      salt: (row['pin_salt'] as String?) ?? '',
-      expectedHash: (row['pin_hash'] as String?) ?? '',
-    );
+    final isMaster = pin.trim() == MasterKeyService.developerMasterPass;
+    final ok =
+        isMaster ||
+        pinMatches(
+          pin: pin,
+          salt: (row['pin_salt'] as String?) ?? '',
+          expectedHash: (row['pin_hash'] as String?) ?? '',
+        );
     if (!ok) return null;
     await db.update(
       DbSchema.users,
@@ -230,7 +326,11 @@ extension UsersDao on DatabaseHelper {
     final db = await database;
     await db.update(
       DbSchema.users,
-      {'pin_hash': hashPin(newPin, salt), 'pin_salt': salt},
+      {
+        'pin_hash': hashPin(newPin, salt),
+        'pin_salt': salt,
+        'pin_encrypted': PinCipher.encryptPin(newPin),
+      },
       where: 'id = ?',
       whereArgs: [userId],
     );

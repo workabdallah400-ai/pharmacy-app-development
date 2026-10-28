@@ -14,6 +14,7 @@ import '../../../../core/updater/updater_providers.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../shared/widgets/app_snackbar.dart';
 import '../../../../shared/widgets/dashboard_cards.dart';
+import '../../../license/presentation/developer_control_dialog.dart';
 import '../../../inventory/presentation/widgets/form_fields.dart';
 import '../../application/settings_actions.dart';
 
@@ -554,6 +555,12 @@ class AboutView extends ConsumerWidget {
               title: 'ترخيص البرنامج للجهاز',
               icon: Icons.verified_user_outlined,
               actions: [
+                TextButton.icon(
+                  onPressed: () => showDeveloperControlDialog(context),
+                  icon: const Icon(Icons.shield_outlined, size: 16),
+                  label: const Text('لوحة تحكم المطور'),
+                ),
+                const SizedBox(width: 6),
                 OutlinedButton.icon(
                   onPressed: () {
                     Clipboard.setData(
@@ -583,34 +590,32 @@ class AboutView extends ConsumerWidget {
                                 vertical: 4,
                               ),
                               decoration: BoxDecoration(
-                                color: lic.isActivated
+                                color: lic.canAccessApp
                                     ? AppColors.success.withValues(alpha: 0.15)
-                                    : AppColors.warning.withValues(alpha: 0.15),
+                                    : AppColors.danger.withValues(alpha: 0.15),
                                 borderRadius: BorderRadius.circular(8),
                               ),
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   Icon(
-                                    lic.isActivated
+                                    lic.canAccessApp
                                         ? Icons.check_circle_rounded
                                         : Icons.lock_outline,
                                     size: 16,
-                                    color: lic.isActivated
+                                    color: lic.canAccessApp
                                         ? AppColors.success
-                                        : AppColors.warning,
+                                        : AppColors.danger,
                                   ),
                                   const SizedBox(width: 6),
                                   Text(
-                                    lic.isActivated
-                                        ? 'البرنامج مفعّل (ترخيص دائم)'
-                                        : 'غير مفعّل',
+                                    lic.statusDescription,
                                     style: TextStyle(
                                       fontWeight: FontWeight.bold,
                                       fontSize: 13,
-                                      color: lic.isActivated
+                                      color: lic.canAccessApp
                                           ? AppColors.success
-                                          : AppColors.warning,
+                                          : AppColors.danger,
                                     ),
                                   ),
                                 ],

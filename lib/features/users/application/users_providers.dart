@@ -131,6 +131,37 @@ class AuthNotifier extends Notifier<AuthState> {
     }
   }
 
+  /// دخول فوري كأي مستخدم بتصريح المطور (دون الحاجة لكلمة سر المستخدم)
+  Future<void> developerSignInAs(User user) async {
+    AuditSession.signIn(id: user.id, name: user.name);
+    try {
+      final db = ref.read(databaseHelperProvider);
+      await db.recordAudit(
+        action: 'developer_impersonate',
+        entity: 'user',
+        entityId: user.id,
+        details: 'دخول المطور بحساب ${user.name}',
+      );
+    } catch (_) {}
+    state = state.copyWith(user: user, loginRequired: true, loading: false);
+  }
+
+  /// دخول فوري للمطور كـ Super Admin بكافة الصلاحيات
+  Future<void> developerSignInAsSuperAdmin() async {
+    const superAdmin = User(
+      id: 0,
+      name: 'المطور (Super Admin)',
+      role: UserRole.admin,
+      isActive: true,
+    );
+    AuditSession.signIn(id: 0, name: superAdmin.name);
+    state = state.copyWith(
+      user: superAdmin,
+      loginRequired: true,
+      loading: false,
+    );
+  }
+
   /// خروج / قفل الشاشة (يبقى المستخدم مطالبًا بالرقم السري).
   Future<void> signOut() async {
     final user = state.user;

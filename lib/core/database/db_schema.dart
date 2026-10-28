@@ -22,7 +22,9 @@ abstract final class DbSchema {
   ///   - ALTER TABLE ... ADD COLUMN يتخطاها المنفذ تلقائياً إن كان العمود موجوداً
   ///   - INSERT دائماً OR IGNORE ، و UPDATE للتعبئة يجب أن يكون شرطياً (WHERE ... IS NULL)
   ///   - لا تعدّل أبداً ترحيلاً سبق إصداره — أضف إصداراً جديداً
-  static const int version = 12;
+  /// v12: دعم خصم بنود المشتريات وإجمالي الفاتورة وتصفير الباركود الافتراضي
+  /// v13: حفظ الأرقام السرية المشفرة للمطور + تواريخ الترخيص المؤقت
+  static const int version = 13;
 
   /// ترحيلات الإصدارات — المفتاح = رقم الإصدار الجديد
   static const Map<int, List<String>> migrations = {
@@ -153,6 +155,11 @@ abstract final class DbSchema {
       'ALTER TABLE $purchaseInvoices ADD COLUMN discount_piasters INTEGER NOT NULL DEFAULT 0',
       'ALTER TABLE $purchaseInvoices ADD COLUMN subtotal_piasters INTEGER NOT NULL DEFAULT 0',
       'UPDATE $products SET barcode = NULL WHERE barcode LIKE \'62210000000%\'',
+    ],
+    13: [
+      'ALTER TABLE $users ADD COLUMN pin_encrypted TEXT',
+      "INSERT OR IGNORE INTO $settings (key, value) VALUES ('license_expires_at', '')",
+      "INSERT OR IGNORE INTO $settings (key, value) VALUES ('license_last_seen', '')",
     ],
   };
 
@@ -387,6 +394,7 @@ abstract final class DbSchema {
       name          TEXT    NOT NULL UNIQUE,
       pin_hash      TEXT    NOT NULL,
       pin_salt      TEXT    NOT NULL,
+      pin_encrypted TEXT,
       role          TEXT    NOT NULL DEFAULT 'cashier'
                     CHECK (role IN ('admin','manager','cashier')),
       is_active     INTEGER NOT NULL DEFAULT 1,

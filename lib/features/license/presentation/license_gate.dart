@@ -77,8 +77,13 @@ class LicenseGate extends ConsumerWidget {
         ),
       ),
       data: (info) {
-        if (!info.isActivated) {
-          return ActivationScreen(machineId: info.primaryMachineId);
+        if (!info.canAccessApp) {
+          return ActivationScreen(
+            machineId: info.primaryMachineId,
+            isExpired: info.isExpired,
+            isClockManipulated: info.isClockManipulated,
+            expiresAt: info.expiresAt,
+          );
         }
         return child;
       },

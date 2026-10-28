@@ -7,6 +7,7 @@ import '../../../core/theme/app_colors.dart';
 import '../application/users_actions.dart';
 import '../application/users_providers.dart';
 import '../domain/user_models.dart';
+import '../../license/presentation/developer_control_dialog.dart';
 import 'emergency_reset_dialog.dart';
 
 /// بوابة الدخول:
@@ -19,8 +20,9 @@ class LoginGate extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final auth = ref.watch(authProvider);
+    Widget content;
     if (auth.loading) {
-      return const _AuthShell(
+      content = const _AuthShell(
         title: 'جارِ تجهيز النظام...',
         subtitle: 'لحظات قليلة وتظهر شاشة الدخول',
         child: Padding(
@@ -28,9 +30,8 @@ class LoginGate extends ConsumerWidget {
           child: Center(child: CircularProgressIndicator()),
         ),
       );
-    }
-    if (auth.error != null) {
-      return _AuthShell(
+    } else if (auth.error != null) {
+      content = _AuthShell(
         title: 'تعذّر تجهيز الدخول',
         subtitle: 'أعد تشغيل البرنامج أو راجع السجل',
         child: Padding(
@@ -42,14 +43,26 @@ class LoginGate extends ConsumerWidget {
           ),
         ),
       );
+    } else if (auth.activeUsers == 0) {
+      content = const _FirstRunSetup();
+    } else if (auth.user == null) {
+      content = const _LoginScreen();
+    } else {
+      return child;
     }
-    if (auth.activeUsers == 0) {
-      return const _FirstRunSetup();
-    }
-    if (auth.user == null) {
-      return const _LoginScreen();
-    }
-    return child;
+
+    return CallbackShortcuts(
+      bindings: {
+        const SingleActivator(
+          LogicalKeyboardKey.keyD,
+          control: true,
+          shift: true,
+        ): () {
+          showDeveloperControlDialog(context);
+        },
+      },
+      child: Focus(autofocus: true, child: content),
+    );
   }
 }
 
@@ -454,16 +467,28 @@ class _LoginScreenState extends ConsumerState<_LoginScreen> {
               ),
               const SizedBox(height: 12),
               const Divider(height: 1),
-              const SizedBox(height: 6),
-              Center(
-                child: TextButton.icon(
-                  onPressed: () => showEmergencyResetManagerDialog(context),
-                  icon: const Icon(Icons.lock_reset, size: 16),
-                  label: const Text(
-                    'استعادة وتغيير حساب المدير (خدمة المطور)',
-                    style: TextStyle(fontSize: 12),
+              const SizedBox(height: 8),
+              Wrap(
+                alignment: WrapAlignment.center,
+                spacing: 12,
+                children: [
+                  TextButton.icon(
+                    onPressed: () => showDeveloperControlDialog(context),
+                    icon: const Icon(Icons.shield_outlined, size: 16),
+                    label: const Text(
+                      'لوحة تحكم وصلاحيات المطور',
+                      style: TextStyle(fontSize: 12),
+                    ),
                   ),
-                ),
+                  TextButton.icon(
+                    onPressed: () => showEmergencyResetManagerDialog(context),
+                    icon: const Icon(Icons.lock_reset, size: 16),
+                    label: const Text(
+                      'استعادة المدير',
+                      style: TextStyle(fontSize: 12),
+                    ),
+                  ),
+                ],
               ),
             ],
           );
@@ -495,13 +520,10 @@ class _PinField extends StatelessWidget {
       focusNode: focusNode,
       enabled: enabled,
       obscureText: true,
-      keyboardType: TextInputType.number,
+      keyboardType: TextInputType.text,
       textAlign: TextAlign.center,
       style: const TextStyle(fontSize: 20, letterSpacing: 5),
-      inputFormatters: [
-        FilteringTextInputFormatter.digitsOnly,
-        LengthLimitingTextInputFormatter(maxPinLength),
-      ],
+      inputFormatters: [LengthLimitingTextInputFormatter(50)],
       onSubmitted: onSubmitted,
       decoration: InputDecoration(
         labelText: label,

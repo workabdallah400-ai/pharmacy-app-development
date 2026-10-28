@@ -35,4 +35,20 @@ class LicenseNotifier extends AsyncNotifier<LicenseInfo> {
     }
     return success;
   }
+
+  /// تفعيل فوري للجهاز الحالي بواسطة المطور
+  Future<String> activateDirectly({
+    required String licenseType,
+    DateTime? expiresAt,
+  }) async {
+    final db = await ref.read(databaseHelperProvider).database;
+    final key = await LicenseService.instance.activateDirectly(
+      db: db,
+      licenseType: licenseType,
+      expiresAt: expiresAt,
+    );
+    final updated = await LicenseService.instance.checkStatus(db);
+    state = AsyncValue.data(updated);
+    return key;
+  }
 }
