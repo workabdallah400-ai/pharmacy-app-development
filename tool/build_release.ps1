@@ -1,4 +1,4 @@
-# =============================================================================
+﻿# =============================================================================
 #  Complete Release Build: Format -> Analyze -> Test -> Build Release -> Installer
 # =============================================================================
 $ErrorActionPreference = 'Stop'
@@ -17,21 +17,32 @@ function Step($title) {
   Write-Host "=== $title ===" -ForegroundColor Cyan
 }
 
-Step "1/4 Code Formatting"
+Step "1/6 Code Formatting"
 dart format --output=none --set-exit-if-changed lib test tool
 if ($LASTEXITCODE -ne 0) { throw "Code formatting check failed. Run: dart format lib test tool" }
 
-Step "2/4 Static Analysis"
+Step "2/6 Static Analysis"
 flutter analyze
 if ($LASTEXITCODE -ne 0) { throw "flutter analyze failed" }
 
-Step "3/4 Tests"
+Step "3/6 Tests"
 flutter test
 if ($LASTEXITCODE -ne 0) { throw "flutter test failed" }
 
-Step "4/4 Build Windows (Release)"
+Step "4/6 Build Windows (Release)"
 flutter build windows --release
 if ($LASTEXITCODE -ne 0) { throw "flutter build windows failed" }
+
+Step "5/6 Windows 7 compatibility shims"
+$shimBuild = Join-Path $root "installer\win7shim\build.ps1"
+$shimPatch = Join-Path $root "installer\win7shim\patch_imports.py"
+if (-not (Test-Path $shimBuild)) { throw "installer\win7shim\build.ps1 not found" }
+& powershell -NoProfile -ExecutionPolicy Bypass -File $shimBuild
+if ($LASTEXITCODE -ne 0) { throw "Windows 7 shim build failed" }
+$releaseShims = Join-Path $root "build\windows\x64\runner\Release"
+Copy-Item (Join-Path $root "installer\win7shim\out\*.dll") $releaseShims -Force
+python $shimPatch
+if ($LASTEXITCODE -ne 0) { throw "Windows 7 import patch failed" }
 
 $release = Join-Path $root "build\windows\x64\runner\Release"
 Write-Host "Release built successfully at: $release" -ForegroundColor Green
@@ -47,7 +58,7 @@ if ($isccCmd) {
 }
 
 if ($isccPath) {
-  Step "5/5 Packaging Installer with Inno Setup"
+  Step "6/6 Packaging Installer with Inno Setup"
   & $isccPath (Join-Path $root "installer\pharmacy_pos.iss")
   if ($LASTEXITCODE -ne 0) { throw "Inno Setup compiler failed" }
   Write-Host "Installer created successfully in: installer\output" -ForegroundColor Green

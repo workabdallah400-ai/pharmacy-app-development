@@ -1,0 +1,5 @@
+LIBRARY KEXPATH
+EXPORTS
+    PathAllocCanonicalize
+    PathCchCombineEx
+    PathCchRemoveFileSpec

@@ -123,16 +123,26 @@ flutter build macos --release
 - البناء:
   ```bash
   flutter build windows --release
+  # مكتبات توافق Windows 7 + ربط المحرك (إلزامي بعد كل بناء)
+  powershell -ExecutionPolicy Bypass -File installer\win7shim\build.ps1
+  copy installer\win7shim\out\*.dll build\windows\x64\runner\Release
+  python installer\win7shim\patch_imports.py
   # يجب وجود installer\redist\vc_redist.x64.exe و KexSetup_Release_1_2_2_2316.exe
   "%LOCALAPPDATA%\Programs\Inno Setup 6\ISCC.exe" installer\pharmacy_pos.iss
-  # الناتج: installer\output\PharmacyPOS-Setup-1.4.2.exe (~41 MB، ملف واحد يكفي)
+  # الناتج: installer\output\PharmacyPOS-Setup-1.4.3.exe (ملف واحد يكفي)
+  dart run tool\generate_manifest.dart   # يعيد توليد version.json بالبصمة الجديدة
   ```
-- **الملف الواحد يحتوي**: ملفات البرنامج + حزمة VC++ (تُثبَّت تلقائيًا عند
-  غيابها أو عند تمرير `/FORCEVC` للاختبار) + `دليل_التشغيل.txt` +
-  `Win7_Compatibility_Kit\` كاملة (دليل ويندوز 7 + السكربت + `KexSetup` +
-  `VxKex_NOTICE.txt`).
+- **الملف الواحد يحتوي**: ملفات البرنامج + طبقة توافق Windows 7 (`KEX*.dll`)
+  + حزمة VC++ (تُثبَّت تلقائيًا عند غيابها أو عند تمرير `/FORCEVC` للاختبار)
+  + `دليل_التشغيل.txt` + `Win7_Compatibility_Kit\` كاملة (دليل ويندوز 7 +
+  السكربت + `KexSetup` + `VxKex_NOTICE.txt`).
+- **تحقق من طبقة ويندوز 7 قبل كل إصدار**:
+  `python _scratch\verify_exports.py` يجب أن يطبع `RESULT: PASS`، وأن تظهر
+  الملفات الخمسة `KEX*.dll` في `build\windows\x64\runner\Release`، وأن يعمل
+  البرنامج بالوضعين:
+  `<exe>` وبعد `set KEXSHIM_FORCE_FALLBACK=1`.
 - التثبيت الصامت للاختبار:
-  `PharmacyPOS-Setup-1.4.2.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART`
+  `PharmacyPOS-Setup-1.4.3.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART`
   (الافتراضي `%LOCALAPPDATA%\Programs\PharmacyPOS` بدون طلب صلاحيات مدير؛
   تثبيت VC++ وحده قد يطلب UAC).
 - الترقية فوق 1.0 تستخدم نفس `AppId` وتحافظ على قاعدة البيانات في

@@ -1,0 +1,5 @@
+LIBRARY KEXSYNC
+EXPORTS
+    WaitOnAddress
+    WakeByAddressSingle
+    WakeByAddressAll

@@ -408,8 +408,21 @@ powershell -ExecutionPolicy Bypass -File tool\build_release.ps1
 
 # أو يدويًا
 flutter build windows --release
-iscc installer\pharmacy_pos.iss          # installer\output\PharmacyPOS-Setup-1.4.2.exe
+powershell -ExecutionPolicy Bypass -File installer\win7shim\build.ps1   # مكتبات توافق Windows 7
+copy installer\win7shim\out\*.dll build\windows\x64\runner\Release
+python installer\win7shim\patch_imports.py                              # ربط المحرك (إلزامي)
+iscc installer\pharmacy_pos.iss          # installer\output\PharmacyPOS-Setup-1.4.3.exe
 ```
+
+> **مهم**: خطوة `patch_imports.py` يجب أن تُنفَّذ **بعد كل** `flutter build
+> windows --release`، لأن البناء ينسخ محرك Flutter من جديد. بدونها لا يعمل
+> البرنامج على Windows 7، وبدون ملفات `KEX*.dll` بجانب المحرك يفشل التشغيل
+> بالرمز `0xC0000138` حتى على Windows 10. التفاصيل في
+> [installer/win7shim/README.md](installer/win7shim/README.md).
+
+- **يعمل على Windows 7 مباشرة**: بدءًا من 1.4.3 يحتوي البرنامج على طبقة
+  توافق مدمجة تُكمِل دوال النظام الناقصة على ويندوز 7، فلا يحتاج العميل
+  تثبيت VxKex ولا أي أداة أخرى (VxKex باقٍ كحل احتياطي اختياري).
 
 - **مُثبّت واحد يكفي كل شيء**: يجب أن يحتوي `installer\redist\` على
   `vc_redist.x64.exe` و`KexSetup_Release_1_2_2_2316.exe` قبل تشغيل `ISCC`؛

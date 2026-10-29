@@ -66,3 +66,6 @@ app.*.map.json
 
 # حِزَم التثبيت الخارجية (vc_redist + KexSetup) — لا تُرفع للمستودع
 /installer/redist/
+
+# مخرجات بناء طبقة توافق ويندوز 7 (DLLs تُبنى محليًا)
+/installer/win7shim/out/

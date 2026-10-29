@@ -37,9 +37,7 @@ void main() async {
     'build_number': AppInfo.buildNumber,
     'release_date': dateStr,
     'title': 'تحديث نظام صيدليتي ${AppInfo.version}',
-    'release_notes':
-        '• ميزة التحديث الأونلاين التلقائي دون الحاجة لتثبيت يدوي\n'
-        '• استقرار وسرعة استجابة النظام وحماية كاملة للبيانات',
+    'release_notes': _releaseNotes(root),
     'download_url':
         'https://raw.githubusercontent.com/saidaliti/pharmacy_pos/main/releases/PharmacyPOS-Setup-${AppInfo.version}.exe',
     'file_size_bytes': size,
@@ -58,4 +56,45 @@ void main() async {
     '   الحجم:    $size بايت (${(size / (1024 * 1024)).toStringAsFixed(2)} م.ب)',
   );
   print('   SHA-256:  $hash');
+}
+
+/// يستخرج ملاحظات الإصدار من أول قسم في CHANGELOG.md،
+/// ويرجع نصًا عامًا إذا تعذّر القراءة.
+String _releaseNotes(String root) {
+  const fallback =
+      '• تحديثات وتحسينات في الأداء والاستقرار\n'
+      '• إصلاحات وحماية كاملة للبيانات';
+  try {
+    final file = File(p.join(root, 'CHANGELOG.md'));
+    if (!file.existsSync()) return fallback;
+
+    final lines = file.readAsLinesSync();
+    final start = lines.indexWhere((l) => l.startsWith('## ['));
+    if (start < 0) return fallback;
+
+    final bullets = <String>[];
+    for (var i = start + 1; i < lines.length; i++) {
+      final line = lines[i];
+      if (line.startsWith('## [')) break;
+      final trimmed = line.trim();
+      if (!trimmed.startsWith('- ')) continue;
+      var text = trimmed.substring(2).trim();
+      text = text.replaceAll('**', '');
+      if (text.isEmpty) continue;
+      // بنود المطوّرين (أسماء ملفات/سكربتات) لا تظهر في نافذة التحديث.
+      if (text.contains('`') ||
+          text.contains('installer/') ||
+          text.contains('.ps1') ||
+          text.contains('tool/')) {
+        continue;
+      }
+      // بعض البنود متعددة الأسطر؛ نأخذ أول سطر فقط للاختصار.
+      if (text.length > 120) text = '${text.substring(0, 117)}...';
+      bullets.add('• $text');
+      if (bullets.length >= 4) break;
+    }
+    return bullets.isEmpty ? fallback : bullets.join('\n');
+  } catch (_) {
+    return fallback;
+  }
 }

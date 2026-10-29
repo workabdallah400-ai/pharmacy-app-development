@@ -1,0 +1,8 @@
+LIBRARY KEXNT
+EXPORTS
+    RtlAddGrowableFunctionTable
+    RtlDeleteGrowableFunctionTable
+    RtlUnwindEx=ntdll.RtlUnwindEx
+    RtlCaptureStackBackTrace=ntdll.RtlCaptureStackBackTrace
+    VerSetConditionMask=ntdll.VerSetConditionMask
+    RtlUnwind=ntdll.RtlUnwind

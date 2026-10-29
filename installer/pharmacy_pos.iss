@@ -4,18 +4,20 @@
 ;  يحتوي هذا المُثبّت على:
 ;    - ملفات البرنامج
 ;    - حزمة Visual C++ 2015-2022 (تُثبَّت تلقائيًا عند الحاجة)
-;    - أدوات وأدلة Windows 7 + مُثبّت VxKex (اختياري، يعمل محليًا بدون إنترنت)
+;    - طبقة توافق Windows 7 مدمجة داخل البرنامج (ملفات KEX*.dll) — تعمل مباشرة
+;    - أدوات وأدلة Windows 7 + VxKex كحل احتياطي اختياري (بدون إنترنت)
 ;    - دليل التشغيل للعميل + اختصارات
 ;
 ;  الاستخدام:
 ;    1) flutter build windows --release
-;    2) ضع vc_redist.x64.exe و KexSetup في installer\redist\
-;    3) iscc installer\pharmacy_pos.iss
+;    2) python installer\win7shim\patch_imports.py   (توافق ويندوز 7)
+;    3) ضع vc_redist.x64.exe و KexSetup في installer\redist\
+;    4) iscc installer\pharmacy_pos.iss
 ; =============================================================================
 
 #define AppName "صيدليتي"
 #define AppNameEn "Pharmacy POS"
-#define AppVersion "1.4.2"
+#define AppVersion "1.4.3"
 #define AppPublisher "صيدليتي"
 #define AppExe "pharmacy_pos.exe"
 #define BuildDir "..\build\windows\x64\runner\Release"
@@ -85,8 +87,11 @@ Filename: "{app}\{#AppExe}"; Description: "{cm:LaunchProgram,{#AppName}}"; Flags
 { ---------------------------------------------------------------------------
   ملاحظات فنية:
   - محرك Flutter (flutter_windows.dll) يستورد GetHostNameW وPathCchCombineEx
-    وWaitOnAddress، وهي دوال غير موجودة في Windows 7. لذلك لا يفتح البرنامج
-    على ويندوز 7 إلا بعد تثبيت VxKex وتفعيله لملف pharmacy_pos.exe.
+    وWaitOnAddress وغيرها، وهي دوال غير موجودة في Windows 7. لذلك تبني
+    أداة الإصدار خمس مكتبات صغيرة (KEX*.dll) وتُعيد ربط المحرك بها
+    (installer\win7shim). النتيجة: البرنامج يعمل على ويندوز 7 مباشرة
+    دون أي أداة خارجية، وعلى ويندوز 10/11 تُمرَّر الاستدعاءات إلى النظام
+    الأصلي فلا يتغير السلوك.
   - حزمة VC++ تُثبَّت تلقائيًا فقط لو غير موجودة، عبر RegQueryDWordValue على
     مفتاح Runtimes\x64 (تتطلب صلاحيات مدير — يظهر طلب UAC عند الحاجة).
 --------------------------------------------------------------------------- }
@@ -205,14 +210,14 @@ begin
   if IsWindows7() then
   begin
     if MsgBox('هذا الجهاز يعمل بنظام Windows 7.' + #13#10#13#10 +
-              'البرنامج لن يفتح مباشرة على Windows 7، وستظهر رسالة:' + #13#10 +
-              '  "GetHostNameW could not be located in WS2_32.dll"' + #13#10#13#10 +
-              'السبب: محرك Flutter يحتاج واجهات موجودة في Windows 8/10 فقط.' + #13#10#13#10 +
-              'سيكمل المُثبّت التثبيت، وبعدها:' + #13#10 +
-              '  1) يثبّت حزمة Visual C++ تلقائيًا إن كانت ناقصة.' + #13#10 +
-              '  2) ينسخ مُثبّت VxKex مع الأدلة (بدون إنترنت).' + #13#10 +
-              '  3) يفتح دليل ويندوز 7 لتفعيل VxKex للبرنامج.' + #13#10#13#10 +
-              'أفضل حل دائم: ترقية الجهاز إلى Windows 10/11 (64-bit).' + #13#10#13#10 +
+              'البرنامج يعمل على Windows 7 مباشرة: النسخة تحتوي على طبقة' + #13#10 +
+              'توافق مدمجة تُكمل دوال النظام الناقصة، فلا تحتاج تثبيت أي' + #13#10 +
+              'برنامج إضافي.' + #13#10#13#10 +
+              'المُثبّت سيكمل الآن، وسيثبّت حزمة Visual C++ تلقائيًا إن كانت' + #13#10 +
+              'ناقصة. لو ظهرت أي مشكلة عند التشغيل (رسالة عن ملف ناقص أو' + #13#10 +
+              'GetHostNameW) فمجلد Win7_Compatibility_Kit يحتوي حلاً بديلاً' + #13#10 +
+              'جاهزًا (VxKex) بدون إنترنت.' + #13#10#13#10 +
+              'ملاحظة: يلزم Windows 7 نسخة 64-bit.' + #13#10#13#10 +
               'هل تريد متابعة التثبيت؟',
               mbConfirmation, MB_YESNO) = IDNO then
     begin
@@ -241,17 +246,18 @@ begin
   if ShouldInstallVC() then
     InstallVCRedist();
 
-  // 2) على ويندوز 7: فتح دليل التشغيل بعد التثبيت
+  // 2) على ويندوز 7: تنبيه مختصر وفتح الدليل
   if IsWindows7() then
   begin
     Guide := ExpandConstant('{app}\Win7_Compatibility_Kit\دليل_تشغيل_ويندوز_7.txt');
-    MsgBox('تم التثبيت. لتشغيل البرنامج على Windows 7:' + #13#10#13#10 +
-           '  1) ثبّت KexSetup الموجود في مجلد Win7_Compatibility_Kit' + #13#10 +
-           '     (لا يحتاج إنترنت).' + #13#10 +
-           '  2) اضغط زر الفأرة الأيمن على pharmacy_pos.exe ← Properties ←' + #13#10 +
-           '     تبويب VxKex ← فعّل [Enable VxKex for this program] واختر Windows 10.' + #13#10 +
-           '  3) شغّل البرنامج من الاختصار.' + #13#10#13#10 +
-           'سيُفتح الدليل الآن بالتفصيل.',
+    MsgBox('تم التثبيت بنجاح.' + #13#10#13#10 +
+           'البرنامج يعمل على Windows 7 مباشرة بفضل طبقة التوافق المدمجة؛' + #13#10 +
+           'شغّله من اختصار «صيدليتي» على سطح المكتب.' + #13#10#13#10 +
+           'إن ظهرت أي مشكلة فافحص أولًا:' + #13#10 +
+           '  • وجود ملفات KEX*.dll بجانب pharmacy_pos.exe' + #13#10 +
+           '  • تثبيت حزمة Visual C++ (مجلد redist)' + #13#10 +
+           '  • تحديث KB2670838 (DirectX 11.1)' + #13#10#13#10 +
+           'سيُفتح الدليل الآن بالتفصيل، وفيه أيضًا حل احتياطي اختياري (VxKex).',
            mbInformation, MB_OK);
     if FileExists(Guide) then
       ShellExec('open', Guide, '', '', SW_SHOWNORMAL, ewNoWait, ErrorCode);
