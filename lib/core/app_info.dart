@@ -5,12 +5,12 @@
 abstract final class AppInfo {
   static const String name = 'صيدليتي';
   static const String nameEn = 'Saidaliti Pharmacy POS';
-  static const String version = '1.4.3';
-  static const int buildNumber = 8;
+  static const String version = '1.4.9';
+  static const int buildNumber = 14;
 
   static String get fullVersion => '$version+$buildNumber';
 
-  /// رابط فحص التحديثات الافتراضي (يمكن تغييره من الإعدادات)
+  /// رابط فحص التحديثات الافتراضي (سيرفر التحديثات الأونلاين للمطور م/ عبد الله جميل)
   static const String defaultUpdateUrl =
-      'https://raw.githubusercontent.com/saidaliti/pharmacy_pos/main/releases/version.json';
+      'https://raw.githubusercontent.com/workabdallah400-ai/pharmacy-pos-updates/main/version.json';
 }

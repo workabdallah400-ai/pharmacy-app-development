@@ -1,0 +1,8028 @@
+{
+  "scriptCompleted": true,
+  "filesAnalyzed": 17,
+  "filesSkipped": [],
+  "filesUnreadable": [],
+  "analysisOutcomes": {
+    "structure": {
+      "succeeded": 17,
+      "failed": 0
+    },
+    "callGraph": {
+      "succeeded": 17,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "results": [
+    {
+      "path": "lib/core/theme/app_colors.dart",
+      "language": "dart",
+      "fileCategory": "code",
+      "totalLines": 174,
+      "nonEmptyLines": 158,
+      "functions": [
+        {
+          "name": "isLight",
+          "startLine": 139,
+          "endLine": 139,
+          "params": []
+        },
+        {
+          "name": "palette",
+          "startLine": 142,
+          "endLine": 142,
+          "params": []
+        },
+        {
+          "name": "background",
+          "startLine": 145,
+          "endLine": 145,
+          "params": []
+        },
+        {
+          "name": "surface",
+          "startLine": 146,
+          "endLine": 146,
+          "params": []
+        },
+        {
+          "name": "surfaceAlt",
+          "startLine": 147,
+          "endLine": 147,
+          "params": []
+        },
+        {
+          "name": "surfaceHover",
+          "startLine": 148,
+          "endLine": 148,
+          "params": []
+        },
+        {
+          "name": "sidebar",
+          "startLine": 149,
+          "endLine": 149,
+          "params": []
+        },
+        {
+          "name": "border",
+          "startLine": 150,
+          "endLine": 150,
+          "params": []
+        },
+        {
+          "name": "borderSoft",
+          "startLine": 151,
+          "endLine": 151,
+          "params": []
+        },
+        {
+          "name": "primary",
+          "startLine": 154,
+          "endLine": 154,
+          "params": []
+        },
+        {
+          "name": "primaryDark",
+          "startLine": 155,
+          "endLine": 155,
+          "params": []
+        },
+        {
+          "name": "primarySoft",
+          "startLine": 156,
+          "endLine": 156,
+          "params": []
+        },
+        {
+          "name": "secondary",
+          "startLine": 157,
+          "endLine": 157,
+          "params": []
+        },
+        {
+          "name": "secondarySoft",
+          "startLine": 158,
+          "endLine": 158,
+          "params": []
+        },
+        {
+          "name": "success",
+          "startLine": 161,
+          "endLine": 161,
+          "params": []
+        },
+        {
+          "name": "warning",
+          "startLine": 162,
+          "endLine": 162,
+          "params": []
+        },
+        {
+          "name": "danger",
+          "startLine": 163,
+          "endLine": 163,
+          "params": []
+        },
+        {
+          "name": "info",
+          "startLine": 164,
+          "endLine": 164,
+          "params": []
+        },
+        {
+          "name": "textPrimary",
+          "startLine": 167,
+          "endLine": 167,
+          "params": []
+        },
+        {
+          "name": "textSecondary",
+          "startLine": 168,
+          "endLine": 168,
+          "params": []
+        },
+        {
+          "name": "textMuted",
+          "startLine": 169,
+          "endLine": 169,
+          "params": []
+        },
+        {
+          "name": "onPrimary",
+          "startLine": 170,
+          "endLine": 170,
+          "params": []
+        },
+        {
+          "name": "categoryPalette",
+          "startLine": 173,
+          "endLine": 173,
+          "params": []
+        }
+      ],
+      "classes": [
+        {
+          "name": "AppPalette",
+          "startLine": 7,
+          "endLine": 129,
+          "methods": [],
+          "properties": [
+            "background",
+            "surface",
+            "surfaceAlt",
+            "surfaceHover",
+            "sidebar",
+            "border",
+            "borderSoft",
+            "primary",
+            "primaryDark",
+            "primarySoft",
+            "secondary",
+            "secondarySoft",
+            "success",
+            "warning",
+            "danger",
+            "info",
+            "textPrimary",
+            "textSecondary",
+            "textMuted",
+            "onPrimary",
+            "categories"
+          ]
+        },
+        {
+          "name": "AppColors",
+          "startLine": 135,
+          "endLine": 174,
+          "methods": [
+            "isLight",
+            "palette",
+            "background",
+            "surface",
+            "surfaceAlt",
+            "surfaceHover",
+            "sidebar",
+            "border",
+            "borderSoft",
+            "primary",
+            "primaryDark",
+            "primarySoft",
+            "secondary",
+            "secondarySoft",
+            "success",
+            "warning",
+            "danger",
+            "info",
+            "textPrimary",
+            "textSecondary",
+            "textMuted",
+            "onPrimary",
+            "categoryPalette"
+          ],
+          "properties": [
+            "brightness"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "AppPalette",
+          "line": 7,
+          "isDefault": false
+        },
+        {
+          "name": "isLight",
+          "line": 139,
+          "isDefault": false
+        },
+        {
+          "name": "palette",
+          "line": 142,
+          "isDefault": false
+        },
+        {
+          "name": "background",
+          "line": 145,
+          "isDefault": false
+        },
+        {
+          "name": "surface",
+          "line": 146,
+          "isDefault": false
+        },
+        {
+          "name": "surfaceAlt",
+          "line": 147,
+          "isDefault": false
+        },
+        {
+          "name": "surfaceHover",
+          "line": 148,
+          "isDefault": false
+        },
+        {
+          "name": "sidebar",
+          "line": 149,
+          "isDefault": false
+        },
+        {
+          "name": "border",
+          "line": 150,
+          "isDefault": false
+        },
+        {
+          "name": "borderSoft",
+          "line": 151,
+          "isDefault": false
+        },
+        {
+          "name": "primary",
+          "line": 154,
+          "isDefault": false
+        },
+        {
+          "name": "primaryDark",
+          "line": 155,
+          "isDefault": false
+        },
+        {
+          "name": "primarySoft",
+          "line": 156,
+          "isDefault": false
+        },
+        {
+          "name": "secondary",
+          "line": 157,
+          "isDefault": false
+        },
+        {
+          "name": "secondarySoft",
+          "line": 158,
+          "isDefault": false
+        },
+        {
+          "name": "success",
+          "line": 161,
+          "isDefault": false
+        },
+        {
+          "name": "warning",
+          "line": 162,
+          "isDefault": false
+        },
+        {
+          "name": "danger",
+          "line": 163,
+          "isDefault": false
+        },
+        {
+          "name": "info",
+          "line": 164,
+          "isDefault": false
+        },
+        {
+          "name": "textPrimary",
+          "line": 167,
+          "isDefault": false
+        },
+        {
+          "name": "textSecondary",
+          "line": 168,
+          "isDefault": false
+        },
+        {
+          "name": "textMuted",
+          "line": 169,
+          "isDefault": false
+        },
+        {
+          "name": "onPrimary",
+          "line": 170,
+          "isDefault": false
+        },
+        {
+          "name": "categoryPalette",
+          "line": 173,
+          "isDefault": false
+        },
+        {
+          "name": "AppColors",
+          "line": 135,
+          "isDefault": false
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 25,
+        "functionCount": 23,
+        "classCount": 2
+      }
+    },
+    {
+      "path": "lib/features/pos/application/cart_notifier.dart",
+      "language": "dart",
+      "fileCategory": "code",
+      "totalLines": 470,
+      "nonEmptyLines": 417,
+      "functions": [
+        {
+          "name": "build",
+          "startLine": 20,
+          "endLine": 20,
+          "params": []
+        },
+        {
+          "name": "_syncWithDatabase",
+          "startLine": 31,
+          "endLine": 31,
+          "params": []
+        },
+        {
+          "name": "addProduct",
+          "startLine": 89,
+          "endLine": 93,
+          "params": [
+            "product",
+            "bySubUnit",
+            "quantity"
+          ]
+        },
+        {
+          "name": "setQuantity",
+          "startLine": 135,
+          "endLine": 135,
+          "params": [
+            "key",
+            "quantity"
+          ]
+        },
+        {
+          "name": "increment",
+          "startLine": 153,
+          "endLine": 153,
+          "params": [
+            "key",
+            "delta"
+          ]
+        },
+        {
+          "name": "toggleUnit",
+          "startLine": 160,
+          "endLine": 160,
+          "params": [
+            "key"
+          ]
+        },
+        {
+          "name": "setItemDiscount",
+          "startLine": 213,
+          "endLine": 213,
+          "params": [
+            "key",
+            "discount"
+          ]
+        },
+        {
+          "name": "setInvoiceDiscount",
+          "startLine": 219,
+          "endLine": 219,
+          "params": [
+            "discount"
+          ]
+        },
+        {
+          "name": "remove",
+          "startLine": 223,
+          "endLine": 223,
+          "params": [
+            "key"
+          ]
+        },
+        {
+          "name": "clear",
+          "startLine": 240,
+          "endLine": 240,
+          "params": []
+        },
+        {
+          "name": "select",
+          "startLine": 246,
+          "endLine": 246,
+          "params": [
+            "key"
+          ]
+        },
+        {
+          "name": "moveSelection",
+          "startLine": 248,
+          "endLine": 248,
+          "params": [
+            "delta"
+          ]
+        },
+        {
+          "name": "incrementSelected",
+          "startLine": 257,
+          "endLine": 257,
+          "params": [
+            "delta"
+          ]
+        },
+        {
+          "name": "removeSelected",
+          "startLine": 262,
+          "endLine": 262,
+          "params": []
+        },
+        {
+          "name": "checkout",
+          "startLine": 274,
+          "endLine": 280,
+          "params": [
+            "paymentMethod",
+            "paidPiasters",
+            "customerName",
+            "customerId",
+            "onCredit"
+          ]
+        },
+        {
+          "name": "holdCart",
+          "startLine": 316,
+          "endLine": 316,
+          "params": [
+            "label",
+            "customerName"
+          ]
+        },
+        {
+          "name": "resumeHeldCart",
+          "startLine": 337,
+          "endLine": 337,
+          "params": [
+            "cart"
+          ]
+        },
+        {
+          "name": "_find",
+          "startLine": 421,
+          "endLine": 421,
+          "params": [
+            "key"
+          ]
+        },
+        {
+          "name": "_replace",
+          "startLine": 428,
+          "endLine": 428,
+          "params": [
+            "oldItem",
+            "newItem"
+          ]
+        },
+        {
+          "name": "_checkStock",
+          "startLine": 437,
+          "endLine": 442,
+          "params": [
+            "product",
+            "key",
+            "quantity",
+            "bySubUnit"
+          ]
+        },
+        {
+          "name": "build",
+          "startLine": 462,
+          "endLine": 462,
+          "params": []
+        },
+        {
+          "name": "show",
+          "startLine": 464,
+          "endLine": 464,
+          "params": [
+            "message"
+          ]
+        },
+        {
+          "name": "clear",
+          "startLine": 465,
+          "endLine": 465,
+          "params": []
+        }
+      ],
+      "classes": [
+        {
+          "name": "CartNotifier",
+          "startLine": 18,
+          "endLine": 453,
+          "methods": [
+            "build",
+            "_syncWithDatabase",
+            "addProduct",
+            "setQuantity",
+            "increment",
+            "toggleUnit",
+            "setItemDiscount",
+            "setInvoiceDiscount",
+            "remove",
+            "clear",
+            "select",
+            "moveSelection",
+            "incrementSelected",
+            "removeSelected",
+            "checkout",
+            "holdCart",
+            "resumeHeldCart",
+            "_find",
+            "_replace",
+            "_checkStock"
+          ],
+          "properties": []
+        },
+        {
+          "name": "CartNoticeNotifier",
+          "startLine": 460,
+          "endLine": 466,
+          "methods": [
+            "build",
+            "show",
+            "clear"
+          ],
+          "properties": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "build",
+          "line": 20,
+          "isDefault": false
+        },
+        {
+          "name": "addProduct",
+          "line": 89,
+          "isDefault": false
+        },
+        {
+          "name": "setQuantity",
+          "line": 135,
+          "isDefault": false
+        },
+        {
+          "name": "increment",
+          "line": 153,
+          "isDefault": false
+        },
+        {
+          "name": "toggleUnit",
+          "line": 160,
+          "isDefault": false
+        },
+        {
+          "name": "setItemDiscount",
+          "line": 213,
+          "isDefault": false
+        },
+        {
+          "name": "setInvoiceDiscount",
+          "line": 219,
+          "isDefault": false
+        },
+        {
+          "name": "remove",
+          "line": 223,
+          "isDefault": false
+        },
+        {
+          "name": "clear",
+          "line": 240,
+          "isDefault": false
+        },
+        {
+          "name": "select",
+          "line": 246,
+          "isDefault": false
+        },
+        {
+          "name": "moveSelection",
+          "line": 248,
+          "isDefault": false
+        },
+        {
+          "name": "incrementSelected",
+          "line": 257,
+          "isDefault": false
+        },
+        {
+          "name": "removeSelected",
+          "line": 262,
+          "isDefault": false
+        },
+        {
+          "name": "checkout",
+          "line": 274,
+          "isDefault": false
+        },
+        {
+          "name": "holdCart",
+          "line": 316,
+          "isDefault": false
+        },
+        {
+          "name": "resumeHeldCart",
+          "line": 337,
+          "isDefault": false
+        },
+        {
+          "name": "CartNotifier",
+          "line": 18,
+          "isDefault": false
+        },
+        {
+          "name": "build",
+          "line": 462,
+          "isDefault": false
+        },
+        {
+          "name": "show",
+          "line": 464,
+          "isDefault": false
+        },
+        {
+          "name": "clear",
+          "line": 465,
+          "isDefault": false
+        },
+        {
+          "name": "CartNoticeNotifier",
+          "line": 460,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "build",
+          "callee": "listen",
+          "lineNumber": 23
+        },
+        {
+          "caller": "build",
+          "callee": "_syncWithDatabase",
+          "lineNumber": 23
+        },
+        {
+          "caller": "build",
+          "callee": "CartState",
+          "lineNumber": 24
+        },
+        {
+          "caller": "_syncWithDatabase",
+          "callee": "read",
+          "lineNumber": 36
+        },
+        {
+          "caller": "_syncWithDatabase",
+          "callee": "getProductsStock",
+          "lineNumber": 36
+        },
+        {
+          "caller": "_syncWithDatabase",
+          "callee": "toInt",
+          "lineNumber": 45
+        },
+        {
+          "caller": "_syncWithDatabase",
+          "callee": "fromRow",
+          "lineNumber": 45
+        },
+        {
+          "caller": "_syncWithDatabase",
+          "callee": "add",
+          "lineNumber": 52
+        },
+        {
+          "caller": "_syncWithDatabase",
+          "callee": "add",
+          "lineNumber": 55
+        },
+        {
+          "caller": "_syncWithDatabase",
+          "callee": "CartItem",
+          "lineNumber": 56
+        },
+        {
+          "caller": "_syncWithDatabase",
+          "callee": "max",
+          "lineNumber": 58
+        },
+        {
+          "caller": "_syncWithDatabase",
+          "callee": "add",
+          "lineNumber": 63
+        },
+        {
+          "caller": "_syncWithDatabase",
+          "callee": "copyWith",
+          "lineNumber": 63
+        },
+        {
+          "caller": "_syncWithDatabase",
+          "callee": "any",
+          "lineNumber": 66
+        },
+        {
+          "caller": "_syncWithDatabase",
+          "callee": "CartState",
+          "lineNumber": 67
+        },
+        {
+          "caller": "_syncWithDatabase",
+          "callee": "Discount",
+          "lineNumber": 70
+        },
+        {
+          "caller": "_syncWithDatabase",
+          "callee": "read",
+          "lineNumber": 78
+        },
+        {
+          "caller": "_syncWithDatabase",
+          "callee": "show",
+          "lineNumber": 79
+        },
+        {
+          "caller": "_syncWithDatabase",
+          "callee": "join",
+          "lineNumber": 80
+        },
+        {
+          "caller": "addProduct",
+          "callee": "keyFor",
+          "lineNumber": 103
+        },
+        {
+          "caller": "addProduct",
+          "callee": "_find",
+          "lineNumber": 104
+        },
+        {
+          "caller": "addProduct",
+          "callee": "_checkStock",
+          "lineNumber": 107
+        },
+        {
+          "caller": "addProduct",
+          "callee": "indexOf",
+          "lineNumber": 118
+        },
+        {
+          "caller": "addProduct",
+          "callee": "copyWith",
+          "lineNumber": 118
+        },
+        {
+          "caller": "addProduct",
+          "callee": "add",
+          "lineNumber": 123
+        },
+        {
+          "caller": "addProduct",
+          "callee": "CartItem",
+          "lineNumber": 124
+        },
+        {
+          "caller": "addProduct",
+          "callee": "copyWith",
+          "lineNumber": 127
+        },
+        {
+          "caller": "setQuantity",
+          "callee": "_find",
+          "lineNumber": 136
+        },
+        {
+          "caller": "setQuantity",
+          "callee": "remove",
+          "lineNumber": 139
+        },
+        {
+          "caller": "setQuantity",
+          "callee": "_checkStock",
+          "lineNumber": 142
+        },
+        {
+          "caller": "setQuantity",
+          "callee": "_replace",
+          "lineNumber": 149
+        },
+        {
+          "caller": "setQuantity",
+          "callee": "copyWith",
+          "lineNumber": 149
+        },
+        {
+          "caller": "increment",
+          "callee": "_find",
+          "lineNumber": 154
+        },
+        {
+          "caller": "increment",
+          "callee": "setQuantity",
+          "lineNumber": 156
+        },
+        {
+          "caller": "toggleUnit",
+          "callee": "_find",
+          "lineNumber": 161
+        },
+        {
+          "caller": "toggleUnit",
+          "callee": "max",
+          "lineNumber": 173
+        },
+        {
+          "caller": "toggleUnit",
+          "callee": "keyFor",
+          "lineNumber": 174
+        },
+        {
+          "caller": "toggleUnit",
+          "callee": "_find",
+          "lineNumber": 177
+        },
+        {
+          "caller": "toggleUnit",
+          "callee": "where",
+          "lineNumber": 182
+        },
+        {
+          "caller": "toggleUnit",
+          "callee": "fold",
+          "lineNumber": 188
+        },
+        {
+          "caller": "toggleUnit",
+          "callee": "formatQuantity",
+          "lineNumber": 192
+        },
+        {
+          "caller": "toggleUnit",
+          "callee": "CartItem",
+          "lineNumber": 195
+        },
+        {
+          "caller": "toggleUnit",
+          "callee": "add",
+          "lineNumber": 204
+        },
+        {
+          "caller": "toggleUnit",
+          "callee": "add",
+          "lineNumber": 206
+        },
+        {
+          "caller": "toggleUnit",
+          "callee": "copyWith",
+          "lineNumber": 209
+        },
+        {
+          "caller": "setItemDiscount",
+          "callee": "_find",
+          "lineNumber": 214
+        },
+        {
+          "caller": "setItemDiscount",
+          "callee": "_replace",
+          "lineNumber": 216
+        },
+        {
+          "caller": "setItemDiscount",
+          "callee": "copyWith",
+          "lineNumber": 216
+        },
+        {
+          "caller": "setInvoiceDiscount",
+          "callee": "copyWith",
+          "lineNumber": 220
+        },
+        {
+          "caller": "remove",
+          "callee": "indexWhere",
+          "lineNumber": 224
+        },
+        {
+          "caller": "remove",
+          "callee": "min",
+          "lineNumber": 230
+        },
+        {
+          "caller": "remove",
+          "callee": "CartState",
+          "lineNumber": 231
+        },
+        {
+          "caller": "remove",
+          "callee": "Discount",
+          "lineNumber": 234
+        },
+        {
+          "caller": "clear",
+          "callee": "CartState",
+          "lineNumber": 240
+        },
+        {
+          "caller": "select",
+          "callee": "copyWith",
+          "lineNumber": 246
+        },
+        {
+          "caller": "moveSelection",
+          "callee": "indexWhere",
+          "lineNumber": 250
+        },
+        {
+          "caller": "moveSelection",
+          "callee": "clamp",
+          "lineNumber": 253
+        },
+        {
+          "caller": "moveSelection",
+          "callee": "toInt",
+          "lineNumber": 253
+        },
+        {
+          "caller": "moveSelection",
+          "callee": "copyWith",
+          "lineNumber": 254
+        },
+        {
+          "caller": "incrementSelected",
+          "callee": "increment",
+          "lineNumber": 259
+        },
+        {
+          "caller": "removeSelected",
+          "callee": "remove",
+          "lineNumber": 264
+        },
+        {
+          "caller": "checkout",
+          "callee": "CheckoutException",
+          "lineNumber": 283
+        },
+        {
+          "caller": "checkout",
+          "callee": "read",
+          "lineNumber": 286
+        },
+        {
+          "caller": "checkout",
+          "callee": "read",
+          "lineNumber": 288
+        },
+        {
+          "caller": "checkout",
+          "callee": "checkout",
+          "lineNumber": 289
+        },
+        {
+          "caller": "checkout",
+          "callee": "toCheckoutLine",
+          "lineNumber": 290
+        },
+        {
+          "caller": "checkout",
+          "callee": "CartState",
+          "lineNumber": 302
+        },
+        {
+          "caller": "checkout",
+          "callee": "read",
+          "lineNumber": 304
+        },
+        {
+          "caller": "checkout",
+          "callee": "bump",
+          "lineNumber": 305
+        },
+        {
+          "caller": "checkout",
+          "callee": "invalidate",
+          "lineNumber": 306
+        },
+        {
+          "caller": "checkout",
+          "callee": "CompletedSale",
+          "lineNumber": 308
+        },
+        {
+          "caller": "holdCart",
+          "callee": "StateError",
+          "lineNumber": 319
+        },
+        {
+          "caller": "holdCart",
+          "callee": "read",
+          "lineNumber": 322
+        },
+        {
+          "caller": "holdCart",
+          "callee": "holdCart",
+          "lineNumber": 323
+        },
+        {
+          "caller": "holdCart",
+          "callee": "encodeCartItems",
+          "lineNumber": 326
+        },
+        {
+          "caller": "holdCart",
+          "callee": "CartState",
+          "lineNumber": 330
+        },
+        {
+          "caller": "holdCart",
+          "callee": "read",
+          "lineNumber": 331
+        },
+        {
+          "caller": "holdCart",
+          "callee": "bump",
+          "lineNumber": 331
+        },
+        {
+          "caller": "resumeHeldCart",
+          "callee": "read",
+          "lineNumber": 339
+        },
+        {
+          "caller": "resumeHeldCart",
+          "callee": "deleteHeldCart",
+          "lineNumber": 343
+        },
+        {
+          "caller": "resumeHeldCart",
+          "callee": "read",
+          "lineNumber": 344
+        },
+        {
+          "caller": "resumeHeldCart",
+          "callee": "bump",
+          "lineNumber": 344
+        },
+        {
+          "caller": "resumeHeldCart",
+          "callee": "getProductsStock",
+          "lineNumber": 348
+        },
+        {
+          "caller": "resumeHeldCart",
+          "callee": "toInt",
+          "lineNumber": 355
+        },
+        {
+          "caller": "resumeHeldCart",
+          "callee": "fromRow",
+          "lineNumber": 355
+        },
+        {
+          "caller": "resumeHeldCart",
+          "callee": "add",
+          "lineNumber": 362
+        },
+        {
+          "caller": "resumeHeldCart",
+          "callee": "add",
+          "lineNumber": 366
+        },
+        {
+          "caller": "resumeHeldCart",
+          "callee": "needed",
+          "lineNumber": 377
+        },
+        {
+          "caller": "resumeHeldCart",
+          "callee": "add",
+          "lineNumber": 379
+        },
+        {
+          "caller": "resumeHeldCart",
+          "callee": "max",
+          "lineNumber": 384
+        },
+        {
+          "caller": "resumeHeldCart",
+          "callee": "add",
+          "lineNumber": 386
+        },
+        {
+          "caller": "resumeHeldCart",
+          "callee": "formatQuantity",
+          "lineNumber": 388
+        },
+        {
+          "caller": "resumeHeldCart",
+          "callee": "needed",
+          "lineNumber": 388
+        },
+        {
+          "caller": "resumeHeldCart",
+          "callee": "keyFor",
+          "lineNumber": 392
+        },
+        {
+          "caller": "resumeHeldCart",
+          "callee": "CartItem",
+          "lineNumber": 394
+        },
+        {
+          "caller": "resumeHeldCart",
+          "callee": "deleteHeldCart",
+          "lineNumber": 403
+        },
+        {
+          "caller": "resumeHeldCart",
+          "callee": "read",
+          "lineNumber": 404
+        },
+        {
+          "caller": "resumeHeldCart",
+          "callee": "bump",
+          "lineNumber": 404
+        },
+        {
+          "caller": "resumeHeldCart",
+          "callee": "add",
+          "lineNumber": 407
+        },
+        {
+          "caller": "resumeHeldCart",
+          "callee": "CartState",
+          "lineNumber": 408
+        },
+        {
+          "caller": "resumeHeldCart",
+          "callee": "toList",
+          "lineNumber": 412
+        },
+        {
+          "caller": "resumeHeldCart",
+          "callee": "CartState",
+          "lineNumber": 413
+        },
+        {
+          "caller": "_replace",
+          "callee": "indexOf",
+          "lineNumber": 430
+        },
+        {
+          "caller": "_replace",
+          "callee": "copyWith",
+          "lineNumber": 433
+        },
+        {
+          "caller": "_checkStock",
+          "callee": "reservedSubQuantity",
+          "lineNumber": 444
+        },
+        {
+          "caller": "_checkStock",
+          "callee": "formatQuantity",
+          "lineNumber": 449
+        }
+      ],
+      "metrics": {
+        "importCount": 7,
+        "exportCount": 21,
+        "functionCount": 23,
+        "classCount": 2
+      }
+    },
+    {
+      "path": "lib/features/pos/application/pos_providers.dart",
+      "language": "dart",
+      "fileCategory": "code",
+      "totalLines": 94,
+      "nonEmptyLines": 78,
+      "functions": [
+        {
+          "name": "build",
+          "startLine": 11,
+          "endLine": 11,
+          "params": []
+        },
+        {
+          "name": "set",
+          "startLine": 13,
+          "endLine": 13,
+          "params": [
+            "value"
+          ]
+        },
+        {
+          "name": "clear",
+          "startLine": 14,
+          "endLine": 14,
+          "params": []
+        },
+        {
+          "name": "build",
+          "startLine": 24,
+          "endLine": 24,
+          "params": []
+        },
+        {
+          "name": "select",
+          "startLine": 26,
+          "endLine": 26,
+          "params": [
+            "categoryId"
+          ]
+        }
+      ],
+      "classes": [
+        {
+          "name": "PosSearchQueryNotifier",
+          "startLine": 9,
+          "endLine": 15,
+          "methods": [
+            "build",
+            "set",
+            "clear"
+          ],
+          "properties": []
+        },
+        {
+          "name": "PosCategoryFilterNotifier",
+          "startLine": 22,
+          "endLine": 27,
+          "methods": [
+            "build",
+            "select"
+          ],
+          "properties": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "build",
+          "line": 11,
+          "isDefault": false
+        },
+        {
+          "name": "set",
+          "line": 13,
+          "isDefault": false
+        },
+        {
+          "name": "clear",
+          "line": 14,
+          "isDefault": false
+        },
+        {
+          "name": "PosSearchQueryNotifier",
+          "line": 9,
+          "isDefault": false
+        },
+        {
+          "name": "build",
+          "line": 24,
+          "isDefault": false
+        },
+        {
+          "name": "select",
+          "line": 26,
+          "isDefault": false
+        },
+        {
+          "name": "PosCategoryFilterNotifier",
+          "line": 22,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "set",
+          "callee": "trim",
+          "lineNumber": 13
+        }
+      ],
+      "metrics": {
+        "importCount": 3,
+        "exportCount": 7,
+        "functionCount": 5,
+        "classCount": 2
+      }
+    },
+    {
+      "path": "lib/features/pos/domain/cart_hold.dart",
+      "language": "dart",
+      "fileCategory": "code",
+      "totalLines": 107,
+      "nonEmptyLines": 95,
+      "functions": [
+        {
+          "name": "CartHoldLine.fromJson",
+          "startLine": 16,
+          "endLine": 16,
+          "params": [
+            "j"
+          ]
+        },
+        {
+          "name": "discount",
+          "startLine": 36,
+          "endLine": 36,
+          "params": []
+        },
+        {
+          "name": "toJson",
+          "startLine": 40,
+          "endLine": 40,
+          "params": []
+        },
+        {
+          "name": "HeldCart.fromRow",
+          "startLine": 61,
+          "endLine": 61,
+          "params": [
+            "r"
+          ]
+        },
+        {
+          "name": "lines",
+          "startLine": 80,
+          "endLine": 80,
+          "params": []
+        },
+        {
+          "name": "encodeCartItems",
+          "startLine": 84,
+          "endLine": 84,
+          "params": [
+            "items"
+          ]
+        },
+        {
+          "name": "decodeCartItems",
+          "startLine": 96,
+          "endLine": 96,
+          "params": [
+            "json"
+          ]
+        }
+      ],
+      "classes": [
+        {
+          "name": "CartHoldLine",
+          "startLine": 7,
+          "endLine": 47,
+          "methods": [
+            "CartHoldLine.fromJson",
+            "discount",
+            "toJson"
+          ],
+          "properties": [
+            "productId",
+            "quantity",
+            "bySubUnit",
+            "discountType",
+            "discountValue"
+          ]
+        },
+        {
+          "name": "HeldCart",
+          "startLine": 50,
+          "endLine": 81,
+          "methods": [
+            "HeldCart.fromRow",
+            "lines"
+          ],
+          "properties": [
+            "id",
+            "label",
+            "customerName",
+            "itemsJson",
+            "totalPiasters",
+            "itemCount",
+            "createdAt"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "CartHoldLine.fromJson",
+          "line": 16,
+          "isDefault": false
+        },
+        {
+          "name": "discount",
+          "line": 36,
+          "isDefault": false
+        },
+        {
+          "name": "toJson",
+          "line": 40,
+          "isDefault": false
+        },
+        {
+          "name": "CartHoldLine",
+          "line": 7,
+          "isDefault": false
+        },
+        {
+          "name": "HeldCart.fromRow",
+          "line": 61,
+          "isDefault": false
+        },
+        {
+          "name": "lines",
+          "line": 80,
+          "isDefault": false
+        },
+        {
+          "name": "HeldCart",
+          "line": 50,
+          "isDefault": false
+        },
+        {
+          "name": "encodeCartItems",
+          "line": 84,
+          "isDefault": false
+        },
+        {
+          "name": "decodeCartItems",
+          "line": 96,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "CartHoldLine.fromJson",
+          "callee": "firstWhere",
+          "lineNumber": 17
+        },
+        {
+          "caller": "CartHoldLine.fromJson",
+          "callee": "CartHoldLine",
+          "lineNumber": 21
+        },
+        {
+          "caller": "discount",
+          "callee": "amount",
+          "lineNumber": 37
+        },
+        {
+          "caller": "discount",
+          "callee": "percent",
+          "lineNumber": 38
+        },
+        {
+          "caller": "HeldCart.fromRow",
+          "callee": "HeldCart",
+          "lineNumber": 61
+        },
+        {
+          "caller": "lines",
+          "callee": "decodeCartItems",
+          "lineNumber": 80
+        },
+        {
+          "caller": "encodeCartItems",
+          "callee": "jsonEncode",
+          "lineNumber": 84
+        },
+        {
+          "caller": "encodeCartItems",
+          "callee": "CartHoldLine",
+          "lineNumber": 86
+        },
+        {
+          "caller": "encodeCartItems",
+          "callee": "toJson",
+          "lineNumber": 92
+        },
+        {
+          "caller": "decodeCartItems",
+          "callee": "jsonDecode",
+          "lineNumber": 98
+        },
+        {
+          "caller": "decodeCartItems",
+          "callee": "fromJson",
+          "lineNumber": 102
+        },
+        {
+          "caller": "decodeCartItems",
+          "callee": "cast",
+          "lineNumber": 102
+        }
+      ],
+      "metrics": {
+        "importCount": 2,
+        "exportCount": 9,
+        "functionCount": 7,
+        "classCount": 2
+      }
+    },
+    {
+      "path": "lib/features/pos/domain/cart_item.dart",
+      "language": "dart",
+      "fileCategory": "code",
+      "totalLines": 145,
+      "nonEmptyLines": 116,
+      "functions": [
+        {
+          "name": "keyFor",
+          "startLine": 25,
+          "endLine": 25,
+          "params": [
+            "productId",
+            "bySubUnit"
+          ]
+        },
+        {
+          "name": "key",
+          "startLine": 28,
+          "endLine": 28,
+          "params": []
+        },
+        {
+          "name": "subQuantity",
+          "startLine": 31,
+          "endLine": 31,
+          "params": []
+        },
+        {
+          "name": "unitPricePiasters",
+          "startLine": 34,
+          "endLine": 34,
+          "params": []
+        },
+        {
+          "name": "unitLabel",
+          "startLine": 37,
+          "endLine": 37,
+          "params": []
+        },
+        {
+          "name": "grossPiasters",
+          "startLine": 40,
+          "endLine": 40,
+          "params": []
+        },
+        {
+          "name": "discountPiasters",
+          "startLine": 41,
+          "endLine": 41,
+          "params": []
+        },
+        {
+          "name": "netPiasters",
+          "startLine": 42,
+          "endLine": 42,
+          "params": []
+        },
+        {
+          "name": "copyWith",
+          "startLine": 44,
+          "endLine": 49,
+          "params": [
+            "product",
+            "quantity",
+            "bySubUnit",
+            "discount"
+          ]
+        },
+        {
+          "name": "toCheckoutLine",
+          "startLine": 58,
+          "endLine": 58,
+          "params": []
+        },
+        {
+          "name": "isEmpty",
+          "startLine": 81,
+          "endLine": 81,
+          "params": []
+        },
+        {
+          "name": "linesCount",
+          "startLine": 82,
+          "endLine": 82,
+          "params": []
+        },
+        {
+          "name": "selectedItem",
+          "startLine": 84,
+          "endLine": 84,
+          "params": []
+        },
+        {
+          "name": "subtotalPiasters",
+          "startLine": 92,
+          "endLine": 92,
+          "params": []
+        },
+        {
+          "name": "itemsDiscountPiasters",
+          "startLine": 95,
+          "endLine": 95,
+          "params": []
+        },
+        {
+          "name": "afterItemsDiscountPiasters",
+          "startLine": 99,
+          "endLine": 99,
+          "params": []
+        },
+        {
+          "name": "invoiceDiscountPiasters",
+          "startLine": 102,
+          "endLine": 102,
+          "params": []
+        },
+        {
+          "name": "totalDiscountPiasters",
+          "startLine": 105,
+          "endLine": 105,
+          "params": []
+        },
+        {
+          "name": "totalPiasters",
+          "startLine": 109,
+          "endLine": 109,
+          "params": []
+        },
+        {
+          "name": "requiresPrescription",
+          "startLine": 111,
+          "endLine": 111,
+          "params": []
+        },
+        {
+          "name": "reservedSubQuantity",
+          "startLine": 115,
+          "endLine": 115,
+          "params": [
+            "productId",
+            "excludingKey"
+          ]
+        },
+        {
+          "name": "copyWith",
+          "startLine": 125,
+          "endLine": 130,
+          "params": [
+            "items",
+            "invoiceDiscount",
+            "selectedKey",
+            "clearSelection"
+          ]
+        }
+      ],
+      "classes": [
+        {
+          "name": "CartItem",
+          "startLine": 6,
+          "endLine": 65,
+          "methods": [
+            "keyFor",
+            "key",
+            "subQuantity",
+            "unitPricePiasters",
+            "unitLabel",
+            "grossPiasters",
+            "discountPiasters",
+            "netPiasters",
+            "copyWith",
+            "toCheckoutLine"
+          ],
+          "properties": [
+            "product",
+            "quantity",
+            "bySubUnit",
+            "discount"
+          ]
+        },
+        {
+          "name": "CartState",
+          "startLine": 68,
+          "endLine": 137,
+          "methods": [
+            "isEmpty",
+            "linesCount",
+            "selectedItem",
+            "subtotalPiasters",
+            "itemsDiscountPiasters",
+            "afterItemsDiscountPiasters",
+            "invoiceDiscountPiasters",
+            "totalDiscountPiasters",
+            "totalPiasters",
+            "requiresPrescription",
+            "reservedSubQuantity",
+            "copyWith"
+          ],
+          "properties": [
+            "items",
+            "invoiceDiscount",
+            "selectedKey"
+          ]
+        },
+        {
+          "name": "CompletedSale",
+          "startLine": 140,
+          "endLine": 145,
+          "methods": [],
+          "properties": [
+            "result",
+            "items"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "keyFor",
+          "line": 25,
+          "isDefault": false
+        },
+        {
+          "name": "key",
+          "line": 28,
+          "isDefault": false
+        },
+        {
+          "name": "subQuantity",
+          "line": 31,
+          "isDefault": false
+        },
+        {
+          "name": "unitPricePiasters",
+          "line": 34,
+          "isDefault": false
+        },
+        {
+          "name": "unitLabel",
+          "line": 37,
+          "isDefault": false
+        },
+        {
+          "name": "grossPiasters",
+          "line": 40,
+          "isDefault": false
+        },
+        {
+          "name": "discountPiasters",
+          "line": 41,
+          "isDefault": false
+        },
+        {
+          "name": "netPiasters",
+          "line": 42,
+          "isDefault": false
+        },
+        {
+          "name": "copyWith",
+          "line": 44,
+          "isDefault": false
+        },
+        {
+          "name": "toCheckoutLine",
+          "line": 58,
+          "isDefault": false
+        },
+        {
+          "name": "CartItem",
+          "line": 6,
+          "isDefault": false
+        },
+        {
+          "name": "isEmpty",
+          "line": 81,
+          "isDefault": false
+        },
+        {
+          "name": "linesCount",
+          "line": 82,
+          "isDefault": false
+        },
+        {
+          "name": "selectedItem",
+          "line": 84,
+          "isDefault": false
+        },
+        {
+          "name": "subtotalPiasters",
+          "line": 92,
+          "isDefault": false
+        },
+        {
+          "name": "itemsDiscountPiasters",
+          "line": 95,
+          "isDefault": false
+        },
+        {
+          "name": "afterItemsDiscountPiasters",
+          "line": 99,
+          "isDefault": false
+        },
+        {
+          "name": "invoiceDiscountPiasters",
+          "line": 102,
+          "isDefault": false
+        },
+        {
+          "name": "totalDiscountPiasters",
+          "line": 105,
+          "isDefault": false
+        },
+        {
+          "name": "totalPiasters",
+          "line": 109,
+          "isDefault": false
+        },
+        {
+          "name": "requiresPrescription",
+          "line": 111,
+          "isDefault": false
+        },
+        {
+          "name": "reservedSubQuantity",
+          "line": 115,
+          "isDefault": false
+        },
+        {
+          "name": "copyWith",
+          "line": 125,
+          "isDefault": false
+        },
+        {
+          "name": "CartState",
+          "line": 68,
+          "isDefault": false
+        },
+        {
+          "name": "CompletedSale",
+          "line": 140,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "key",
+          "callee": "keyFor",
+          "lineNumber": 28
+        },
+        {
+          "caller": "discountPiasters",
+          "callee": "applyTo",
+          "lineNumber": 41
+        },
+        {
+          "caller": "copyWith",
+          "callee": "CartItem",
+          "lineNumber": 50
+        },
+        {
+          "caller": "toCheckoutLine",
+          "callee": "CheckoutLine",
+          "lineNumber": 58
+        },
+        {
+          "caller": "subtotalPiasters",
+          "callee": "fold",
+          "lineNumber": 92
+        },
+        {
+          "caller": "itemsDiscountPiasters",
+          "callee": "fold",
+          "lineNumber": 96
+        },
+        {
+          "caller": "invoiceDiscountPiasters",
+          "callee": "applyTo",
+          "lineNumber": 103
+        },
+        {
+          "caller": "requiresPrescription",
+          "callee": "any",
+          "lineNumber": 112
+        },
+        {
+          "caller": "copyWith",
+          "callee": "CartState",
+          "lineNumber": 131
+        }
+      ],
+      "metrics": {
+        "importCount": 3,
+        "exportCount": 25,
+        "functionCount": 22,
+        "classCount": 3
+      }
+    },
+    {
+      "path": "lib/features/pos/domain/discount.dart",
+      "language": "dart",
+      "fileCategory": "code",
+      "totalLines": 53,
+      "nonEmptyLines": 40,
+      "functions": [
+        {
+          "name": "isNone",
+          "startLine": 32,
+          "endLine": 32,
+          "params": []
+        },
+        {
+          "name": "applyTo",
+          "startLine": 35,
+          "endLine": 35,
+          "params": [
+            "base"
+          ]
+        },
+        {
+          "name": "label",
+          "startLine": 44,
+          "endLine": 44,
+          "params": []
+        },
+        {
+          "name": "hashCode",
+          "startLine": 52,
+          "endLine": 52,
+          "params": []
+        }
+      ],
+      "classes": [
+        {
+          "name": "DiscountType",
+          "startLine": 5,
+          "endLine": 6,
+          "methods": [],
+          "properties": [
+            "amount"
+          ]
+        },
+        {
+          "name": "Discount",
+          "startLine": 16,
+          "endLine": 53,
+          "methods": [
+            "isNone",
+            "applyTo",
+            "label",
+            "hashCode"
+          ],
+          "properties": [
+            "type",
+            "value"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "DiscountType",
+          "line": 5,
+          "isDefault": false
+        },
+        {
+          "name": "isNone",
+          "line": 32,
+          "isDefault": false
+        },
+        {
+          "name": "applyTo",
+          "line": 35,
+          "isDefault": false
+        },
+        {
+          "name": "label",
+          "line": 44,
+          "isDefault": false
+        },
+        {
+          "name": "hashCode",
+          "line": 52,
+          "isDefault": false
+        },
+        {
+          "name": "Discount",
+          "line": 16,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "applyTo",
+          "callee": "min",
+          "lineNumber": 39
+        },
+        {
+          "caller": "applyTo",
+          "callee": "round",
+          "lineNumber": 39
+        },
+        {
+          "caller": "applyTo",
+          "callee": "min",
+          "lineNumber": 40
+        },
+        {
+          "caller": "applyTo",
+          "callee": "max",
+          "lineNumber": 40
+        },
+        {
+          "caller": "label",
+          "callee": "percent",
+          "lineNumber": 45
+        },
+        {
+          "caller": "label",
+          "callee": "egp",
+          "lineNumber": 45
+        },
+        {
+          "caller": "hashCode",
+          "callee": "hash",
+          "lineNumber": 52
+        }
+      ],
+      "metrics": {
+        "importCount": 1,
+        "exportCount": 6,
+        "functionCount": 4,
+        "classCount": 2
+      }
+    },
+    {
+      "path": "lib/features/pos/domain/pos_product.dart",
+      "language": "dart",
+      "fileCategory": "code",
+      "totalLines": 108,
+      "nonEmptyLines": 91,
+      "functions": [
+        {
+          "name": "PosProduct.fromRow",
+          "startLine": 30,
+          "endLine": 30,
+          "params": [
+            "r"
+          ]
+        },
+        {
+          "name": "canSellSubUnit",
+          "startLine": 83,
+          "endLine": 83,
+          "params": []
+        },
+        {
+          "name": "subUnitPricePiasters",
+          "startLine": 87,
+          "endLine": 87,
+          "params": []
+        },
+        {
+          "name": "isOutOfStock",
+          "startLine": 90,
+          "endLine": 90,
+          "params": []
+        },
+        {
+          "name": "daysToNearestExpiry",
+          "startLine": 92,
+          "endLine": 92,
+          "params": []
+        },
+        {
+          "name": "categoryColor",
+          "startLine": 95,
+          "endLine": 95,
+          "params": []
+        },
+        {
+          "name": "formatQuantity",
+          "startLine": 102,
+          "endLine": 102,
+          "params": [
+            "subUnits"
+          ]
+        }
+      ],
+      "classes": [
+        {
+          "name": "PosProduct",
+          "startLine": 9,
+          "endLine": 108,
+          "methods": [
+            "PosProduct.fromRow",
+            "canSellSubUnit",
+            "subUnitPricePiasters",
+            "isOutOfStock",
+            "daysToNearestExpiry",
+            "categoryColor",
+            "formatQuantity"
+          ],
+          "properties": [
+            "id",
+            "name",
+            "genericName",
+            "barcode",
+            "manufacturer",
+            "categoryId",
+            "categoryName",
+            "categoryColorIndex",
+            "unitName",
+            "subUnitName",
+            "perUnit",
+            "sellPricePiasters",
+            "allowSubUnitSale",
+            "sellableQuantity",
+            "reorderLevel",
+            "requiresPrescription",
+            "nearestExpiry"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "PosProduct.fromRow",
+          "line": 30,
+          "isDefault": false
+        },
+        {
+          "name": "canSellSubUnit",
+          "line": 83,
+          "isDefault": false
+        },
+        {
+          "name": "subUnitPricePiasters",
+          "line": 87,
+          "isDefault": false
+        },
+        {
+          "name": "isOutOfStock",
+          "line": 90,
+          "isDefault": false
+        },
+        {
+          "name": "daysToNearestExpiry",
+          "line": 92,
+          "isDefault": false
+        },
+        {
+          "name": "categoryColor",
+          "line": 95,
+          "isDefault": false
+        },
+        {
+          "name": "formatQuantity",
+          "line": 102,
+          "isDefault": false
+        },
+        {
+          "name": "PosProduct",
+          "line": 9,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "PosProduct.fromRow",
+          "callee": "PosProduct",
+          "lineNumber": 33
+        },
+        {
+          "caller": "PosProduct.fromRow",
+          "callee": "asInt",
+          "lineNumber": 34
+        },
+        {
+          "caller": "PosProduct.fromRow",
+          "callee": "max",
+          "lineNumber": 44
+        },
+        {
+          "caller": "PosProduct.fromRow",
+          "callee": "asInt",
+          "lineNumber": 44
+        },
+        {
+          "caller": "PosProduct.fromRow",
+          "callee": "asInt",
+          "lineNumber": 45
+        },
+        {
+          "caller": "PosProduct.fromRow",
+          "callee": "asInt",
+          "lineNumber": 46
+        },
+        {
+          "caller": "PosProduct.fromRow",
+          "callee": "asInt",
+          "lineNumber": 47
+        },
+        {
+          "caller": "PosProduct.fromRow",
+          "callee": "asInt",
+          "lineNumber": 48
+        },
+        {
+          "caller": "PosProduct.fromRow",
+          "callee": "asInt",
+          "lineNumber": 49
+        },
+        {
+          "caller": "subUnitPricePiasters",
+          "callee": "round",
+          "lineNumber": 88
+        },
+        {
+          "caller": "daysToNearestExpiry",
+          "callee": "daysUntil",
+          "lineNumber": 93
+        },
+        {
+          "caller": "categoryColor",
+          "callee": "abs",
+          "lineNumber": 98
+        },
+        {
+          "caller": "formatQuantity",
+          "callee": "quantity",
+          "lineNumber": 102
+        }
+      ],
+      "metrics": {
+        "importCount": 2,
+        "exportCount": 8,
+        "functionCount": 7,
+        "classCount": 1
+      }
+    },
+    {
+      "path": "lib/features/pos/presentation/pos_actions.dart",
+      "language": "dart",
+      "fileCategory": "code",
+      "totalLines": 157,
+      "nonEmptyLines": 145,
+      "functions": [
+        {
+          "name": "focusPosSearch",
+          "startLine": 20,
+          "endLine": 20,
+          "params": [
+            "ref"
+          ]
+        },
+        {
+          "name": "reportCartResult",
+          "startLine": 27,
+          "endLine": 27,
+          "params": [
+            "context",
+            "error"
+          ]
+        },
+        {
+          "name": "runCheckout",
+          "startLine": 32,
+          "endLine": 32,
+          "params": [
+            "context",
+            "ref"
+          ]
+        },
+        {
+          "name": "editInvoiceDiscount",
+          "startLine": 72,
+          "endLine": 72,
+          "params": [
+            "context",
+            "ref"
+          ]
+        },
+        {
+          "name": "editItemDiscount",
+          "startLine": 97,
+          "endLine": 101,
+          "params": [
+            "context",
+            "ref",
+            "item"
+          ]
+        },
+        {
+          "name": "editSelectedItemDiscount",
+          "startLine": 117,
+          "endLine": 120,
+          "params": [
+            "context",
+            "ref"
+          ]
+        },
+        {
+          "name": "confirmClearCart",
+          "startLine": 130,
+          "endLine": 130,
+          "params": [
+            "context",
+            "ref"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "focusPosSearch",
+          "line": 20,
+          "isDefault": false
+        },
+        {
+          "name": "reportCartResult",
+          "line": 27,
+          "isDefault": false
+        },
+        {
+          "name": "runCheckout",
+          "line": 32,
+          "isDefault": false
+        },
+        {
+          "name": "editInvoiceDiscount",
+          "line": 72,
+          "isDefault": false
+        },
+        {
+          "name": "editItemDiscount",
+          "line": 97,
+          "isDefault": false
+        },
+        {
+          "name": "editSelectedItemDiscount",
+          "line": 117,
+          "isDefault": false
+        },
+        {
+          "name": "confirmClearCart",
+          "line": 130,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "focusPosSearch",
+          "callee": "addPostFrameCallback",
+          "lineNumber": 21
+        },
+        {
+          "caller": "focusPosSearch",
+          "callee": "read",
+          "lineNumber": 22
+        },
+        {
+          "caller": "focusPosSearch",
+          "callee": "requestFocus",
+          "lineNumber": 22
+        },
+        {
+          "caller": "reportCartResult",
+          "callee": "showAppSnack",
+          "lineNumber": 28
+        },
+        {
+          "caller": "runCheckout",
+          "callee": "read",
+          "lineNumber": 33
+        },
+        {
+          "caller": "runCheckout",
+          "callee": "showAppSnack",
+          "lineNumber": 34
+        },
+        {
+          "caller": "runCheckout",
+          "callee": "ensureShiftOpen",
+          "lineNumber": 43
+        },
+        {
+          "caller": "runCheckout",
+          "callee": "focusPosSearch",
+          "lineNumber": 44
+        },
+        {
+          "caller": "runCheckout",
+          "callee": "showCheckoutDialog",
+          "lineNumber": 49
+        },
+        {
+          "caller": "runCheckout",
+          "callee": "read",
+          "lineNumber": 54
+        },
+        {
+          "caller": "runCheckout",
+          "callee": "printSaleReceipt",
+          "lineNumber": 57
+        },
+        {
+          "caller": "runCheckout",
+          "callee": "showReceiptDialog",
+          "lineNumber": 60
+        },
+        {
+          "caller": "runCheckout",
+          "callee": "showAppSnack",
+          "lineNumber": 62
+        },
+        {
+          "caller": "runCheckout",
+          "callee": "egp",
+          "lineNumber": 64
+        },
+        {
+          "caller": "runCheckout",
+          "callee": "focusPosSearch",
+          "lineNumber": 68
+        },
+        {
+          "caller": "editInvoiceDiscount",
+          "callee": "read",
+          "lineNumber": 73
+        },
+        {
+          "caller": "editInvoiceDiscount",
+          "callee": "showAppSnack",
+          "lineNumber": 75
+        },
+        {
+          "caller": "editInvoiceDiscount",
+          "callee": "showDiscountDialog",
+          "lineNumber": 82
+        },
+        {
+          "caller": "editInvoiceDiscount",
+          "callee": "read",
+          "lineNumber": 91
+        },
+        {
+          "caller": "editInvoiceDiscount",
+          "callee": "setInvoiceDiscount",
+          "lineNumber": 91
+        },
+        {
+          "caller": "editInvoiceDiscount",
+          "callee": "focusPosSearch",
+          "lineNumber": 93
+        },
+        {
+          "caller": "editItemDiscount",
+          "callee": "showDiscountDialog",
+          "lineNumber": 102
+        },
+        {
+          "caller": "editItemDiscount",
+          "callee": "number",
+          "lineNumber": 106
+        },
+        {
+          "caller": "editItemDiscount",
+          "callee": "read",
+          "lineNumber": 112
+        },
+        {
+          "caller": "editItemDiscount",
+          "callee": "setItemDiscount",
+          "lineNumber": 112
+        },
+        {
+          "caller": "editItemDiscount",
+          "callee": "focusPosSearch",
+          "lineNumber": 114
+        },
+        {
+          "caller": "editSelectedItemDiscount",
+          "callee": "read",
+          "lineNumber": 121
+        },
+        {
+          "caller": "editSelectedItemDiscount",
+          "callee": "showAppSnack",
+          "lineNumber": 123
+        },
+        {
+          "caller": "editSelectedItemDiscount",
+          "callee": "editItemDiscount",
+          "lineNumber": 126
+        },
+        {
+          "caller": "confirmClearCart",
+          "callee": "read",
+          "lineNumber": 131
+        },
+        {
+          "caller": "confirmClearCart",
+          "callee": "showDialog",
+          "lineNumber": 132
+        },
+        {
+          "caller": "confirmClearCart",
+          "callee": "AlertDialog",
+          "lineNumber": 134
+        },
+        {
+          "caller": "confirmClearCart",
+          "callee": "Text",
+          "lineNumber": 135
+        },
+        {
+          "caller": "confirmClearCart",
+          "callee": "Text",
+          "lineNumber": 136
+        },
+        {
+          "caller": "confirmClearCart",
+          "callee": "TextButton",
+          "lineNumber": 138
+        },
+        {
+          "caller": "confirmClearCart",
+          "callee": "of",
+          "lineNumber": 139
+        },
+        {
+          "caller": "confirmClearCart",
+          "callee": "pop",
+          "lineNumber": 139
+        },
+        {
+          "caller": "confirmClearCart",
+          "callee": "Text",
+          "lineNumber": 140
+        },
+        {
+          "caller": "confirmClearCart",
+          "callee": "FilledButton",
+          "lineNumber": 142
+        },
+        {
+          "caller": "confirmClearCart",
+          "callee": "styleFrom",
+          "lineNumber": 144
+        },
+        {
+          "caller": "confirmClearCart",
+          "callee": "of",
+          "lineNumber": 148
+        },
+        {
+          "caller": "confirmClearCart",
+          "callee": "pop",
+          "lineNumber": 148
+        },
+        {
+          "caller": "confirmClearCart",
+          "callee": "Text",
+          "lineNumber": 149
+        },
+        {
+          "caller": "confirmClearCart",
+          "callee": "read",
+          "lineNumber": 155
+        },
+        {
+          "caller": "confirmClearCart",
+          "callee": "clear",
+          "lineNumber": 155
+        },
+        {
+          "caller": "confirmClearCart",
+          "callee": "focusPosSearch",
+          "lineNumber": 156
+        }
+      ],
+      "metrics": {
+        "importCount": 12,
+        "exportCount": 7,
+        "functionCount": 7,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "lib/features/pos/presentation/pos_screen.dart",
+      "language": "dart",
+      "fileCategory": "code",
+      "totalLines": 213,
+      "nonEmptyLines": 199,
+      "functions": [
+        {
+          "name": "createState",
+          "startLine": 37,
+          "endLine": 37,
+          "params": []
+        },
+        {
+          "name": "initState",
+          "startLine": 42,
+          "endLine": 42,
+          "params": []
+        },
+        {
+          "name": "_clearSearch",
+          "startLine": 47,
+          "endLine": 47,
+          "params": []
+        },
+        {
+          "name": "_shortcuts",
+          "startLine": 53,
+          "endLine": 53,
+          "params": []
+        },
+        {
+          "name": "build",
+          "startLine": 90,
+          "endLine": 90,
+          "params": [
+            "context"
+          ]
+        }
+      ],
+      "classes": [
+        {
+          "name": "PosScreen",
+          "startLine": 33,
+          "endLine": 38,
+          "methods": [
+            "createState"
+          ],
+          "properties": []
+        },
+        {
+          "name": "_PosScreenState",
+          "startLine": 40,
+          "endLine": 144,
+          "methods": [
+            "initState",
+            "_clearSearch",
+            "_shortcuts",
+            "build"
+          ],
+          "properties": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "createState",
+          "line": 37,
+          "isDefault": false
+        },
+        {
+          "name": "PosScreen",
+          "line": 33,
+          "isDefault": false
+        },
+        {
+          "name": "initState",
+          "line": 42,
+          "isDefault": false
+        },
+        {
+          "name": "build",
+          "line": 90,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "createState",
+          "callee": "_PosScreenState",
+          "lineNumber": 37
+        },
+        {
+          "caller": "initState",
+          "callee": "focusPosSearch",
+          "lineNumber": 44
+        },
+        {
+          "caller": "_clearSearch",
+          "callee": "read",
+          "lineNumber": 48
+        },
+        {
+          "caller": "_clearSearch",
+          "callee": "clear",
+          "lineNumber": 48
+        },
+        {
+          "caller": "_clearSearch",
+          "callee": "read",
+          "lineNumber": 49
+        },
+        {
+          "caller": "_clearSearch",
+          "callee": "clear",
+          "lineNumber": 49
+        },
+        {
+          "caller": "_clearSearch",
+          "callee": "focusPosSearch",
+          "lineNumber": 50
+        },
+        {
+          "caller": "_shortcuts",
+          "callee": "read",
+          "lineNumber": 54
+        },
+        {
+          "caller": "_shortcuts",
+          "callee": "SingleActivator",
+          "lineNumber": 56
+        },
+        {
+          "caller": "_shortcuts",
+          "callee": "focusPosSearch",
+          "lineNumber": 56
+        },
+        {
+          "caller": "_shortcuts",
+          "callee": "SingleActivator",
+          "lineNumber": 57
+        },
+        {
+          "caller": "_shortcuts",
+          "callee": "editSelectedItemDiscount",
+          "lineNumber": 58
+        },
+        {
+          "caller": "_shortcuts",
+          "callee": "SingleActivator",
+          "lineNumber": 59
+        },
+        {
+          "caller": "_shortcuts",
+          "callee": "editInvoiceDiscount",
+          "lineNumber": 60
+        },
+        {
+          "caller": "_shortcuts",
+          "callee": "SingleActivator",
+          "lineNumber": 61
+        },
+        {
+          "caller": "_shortcuts",
+          "callee": "runCheckout",
+          "lineNumber": 62
+        },
+        {
+          "caller": "_shortcuts",
+          "callee": "SingleActivator",
+          "lineNumber": 63
+        },
+        {
+          "caller": "_shortcuts",
+          "callee": "runCheckout",
+          "lineNumber": 64
+        },
+        {
+          "caller": "_shortcuts",
+          "callee": "SingleActivator",
+          "lineNumber": 65
+        },
+        {
+          "caller": "_shortcuts",
+          "callee": "SingleActivator",
+          "lineNumber": 66
+        },
+        {
+          "caller": "_shortcuts",
+          "callee": "moveSelection",
+          "lineNumber": 67
+        },
+        {
+          "caller": "_shortcuts",
+          "callee": "SingleActivator",
+          "lineNumber": 68
+        },
+        {
+          "caller": "_shortcuts",
+          "callee": "moveSelection",
+          "lineNumber": 69
+        },
+        {
+          "caller": "_shortcuts",
+          "callee": "SingleActivator",
+          "lineNumber": 70
+        },
+        {
+          "caller": "_shortcuts",
+          "callee": "reportCartResult",
+          "lineNumber": 71
+        },
+        {
+          "caller": "_shortcuts",
+          "callee": "incrementSelected",
+          "lineNumber": 71
+        },
+        {
+          "caller": "_shortcuts",
+          "callee": "SingleActivator",
+          "lineNumber": 72
+        },
+        {
+          "caller": "_shortcuts",
+          "callee": "reportCartResult",
+          "lineNumber": 73
+        },
+        {
+          "caller": "_shortcuts",
+          "callee": "incrementSelected",
+          "lineNumber": 73
+        },
+        {
+          "caller": "_shortcuts",
+          "callee": "SingleActivator",
+          "lineNumber": 74
+        },
+        {
+          "caller": "_shortcuts",
+          "callee": "SingleActivator",
+          "lineNumber": 76
+        },
+        {
+          "caller": "_shortcuts",
+          "callee": "confirmClearCart",
+          "lineNumber": 77
+        },
+        {
+          "caller": "_shortcuts",
+          "callee": "SingleActivator",
+          "lineNumber": 78
+        },
+        {
+          "caller": "_shortcuts",
+          "callee": "showHoldCartDialog",
+          "lineNumber": 79
+        },
+        {
+          "caller": "_shortcuts",
+          "callee": "SingleActivator",
+          "lineNumber": 80
+        },
+        {
+          "caller": "_shortcuts",
+          "callee": "showHeldCartsDialog",
+          "lineNumber": 85
+        },
+        {
+          "caller": "build",
+          "callee": "listen",
+          "lineNumber": 92
+        },
+        {
+          "caller": "build",
+          "callee": "focusPosSearch",
+          "lineNumber": 93
+        },
+        {
+          "caller": "build",
+          "callee": "listen",
+          "lineNumber": 97
+        },
+        {
+          "caller": "build",
+          "callee": "showAppSnack",
+          "lineNumber": 99
+        },
+        {
+          "caller": "build",
+          "callee": "Duration",
+          "lineNumber": 103
+        },
+        {
+          "caller": "build",
+          "callee": "read",
+          "lineNumber": 105
+        },
+        {
+          "caller": "build",
+          "callee": "clear",
+          "lineNumber": 105
+        },
+        {
+          "caller": "build",
+          "callee": "CallbackShortcuts",
+          "lineNumber": 108
+        },
+        {
+          "caller": "build",
+          "callee": "_shortcuts",
+          "lineNumber": 109
+        },
+        {
+          "caller": "build",
+          "callee": "LayoutBuilder",
+          "lineNumber": 110
+        },
+        {
+          "caller": "build",
+          "callee": "Padding",
+          "lineNumber": 114
+        },
+        {
+          "caller": "build",
+          "callee": "EdgeInsets",
+          "lineNumber": 115
+        },
+        {
+          "caller": "build",
+          "callee": "Row",
+          "lineNumber": 116
+        },
+        {
+          "caller": "build",
+          "callee": "Expanded",
+          "lineNumber": 120
+        },
+        {
+          "caller": "build",
+          "callee": "Column",
+          "lineNumber": 121
+        },
+        {
+          "caller": "build",
+          "callee": "PosSearchBar",
+          "lineNumber": 124
+        },
+        {
+          "caller": "build",
+          "callee": "SizedBox",
+          "lineNumber": 125
+        },
+        {
+          "caller": "build",
+          "callee": "CategoryFilterBar",
+          "lineNumber": 126
+        },
+        {
+          "caller": "build",
+          "callee": "SizedBox",
+          "lineNumber": 127
+        },
+        {
+          "caller": "build",
+          "callee": "Expanded",
+          "lineNumber": 128
+        },
+        {
+          "caller": "build",
+          "callee": "ProductGrid",
+          "lineNumber": 128
+        },
+        {
+          "caller": "build",
+          "callee": "_ShortcutsHint",
+          "lineNumber": 129
+        },
+        {
+          "caller": "build",
+          "callee": "SizedBox",
+          "lineNumber": 133
+        },
+        {
+          "caller": "build",
+          "callee": "SizedBox",
+          "lineNumber": 136
+        },
+        {
+          "caller": "build",
+          "callee": "CartPanel",
+          "lineNumber": 136
+        }
+      ],
+      "metrics": {
+        "importCount": 11,
+        "exportCount": 4,
+        "functionCount": 5,
+        "classCount": 2
+      }
+    },
+    {
+      "path": "lib/features/pos/presentation/widgets/cart_item_tile.dart",
+      "language": "dart",
+      "fileCategory": "code",
+      "totalLines": 390,
+      "nonEmptyLines": 372,
+      "functions": [
+        {
+          "name": "build",
+          "startLine": 25,
+          "endLine": 25,
+          "params": [
+            "context",
+            "ref"
+          ]
+        },
+        {
+          "name": "createState",
+          "startLine": 273,
+          "endLine": 273,
+          "params": []
+        },
+        {
+          "name": "initState",
+          "startLine": 283,
+          "endLine": 283,
+          "params": []
+        },
+        {
+          "name": "didUpdateWidget",
+          "startLine": 291,
+          "endLine": 291,
+          "params": [
+            "oldWidget"
+          ]
+        },
+        {
+          "name": "dispose",
+          "startLine": 299,
+          "endLine": 299,
+          "params": []
+        },
+        {
+          "name": "_commit",
+          "startLine": 305,
+          "endLine": 305,
+          "params": []
+        },
+        {
+          "name": "build",
+          "startLine": 317,
+          "endLine": 317,
+          "params": [
+            "context"
+          ]
+        },
+        {
+          "name": "build",
+          "startLine": 375,
+          "endLine": 375,
+          "params": [
+            "context"
+          ]
+        }
+      ],
+      "classes": [
+        {
+          "name": "CartItemTile",
+          "startLine": 12,
+          "endLine": 259,
+          "methods": [
+            "build"
+          ],
+          "properties": [
+            "item",
+            "selected",
+            "index"
+          ]
+        },
+        {
+          "name": "QuantityStepper",
+          "startLine": 262,
+          "endLine": 274,
+          "methods": [
+            "createState"
+          ],
+          "properties": [
+            "value",
+            "onChanged"
+          ]
+        },
+        {
+          "name": "_QuantityStepperState",
+          "startLine": 276,
+          "endLine": 362,
+          "methods": [
+            "initState",
+            "didUpdateWidget",
+            "dispose",
+            "_commit",
+            "build"
+          ],
+          "properties": [
+            "_controller",
+            "_focus"
+          ]
+        },
+        {
+          "name": "_StepButton",
+          "startLine": 364,
+          "endLine": 390,
+          "methods": [
+            "build"
+          ],
+          "properties": [
+            "icon",
+            "onTap",
+            "danger"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "build",
+          "line": 25,
+          "isDefault": false
+        },
+        {
+          "name": "CartItemTile",
+          "line": 12,
+          "isDefault": false
+        },
+        {
+          "name": "createState",
+          "line": 273,
+          "isDefault": false
+        },
+        {
+          "name": "QuantityStepper",
+          "line": 262,
+          "isDefault": false
+        },
+        {
+          "name": "initState",
+          "line": 283,
+          "isDefault": false
+        },
+        {
+          "name": "didUpdateWidget",
+          "line": 291,
+          "isDefault": false
+        },
+        {
+          "name": "dispose",
+          "line": 299,
+          "isDefault": false
+        },
+        {
+          "name": "build",
+          "line": 317,
+          "isDefault": false
+        },
+        {
+          "name": "build",
+          "line": 375,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "build",
+          "callee": "read",
+          "lineNumber": 26
+        },
+        {
+          "caller": "build",
+          "callee": "AnimatedContainer",
+          "lineNumber": 30
+        },
+        {
+          "caller": "build",
+          "callee": "Duration",
+          "lineNumber": 31
+        },
+        {
+          "caller": "build",
+          "callee": "BoxDecoration",
+          "lineNumber": 32
+        },
+        {
+          "caller": "build",
+          "callee": "circular",
+          "lineNumber": 34
+        },
+        {
+          "caller": "build",
+          "callee": "all",
+          "lineNumber": 35
+        },
+        {
+          "caller": "build",
+          "callee": "withValues",
+          "lineNumber": 37
+        },
+        {
+          "caller": "build",
+          "callee": "Material",
+          "lineNumber": 41
+        },
+        {
+          "caller": "build",
+          "callee": "InkWell",
+          "lineNumber": 43
+        },
+        {
+          "caller": "build",
+          "callee": "circular",
+          "lineNumber": 44
+        },
+        {
+          "caller": "build",
+          "callee": "select",
+          "lineNumber": 45
+        },
+        {
+          "caller": "build",
+          "callee": "Padding",
+          "lineNumber": 46
+        },
+        {
+          "caller": "build",
+          "callee": "EdgeInsets",
+          "lineNumber": 47
+        },
+        {
+          "caller": "build",
+          "callee": "Column",
+          "lineNumber": 48
+        },
+        {
+          "caller": "build",
+          "callee": "Row",
+          "lineNumber": 52
+        },
+        {
+          "caller": "build",
+          "callee": "Container",
+          "lineNumber": 54
+        },
+        {
+          "caller": "build",
+          "callee": "BoxDecoration",
+          "lineNumber": 58
+        },
+        {
+          "caller": "build",
+          "callee": "circular",
+          "lineNumber": 60
+        },
+        {
+          "caller": "build",
+          "callee": "Text",
+          "lineNumber": 62
+        },
+        {
+          "caller": "build",
+          "callee": "number",
+          "lineNumber": 63
+        },
+        {
+          "caller": "build",
+          "callee": "TextStyle",
+          "lineNumber": 64
+        },
+        {
+          "caller": "build",
+          "callee": "SizedBox",
+          "lineNumber": 70
+        },
+        {
+          "caller": "build",
+          "callee": "Expanded",
+          "lineNumber": 71
+        },
+        {
+          "caller": "build",
+          "callee": "Text",
+          "lineNumber": 72
+        },
+        {
+          "caller": "build",
+          "callee": "TextStyle",
+          "lineNumber": 76
+        },
+        {
+          "caller": "build",
+          "callee": "Padding",
+          "lineNumber": 83
+        },
+        {
+          "caller": "build",
+          "callee": "EdgeInsetsDirectional",
+          "lineNumber": 84
+        },
+        {
+          "caller": "build",
+          "callee": "Tooltip",
+          "lineNumber": 85
+        },
+        {
+          "caller": "build",
+          "callee": "Icon",
+          "lineNumber": 87
+        },
+        {
+          "caller": "build",
+          "callee": "IconButton",
+          "lineNumber": 94
+        },
+        {
+          "caller": "build",
+          "callee": "Icon",
+          "lineNumber": 98
+        },
+        {
+          "caller": "build",
+          "callee": "withValues",
+          "lineNumber": 100
+        },
+        {
+          "caller": "build",
+          "callee": "remove",
+          "lineNumber": 102
+        },
+        {
+          "caller": "build",
+          "callee": "focusPosSearch",
+          "lineNumber": 103
+        },
+        {
+          "caller": "build",
+          "callee": "SizedBox",
+          "lineNumber": 108
+        },
+        {
+          "caller": "build",
+          "callee": "Row",
+          "lineNumber": 111
+        },
+        {
+          "caller": "build",
+          "callee": "SegmentedButton",
+          "lineNumber": 114
+        },
+        {
+          "caller": "build",
+          "callee": "ButtonStyle",
+          "lineNumber": 116
+        },
+        {
+          "caller": "build",
+          "callee": "VisualDensity",
+          "lineNumber": 117
+        },
+        {
+          "caller": "build",
+          "callee": "WidgetStatePropertyAll",
+          "lineNumber": 122
+        },
+        {
+          "caller": "build",
+          "callee": "symmetric",
+          "lineNumber": 123
+        },
+        {
+          "caller": "build",
+          "callee": "WidgetStatePropertyAll",
+          "lineNumber": 125
+        },
+        {
+          "caller": "build",
+          "callee": "TextStyle",
+          "lineNumber": 126
+        },
+        {
+          "caller": "build",
+          "callee": "ButtonSegment",
+          "lineNumber": 130
+        },
+        {
+          "caller": "build",
+          "callee": "Text",
+          "lineNumber": 130
+        },
+        {
+          "caller": "build",
+          "callee": "ButtonSegment",
+          "lineNumber": 131
+        },
+        {
+          "caller": "build",
+          "callee": "Text",
+          "lineNumber": 133
+        },
+        {
+          "caller": "build",
+          "callee": "reportCartResult",
+          "lineNumber": 138
+        },
+        {
+          "caller": "build",
+          "callee": "toggleUnit",
+          "lineNumber": 140
+        },
+        {
+          "caller": "build",
+          "callee": "Container",
+          "lineNumber": 145
+        },
+        {
+          "caller": "build",
+          "callee": "EdgeInsets",
+          "lineNumber": 146
+        },
+        {
+          "caller": "build",
+          "callee": "BoxDecoration",
+          "lineNumber": 150
+        },
+        {
+          "caller": "build",
+          "callee": "circular",
+          "lineNumber": 151
+        },
+        {
+          "caller": "build",
+          "callee": "all",
+          "lineNumber": 152
+        },
+        {
+          "caller": "build",
+          "callee": "Text",
+          "lineNumber": 154
+        },
+        {
+          "caller": "build",
+          "callee": "TextStyle",
+          "lineNumber": 156
+        },
+        {
+          "caller": "build",
+          "callee": "SizedBox",
+          "lineNumber": 159
+        },
+        {
+          "caller": "build",
+          "callee": "QuantityStepper",
+          "lineNumber": 160
+        },
+        {
+          "caller": "build",
+          "callee": "reportCartResult",
+          "lineNumber": 162
+        },
+        {
+          "caller": "build",
+          "callee": "setQuantity",
+          "lineNumber": 164
+        },
+        {
+          "caller": "build",
+          "callee": "Spacer",
+          "lineNumber": 167
+        },
+        {
+          "caller": "build",
+          "callee": "Column",
+          "lineNumber": 168
+        },
+        {
+          "caller": "build",
+          "callee": "Text",
+          "lineNumber": 172
+        },
+        {
+          "caller": "build",
+          "callee": "egp",
+          "lineNumber": 173
+        },
+        {
+          "caller": "build",
+          "callee": "TextStyle",
+          "lineNumber": 174
+        },
+        {
+          "caller": "build",
+          "callee": "Text",
+          "lineNumber": 180
+        },
+        {
+          "caller": "build",
+          "callee": "egp",
+          "lineNumber": 181
+        },
+        {
+          "caller": "build",
+          "callee": "TextStyle",
+          "lineNumber": 182
+        },
+        {
+          "caller": "build",
+          "callee": "SizedBox",
+          "lineNumber": 191
+        },
+        {
+          "caller": "build",
+          "callee": "Row",
+          "lineNumber": 194
+        },
+        {
+          "caller": "build",
+          "callee": "Text",
+          "lineNumber": 196
+        },
+        {
+          "caller": "build",
+          "callee": "egp",
+          "lineNumber": 197
+        },
+        {
+          "caller": "build",
+          "callee": "TextStyle",
+          "lineNumber": 198
+        },
+        {
+          "caller": "build",
+          "callee": "Spacer",
+          "lineNumber": 203
+        },
+        {
+          "caller": "build",
+          "callee": "InkWell",
+          "lineNumber": 204
+        },
+        {
+          "caller": "build",
+          "callee": "circular",
+          "lineNumber": 205
+        },
+        {
+          "caller": "build",
+          "callee": "editItemDiscount",
+          "lineNumber": 206
+        },
+        {
+          "caller": "build",
+          "callee": "Container",
+          "lineNumber": 207
+        },
+        {
+          "caller": "build",
+          "callee": "EdgeInsets",
+          "lineNumber": 208
+        },
+        {
+          "caller": "build",
+          "callee": "BoxDecoration",
+          "lineNumber": 212
+        },
+        {
+          "caller": "build",
+          "callee": "withValues",
+          "lineNumber": 214
+        },
+        {
+          "caller": "build",
+          "callee": "circular",
+          "lineNumber": 216
+        },
+        {
+          "caller": "build",
+          "callee": "all",
+          "lineNumber": 217
+        },
+        {
+          "caller": "build",
+          "callee": "withValues",
+          "lineNumber": 219
+        },
+        {
+          "caller": "build",
+          "callee": "Row",
+          "lineNumber": 223
+        },
+        {
+          "caller": "build",
+          "callee": "Icon",
+          "lineNumber": 226
+        },
+        {
+          "caller": "build",
+          "callee": "SizedBox",
+          "lineNumber": 233
+        },
+        {
+          "caller": "build",
+          "callee": "Text",
+          "lineNumber": 234
+        },
+        {
+          "caller": "build",
+          "callee": "egp",
+          "lineNumber": 236
+        },
+        {
+          "caller": "build",
+          "callee": "TextStyle",
+          "lineNumber": 238
+        },
+        {
+          "caller": "createState",
+          "callee": "_QuantityStepperState",
+          "lineNumber": 273
+        },
+        {
+          "caller": "initState",
+          "callee": "addListener",
+          "lineNumber": 285
+        },
+        {
+          "caller": "initState",
+          "callee": "_commit",
+          "lineNumber": 286
+        },
+        {
+          "caller": "dispose",
+          "callee": "dispose",
+          "lineNumber": 300
+        },
+        {
+          "caller": "dispose",
+          "callee": "dispose",
+          "lineNumber": 301
+        },
+        {
+          "caller": "_commit",
+          "callee": "parseInt",
+          "lineNumber": 306
+        },
+        {
+          "caller": "_commit",
+          "callee": "onChanged",
+          "lineNumber": 307
+        },
+        {
+          "caller": "_commit",
+          "callee": "addPostFrameCallback",
+          "lineNumber": 309
+        },
+        {
+          "caller": "build",
+          "callee": "Container",
+          "lineNumber": 318
+        },
+        {
+          "caller": "build",
+          "callee": "BoxDecoration",
+          "lineNumber": 320
+        },
+        {
+          "caller": "build",
+          "callee": "circular",
+          "lineNumber": 322
+        },
+        {
+          "caller": "build",
+          "callee": "all",
+          "lineNumber": 323
+        },
+        {
+          "caller": "build",
+          "callee": "Row",
+          "lineNumber": 325
+        },
+        {
+          "caller": "build",
+          "callee": "_StepButton",
+          "lineNumber": 328
+        },
+        {
+          "caller": "build",
+          "callee": "onChanged",
+          "lineNumber": 330
+        },
+        {
+          "caller": "build",
+          "callee": "SizedBox",
+          "lineNumber": 332
+        },
+        {
+          "caller": "build",
+          "callee": "TextField",
+          "lineNumber": 334
+        },
+        {
+          "caller": "build",
+          "callee": "TextStyle",
+          "lineNumber": 338
+        },
+        {
+          "caller": "build",
+          "callee": "allow",
+          "lineNumber": 340
+        },
+        {
+          "caller": "build",
+          "callee": "RegExp",
+          "lineNumber": 340
+        },
+        {
+          "caller": "build",
+          "callee": "InputDecoration",
+          "lineNumber": 342
+        },
+        {
+          "caller": "build",
+          "callee": "symmetric",
+          "lineNumber": 348
+        },
+        {
+          "caller": "build",
+          "callee": "_commit",
+          "lineNumber": 350
+        },
+        {
+          "caller": "build",
+          "callee": "_StepButton",
+          "lineNumber": 353
+        },
+        {
+          "caller": "build",
+          "callee": "onChanged",
+          "lineNumber": 356
+        },
+        {
+          "caller": "build",
+          "callee": "InkWell",
+          "lineNumber": 376
+        },
+        {
+          "caller": "build",
+          "callee": "circular",
+          "lineNumber": 378
+        },
+        {
+          "caller": "build",
+          "callee": "SizedBox",
+          "lineNumber": 379
+        },
+        {
+          "caller": "build",
+          "callee": "Icon",
+          "lineNumber": 382
+        }
+      ],
+      "metrics": {
+        "importCount": 5,
+        "exportCount": 9,
+        "functionCount": 8,
+        "classCount": 4
+      }
+    },
+    {
+      "path": "lib/features/pos/presentation/widgets/cart_panel.dart",
+      "language": "dart",
+      "fileCategory": "code",
+      "totalLines": 316,
+      "nonEmptyLines": 303,
+      "functions": [
+        {
+          "name": "build",
+          "startLine": 18,
+          "endLine": 18,
+          "params": [
+            "context",
+            "ref"
+          ]
+        },
+        {
+          "name": "build",
+          "startLine": 162,
+          "endLine": 162,
+          "params": [
+            "context"
+          ]
+        },
+        {
+          "name": "build",
+          "startLine": 205,
+          "endLine": 205,
+          "params": [
+            "context",
+            "ref"
+          ]
+        },
+        {
+          "name": "_row",
+          "startLine": 298,
+          "endLine": 298,
+          "params": [
+            "label",
+            "value",
+            "color"
+          ]
+        }
+      ],
+      "classes": [
+        {
+          "name": "CartPanel",
+          "startLine": 14,
+          "endLine": 156,
+          "methods": [
+            "build"
+          ],
+          "properties": []
+        },
+        {
+          "name": "_EmptyCart",
+          "startLine": 158,
+          "endLine": 198,
+          "methods": [
+            "build"
+          ],
+          "properties": []
+        },
+        {
+          "name": "_Totals",
+          "startLine": 200,
+          "endLine": 316,
+          "methods": [
+            "build",
+            "_row"
+          ],
+          "properties": [
+            "cart"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "build",
+          "line": 18,
+          "isDefault": false
+        },
+        {
+          "name": "CartPanel",
+          "line": 14,
+          "isDefault": false
+        },
+        {
+          "name": "build",
+          "line": 162,
+          "isDefault": false
+        },
+        {
+          "name": "build",
+          "line": 205,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "build",
+          "callee": "watch",
+          "lineNumber": 19
+        },
+        {
+          "caller": "build",
+          "callee": "watch",
+          "lineNumber": 20
+        },
+        {
+          "caller": "build",
+          "callee": "Card",
+          "lineNumber": 22
+        },
+        {
+          "caller": "build",
+          "callee": "Column",
+          "lineNumber": 24
+        },
+        {
+          "caller": "build",
+          "callee": "Padding",
+          "lineNumber": 28
+        },
+        {
+          "caller": "build",
+          "callee": "EdgeInsets",
+          "lineNumber": 29
+        },
+        {
+          "caller": "build",
+          "callee": "Row",
+          "lineNumber": 30
+        },
+        {
+          "caller": "build",
+          "callee": "Icon",
+          "lineNumber": 32
+        },
+        {
+          "caller": "build",
+          "callee": "SizedBox",
+          "lineNumber": 33
+        },
+        {
+          "caller": "build",
+          "callee": "Text",
+          "lineNumber": 34
+        },
+        {
+          "caller": "build",
+          "callee": "TextStyle",
+          "lineNumber": 36
+        },
+        {
+          "caller": "build",
+          "callee": "SizedBox",
+          "lineNumber": 38
+        },
+        {
+          "caller": "build",
+          "callee": "Container",
+          "lineNumber": 40
+        },
+        {
+          "caller": "build",
+          "callee": "EdgeInsets",
+          "lineNumber": 41
+        },
+        {
+          "caller": "build",
+          "callee": "BoxDecoration",
+          "lineNumber": 45
+        },
+        {
+          "caller": "build",
+          "callee": "circular",
+          "lineNumber": 47
+        },
+        {
+          "caller": "build",
+          "callee": "Text",
+          "lineNumber": 49
+        },
+        {
+          "caller": "build",
+          "callee": "number",
+          "lineNumber": 50
+        },
+        {
+          "caller": "build",
+          "callee": "TextStyle",
+          "lineNumber": 51
+        },
+        {
+          "caller": "build",
+          "callee": "Spacer",
+          "lineNumber": 58
+        },
+        {
+          "caller": "build",
+          "callee": "IconButton",
+          "lineNumber": 59
+        },
+        {
+          "caller": "build",
+          "callee": "showHoldCartDialog",
+          "lineNumber": 63
+        },
+        {
+          "caller": "build",
+          "callee": "Icon",
+          "lineNumber": 64
+        },
+        {
+          "caller": "build",
+          "callee": "Badge",
+          "lineNumber": 66
+        },
+        {
+          "caller": "build",
+          "callee": "Text",
+          "lineNumber": 68
+        },
+        {
+          "caller": "build",
+          "callee": "number",
+          "lineNumber": 68
+        },
+        {
+          "caller": "build",
+          "callee": "IconButton",
+          "lineNumber": 69
+        },
+        {
+          "caller": "build",
+          "callee": "showHeldCartsDialog",
+          "lineNumber": 71
+        },
+        {
+          "caller": "build",
+          "callee": "Icon",
+          "lineNumber": 72
+        },
+        {
+          "caller": "build",
+          "callee": "IconButton",
+          "lineNumber": 75
+        },
+        {
+          "caller": "build",
+          "callee": "confirmClearCart",
+          "lineNumber": 79
+        },
+        {
+          "caller": "build",
+          "callee": "Icon",
+          "lineNumber": 80
+        },
+        {
+          "caller": "build",
+          "callee": "Divider",
+          "lineNumber": 85
+        },
+        {
+          "caller": "build",
+          "callee": "Expanded",
+          "lineNumber": 88
+        },
+        {
+          "caller": "build",
+          "callee": "_EmptyCart",
+          "lineNumber": 90
+        },
+        {
+          "caller": "build",
+          "callee": "separated",
+          "lineNumber": 91
+        },
+        {
+          "caller": "build",
+          "callee": "EdgeInsets",
+          "lineNumber": 92
+        },
+        {
+          "caller": "build",
+          "callee": "SizedBox",
+          "lineNumber": 94
+        },
+        {
+          "caller": "build",
+          "callee": "CartItemTile",
+          "lineNumber": 97
+        },
+        {
+          "caller": "build",
+          "callee": "ValueKey",
+          "lineNumber": 98
+        },
+        {
+          "caller": "build",
+          "callee": "Divider",
+          "lineNumber": 106
+        },
+        {
+          "caller": "build",
+          "callee": "_Totals",
+          "lineNumber": 109
+        },
+        {
+          "caller": "build",
+          "callee": "Padding",
+          "lineNumber": 112
+        },
+        {
+          "caller": "build",
+          "callee": "EdgeInsets",
+          "lineNumber": 113
+        },
+        {
+          "caller": "build",
+          "callee": "SizedBox",
+          "lineNumber": 114
+        },
+        {
+          "caller": "build",
+          "callee": "FilledButton",
+          "lineNumber": 116
+        },
+        {
+          "caller": "build",
+          "callee": "runCheckout",
+          "lineNumber": 119
+        },
+        {
+          "caller": "build",
+          "callee": "styleFrom",
+          "lineNumber": 120
+        },
+        {
+          "caller": "build",
+          "callee": "TextStyle",
+          "lineNumber": 122
+        },
+        {
+          "caller": "build",
+          "callee": "Row",
+          "lineNumber": 128
+        },
+        {
+          "caller": "build",
+          "callee": "Icon",
+          "lineNumber": 130
+        },
+        {
+          "caller": "build",
+          "callee": "SizedBox",
+          "lineNumber": 131
+        },
+        {
+          "caller": "build",
+          "callee": "Text",
+          "lineNumber": 132
+        },
+        {
+          "caller": "build",
+          "callee": "SizedBox",
+          "lineNumber": 133
+        },
+        {
+          "caller": "build",
+          "callee": "Container",
+          "lineNumber": 134
+        },
+        {
+          "caller": "build",
+          "callee": "EdgeInsets",
+          "lineNumber": 135
+        },
+        {
+          "caller": "build",
+          "callee": "BoxDecoration",
+          "lineNumber": 139
+        },
+        {
+          "caller": "build",
+          "callee": "withValues",
+          "lineNumber": 140
+        },
+        {
+          "caller": "build",
+          "callee": "circular",
+          "lineNumber": 141
+        },
+        {
+          "caller": "build",
+          "callee": "Text",
+          "lineNumber": 143
+        },
+        {
+          "caller": "build",
+          "callee": "TextStyle",
+          "lineNumber": 143
+        },
+        {
+          "caller": "build",
+          "callee": "Spacer",
+          "lineNumber": 145
+        },
+        {
+          "caller": "build",
+          "callee": "Text",
+          "lineNumber": 146
+        },
+        {
+          "caller": "build",
+          "callee": "egp",
+          "lineNumber": 146
+        },
+        {
+          "caller": "build",
+          "callee": "Center",
+          "lineNumber": 163
+        },
+        {
+          "caller": "build",
+          "callee": "Padding",
+          "lineNumber": 164
+        },
+        {
+          "caller": "build",
+          "callee": "EdgeInsets",
+          "lineNumber": 165
+        },
+        {
+          "caller": "build",
+          "callee": "Column",
+          "lineNumber": 166
+        },
+        {
+          "caller": "build",
+          "callee": "Container",
+          "lineNumber": 169
+        },
+        {
+          "caller": "build",
+          "callee": "BoxDecoration",
+          "lineNumber": 172
+        },
+        {
+          "caller": "build",
+          "callee": "Icon",
+          "lineNumber": 176
+        },
+        {
+          "caller": "build",
+          "callee": "SizedBox",
+          "lineNumber": 182
+        },
+        {
+          "caller": "build",
+          "callee": "Text",
+          "lineNumber": 183
+        },
+        {
+          "caller": "build",
+          "callee": "TextStyle",
+          "lineNumber": 185
+        },
+        {
+          "caller": "build",
+          "callee": "SizedBox",
+          "lineNumber": 187
+        },
+        {
+          "caller": "build",
+          "callee": "Text",
+          "lineNumber": 188
+        },
+        {
+          "caller": "build",
+          "callee": "TextStyle",
+          "lineNumber": 191
+        },
+        {
+          "caller": "build",
+          "callee": "Padding",
+          "lineNumber": 208
+        },
+        {
+          "caller": "build",
+          "callee": "EdgeInsets",
+          "lineNumber": 209
+        },
+        {
+          "caller": "build",
+          "callee": "Column",
+          "lineNumber": 210
+        },
+        {
+          "caller": "build",
+          "callee": "_row",
+          "lineNumber": 212
+        },
+        {
+          "caller": "build",
+          "callee": "egp",
+          "lineNumber": 212
+        },
+        {
+          "caller": "build",
+          "callee": "_row",
+          "lineNumber": 214
+        },
+        {
+          "caller": "build",
+          "callee": "egp",
+          "lineNumber": 216
+        },
+        {
+          "caller": "build",
+          "callee": "Padding",
+          "lineNumber": 219
+        },
+        {
+          "caller": "build",
+          "callee": "EdgeInsets",
+          "lineNumber": 220
+        },
+        {
+          "caller": "build",
+          "callee": "Row",
+          "lineNumber": 221
+        },
+        {
+          "caller": "build",
+          "callee": "Text",
+          "lineNumber": 223
+        },
+        {
+          "caller": "build",
+          "callee": "TextStyle",
+          "lineNumber": 225
+        },
+        {
+          "caller": "build",
+          "callee": "SizedBox",
+          "lineNumber": 227
+        },
+        {
+          "caller": "build",
+          "callee": "icon",
+          "lineNumber": 228
+        },
+        {
+          "caller": "build",
+          "callee": "editInvoiceDiscount",
+          "lineNumber": 231
+        },
+        {
+          "caller": "build",
+          "callee": "styleFrom",
+          "lineNumber": 232
+        },
+        {
+          "caller": "build",
+          "callee": "EdgeInsets",
+          "lineNumber": 234
+        },
+        {
+          "caller": "build",
+          "callee": "Size",
+          "lineNumber": 235
+        },
+        {
+          "caller": "build",
+          "callee": "Icon",
+          "lineNumber": 237
+        },
+        {
+          "caller": "build",
+          "callee": "Text",
+          "lineNumber": 241
+        },
+        {
+          "caller": "build",
+          "callee": "TextStyle",
+          "lineNumber": 245
+        },
+        {
+          "caller": "build",
+          "callee": "Spacer",
+          "lineNumber": 248
+        },
+        {
+          "caller": "build",
+          "callee": "Text",
+          "lineNumber": 249
+        },
+        {
+          "caller": "build",
+          "callee": "egp",
+          "lineNumber": 251
+        },
+        {
+          "caller": "build",
+          "callee": "TextStyle",
+          "lineNumber": 253
+        },
+        {
+          "caller": "build",
+          "callee": "Padding",
+          "lineNumber": 263
+        },
+        {
+          "caller": "build",
+          "callee": "symmetric",
+          "lineNumber": 264
+        },
+        {
+          "caller": "build",
+          "callee": "Divider",
+          "lineNumber": 265
+        },
+        {
+          "caller": "build",
+          "callee": "Row",
+          "lineNumber": 267
+        },
+        {
+          "caller": "build",
+          "callee": "Text",
+          "lineNumber": 270
+        },
+        {
+          "caller": "build",
+          "callee": "TextStyle",
+          "lineNumber": 272
+        },
+        {
+          "caller": "build",
+          "callee": "Spacer",
+          "lineNumber": 274
+        },
+        {
+          "caller": "build",
+          "callee": "Text",
+          "lineNumber": 275
+        },
+        {
+          "caller": "build",
+          "callee": "egp",
+          "lineNumber": 276
+        },
+        {
+          "caller": "build",
+          "callee": "TextStyle",
+          "lineNumber": 277
+        },
+        {
+          "caller": "build",
+          "callee": "Align",
+          "lineNumber": 286
+        },
+        {
+          "caller": "build",
+          "callee": "Text",
+          "lineNumber": 288
+        },
+        {
+          "caller": "build",
+          "callee": "egp",
+          "lineNumber": 289
+        },
+        {
+          "caller": "build",
+          "callee": "TextStyle",
+          "lineNumber": 290
+        },
+        {
+          "caller": "_row",
+          "callee": "Padding",
+          "lineNumber": 299
+        },
+        {
+          "caller": "_row",
+          "callee": "EdgeInsets",
+          "lineNumber": 300
+        },
+        {
+          "caller": "_row",
+          "callee": "Row",
+          "lineNumber": 301
+        },
+        {
+          "caller": "_row",
+          "callee": "Text",
+          "lineNumber": 303
+        },
+        {
+          "caller": "_row",
+          "callee": "TextStyle",
+          "lineNumber": 303
+        },
+        {
+          "caller": "_row",
+          "callee": "Spacer",
+          "lineNumber": 304
+        },
+        {
+          "caller": "_row",
+          "callee": "Text",
+          "lineNumber": 305
+        },
+        {
+          "caller": "_row",
+          "callee": "TextStyle",
+          "lineNumber": 307
+        }
+      ],
+      "metrics": {
+        "importCount": 8,
+        "exportCount": 4,
+        "functionCount": 4,
+        "classCount": 3
+      }
+    },
+    {
+      "path": "lib/features/pos/presentation/widgets/category_filter_bar.dart",
+      "language": "dart",
+      "fileCategory": "code",
+      "totalLines": 68,
+      "nonEmptyLines": 63,
+      "functions": [
+        {
+          "name": "build",
+          "startLine": 12,
+          "endLine": 12,
+          "params": [
+            "context",
+            "ref"
+          ]
+        }
+      ],
+      "classes": [
+        {
+          "name": "CategoryFilterBar",
+          "startLine": 8,
+          "endLine": 68,
+          "methods": [
+            "build"
+          ],
+          "properties": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "build",
+          "line": 12,
+          "isDefault": false
+        },
+        {
+          "name": "CategoryFilterBar",
+          "line": 8,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "build",
+          "callee": "watch",
+          "lineNumber": 13
+        },
+        {
+          "caller": "build",
+          "callee": "watch",
+          "lineNumber": 14
+        },
+        {
+          "caller": "build",
+          "callee": "read",
+          "lineNumber": 15
+        },
+        {
+          "caller": "chip",
+          "callee": "Padding",
+          "lineNumber": 19
+        },
+        {
+          "caller": "chip",
+          "callee": "EdgeInsetsDirectional",
+          "lineNumber": 20
+        },
+        {
+          "caller": "chip",
+          "callee": "ChoiceChip",
+          "lineNumber": 21
+        },
+        {
+          "caller": "chip",
+          "callee": "Icon",
+          "lineNumber": 25
+        },
+        {
+          "caller": "chip",
+          "callee": "Container",
+          "lineNumber": 26
+        },
+        {
+          "caller": "chip",
+          "callee": "BoxDecoration",
+          "lineNumber": 29
+        },
+        {
+          "caller": "chip",
+          "callee": "Text",
+          "lineNumber": 34
+        },
+        {
+          "caller": "chip",
+          "callee": "TextStyle",
+          "lineNumber": 35
+        },
+        {
+          "caller": "chip",
+          "callee": "BorderSide",
+          "lineNumber": 39
+        },
+        {
+          "caller": "chip",
+          "callee": "select",
+          "lineNumber": 43
+        },
+        {
+          "caller": "chip",
+          "callee": "read",
+          "lineNumber": 44
+        },
+        {
+          "caller": "chip",
+          "callee": "requestFocus",
+          "lineNumber": 44
+        },
+        {
+          "caller": "build",
+          "callee": "SizedBox",
+          "lineNumber": 50
+        },
+        {
+          "caller": "build",
+          "callee": "ListView",
+          "lineNumber": 52
+        },
+        {
+          "caller": "build",
+          "callee": "chip",
+          "lineNumber": 55
+        },
+        {
+          "caller": "build",
+          "callee": "chip",
+          "lineNumber": 57
+        }
+      ],
+      "metrics": {
+        "importCount": 2,
+        "exportCount": 2,
+        "functionCount": 1,
+        "classCount": 1
+      }
+    },
+    {
+      "path": "lib/features/pos/presentation/widgets/discount_dialog.dart",
+      "language": "dart",
+      "fileCategory": "code",
+      "totalLines": 229,
+      "nonEmptyLines": 214,
+      "functions": [
+        {
+          "name": "showDiscountDialog",
+          "startLine": 12,
+          "endLine": 18,
+          "params": [
+            "context",
+            "title",
+            "basePiasters",
+            "current",
+            "subtitle"
+          ]
+        },
+        {
+          "name": "createState",
+          "startLine": 44,
+          "endLine": 44,
+          "params": []
+        },
+        {
+          "name": "initState",
+          "startLine": 54,
+          "endLine": 54,
+          "params": []
+        },
+        {
+          "name": "dispose",
+          "startLine": 65,
+          "endLine": 65,
+          "params": []
+        },
+        {
+          "name": "_draft",
+          "startLine": 70,
+          "endLine": 70,
+          "params": []
+        },
+        {
+          "name": "_error",
+          "startLine": 80,
+          "endLine": 80,
+          "params": []
+        },
+        {
+          "name": "_apply",
+          "startLine": 92,
+          "endLine": 92,
+          "params": []
+        },
+        {
+          "name": "build",
+          "startLine": 98,
+          "endLine": 98,
+          "params": [
+            "context"
+          ]
+        },
+        {
+          "name": "_previewRow",
+          "startLine": 213,
+          "endLine": 213,
+          "params": [
+            "label",
+            "value",
+            "color"
+          ]
+        }
+      ],
+      "classes": [
+        {
+          "name": "_DiscountDialog",
+          "startLine": 30,
+          "endLine": 45,
+          "methods": [
+            "createState"
+          ],
+          "properties": [
+            "title",
+            "subtitle",
+            "basePiasters",
+            "current"
+          ]
+        },
+        {
+          "name": "_DiscountDialogState",
+          "startLine": 47,
+          "endLine": 229,
+          "methods": [
+            "initState",
+            "dispose",
+            "_draft",
+            "_error",
+            "_apply",
+            "build",
+            "_previewRow"
+          ],
+          "properties": [
+            "_type",
+            "_controller"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "showDiscountDialog",
+          "line": 12,
+          "isDefault": false
+        },
+        {
+          "name": "createState",
+          "line": 44,
+          "isDefault": false
+        },
+        {
+          "name": "initState",
+          "line": 54,
+          "isDefault": false
+        },
+        {
+          "name": "dispose",
+          "line": 65,
+          "isDefault": false
+        },
+        {
+          "name": "build",
+          "line": 98,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "showDiscountDialog",
+          "callee": "showDialog",
+          "lineNumber": 19
+        },
+        {
+          "caller": "showDiscountDialog",
+          "callee": "_DiscountDialog",
+          "lineNumber": 21
+        },
+        {
+          "caller": "createState",
+          "callee": "_DiscountDialogState",
+          "lineNumber": 44
+        },
+        {
+          "caller": "initState",
+          "callee": "TextEditingController",
+          "lineNumber": 57
+        },
+        {
+          "caller": "initState",
+          "callee": "editableAmount",
+          "lineNumber": 60
+        },
+        {
+          "caller": "initState",
+          "callee": "setState",
+          "lineNumber": 61
+        },
+        {
+          "caller": "dispose",
+          "callee": "dispose",
+          "lineNumber": 66
+        },
+        {
+          "caller": "_draft",
+          "callee": "parseEgp",
+          "lineNumber": 71
+        },
+        {
+          "caller": "_draft",
+          "callee": "Discount",
+          "lineNumber": 74
+        },
+        {
+          "caller": "_draft",
+          "callee": "amount",
+          "lineNumber": 76
+        },
+        {
+          "caller": "_draft",
+          "callee": "percent",
+          "lineNumber": 77
+        },
+        {
+          "caller": "_error",
+          "callee": "trim",
+          "lineNumber": 81
+        },
+        {
+          "caller": "_error",
+          "callee": "egp",
+          "lineNumber": 87
+        },
+        {
+          "caller": "_apply",
+          "callee": "of",
+          "lineNumber": 94
+        },
+        {
+          "caller": "_apply",
+          "callee": "pop",
+          "lineNumber": 94
+        },
+        {
+          "caller": "build",
+          "callee": "applyTo",
+          "lineNumber": 100
+        },
+        {
+          "caller": "build",
+          "callee": "AlertDialog",
+          "lineNumber": 103
+        },
+        {
+          "caller": "build",
+          "callee": "Row",
+          "lineNumber": 104
+        },
+        {
+          "caller": "build",
+          "callee": "Icon",
+          "lineNumber": 106
+        },
+        {
+          "caller": "build",
+          "callee": "SizedBox",
+          "lineNumber": 107
+        },
+        {
+          "caller": "build",
+          "callee": "Expanded",
+          "lineNumber": 108
+        },
+        {
+          "caller": "build",
+          "callee": "Text",
+          "lineNumber": 108
+        },
+        {
+          "caller": "build",
+          "callee": "SizedBox",
+          "lineNumber": 111
+        },
+        {
+          "caller": "build",
+          "callee": "Column",
+          "lineNumber": 113
+        },
+        {
+          "caller": "build",
+          "callee": "Text",
+          "lineNumber": 118
+        },
+        {
+          "caller": "build",
+          "callee": "TextStyle",
+          "lineNumber": 120
+        },
+        {
+          "caller": "build",
+          "callee": "SizedBox",
+          "lineNumber": 122
+        },
+        {
+          "caller": "build",
+          "callee": "Text",
+          "lineNumber": 124
+        },
+        {
+          "caller": "build",
+          "callee": "egp",
+          "lineNumber": 125
+        },
+        {
+          "caller": "build",
+          "callee": "TextStyle",
+          "lineNumber": 126
+        },
+        {
+          "caller": "build",
+          "callee": "SizedBox",
+          "lineNumber": 128
+        },
+        {
+          "caller": "build",
+          "callee": "SegmentedButton",
+          "lineNumber": 129
+        },
+        {
+          "caller": "build",
+          "callee": "ButtonSegment",
+          "lineNumber": 133
+        },
+        {
+          "caller": "build",
+          "callee": "Text",
+          "lineNumber": 133
+        },
+        {
+          "caller": "build",
+          "callee": "setState",
+          "lineNumber": 136
+        },
+        {
+          "caller": "build",
+          "callee": "SizedBox",
+          "lineNumber": 138
+        },
+        {
+          "caller": "build",
+          "callee": "TextField",
+          "lineNumber": 139
+        },
+        {
+          "caller": "build",
+          "callee": "TextStyle",
+          "lineNumber": 143
+        },
+        {
+          "caller": "build",
+          "callee": "allow",
+          "lineNumber": 145
+        },
+        {
+          "caller": "build",
+          "callee": "RegExp",
+          "lineNumber": 145
+        },
+        {
+          "caller": "build",
+          "callee": "InputDecoration",
+          "lineNumber": 147
+        },
+        {
+          "caller": "build",
+          "callee": "_apply",
+          "lineNumber": 152
+        },
+        {
+          "caller": "build",
+          "callee": "SizedBox",
+          "lineNumber": 155
+        },
+        {
+          "caller": "build",
+          "callee": "Wrap",
+          "lineNumber": 156
+        },
+        {
+          "caller": "build",
+          "callee": "ActionChip",
+          "lineNumber": 161
+        },
+        {
+          "caller": "build",
+          "callee": "Text",
+          "lineNumber": 162
+        },
+        {
+          "caller": "build",
+          "callee": "percent",
+          "lineNumber": 162
+        },
+        {
+          "caller": "build",
+          "callee": "SizedBox",
+          "lineNumber": 168
+        },
+        {
+          "caller": "build",
+          "callee": "Container",
+          "lineNumber": 169
+        },
+        {
+          "caller": "build",
+          "callee": "EdgeInsets",
+          "lineNumber": 170
+        },
+        {
+          "caller": "build",
+          "callee": "BoxDecoration",
+          "lineNumber": 171
+        },
+        {
+          "caller": "build",
+          "callee": "circular",
+          "lineNumber": 173
+        },
+        {
+          "caller": "build",
+          "callee": "Column",
+          "lineNumber": 175
+        },
+        {
+          "caller": "build",
+          "callee": "_previewRow",
+          "lineNumber": 177
+        },
+        {
+          "caller": "build",
+          "callee": "egp",
+          "lineNumber": 179
+        },
+        {
+          "caller": "build",
+          "callee": "SizedBox",
+          "lineNumber": 182
+        },
+        {
+          "caller": "build",
+          "callee": "_previewRow",
+          "lineNumber": 183
+        },
+        {
+          "caller": "build",
+          "callee": "egp",
+          "lineNumber": 185
+        },
+        {
+          "caller": "build",
+          "callee": "TextButton",
+          "lineNumber": 195
+        },
+        {
+          "caller": "build",
+          "callee": "of",
+          "lineNumber": 196
+        },
+        {
+          "caller": "build",
+          "callee": "pop",
+          "lineNumber": 196
+        },
+        {
+          "caller": "build",
+          "callee": "Text",
+          "lineNumber": 197
+        },
+        {
+          "caller": "build",
+          "callee": "TextButton",
+          "lineNumber": 200
+        },
+        {
+          "caller": "build",
+          "callee": "styleFrom",
+          "lineNumber": 201
+        },
+        {
+          "caller": "build",
+          "callee": "of",
+          "lineNumber": 202
+        },
+        {
+          "caller": "build",
+          "callee": "pop",
+          "lineNumber": 202
+        },
+        {
+          "caller": "build",
+          "callee": "Discount",
+          "lineNumber": 202
+        },
+        {
+          "caller": "build",
+          "callee": "Text",
+          "lineNumber": 203
+        },
+        {
+          "caller": "build",
+          "callee": "FilledButton",
+          "lineNumber": 205
+        },
+        {
+          "caller": "build",
+          "callee": "Text",
+          "lineNumber": 207
+        },
+        {
+          "caller": "_previewRow",
+          "callee": "Row",
+          "lineNumber": 214
+        },
+        {
+          "caller": "_previewRow",
+          "callee": "Text",
+          "lineNumber": 216
+        },
+        {
+          "caller": "_previewRow",
+          "callee": "TextStyle",
+          "lineNumber": 216
+        },
+        {
+          "caller": "_previewRow",
+          "callee": "Spacer",
+          "lineNumber": 217
+        },
+        {
+          "caller": "_previewRow",
+          "callee": "Text",
+          "lineNumber": 218
+        },
+        {
+          "caller": "_previewRow",
+          "callee": "TextStyle",
+          "lineNumber": 220
+        }
+      ],
+      "metrics": {
+        "importCount": 3,
+        "exportCount": 5,
+        "functionCount": 9,
+        "classCount": 2
+      }
+    },
+    {
+      "path": "lib/features/pos/presentation/widgets/held_carts_dialog.dart",
+      "language": "dart",
+      "fileCategory": "code",
+      "totalLines": 378,
+      "nonEmptyLines": 359,
+      "functions": [
+        {
+          "name": "showHoldCartDialog",
+          "startLine": 13,
+          "endLine": 13,
+          "params": [
+            "context",
+            "ref"
+          ]
+        },
+        {
+          "name": "showHeldCartsDialog",
+          "startLine": 31,
+          "endLine": 31,
+          "params": [
+            "context",
+            "ref"
+          ]
+        },
+        {
+          "name": "createState",
+          "startLine": 46,
+          "endLine": 46,
+          "params": []
+        },
+        {
+          "name": "initState",
+          "startLine": 56,
+          "endLine": 56,
+          "params": []
+        },
+        {
+          "name": "dispose",
+          "startLine": 64,
+          "endLine": 64,
+          "params": []
+        },
+        {
+          "name": "_submit",
+          "startLine": 70,
+          "endLine": 70,
+          "params": []
+        },
+        {
+          "name": "build",
+          "startLine": 96,
+          "endLine": 96,
+          "params": [
+            "context"
+          ]
+        },
+        {
+          "name": "build",
+          "startLine": 170,
+          "endLine": 170,
+          "params": [
+            "context",
+            "ref"
+          ]
+        },
+        {
+          "name": "_restore",
+          "startLine": 223,
+          "endLine": 223,
+          "params": [
+            "context",
+            "ref"
+          ]
+        },
+        {
+          "name": "_delete",
+          "startLine": 279,
+          "endLine": 279,
+          "params": [
+            "context",
+            "ref"
+          ]
+        },
+        {
+          "name": "build",
+          "startLine": 306,
+          "endLine": 306,
+          "params": [
+            "context",
+            "ref"
+          ]
+        }
+      ],
+      "classes": [
+        {
+          "name": "_HoldCartDialog",
+          "startLine": 42,
+          "endLine": 47,
+          "methods": [
+            "createState"
+          ],
+          "properties": []
+        },
+        {
+          "name": "_HoldCartDialogState",
+          "startLine": 49,
+          "endLine": 160,
+          "methods": [
+            "initState",
+            "dispose",
+            "_submit",
+            "build"
+          ],
+          "properties": [
+            "_label",
+            "_customer",
+            "_busy",
+            "_error"
+          ]
+        },
+        {
+          "name": "_HeldCartsDialog",
+          "startLine": 166,
+          "endLine": 217,
+          "methods": [
+            "build"
+          ],
+          "properties": []
+        },
+        {
+          "name": "_HeldCartTile",
+          "startLine": 219,
+          "endLine": 378,
+          "methods": [
+            "_restore",
+            "_delete",
+            "build"
+          ],
+          "properties": [
+            "cart"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "showHoldCartDialog",
+          "line": 13,
+          "isDefault": false
+        },
+        {
+          "name": "showHeldCartsDialog",
+          "line": 31,
+          "isDefault": false
+        },
+        {
+          "name": "createState",
+          "line": 46,
+          "isDefault": false
+        },
+        {
+          "name": "initState",
+          "line": 56,
+          "isDefault": false
+        },
+        {
+          "name": "dispose",
+          "line": 64,
+          "isDefault": false
+        },
+        {
+          "name": "build",
+          "line": 96,
+          "isDefault": false
+        },
+        {
+          "name": "build",
+          "line": 170,
+          "isDefault": false
+        },
+        {
+          "name": "build",
+          "line": 306,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "showHoldCartDialog",
+          "callee": "read",
+          "lineNumber": 14
+        },
+        {
+          "caller": "showHoldCartDialog",
+          "callee": "showAppSnack",
+          "lineNumber": 16
+        },
+        {
+          "caller": "showHoldCartDialog",
+          "callee": "showDialog",
+          "lineNumber": 23
+        },
+        {
+          "caller": "showHoldCartDialog",
+          "callee": "_HoldCartDialog",
+          "lineNumber": 25
+        },
+        {
+          "caller": "showHeldCartsDialog",
+          "callee": "showDialog",
+          "lineNumber": 32
+        },
+        {
+          "caller": "showHeldCartsDialog",
+          "callee": "_HeldCartsDialog",
+          "lineNumber": 34
+        },
+        {
+          "caller": "createState",
+          "callee": "_HoldCartDialogState",
+          "lineNumber": 46
+        },
+        {
+          "caller": "initState",
+          "callee": "read",
+          "lineNumber": 59
+        },
+        {
+          "caller": "initState",
+          "callee": "number",
+          "lineNumber": 60
+        },
+        {
+          "caller": "dispose",
+          "callee": "dispose",
+          "lineNumber": 65
+        },
+        {
+          "caller": "dispose",
+          "callee": "dispose",
+          "lineNumber": 66
+        },
+        {
+          "caller": "_submit",
+          "callee": "setState",
+          "lineNumber": 71
+        },
+        {
+          "caller": "_submit",
+          "callee": "read",
+          "lineNumber": 77
+        },
+        {
+          "caller": "_submit",
+          "callee": "holdCart",
+          "lineNumber": 78
+        },
+        {
+          "caller": "_submit",
+          "callee": "of",
+          "lineNumber": 80
+        },
+        {
+          "caller": "_submit",
+          "callee": "pop",
+          "lineNumber": 80
+        },
+        {
+          "caller": "_submit",
+          "callee": "showAppSnack",
+          "lineNumber": 81
+        },
+        {
+          "caller": "_submit",
+          "callee": "setState",
+          "lineNumber": 88
+        },
+        {
+          "caller": "build",
+          "callee": "watch",
+          "lineNumber": 97
+        },
+        {
+          "caller": "build",
+          "callee": "AlertDialog",
+          "lineNumber": 98
+        },
+        {
+          "caller": "build",
+          "callee": "Row",
+          "lineNumber": 99
+        },
+        {
+          "caller": "build",
+          "callee": "Icon",
+          "lineNumber": 101
+        },
+        {
+          "caller": "build",
+          "callee": "SizedBox",
+          "lineNumber": 102
+        },
+        {
+          "caller": "build",
+          "callee": "Text",
+          "lineNumber": 103
+        },
+        {
+          "caller": "build",
+          "callee": "SizedBox",
+          "lineNumber": 106
+        },
+        {
+          "caller": "build",
+          "callee": "Column",
+          "lineNumber": 108
+        },
+        {
+          "caller": "build",
+          "callee": "Text",
+          "lineNumber": 112
+        },
+        {
+          "caller": "build",
+          "callee": "number",
+          "lineNumber": 113
+        },
+        {
+          "caller": "build",
+          "callee": "egp",
+          "lineNumber": 114
+        },
+        {
+          "caller": "build",
+          "callee": "TextStyle",
+          "lineNumber": 115
+        },
+        {
+          "caller": "build",
+          "callee": "SizedBox",
+          "lineNumber": 117
+        },
+        {
+          "caller": "build",
+          "callee": "TextField",
+          "lineNumber": 118
+        },
+        {
+          "caller": "build",
+          "callee": "InputDecoration",
+          "lineNumber": 122
+        },
+        {
+          "caller": "build",
+          "callee": "Icon",
+          "lineNumber": 125
+        },
+        {
+          "caller": "build",
+          "callee": "SizedBox",
+          "lineNumber": 128
+        },
+        {
+          "caller": "build",
+          "callee": "TextField",
+          "lineNumber": 129
+        },
+        {
+          "caller": "build",
+          "callee": "InputDecoration",
+          "lineNumber": 132
+        },
+        {
+          "caller": "build",
+          "callee": "Icon",
+          "lineNumber": 134
+        },
+        {
+          "caller": "build",
+          "callee": "SizedBox",
+          "lineNumber": 138
+        },
+        {
+          "caller": "build",
+          "callee": "Text",
+          "lineNumber": 139
+        },
+        {
+          "caller": "build",
+          "callee": "TextStyle",
+          "lineNumber": 141
+        },
+        {
+          "caller": "build",
+          "callee": "TextButton",
+          "lineNumber": 148
+        },
+        {
+          "caller": "build",
+          "callee": "of",
+          "lineNumber": 149
+        },
+        {
+          "caller": "build",
+          "callee": "pop",
+          "lineNumber": 149
+        },
+        {
+          "caller": "build",
+          "callee": "Text",
+          "lineNumber": 150
+        },
+        {
+          "caller": "build",
+          "callee": "icon",
+          "lineNumber": 152
+        },
+        {
+          "caller": "build",
+          "callee": "Icon",
+          "lineNumber": 154
+        },
+        {
+          "caller": "build",
+          "callee": "Text",
+          "lineNumber": 155
+        },
+        {
+          "caller": "build",
+          "callee": "watch",
+          "lineNumber": 171
+        },
+        {
+          "caller": "build",
+          "callee": "AlertDialog",
+          "lineNumber": 172
+        },
+        {
+          "caller": "build",
+          "callee": "EdgeInsets",
+          "lineNumber": 173
+        },
+        {
+          "caller": "build",
+          "callee": "Row",
+          "lineNumber": 174
+        },
+        {
+          "caller": "build",
+          "callee": "Icon",
+          "lineNumber": 176
+        },
+        {
+          "caller": "build",
+          "callee": "SizedBox",
+          "lineNumber": 177
+        },
+        {
+          "caller": "build",
+          "callee": "Text",
+          "lineNumber": 178
+        },
+        {
+          "caller": "build",
+          "callee": "SizedBox",
+          "lineNumber": 181
+        },
+        {
+          "caller": "build",
+          "callee": "when",
+          "lineNumber": 184
+        },
+        {
+          "caller": "build",
+          "callee": "Center",
+          "lineNumber": 185
+        },
+        {
+          "caller": "build",
+          "callee": "CircularProgressIndicator",
+          "lineNumber": 185
+        },
+        {
+          "caller": "build",
+          "callee": "Center",
+          "lineNumber": 186
+        },
+        {
+          "caller": "build",
+          "callee": "Text",
+          "lineNumber": 187
+        },
+        {
+          "caller": "build",
+          "callee": "TextStyle",
+          "lineNumber": 189
+        },
+        {
+          "caller": "build",
+          "callee": "Center",
+          "lineNumber": 193
+        },
+        {
+          "caller": "build",
+          "callee": "Text",
+          "lineNumber": 194
+        },
+        {
+          "caller": "build",
+          "callee": "TextStyle",
+          "lineNumber": 198
+        },
+        {
+          "caller": "build",
+          "callee": "separated",
+          "lineNumber": 201
+        },
+        {
+          "caller": "build",
+          "callee": "Divider",
+          "lineNumber": 204
+        },
+        {
+          "caller": "build",
+          "callee": "_HeldCartTile",
+          "lineNumber": 205
+        },
+        {
+          "caller": "build",
+          "callee": "TextButton",
+          "lineNumber": 210
+        },
+        {
+          "caller": "build",
+          "callee": "of",
+          "lineNumber": 211
+        },
+        {
+          "caller": "build",
+          "callee": "pop",
+          "lineNumber": 211
+        },
+        {
+          "caller": "build",
+          "callee": "Text",
+          "lineNumber": 212
+        },
+        {
+          "caller": "_restore",
+          "callee": "read",
+          "lineNumber": 224
+        },
+        {
+          "caller": "_restore",
+          "callee": "showDialog",
+          "lineNumber": 226
+        },
+        {
+          "caller": "_restore",
+          "callee": "AlertDialog",
+          "lineNumber": 228
+        },
+        {
+          "caller": "_restore",
+          "callee": "Text",
+          "lineNumber": 229
+        },
+        {
+          "caller": "_restore",
+          "callee": "Text",
+          "lineNumber": 230
+        },
+        {
+          "caller": "_restore",
+          "callee": "number",
+          "lineNumber": 231
+        },
+        {
+          "caller": "_restore",
+          "callee": "TextButton",
+          "lineNumber": 236
+        },
+        {
+          "caller": "_restore",
+          "callee": "of",
+          "lineNumber": 237
+        },
+        {
+          "caller": "_restore",
+          "callee": "pop",
+          "lineNumber": 237
+        },
+        {
+          "caller": "_restore",
+          "callee": "Text",
+          "lineNumber": 238
+        },
+        {
+          "caller": "_restore",
+          "callee": "FilledButton",
+          "lineNumber": 240
+        },
+        {
+          "caller": "_restore",
+          "callee": "of",
+          "lineNumber": 241
+        },
+        {
+          "caller": "_restore",
+          "callee": "pop",
+          "lineNumber": 241
+        },
+        {
+          "caller": "_restore",
+          "callee": "Text",
+          "lineNumber": 242
+        },
+        {
+          "caller": "_restore",
+          "callee": "read",
+          "lineNumber": 252
+        },
+        {
+          "caller": "_restore",
+          "callee": "resumeHeldCart",
+          "lineNumber": 252
+        },
+        {
+          "caller": "_restore",
+          "callee": "showAppSnack",
+          "lineNumber": 255
+        },
+        {
+          "caller": "_restore",
+          "callee": "of",
+          "lineNumber": 263
+        },
+        {
+          "caller": "_restore",
+          "callee": "pop",
+          "lineNumber": 263
+        },
+        {
+          "caller": "_restore",
+          "callee": "showAppSnack",
+          "lineNumber": 265
+        },
+        {
+          "caller": "_restore",
+          "callee": "showAppSnack",
+          "lineNumber": 271
+        },
+        {
+          "caller": "_restore",
+          "callee": "join",
+          "lineNumber": 273
+        },
+        {
+          "caller": "_delete",
+          "callee": "showDialog",
+          "lineNumber": 280
+        },
+        {
+          "caller": "_delete",
+          "callee": "AlertDialog",
+          "lineNumber": 282
+        },
+        {
+          "caller": "_delete",
+          "callee": "Text",
+          "lineNumber": 283
+        },
+        {
+          "caller": "_delete",
+          "callee": "Text",
+          "lineNumber": 284
+        },
+        {
+          "caller": "_delete",
+          "callee": "TextButton",
+          "lineNumber": 286
+        },
+        {
+          "caller": "_delete",
+          "callee": "of",
+          "lineNumber": 287
+        },
+        {
+          "caller": "_delete",
+          "callee": "pop",
+          "lineNumber": 287
+        },
+        {
+          "caller": "_delete",
+          "callee": "Text",
+          "lineNumber": 288
+        },
+        {
+          "caller": "_delete",
+          "callee": "FilledButton",
+          "lineNumber": 290
+        },
+        {
+          "caller": "_delete",
+          "callee": "styleFrom",
+          "lineNumber": 291
+        },
+        {
+          "caller": "_delete",
+          "callee": "of",
+          "lineNumber": 292
+        },
+        {
+          "caller": "_delete",
+          "callee": "pop",
+          "lineNumber": 292
+        },
+        {
+          "caller": "_delete",
+          "callee": "Text",
+          "lineNumber": 293
+        },
+        {
+          "caller": "_delete",
+          "callee": "read",
+          "lineNumber": 299
+        },
+        {
+          "caller": "_delete",
+          "callee": "deleteHeldCart",
+          "lineNumber": 299
+        },
+        {
+          "caller": "_delete",
+          "callee": "read",
+          "lineNumber": 301
+        },
+        {
+          "caller": "_delete",
+          "callee": "bump",
+          "lineNumber": 301
+        },
+        {
+          "caller": "_delete",
+          "callee": "showAppSnack",
+          "lineNumber": 302
+        },
+        {
+          "caller": "build",
+          "callee": "Padding",
+          "lineNumber": 307
+        },
+        {
+          "caller": "build",
+          "callee": "EdgeInsets",
+          "lineNumber": 308
+        },
+        {
+          "caller": "build",
+          "callee": "Row",
+          "lineNumber": 309
+        },
+        {
+          "caller": "build",
+          "callee": "Expanded",
+          "lineNumber": 311
+        },
+        {
+          "caller": "build",
+          "callee": "Column",
+          "lineNumber": 312
+        },
+        {
+          "caller": "build",
+          "callee": "Row",
+          "lineNumber": 315
+        },
+        {
+          "caller": "build",
+          "callee": "Flexible",
+          "lineNumber": 317
+        },
+        {
+          "caller": "build",
+          "callee": "Text",
+          "lineNumber": 318
+        },
+        {
+          "caller": "build",
+          "callee": "TextStyle",
+          "lineNumber": 322
+        },
+        {
+          "caller": "build",
+          "callee": "SizedBox",
+          "lineNumber": 328
+        },
+        {
+          "caller": "build",
+          "callee": "Container",
+          "lineNumber": 329
+        },
+        {
+          "caller": "build",
+          "callee": "EdgeInsets",
+          "lineNumber": 330
+        },
+        {
+          "caller": "build",
+          "callee": "BoxDecoration",
+          "lineNumber": 334
+        },
+        {
+          "caller": "build",
+          "callee": "circular",
+          "lineNumber": 336
+        },
+        {
+          "caller": "build",
+          "callee": "Text",
+          "lineNumber": 338
+        },
+        {
+          "caller": "build",
+          "callee": "number",
+          "lineNumber": 339
+        },
+        {
+          "caller": "build",
+          "callee": "TextStyle",
+          "lineNumber": 340
+        },
+        {
+          "caller": "build",
+          "callee": "SizedBox",
+          "lineNumber": 349
+        },
+        {
+          "caller": "build",
+          "callee": "Text",
+          "lineNumber": 350
+        },
+        {
+          "caller": "build",
+          "callee": "egp",
+          "lineNumber": 353
+        },
+        {
+          "caller": "build",
+          "callee": "date",
+          "lineNumber": 354
+        },
+        {
+          "caller": "build",
+          "callee": "join",
+          "lineNumber": 355
+        },
+        {
+          "caller": "build",
+          "callee": "TextStyle",
+          "lineNumber": 358
+        },
+        {
+          "caller": "build",
+          "callee": "IconButton",
+          "lineNumber": 363
+        },
+        {
+          "caller": "build",
+          "callee": "_delete",
+          "lineNumber": 365
+        },
+        {
+          "caller": "build",
+          "callee": "Icon",
+          "lineNumber": 366
+        },
+        {
+          "caller": "build",
+          "callee": "SizedBox",
+          "lineNumber": 368
+        },
+        {
+          "caller": "build",
+          "callee": "icon",
+          "lineNumber": 369
+        },
+        {
+          "caller": "build",
+          "callee": "_restore",
+          "lineNumber": 370
+        },
+        {
+          "caller": "build",
+          "callee": "Icon",
+          "lineNumber": 371
+        },
+        {
+          "caller": "build",
+          "callee": "Text",
+          "lineNumber": 372
+        }
+      ],
+      "metrics": {
+        "importCount": 7,
+        "exportCount": 8,
+        "functionCount": 11,
+        "classCount": 4
+      }
+    },
+    {
+      "path": "lib/features/pos/presentation/widgets/pos_search_bar.dart",
+      "language": "dart",
+      "fileCategory": "code",
+      "totalLines": 194,
+      "nonEmptyLines": 178,
+      "functions": [
+        {
+          "name": "createState",
+          "startLine": 25,
+          "endLine": 25,
+          "params": []
+        },
+        {
+          "name": "initState",
+          "startLine": 36,
+          "endLine": 36,
+          "params": []
+        },
+        {
+          "name": "dispose",
+          "startLine": 42,
+          "endLine": 42,
+          "params": []
+        },
+        {
+          "name": "_onControllerChanged",
+          "startLine": 49,
+          "endLine": 49,
+          "params": []
+        },
+        {
+          "name": "_onChanged",
+          "startLine": 53,
+          "endLine": 53,
+          "params": [
+            "_"
+          ]
+        },
+        {
+          "name": "_clear",
+          "startLine": 63,
+          "endLine": 63,
+          "params": []
+        },
+        {
+          "name": "_onSubmitted",
+          "startLine": 70,
+          "endLine": 70,
+          "params": [
+            "text"
+          ]
+        },
+        {
+          "name": "build",
+          "startLine": 128,
+          "endLine": 128,
+          "params": [
+            "context"
+          ]
+        }
+      ],
+      "classes": [
+        {
+          "name": "PosSearchBar",
+          "startLine": 21,
+          "endLine": 26,
+          "methods": [
+            "createState"
+          ],
+          "properties": []
+        },
+        {
+          "name": "_PosSearchBarState",
+          "startLine": 28,
+          "endLine": 194,
+          "methods": [
+            "initState",
+            "dispose",
+            "_onControllerChanged",
+            "_onChanged",
+            "_clear",
+            "_onSubmitted",
+            "build"
+          ],
+          "properties": [
+            "_controller",
+            "_debounce",
+            "_subUnitMode"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "createState",
+          "line": 25,
+          "isDefault": false
+        },
+        {
+          "name": "PosSearchBar",
+          "line": 21,
+          "isDefault": false
+        },
+        {
+          "name": "initState",
+          "line": 36,
+          "isDefault": false
+        },
+        {
+          "name": "dispose",
+          "line": 42,
+          "isDefault": false
+        },
+        {
+          "name": "build",
+          "line": 128,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "createState",
+          "callee": "_PosSearchBarState",
+          "lineNumber": 25
+        },
+        {
+          "caller": "initState",
+          "callee": "addListener",
+          "lineNumber": 38
+        },
+        {
+          "caller": "dispose",
+          "callee": "removeListener",
+          "lineNumber": 44
+        },
+        {
+          "caller": "_onControllerChanged",
+          "callee": "setState",
+          "lineNumber": 50
+        },
+        {
+          "caller": "_onChanged",
+          "callee": "Timer",
+          "lineNumber": 55
+        },
+        {
+          "caller": "_onChanged",
+          "callee": "Duration",
+          "lineNumber": 55
+        },
+        {
+          "caller": "_onChanged",
+          "callee": "read",
+          "lineNumber": 58
+        },
+        {
+          "caller": "_onChanged",
+          "callee": "set",
+          "lineNumber": 58
+        },
+        {
+          "caller": "_clear",
+          "callee": "clear",
+          "lineNumber": 65
+        },
+        {
+          "caller": "_clear",
+          "callee": "read",
+          "lineNumber": 66
+        },
+        {
+          "caller": "_clear",
+          "callee": "clear",
+          "lineNumber": 66
+        },
+        {
+          "caller": "_clear",
+          "callee": "read",
+          "lineNumber": 67
+        },
+        {
+          "caller": "_clear",
+          "callee": "requestFocus",
+          "lineNumber": 67
+        },
+        {
+          "caller": "_onSubmitted",
+          "callee": "trim",
+          "lineNumber": 71
+        },
+        {
+          "caller": "_onSubmitted",
+          "callee": "read",
+          "lineNumber": 72
+        },
+        {
+          "caller": "_onSubmitted",
+          "callee": "requestFocus",
+          "lineNumber": 74
+        },
+        {
+          "caller": "_onSubmitted",
+          "callee": "read",
+          "lineNumber": 79
+        },
+        {
+          "caller": "_onSubmitted",
+          "callee": "findByBarcode",
+          "lineNumber": 83
+        },
+        {
+          "caller": "_onSubmitted",
+          "callee": "fromRow",
+          "lineNumber": 86
+        },
+        {
+          "caller": "_onSubmitted",
+          "callee": "read",
+          "lineNumber": 89
+        },
+        {
+          "caller": "_onSubmitted",
+          "callee": "set",
+          "lineNumber": 89
+        },
+        {
+          "caller": "_onSubmitted",
+          "callee": "read",
+          "lineNumber": 90
+        },
+        {
+          "caller": "_onSubmitted",
+          "callee": "showAppSnack",
+          "lineNumber": 95
+        },
+        {
+          "caller": "_onSubmitted",
+          "callee": "TextSelection",
+          "lineNumber": 100
+        },
+        {
+          "caller": "_onSubmitted",
+          "callee": "requestFocus",
+          "lineNumber": 104
+        },
+        {
+          "caller": "_onSubmitted",
+          "callee": "showAppSnack",
+          "lineNumber": 107
+        },
+        {
+          "caller": "_onSubmitted",
+          "callee": "number",
+          "lineNumber": 109
+        },
+        {
+          "caller": "_onSubmitted",
+          "callee": "requestFocus",
+          "lineNumber": 112
+        },
+        {
+          "caller": "_onSubmitted",
+          "callee": "read",
+          "lineNumber": 119
+        },
+        {
+          "caller": "_onSubmitted",
+          "callee": "addProduct",
+          "lineNumber": 120
+        },
+        {
+          "caller": "_onSubmitted",
+          "callee": "showAppSnack",
+          "lineNumber": 122
+        },
+        {
+          "caller": "_onSubmitted",
+          "callee": "_clear",
+          "lineNumber": 124
+        },
+        {
+          "caller": "build",
+          "callee": "watch",
+          "lineNumber": 129
+        },
+        {
+          "caller": "build",
+          "callee": "Row",
+          "lineNumber": 131
+        },
+        {
+          "caller": "build",
+          "callee": "Expanded",
+          "lineNumber": 133
+        },
+        {
+          "caller": "build",
+          "callee": "TextField",
+          "lineNumber": 134
+        },
+        {
+          "caller": "build",
+          "callee": "TextStyle",
+          "lineNumber": 138
+        },
+        {
+          "caller": "build",
+          "callee": "InputDecoration",
+          "lineNumber": 140
+        },
+        {
+          "caller": "build",
+          "callee": "EdgeInsets",
+          "lineNumber": 143
+        },
+        {
+          "caller": "build",
+          "callee": "Icon",
+          "lineNumber": 147
+        },
+        {
+          "caller": "build",
+          "callee": "IconButton",
+          "lineNumber": 150
+        },
+        {
+          "caller": "build",
+          "callee": "Icon",
+          "lineNumber": 152
+        },
+        {
+          "caller": "build",
+          "callee": "SizedBox",
+          "lineNumber": 161
+        },
+        {
+          "caller": "build",
+          "callee": "Tooltip",
+          "lineNumber": 162
+        },
+        {
+          "caller": "build",
+          "callee": "SegmentedButton",
+          "lineNumber": 164
+        },
+        {
+          "caller": "build",
+          "callee": "ButtonStyle",
+          "lineNumber": 166
+        },
+        {
+          "caller": "build",
+          "callee": "WidgetStatePropertyAll",
+          "lineNumber": 168
+        },
+        {
+          "caller": "build",
+          "callee": "symmetric",
+          "lineNumber": 169
+        },
+        {
+          "caller": "build",
+          "callee": "ButtonSegment",
+          "lineNumber": 173
+        },
+        {
+          "caller": "build",
+          "callee": "Icon",
+          "lineNumber": 175
+        },
+        {
+          "caller": "build",
+          "callee": "Text",
+          "lineNumber": 176
+        },
+        {
+          "caller": "build",
+          "callee": "ButtonSegment",
+          "lineNumber": 178
+        },
+        {
+          "caller": "build",
+          "callee": "Icon",
+          "lineNumber": 180
+        },
+        {
+          "caller": "build",
+          "callee": "Text",
+          "lineNumber": 181
+        },
+        {
+          "caller": "build",
+          "callee": "setState",
+          "lineNumber": 186
+        },
+        {
+          "caller": "build",
+          "callee": "requestFocus",
+          "lineNumber": 187
+        }
+      ],
+      "metrics": {
+        "importCount": 7,
+        "exportCount": 5,
+        "functionCount": 8,
+        "classCount": 2
+      }
+    },
+    {
+      "path": "lib/features/pos/presentation/widgets/product_grid.dart",
+      "language": "dart",
+      "fileCategory": "code",
+      "totalLines": 348,
+      "nonEmptyLines": 328,
+      "functions": [
+        {
+          "name": "build",
+          "startLine": 16,
+          "endLine": 16,
+          "params": [
+            "context",
+            "ref"
+          ]
+        },
+        {
+          "name": "build",
+          "startLine": 68,
+          "endLine": 68,
+          "params": [
+            "context"
+          ]
+        },
+        {
+          "name": "createState",
+          "startLine": 108,
+          "endLine": 108,
+          "params": []
+        },
+        {
+          "name": "build",
+          "startLine": 115,
+          "endLine": 115,
+          "params": [
+            "context"
+          ]
+        },
+        {
+          "name": "build",
+          "startLine": 331,
+          "endLine": 331,
+          "params": [
+            "context"
+          ]
+        }
+      ],
+      "classes": [
+        {
+          "name": "ProductGrid",
+          "startLine": 12,
+          "endLine": 62,
+          "methods": [
+            "build"
+          ],
+          "properties": []
+        },
+        {
+          "name": "_EmptyResults",
+          "startLine": 64,
+          "endLine": 88,
+          "methods": [
+            "build"
+          ],
+          "properties": []
+        },
+        {
+          "name": "ProductCard",
+          "startLine": 93,
+          "endLine": 109,
+          "methods": [
+            "createState"
+          ],
+          "properties": [
+            "product",
+            "availableSubUnits",
+            "onAdd"
+          ]
+        },
+        {
+          "name": "_ProductCardState",
+          "startLine": 111,
+          "endLine": 325,
+          "methods": [
+            "build"
+          ],
+          "properties": [
+            "_hover"
+          ]
+        },
+        {
+          "name": "_RxBadge",
+          "startLine": 327,
+          "endLine": 348,
+          "methods": [
+            "build"
+          ],
+          "properties": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "build",
+          "line": 16,
+          "isDefault": false
+        },
+        {
+          "name": "ProductGrid",
+          "line": 12,
+          "isDefault": false
+        },
+        {
+          "name": "build",
+          "line": 68,
+          "isDefault": false
+        },
+        {
+          "name": "createState",
+          "line": 108,
+          "isDefault": false
+        },
+        {
+          "name": "ProductCard",
+          "line": 93,
+          "isDefault": false
+        },
+        {
+          "name": "build",
+          "line": 115,
+          "isDefault": false
+        },
+        {
+          "name": "build",
+          "line": 331,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "build",
+          "callee": "watch",
+          "lineNumber": 17
+        },
+        {
+          "caller": "build",
+          "callee": "watch",
+          "lineNumber": 18
+        },
+        {
+          "caller": "build",
+          "callee": "when",
+          "lineNumber": 20
+        },
+        {
+          "caller": "build",
+          "callee": "Center",
+          "lineNumber": 22
+        },
+        {
+          "caller": "build",
+          "callee": "CircularProgressIndicator",
+          "lineNumber": 22
+        },
+        {
+          "caller": "build",
+          "callee": "Center",
+          "lineNumber": 23
+        },
+        {
+          "caller": "build",
+          "callee": "Text",
+          "lineNumber": 24
+        },
+        {
+          "caller": "build",
+          "callee": "TextStyle",
+          "lineNumber": 26
+        },
+        {
+          "caller": "build",
+          "callee": "_EmptyResults",
+          "lineNumber": 31
+        },
+        {
+          "caller": "build",
+          "callee": "builder",
+          "lineNumber": 33
+        },
+        {
+          "caller": "build",
+          "callee": "EdgeInsets",
+          "lineNumber": 34
+        },
+        {
+          "caller": "build",
+          "callee": "SliverGridDelegateWithMaxCrossAxisExtent",
+          "lineNumber": 35
+        },
+        {
+          "caller": "build",
+          "callee": "reservedSubQuantity",
+          "lineNumber": 45
+        },
+        {
+          "caller": "build",
+          "callee": "ProductCard",
+          "lineNumber": 46
+        },
+        {
+          "caller": "build",
+          "callee": "read",
+          "lineNumber": 51
+        },
+        {
+          "caller": "build",
+          "callee": "addProduct",
+          "lineNumber": 52
+        },
+        {
+          "caller": "build",
+          "callee": "reportCartResult",
+          "lineNumber": 53
+        },
+        {
+          "caller": "build",
+          "callee": "focusPosSearch",
+          "lineNumber": 54
+        },
+        {
+          "caller": "build",
+          "callee": "Center",
+          "lineNumber": 69
+        },
+        {
+          "caller": "build",
+          "callee": "Column",
+          "lineNumber": 70
+        },
+        {
+          "caller": "build",
+          "callee": "Icon",
+          "lineNumber": 73
+        },
+        {
+          "caller": "build",
+          "callee": "SizedBox",
+          "lineNumber": 74
+        },
+        {
+          "caller": "build",
+          "callee": "Text",
+          "lineNumber": 75
+        },
+        {
+          "caller": "build",
+          "callee": "TextStyle",
+          "lineNumber": 77
+        },
+        {
+          "caller": "build",
+          "callee": "SizedBox",
+          "lineNumber": 79
+        },
+        {
+          "caller": "build",
+          "callee": "Text",
+          "lineNumber": 80
+        },
+        {
+          "caller": "build",
+          "callee": "TextStyle",
+          "lineNumber": 82
+        },
+        {
+          "caller": "createState",
+          "callee": "_ProductCardState",
+          "lineNumber": 108
+        },
+        {
+          "caller": "build",
+          "callee": "AnimatedOpacity",
+          "lineNumber": 129
+        },
+        {
+          "caller": "build",
+          "callee": "Duration",
+          "lineNumber": 130
+        },
+        {
+          "caller": "build",
+          "callee": "MouseRegion",
+          "lineNumber": 132
+        },
+        {
+          "caller": "build",
+          "callee": "setState",
+          "lineNumber": 133
+        },
+        {
+          "caller": "build",
+          "callee": "setState",
+          "lineNumber": 134
+        },
+        {
+          "caller": "build",
+          "callee": "AnimatedContainer",
+          "lineNumber": 135
+        },
+        {
+          "caller": "build",
+          "callee": "Duration",
+          "lineNumber": 136
+        },
+        {
+          "caller": "build",
+          "callee": "BoxDecoration",
+          "lineNumber": 137
+        },
+        {
+          "caller": "build",
+          "callee": "circular",
+          "lineNumber": 139
+        },
+        {
+          "caller": "build",
+          "callee": "all",
+          "lineNumber": 140
+        },
+        {
+          "caller": "build",
+          "callee": "withValues",
+          "lineNumber": 142
+        },
+        {
+          "caller": "build",
+          "callee": "Material",
+          "lineNumber": 146
+        },
+        {
+          "caller": "build",
+          "callee": "InkWell",
+          "lineNumber": 148
+        },
+        {
+          "caller": "build",
+          "callee": "circular",
+          "lineNumber": 149
+        },
+        {
+          "caller": "build",
+          "callee": "onAdd",
+          "lineNumber": 150
+        },
+        {
+          "caller": "build",
+          "callee": "Padding",
+          "lineNumber": 151
+        },
+        {
+          "caller": "build",
+          "callee": "EdgeInsets",
+          "lineNumber": 152
+        },
+        {
+          "caller": "build",
+          "callee": "Column",
+          "lineNumber": 153
+        },
+        {
+          "caller": "build",
+          "callee": "Row",
+          "lineNumber": 157
+        },
+        {
+          "caller": "build",
+          "callee": "Container",
+          "lineNumber": 159
+        },
+        {
+          "caller": "build",
+          "callee": "BoxDecoration",
+          "lineNumber": 162
+        },
+        {
+          "caller": "build",
+          "callee": "SizedBox",
+          "lineNumber": 167
+        },
+        {
+          "caller": "build",
+          "callee": "Expanded",
+          "lineNumber": 168
+        },
+        {
+          "caller": "build",
+          "callee": "Text",
+          "lineNumber": 169
+        },
+        {
+          "caller": "build",
+          "callee": "TextStyle",
+          "lineNumber": 173
+        },
+        {
+          "caller": "build",
+          "callee": "Tooltip",
+          "lineNumber": 180
+        },
+        {
+          "caller": "build",
+          "callee": "expiry",
+          "lineNumber": 182
+        },
+        {
+          "caller": "build",
+          "callee": "number",
+          "lineNumber": 182
+        },
+        {
+          "caller": "build",
+          "callee": "Padding",
+          "lineNumber": 183
+        },
+        {
+          "caller": "build",
+          "callee": "EdgeInsetsDirectional",
+          "lineNumber": 184
+        },
+        {
+          "caller": "build",
+          "callee": "Icon",
+          "lineNumber": 187
+        },
+        {
+          "caller": "build",
+          "callee": "Tooltip",
+          "lineNumber": 195
+        },
+        {
+          "caller": "build",
+          "callee": "Padding",
+          "lineNumber": 197
+        },
+        {
+          "caller": "build",
+          "callee": "only",
+          "lineNumber": 198
+        },
+        {
+          "caller": "build",
+          "callee": "_RxBadge",
+          "lineNumber": 199
+        },
+        {
+          "caller": "build",
+          "callee": "SizedBox",
+          "lineNumber": 204
+        },
+        {
+          "caller": "build",
+          "callee": "Text",
+          "lineNumber": 207
+        },
+        {
+          "caller": "build",
+          "callee": "TextStyle",
+          "lineNumber": 211
+        },
+        {
+          "caller": "build",
+          "callee": "Text",
+          "lineNumber": 218
+        },
+        {
+          "caller": "build",
+          "callee": "TextStyle",
+          "lineNumber": 222
+        },
+        {
+          "caller": "build",
+          "callee": "Spacer",
+          "lineNumber": 227
+        },
+        {
+          "caller": "build",
+          "callee": "Row",
+          "lineNumber": 230
+        },
+        {
+          "caller": "build",
+          "callee": "Text",
+          "lineNumber": 233
+        },
+        {
+          "caller": "build",
+          "callee": "egp",
+          "lineNumber": 234
+        },
+        {
+          "caller": "build",
+          "callee": "TextStyle",
+          "lineNumber": 235
+        },
+        {
+          "caller": "build",
+          "callee": "SizedBox",
+          "lineNumber": 241
+        },
+        {
+          "caller": "build",
+          "callee": "Padding",
+          "lineNumber": 242
+        },
+        {
+          "caller": "build",
+          "callee": "EdgeInsets",
+          "lineNumber": 243
+        },
+        {
+          "caller": "build",
+          "callee": "Text",
+          "lineNumber": 244
+        },
+        {
+          "caller": "build",
+          "callee": "TextStyle",
+          "lineNumber": 246
+        },
+        {
+          "caller": "build",
+          "callee": "SizedBox",
+          "lineNumber": 254
+        },
+        {
+          "caller": "build",
+          "callee": "Row",
+          "lineNumber": 257
+        },
+        {
+          "caller": "build",
+          "callee": "Flexible",
+          "lineNumber": 259
+        },
+        {
+          "caller": "build",
+          "callee": "Container",
+          "lineNumber": 260
+        },
+        {
+          "caller": "build",
+          "callee": "EdgeInsets",
+          "lineNumber": 261
+        },
+        {
+          "caller": "build",
+          "callee": "BoxDecoration",
+          "lineNumber": 265
+        },
+        {
+          "caller": "build",
+          "callee": "withValues",
+          "lineNumber": 266
+        },
+        {
+          "caller": "build",
+          "callee": "circular",
+          "lineNumber": 267
+        },
+        {
+          "caller": "build",
+          "callee": "Text",
+          "lineNumber": 269
+        },
+        {
+          "caller": "build",
+          "callee": "formatQuantity",
+          "lineNumber": 270
+        },
+        {
+          "caller": "build",
+          "callee": "TextStyle",
+          "lineNumber": 273
+        },
+        {
+          "caller": "build",
+          "callee": "SizedBox",
+          "lineNumber": 282
+        },
+        {
+          "caller": "build",
+          "callee": "Tooltip",
+          "lineNumber": 283
+        },
+        {
+          "caller": "build",
+          "callee": "egp",
+          "lineNumber": 285
+        },
+        {
+          "caller": "build",
+          "callee": "InkWell",
+          "lineNumber": 286
+        },
+        {
+          "caller": "build",
+          "callee": "circular",
+          "lineNumber": 287
+        },
+        {
+          "caller": "build",
+          "callee": "onAdd",
+          "lineNumber": 288
+        },
+        {
+          "caller": "build",
+          "callee": "Container",
+          "lineNumber": 289
+        },
+        {
+          "caller": "build",
+          "callee": "EdgeInsets",
+          "lineNumber": 290
+        },
+        {
+          "caller": "build",
+          "callee": "BoxDecoration",
+          "lineNumber": 294
+        },
+        {
+          "caller": "build",
+          "callee": "circular",
+          "lineNumber": 295
+        },
+        {
+          "caller": "build",
+          "callee": "all",
+          "lineNumber": 296
+        },
+        {
+          "caller": "build",
+          "callee": "withValues",
+          "lineNumber": 297
+        },
+        {
+          "caller": "build",
+          "callee": "Text",
+          "lineNumber": 302
+        },
+        {
+          "caller": "build",
+          "callee": "TextStyle",
+          "lineNumber": 304
+        },
+        {
+          "caller": "build",
+          "callee": "Container",
+          "lineNumber": 332
+        },
+        {
+          "caller": "build",
+          "callee": "EdgeInsets",
+          "lineNumber": 333
+        },
+        {
+          "caller": "build",
+          "callee": "BoxDecoration",
+          "lineNumber": 334
+        },
+        {
+          "caller": "build",
+          "callee": "withValues",
+          "lineNumber": 335
+        },
+        {
+          "caller": "build",
+          "callee": "circular",
+          "lineNumber": 336
+        },
+        {
+          "caller": "build",
+          "callee": "Text",
+          "lineNumber": 338
+        },
+        {
+          "caller": "build",
+          "callee": "TextStyle",
+          "lineNumber": 340
+        }
+      ],
+      "metrics": {
+        "importCount": 6,
+        "exportCount": 7,
+        "functionCount": 5,
+        "classCount": 5
+      }
+    },
+    {
+      "path": "lib/features/pos/presentation/widgets/receipt_dialog.dart",
+      "language": "dart",
+      "fileCategory": "code",
+      "totalLines": 378,
+      "nonEmptyLines": 361,
+      "functions": [
+        {
+          "name": "showReceiptDialog",
+          "startLine": 11,
+          "endLine": 11,
+          "params": [
+            "context",
+            "sale"
+          ]
+        },
+        {
+          "name": "build",
+          "startLine": 23,
+          "endLine": 23,
+          "params": [
+            "context"
+          ]
+        },
+        {
+          "name": "build",
+          "startLine": 188,
+          "endLine": 188,
+          "params": [
+            "context"
+          ]
+        },
+        {
+          "name": "build",
+          "startLine": 230,
+          "endLine": 230,
+          "params": [
+            "context"
+          ]
+        },
+        {
+          "name": "build",
+          "startLine": 272,
+          "endLine": 272,
+          "params": [
+            "context"
+          ]
+        },
+        {
+          "name": "build",
+          "startLine": 305,
+          "endLine": 305,
+          "params": [
+            "context"
+          ]
+        },
+        {
+          "name": "_muted",
+          "startLine": 376,
+          "endLine": 376,
+          "params": []
+        }
+      ],
+      "classes": [
+        {
+          "name": "_ReceiptDialog",
+          "startLine": 18,
+          "endLine": 179,
+          "methods": [
+            "build"
+          ],
+          "properties": [
+            "sale"
+          ]
+        },
+        {
+          "name": "_Section",
+          "startLine": 181,
+          "endLine": 223,
+          "methods": [
+            "build"
+          ],
+          "properties": [
+            "title",
+            "child",
+            "icon"
+          ]
+        },
+        {
+          "name": "_ItemRow",
+          "startLine": 225,
+          "endLine": 262,
+          "methods": [
+            "build"
+          ],
+          "properties": [
+            "item"
+          ]
+        },
+        {
+          "name": "_AmountRow",
+          "startLine": 264,
+          "endLine": 297,
+          "methods": [
+            "build"
+          ],
+          "properties": [
+            "label",
+            "value",
+            "color",
+            "big"
+          ]
+        },
+        {
+          "name": "_FefoBlock",
+          "startLine": 299,
+          "endLine": 378,
+          "methods": [
+            "build",
+            "_muted"
+          ],
+          "properties": [
+            "product",
+            "allocations"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "showReceiptDialog",
+          "line": 11,
+          "isDefault": false
+        },
+        {
+          "name": "build",
+          "line": 23,
+          "isDefault": false
+        },
+        {
+          "name": "build",
+          "line": 188,
+          "isDefault": false
+        },
+        {
+          "name": "build",
+          "line": 230,
+          "isDefault": false
+        },
+        {
+          "name": "build",
+          "line": 272,
+          "isDefault": false
+        },
+        {
+          "name": "build",
+          "line": 305,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "showReceiptDialog",
+          "callee": "showDialog",
+          "lineNumber": 12
+        },
+        {
+          "caller": "showReceiptDialog",
+          "callee": "_ReceiptDialog",
+          "lineNumber": 14
+        },
+        {
+          "caller": "build",
+          "callee": "AlertDialog",
+          "lineNumber": 31
+        },
+        {
+          "caller": "build",
+          "callee": "EdgeInsets",
+          "lineNumber": 32
+        },
+        {
+          "caller": "build",
+          "callee": "Column",
+          "lineNumber": 33
+        },
+        {
+          "caller": "build",
+          "callee": "Container",
+          "lineNumber": 35
+        },
+        {
+          "caller": "build",
+          "callee": "BoxDecoration",
+          "lineNumber": 38
+        },
+        {
+          "caller": "build",
+          "callee": "withValues",
+          "lineNumber": 39
+        },
+        {
+          "caller": "build",
+          "callee": "Icon",
+          "lineNumber": 42
+        },
+        {
+          "caller": "build",
+          "callee": "SizedBox",
+          "lineNumber": 48
+        },
+        {
+          "caller": "build",
+          "callee": "Text",
+          "lineNumber": 49
+        },
+        {
+          "caller": "build",
+          "callee": "SizedBox",
+          "lineNumber": 50
+        },
+        {
+          "caller": "build",
+          "callee": "Text",
+          "lineNumber": 51
+        },
+        {
+          "caller": "build",
+          "callee": "TextStyle",
+          "lineNumber": 54
+        },
+        {
+          "caller": "build",
+          "callee": "Text",
+          "lineNumber": 60
+        },
+        {
+          "caller": "build",
+          "callee": "dayName",
+          "lineNumber": 61
+        },
+        {
+          "caller": "build",
+          "callee": "time",
+          "lineNumber": 61
+        },
+        {
+          "caller": "build",
+          "callee": "TextStyle",
+          "lineNumber": 62
+        },
+        {
+          "caller": "build",
+          "callee": "SizedBox",
+          "lineNumber": 66
+        },
+        {
+          "caller": "build",
+          "callee": "SingleChildScrollView",
+          "lineNumber": 68
+        },
+        {
+          "caller": "build",
+          "callee": "Column",
+          "lineNumber": 69
+        },
+        {
+          "caller": "build",
+          "callee": "_Section",
+          "lineNumber": 74
+        },
+        {
+          "caller": "build",
+          "callee": "Column",
+          "lineNumber": 76
+        },
+        {
+          "caller": "build",
+          "callee": "_ItemRow",
+          "lineNumber": 78
+        },
+        {
+          "caller": "build",
+          "callee": "SizedBox",
+          "lineNumber": 82
+        },
+        {
+          "caller": "build",
+          "callee": "_Section",
+          "lineNumber": 85
+        },
+        {
+          "caller": "build",
+          "callee": "Column",
+          "lineNumber": 87
+        },
+        {
+          "caller": "build",
+          "callee": "_AmountRow",
+          "lineNumber": 89
+        },
+        {
+          "caller": "build",
+          "callee": "egp",
+          "lineNumber": 91
+        },
+        {
+          "caller": "build",
+          "callee": "_AmountRow",
+          "lineNumber": 94
+        },
+        {
+          "caller": "build",
+          "callee": "egp",
+          "lineNumber": 96
+        },
+        {
+          "caller": "build",
+          "callee": "_AmountRow",
+          "lineNumber": 100
+        },
+        {
+          "caller": "build",
+          "callee": "egp",
+          "lineNumber": 102
+        },
+        {
+          "caller": "build",
+          "callee": "Divider",
+          "lineNumber": 105
+        },
+        {
+          "caller": "build",
+          "callee": "_AmountRow",
+          "lineNumber": 106
+        },
+        {
+          "caller": "build",
+          "callee": "egp",
+          "lineNumber": 108
+        },
+        {
+          "caller": "build",
+          "callee": "_AmountRow",
+          "lineNumber": 112
+        },
+        {
+          "caller": "build",
+          "callee": "_AmountRow",
+          "lineNumber": 118
+        },
+        {
+          "caller": "build",
+          "callee": "_AmountRow",
+          "lineNumber": 119
+        },
+        {
+          "caller": "build",
+          "callee": "egp",
+          "lineNumber": 121
+        },
+        {
+          "caller": "build",
+          "callee": "_AmountRow",
+          "lineNumber": 126
+        },
+        {
+          "caller": "build",
+          "callee": "egp",
+          "lineNumber": 126
+        },
+        {
+          "caller": "build",
+          "callee": "_AmountRow",
+          "lineNumber": 127
+        },
+        {
+          "caller": "build",
+          "callee": "egp",
+          "lineNumber": 129
+        },
+        {
+          "caller": "build",
+          "callee": "SizedBox",
+          "lineNumber": 137
+        },
+        {
+          "caller": "build",
+          "callee": "_Section",
+          "lineNumber": 140
+        },
+        {
+          "caller": "build",
+          "callee": "Column",
+          "lineNumber": 143
+        },
+        {
+          "caller": "build",
+          "callee": "_FefoBlock",
+          "lineNumber": 148
+        },
+        {
+          "caller": "build",
+          "callee": "icon",
+          "lineNumber": 161
+        },
+        {
+          "caller": "build",
+          "callee": "printSaleReceipt",
+          "lineNumber": 163
+        },
+        {
+          "caller": "build",
+          "callee": "Icon",
+          "lineNumber": 164
+        },
+        {
+          "caller": "build",
+          "callee": "Text",
+          "lineNumber": 165
+        },
+        {
+          "caller": "build",
+          "callee": "SizedBox",
+          "lineNumber": 167
+        },
+        {
+          "caller": "build",
+          "callee": "icon",
+          "lineNumber": 169
+        },
+        {
+          "caller": "build",
+          "callee": "of",
+          "lineNumber": 171
+        },
+        {
+          "caller": "build",
+          "callee": "pop",
+          "lineNumber": 171
+        },
+        {
+          "caller": "build",
+          "callee": "Icon",
+          "lineNumber": 172
+        },
+        {
+          "caller": "build",
+          "callee": "Text",
+          "lineNumber": 173
+        },
+        {
+          "caller": "build",
+          "callee": "Container",
+          "lineNumber": 189
+        },
+        {
+          "caller": "build",
+          "callee": "EdgeInsets",
+          "lineNumber": 190
+        },
+        {
+          "caller": "build",
+          "callee": "BoxDecoration",
+          "lineNumber": 191
+        },
+        {
+          "caller": "build",
+          "callee": "circular",
+          "lineNumber": 193
+        },
+        {
+          "caller": "build",
+          "callee": "all",
+          "lineNumber": 194
+        },
+        {
+          "caller": "build",
+          "callee": "Column",
+          "lineNumber": 196
+        },
+        {
+          "caller": "build",
+          "callee": "Row",
+          "lineNumber": 199
+        },
+        {
+          "caller": "build",
+          "callee": "Icon",
+          "lineNumber": 202
+        },
+        {
+          "caller": "build",
+          "callee": "SizedBox",
+          "lineNumber": 203
+        },
+        {
+          "caller": "build",
+          "callee": "Expanded",
+          "lineNumber": 205
+        },
+        {
+          "caller": "build",
+          "callee": "Text",
+          "lineNumber": 206
+        },
+        {
+          "caller": "build",
+          "callee": "TextStyle",
+          "lineNumber": 208
+        },
+        {
+          "caller": "build",
+          "callee": "SizedBox",
+          "lineNumber": 217
+        },
+        {
+          "caller": "build",
+          "callee": "Padding",
+          "lineNumber": 231
+        },
+        {
+          "caller": "build",
+          "callee": "EdgeInsets",
+          "lineNumber": 232
+        },
+        {
+          "caller": "build",
+          "callee": "Row",
+          "lineNumber": 233
+        },
+        {
+          "caller": "build",
+          "callee": "Expanded",
+          "lineNumber": 235
+        },
+        {
+          "caller": "build",
+          "callee": "Column",
+          "lineNumber": 236
+        },
+        {
+          "caller": "build",
+          "callee": "Text",
+          "lineNumber": 239
+        },
+        {
+          "caller": "build",
+          "callee": "TextStyle",
+          "lineNumber": 241
+        },
+        {
+          "caller": "build",
+          "callee": "Text",
+          "lineNumber": 243
+        },
+        {
+          "caller": "build",
+          "callee": "number",
+          "lineNumber": 244
+        },
+        {
+          "caller": "build",
+          "callee": "egp",
+          "lineNumber": 244
+        },
+        {
+          "caller": "build",
+          "callee": "TextStyle",
+          "lineNumber": 246
+        },
+        {
+          "caller": "build",
+          "callee": "Text",
+          "lineNumber": 254
+        },
+        {
+          "caller": "build",
+          "callee": "egp",
+          "lineNumber": 255
+        },
+        {
+          "caller": "build",
+          "callee": "TextStyle",
+          "lineNumber": 256
+        },
+        {
+          "caller": "build",
+          "callee": "Padding",
+          "lineNumber": 273
+        },
+        {
+          "caller": "build",
+          "callee": "EdgeInsets",
+          "lineNumber": 274
+        },
+        {
+          "caller": "build",
+          "callee": "Row",
+          "lineNumber": 275
+        },
+        {
+          "caller": "build",
+          "callee": "Text",
+          "lineNumber": 277
+        },
+        {
+          "caller": "build",
+          "callee": "TextStyle",
+          "lineNumber": 279
+        },
+        {
+          "caller": "build",
+          "callee": "Spacer",
+          "lineNumber": 284
+        },
+        {
+          "caller": "build",
+          "callee": "Text",
+          "lineNumber": 285
+        },
+        {
+          "caller": "build",
+          "callee": "TextStyle",
+          "lineNumber": 287
+        },
+        {
+          "caller": "build",
+          "callee": "Padding",
+          "lineNumber": 306
+        },
+        {
+          "caller": "build",
+          "callee": "EdgeInsets",
+          "lineNumber": 307
+        },
+        {
+          "caller": "build",
+          "callee": "Column",
+          "lineNumber": 308
+        },
+        {
+          "caller": "build",
+          "callee": "Text",
+          "lineNumber": 311
+        },
+        {
+          "caller": "build",
+          "callee": "TextStyle",
+          "lineNumber": 313
+        },
+        {
+          "caller": "build",
+          "callee": "SizedBox",
+          "lineNumber": 315
+        },
+        {
+          "caller": "build",
+          "callee": "Container",
+          "lineNumber": 317
+        },
+        {
+          "caller": "build",
+          "callee": "EdgeInsets",
+          "lineNumber": 318
+        },
+        {
+          "caller": "build",
+          "callee": "EdgeInsets",
+          "lineNumber": 319
+        },
+        {
+          "caller": "build",
+          "callee": "BoxDecoration",
+          "lineNumber": 320
+        },
+        {
+          "caller": "build",
+          "callee": "circular",
+          "lineNumber": 322
+        },
+        {
+          "caller": "build",
+          "callee": "all",
+          "lineNumber": 323
+        },
+        {
+          "caller": "build",
+          "callee": "daysUntil",
+          "lineNumber": 324
+        },
+        {
+          "caller": "build",
+          "callee": "withValues",
+          "lineNumber": 325
+        },
+        {
+          "caller": "build",
+          "callee": "Row",
+          "lineNumber": 329
+        },
+        {
+          "caller": "build",
+          "callee": "Container",
+          "lineNumber": 331
+        },
+        {
+          "caller": "build",
+          "callee": "BoxDecoration",
+          "lineNumber": 335
+        },
+        {
+          "caller": "build",
+          "callee": "Text",
+          "lineNumber": 339
+        },
+        {
+          "caller": "build",
+          "callee": "number",
+          "lineNumber": 340
+        },
+        {
+          "caller": "build",
+          "callee": "TextStyle",
+          "lineNumber": 341
+        },
+        {
+          "caller": "build",
+          "callee": "SizedBox",
+          "lineNumber": 344
+        },
+        {
+          "caller": "build",
+          "callee": "Text",
+          "lineNumber": 345
+        },
+        {
+          "caller": "build",
+          "callee": "Text",
+          "lineNumber": 346
+        },
+        {
+          "caller": "build",
+          "callee": "TextStyle",
+          "lineNumber": 349
+        },
+        {
+          "caller": "build",
+          "callee": "SizedBox",
+          "lineNumber": 354
+        },
+        {
+          "caller": "build",
+          "callee": "Text",
+          "lineNumber": 355
+        },
+        {
+          "caller": "build",
+          "callee": "expiry",
+          "lineNumber": 356
+        },
+        {
+          "caller": "build",
+          "callee": "Spacer",
+          "lineNumber": 359
+        },
+        {
+          "caller": "build",
+          "callee": "Text",
+          "lineNumber": 360
+        },
+        {
+          "caller": "build",
+          "callee": "formatQuantity",
+          "lineNumber": 361
+        },
+        {
+          "caller": "build",
+          "callee": "TextStyle",
+          "lineNumber": 362
+        },
+        {
+          "caller": "_muted",
+          "callee": "TextStyle",
+          "lineNumber": 377
+        }
+      ],
+      "metrics": {
+        "importCount": 6,
+        "exportCount": 6,
+        "functionCount": 7,
+        "classCount": 5
+      }
+    }
+  ]
+}

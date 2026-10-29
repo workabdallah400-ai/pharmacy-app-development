@@ -1,0 +1,233 @@
+{
+  "projectRoot": "C:/Users/abdal/final",
+  "batchFiles": [
+    {
+      "path": "lib/core/utils/formatters.dart",
+      "language": "dart",
+      "sizeLines": 122,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/inventory/presentation/widgets/label_print_dialog.dart",
+      "language": "dart",
+      "sizeLines": 183,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/inventory/printing/barcode_labels.dart",
+      "language": "dart",
+      "sizeLines": 196,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/reports/application/report_providers.dart",
+      "language": "dart",
+      "sizeLines": 216,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/reports/domain/report_models.dart",
+      "language": "dart",
+      "sizeLines": 476,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/reports/domain/tax_report.dart",
+      "language": "dart",
+      "sizeLines": 139,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/reports/presentation/reports_screen.dart",
+      "language": "dart",
+      "sizeLines": 184,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/reports/presentation/widgets/overview_tab.dart",
+      "language": "dart",
+      "sizeLines": 414,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/reports/presentation/widgets/products_tab.dart",
+      "language": "dart",
+      "sizeLines": 444,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/reports/presentation/widgets/returns_tab.dart",
+      "language": "dart",
+      "sizeLines": 237,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/reports/presentation/widgets/stock_tab.dart",
+      "language": "dart",
+      "sizeLines": 572,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/reports/presentation/widgets/tax_tab.dart",
+      "language": "dart",
+      "sizeLines": 275,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/reports/printing/tax_report_pdf.dart",
+      "language": "dart",
+      "sizeLines": 307,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/sales/printing/print_preview_dialog.dart",
+      "language": "dart",
+      "sizeLines": 196,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/shifts/presentation/widgets/shift_history_view.dart",
+      "language": "dart",
+      "sizeLines": 371,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/shared/export/xlsx_export.dart",
+      "language": "dart",
+      "sizeLines": 594,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/shared/widgets/charts.dart",
+      "language": "dart",
+      "sizeLines": 427,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/shared/widgets/dashboard_cards.dart",
+      "language": "dart",
+      "sizeLines": 214,
+      "fileCategory": "code"
+    }
+  ],
+  "batchImportData": {
+    "lib/core/utils/formatters.dart": [],
+    "lib/features/inventory/presentation/widgets/label_print_dialog.dart": [
+      "lib/core/providers/core_providers.dart",
+      "lib/core/theme/app_colors.dart",
+      "lib/core/utils/formatters.dart",
+      "lib/features/inventory/domain/inventory_models.dart",
+      "lib/features/inventory/printing/barcode_labels.dart",
+      "lib/features/sales/printing/print_preview_dialog.dart"
+    ],
+    "lib/features/inventory/printing/barcode_labels.dart": [
+      "lib/core/utils/formatters.dart"
+    ],
+    "lib/features/reports/application/report_providers.dart": [
+      "lib/core/database/reports_dao.dart",
+      "lib/core/database/sales_dao.dart",
+      "lib/core/providers/core_providers.dart",
+      "lib/features/reports/domain/report_models.dart",
+      "lib/features/reports/domain/tax_report.dart",
+      "lib/features/sales/application/sales_providers.dart"
+    ],
+    "lib/features/reports/domain/report_models.dart": [
+      "lib/core/theme/app_colors.dart",
+      "lib/core/utils/formatters.dart",
+      "lib/features/inventory/domain/inventory_models.dart"
+    ],
+    "lib/features/reports/domain/tax_report.dart": [
+      "lib/features/reports/domain/report_models.dart"
+    ],
+    "lib/features/reports/presentation/reports_screen.dart": [
+      "lib/core/theme/app_colors.dart",
+      "lib/core/utils/formatters.dart",
+      "lib/features/reports/application/report_providers.dart",
+      "lib/features/reports/presentation/widgets/overview_tab.dart",
+      "lib/features/reports/presentation/widgets/products_tab.dart",
+      "lib/features/reports/presentation/widgets/returns_tab.dart",
+      "lib/features/reports/presentation/widgets/stock_tab.dart",
+      "lib/features/reports/presentation/widgets/tax_tab.dart",
+      "lib/features/sales/application/sales_providers.dart"
+    ],
+    "lib/features/reports/presentation/widgets/overview_tab.dart": [
+      "lib/core/database/db_models.dart",
+      "lib/core/database/sales_dao.dart",
+      "lib/core/theme/app_colors.dart",
+      "lib/core/utils/formatters.dart",
+      "lib/features/reports/application/report_providers.dart",
+      "lib/features/reports/domain/report_models.dart",
+      "lib/features/sales/presentation/widgets/sales_badges.dart",
+      "lib/shared/export/xlsx_export.dart",
+      "lib/shared/widgets/charts.dart",
+      "lib/shared/widgets/dashboard_cards.dart"
+    ],
+    "lib/features/reports/presentation/widgets/products_tab.dart": [
+      "lib/core/theme/app_colors.dart",
+      "lib/core/utils/formatters.dart",
+      "lib/features/reports/application/report_providers.dart",
+      "lib/features/reports/domain/report_models.dart",
+      "lib/shared/export/xlsx_export.dart",
+      "lib/shared/widgets/dashboard_cards.dart"
+    ],
+    "lib/features/reports/presentation/widgets/returns_tab.dart": [
+      "lib/core/theme/app_colors.dart",
+      "lib/core/utils/formatters.dart",
+      "lib/features/reports/application/report_providers.dart",
+      "lib/features/reports/domain/report_models.dart",
+      "lib/shared/export/xlsx_export.dart",
+      "lib/shared/widgets/charts.dart",
+      "lib/shared/widgets/dashboard_cards.dart"
+    ],
+    "lib/features/reports/presentation/widgets/stock_tab.dart": [
+      "lib/core/theme/app_colors.dart",
+      "lib/core/utils/formatters.dart",
+      "lib/features/reports/application/report_providers.dart",
+      "lib/features/reports/domain/report_models.dart",
+      "lib/shared/export/xlsx_export.dart",
+      "lib/shared/widgets/charts.dart",
+      "lib/shared/widgets/dashboard_cards.dart"
+    ],
+    "lib/features/reports/presentation/widgets/tax_tab.dart": [
+      "lib/core/providers/core_providers.dart",
+      "lib/core/theme/app_colors.dart",
+      "lib/core/utils/formatters.dart",
+      "lib/features/reports/application/report_providers.dart",
+      "lib/features/reports/domain/tax_report.dart",
+      "lib/features/reports/printing/tax_report_pdf.dart",
+      "lib/features/sales/printing/print_preview_dialog.dart",
+      "lib/features/sales/printing/receipt_pdf.dart",
+      "lib/shared/export/xlsx_export.dart",
+      "lib/shared/widgets/dashboard_cards.dart"
+    ],
+    "lib/features/reports/printing/tax_report_pdf.dart": [
+      "lib/core/utils/formatters.dart",
+      "lib/features/reports/domain/tax_report.dart",
+      "lib/features/sales/printing/receipt_pdf.dart"
+    ],
+    "lib/features/sales/printing/print_preview_dialog.dart": [
+      "lib/core/theme/app_colors.dart",
+      "lib/shared/widgets/app_snackbar.dart"
+    ],
+    "lib/features/shifts/presentation/widgets/shift_history_view.dart": [
+      "lib/core/theme/app_colors.dart",
+      "lib/core/utils/formatters.dart",
+      "lib/features/sales/printing/receipt_printer.dart",
+      "lib/features/shifts/application/shift_providers.dart",
+      "lib/features/shifts/domain/shift_models.dart",
+      "lib/shared/export/xlsx_export.dart",
+      "lib/shared/widgets/dashboard_cards.dart"
+    ],
+    "lib/shared/export/xlsx_export.dart": [
+      "lib/shared/widgets/app_snackbar.dart"
+    ],
+    "lib/shared/widgets/charts.dart": [
+      "lib/core/theme/app_colors.dart",
+      "lib/core/utils/formatters.dart"
+    ],
+    "lib/shared/widgets/dashboard_cards.dart": [
+      "lib/core/theme/app_colors.dart",
+      "lib/core/utils/formatters.dart"
+    ]
+  }
+}

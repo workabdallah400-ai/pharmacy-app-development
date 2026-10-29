@@ -17,7 +17,7 @@
 
 #define AppName "صيدليتي"
 #define AppNameEn "Pharmacy POS"
-#define AppVersion "1.4.3"
+#define AppVersion "1.4.9"
 #define AppPublisher "صيدليتي"
 #define AppExe "pharmacy_pos.exe"
 #define BuildDir "..\build\windows\x64\runner\Release"
@@ -173,9 +173,9 @@ begin
                'أو شغّل الملف التالي يدويًا ثم أعد تشغيل الجهاز:' + #13#10 + Redist,
                mbInformation, MB_OK)
       else if (ResultCode <> 0) and (ResultCode <> 1638) then
-        MsgBox('لم تكتمل حزمة Visual C++ (رمز ' + IntToStr(ResultCode) + ').' + #13#10 +
-               'ستجد الملف لتشغيله يدويًا في:' + #13#10 + Redist,
-               mbError, MB_OK);
+        MsgBox('تنبيه: لم تكتمل حزمة Visual C++ النظامية (رمز ' + IntToStr(ResultCode) + ').' + #13#10#13#10 +
+               'ملاحظة: ملفات ومكتبات التشغيل مدمجة بالفعل داخل مجلد البرنامج وسيعمل مباشرة دون مشاكل.',
+               mbInformation, MB_OK);
     end
     else
     begin
@@ -207,7 +207,7 @@ begin
     Exit;
   end;
 
-  if IsWindows7() then
+  if IsWindows7() and not WizardSilent() then
   begin
     if MsgBox('هذا الجهاز يعمل بنظام Windows 7.' + #13#10#13#10 +
               'البرنامج يعمل على Windows 7 مباشرة: النسخة تحتوي على طبقة' + #13#10 +
@@ -225,7 +225,7 @@ begin
       Exit;
     end;
   end
-  else if IsWindows8Family() then
+  else if IsWindows8Family() and not WizardSilent() then
   begin
     MsgBox('هذا الجهاز يعمل بنظام Windows 8/8.1.' + #13#10#13#10 +
            'النظام المدعوم رسميًا هو Windows 10 أو 11 (64-bit).' + #13#10 +
@@ -246,8 +246,8 @@ begin
   if ShouldInstallVC() then
     InstallVCRedist();
 
-  // 2) على ويندوز 7: تنبيه مختصر وفتح الدليل
-  if IsWindows7() then
+  // 2) على ويندوز 7: تنبيه مختصر وفتح الدليل (لا يظهر في التحديث الصامت)
+  if IsWindows7() and not WizardSilent() then
   begin
     Guide := ExpandConstant('{app}\Win7_Compatibility_Kit\دليل_تشغيل_ويندوز_7.txt');
     MsgBox('تم التثبيت بنجاح.' + #13#10#13#10 +

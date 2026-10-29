@@ -1,0 +1,1703 @@
+{
+  "nodes": [
+    {
+      "id": "file:lib/app/app_shell.dart",
+      "type": "file",
+      "name": "app_shell.dart",
+      "filePath": "lib/app/app_shell.dart",
+      "summary": "الهيكل الرئيسي لتطبيق سطح المكتب: يجمع شريط التنقّل الجانبي والشريط العلوي وحاوية الأقسام، ويشغّل تنبيهات بدء التشغيل وفحص التحديثات الدوري، ويُدير الإغلاق الآمن للتطبيق.",
+      "tags": [
+        "shell",
+        "entry-point",
+        "navigation",
+        "lifecycle",
+        "update"
+      ],
+      "complexity": "complex",
+      "languageNotes": "يستخدم ref.watch و ref.listen داخل build لتحديث الغلاف بالكامل عند تغيّر الجلسة أو الوردية أو الترخيص."
+    },
+    {
+      "id": "file:lib/app/navigation.dart",
+      "type": "file",
+      "name": "navigation.dart",
+      "filePath": "lib/app/navigation.dart",
+      "summary": "يُعرّف أقسام التطبيق السبعة مع تسمياتها وأيقوناتها واختصارات F1–F7 وصلاحياتها، ويوفّر NavigationNotifier لإدارة القسم الحالي.",
+      "tags": [
+        "navigation",
+        "enum",
+        "riverpod",
+        "permissions",
+        "routing"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:lib/core/app_info.dart",
+      "type": "file",
+      "name": "app_info.dart",
+      "filePath": "lib/core/app_info.dart",
+      "summary": "ثوابت معلومات البرنامج (الاسم والإصدار ورقم البناء) مع getter لتركيب رقم النسخة الكامل.",
+      "tags": [
+        "constants",
+        "versioning",
+        "metadata"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:lib/core/database/users_dao.dart",
+      "type": "file",
+      "name": "users_dao.dart",
+      "filePath": "lib/core/database/users_dao.dart",
+      "summary": "طبقة الوصول إلى جدول المستخدمين: استعلام وإنشاء وتحديث وحذف الحسابات، التحقق من رقم الدخول، وإجراءات إعادة تعيين مدير النظام مع حماية تمنع إزالة آخر مدير.",
+      "tags": [
+        "dao",
+        "users",
+        "sqlite",
+        "data-access",
+        "security"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:lib/core/providers/license_provider.dart",
+      "type": "file",
+      "name": "license_provider.dart",
+      "filePath": "lib/core/providers/license_provider.dart",
+      "summary": "مزوّد Riverpod لحالة ترخيص البرنامج، يقرأ الحالة من LicenseService ويُنفّذ التنشيط بالمفتاح أو التنشيط المباشر ويحدّث الواجهات.",
+      "tags": [
+        "riverpod",
+        "state",
+        "licensing",
+        "notifier"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:lib/core/security/hardware_id.dart",
+      "type": "file",
+      "name": "hardware_id.dart",
+      "filePath": "lib/core/security/hardware_id.dart",
+      "summary": "يستخرج معرّفات عتاد الجهاز (عناوين MAC وMachineGuid ومعرّف النظام) ويطبّعها ويخزّنها مؤقتاً لربط الترخيص بالجهاز عبر Windows وLinux وmacOS.",
+      "tags": [
+        "security",
+        "hardware-id",
+        "licensing",
+        "platform"
+      ],
+      "complexity": "moderate",
+      "languageNotes": "يستخدم Process.run لأوامر getmac وreg وifconfig مع تجاوز الأخطاء لضمان العمل حتى عند فشل أي مصدر."
+    },
+    {
+      "id": "file:lib/core/security/license_codec.dart",
+      "type": "file",
+      "name": "license_codec.dart",
+      "filePath": "lib/core/security/license_codec.dart",
+      "summary": "ترميز وفك مفاتيح الترخيص: توليد مفاتيح دائمة أو مؤقتة (أيام/أشهر/سنوات) والتحقق منها مع كشف التلاعب بتاريخ النظام.",
+      "tags": [
+        "licensing",
+        "security",
+        "encoding",
+        "validation"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:lib/core/security/license_service.dart",
+      "type": "file",
+      "name": "license_service.dart",
+      "filePath": "lib/core/security/license_service.dart",
+      "summary": "خدمة الترخيص المركزية: تفحص الحالة، تتحقق من المفاتيح مقابل معرّفات العتاد، وتحفظ الترخيص محلياً وفي قاعدة البيانات مع كشف الانتهاء والتلاعب بالوقت.",
+      "tags": [
+        "licensing",
+        "service",
+        "security",
+        "persistence",
+        "validation"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:lib/core/security/master_key_service.dart",
+      "type": "file",
+      "name": "master_key_service.dart",
+      "filePath": "lib/core/security/master_key_service.dart",
+      "summary": "مفتاح المطوّر الرئيسي: يتحقق من كلمة المرور الرئيسية ويولّد أكواد استرداد مشتقة من معرّف الجهاز لعمليات الطوارئ.",
+      "tags": [
+        "security",
+        "master-key",
+        "recovery",
+        "licensing"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:lib/core/security/pin_cipher.dart",
+      "type": "file",
+      "name": "pin_cipher.dart",
+      "filePath": "lib/core/security/pin_cipher.dart",
+      "summary": "تشفير قابل للاسترجاع لأرقام الدخول باستخدام XOR بمفتاح المطوّر وتخزين الناتج بترميز Base64 ليتمكن المطوّر من عرض الرقم.",
+      "tags": [
+        "security",
+        "encryption",
+        "pin",
+        "licensing"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:lib/core/security/pin_hash.dart",
+      "type": "file",
+      "name": "pin_hash.dart",
+      "filePath": "lib/core/security/pin_hash.dart",
+      "summary": "أدوات رقم الدخول: التحقق من الصيغة، توليد ملح عشوائي، حساب بصمة SHA-256، والمقارنة شبه ثابتة الزمن.",
+      "tags": [
+        "security",
+        "hashing",
+        "pin",
+        "validation",
+        "crypto"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:lib/app/app_shell.dart:AppShell",
+      "type": "class",
+      "name": "AppShell",
+      "filePath": "lib/app/app_shell.dart",
+      "lineRange": [
+        45,
+        50
+      ],
+      "summary": "Widget الجذر للتطبيق الذي ينشئ حالة الغلاف _AppShellState.",
+      "tags": [
+        "widget",
+        "shell",
+        "entry-point"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:lib/app/app_shell.dart:_AppShellState",
+      "type": "class",
+      "name": "_AppShellState",
+      "filePath": "lib/app/app_shell.dart",
+      "lineRange": [
+        52,
+        460
+      ],
+      "summary": "حالة الغلاف الرئيسي: تستمع لتغيّر الجلسة والوردية والترخيص، وتشغّل التنبيهات وفحص التحديثات الدوري، وتتعامل مع إغلاق النافذة.",
+      "tags": [
+        "state",
+        "lifecycle",
+        "update",
+        "navigation",
+        "security"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "class:lib/app/app_shell.dart:_TopBar",
+      "type": "class",
+      "name": "_TopBar",
+      "filePath": "lib/app/app_shell.dart",
+      "lineRange": [
+        565,
+        618
+      ],
+      "summary": "شريط علوي يعرض اسم القسم الحالي وبطاقات الحالة (التحديث والوردية والمستخدم والساعة).",
+      "tags": [
+        "widget",
+        "topbar",
+        "status"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:lib/app/app_shell.dart:_SideNavigation",
+      "type": "class",
+      "name": "_SideNavigation",
+      "filePath": "lib/app/app_shell.dart",
+      "lineRange": [
+        481,
+        525
+      ],
+      "summary": "شريط تنقّل جانبي (NavigationRail) يعرض الأقسام المسموح بها ويبدّل القسم عبر navigationProvider.",
+      "tags": [
+        "widget",
+        "navigation",
+        "permissions"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:lib/app/app_shell.dart:_showStartupAlerts",
+      "type": "function",
+      "name": "_showStartupAlerts",
+      "filePath": "lib/app/app_shell.dart",
+      "lineRange": [
+        80,
+        112
+      ],
+      "summary": "يقرأ إعدادات التنبيهات من قاعدة البيانات ويجلب تنبيهات الصلاحية ونقص المخزون ثم يعرض حوار التنبيهات عند الحاجة.",
+      "tags": [
+        "startup",
+        "alerts",
+        "settings"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:lib/app/app_shell.dart:_checkAutoUpdates",
+      "type": "function",
+      "name": "_checkAutoUpdates",
+      "filePath": "lib/app/app_shell.dart",
+      "lineRange": [
+        112,
+        147
+      ],
+      "summary": "يفحص التحديثات تلقائياً حسب الإعداد، ويستعيد تحديثاً معلّقاً، ويعرض الحوار أو شريط SnackBar عند توفر إصدار جديد.",
+      "tags": [
+        "update",
+        "background",
+        "scheduler"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:lib/app/app_shell.dart:onWindowClose",
+      "type": "function",
+      "name": "onWindowClose",
+      "filePath": "lib/app/app_shell.dart",
+      "lineRange": [
+        233,
+        274
+      ],
+      "summary": "يعالج إغلاق النافذة: يطلب التأكيد، يستدعي التحضير للخروج بمهلة زمنية، ثم يغلق قاعدة البيانات ويُنهي العملية.",
+      "tags": [
+        "lifecycle",
+        "shutdown",
+        "safety"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:lib/app/app_shell.dart:_prepareForExit",
+      "type": "function",
+      "name": "_prepareForExit",
+      "filePath": "lib/app/app_shell.dart",
+      "lineRange": [
+        274,
+        302
+      ],
+      "summary": "يثبّت تحديثاً معلّقاً عند الخروج ويغلق اتصال قاعدة البيانات مع تسجيل الأخطاء دون منع الإغلاق.",
+      "tags": [
+        "lifecycle",
+        "update",
+        "database"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:lib/app/navigation.dart:AppSection",
+      "type": "class",
+      "name": "AppSection",
+      "filePath": "lib/app/navigation.dart",
+      "lineRange": [
+        8,
+        85
+      ],
+      "summary": "تعداد أقسام التطبيق السبعة مع التسمية والوصف والأيقونة واختصار لوحة المفاتيح والصلاحية المطلوبة.",
+      "tags": [
+        "enum",
+        "navigation",
+        "permissions"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:lib/app/navigation.dart:NavigationNotifier",
+      "type": "class",
+      "name": "NavigationNotifier",
+      "filePath": "lib/app/navigation.dart",
+      "lineRange": [
+        88,
+        93
+      ],
+      "summary": "Notifier يحفظ القسم الحالي (الافتراضي نقطة البيع) ويوفّر go لتبديل القسم.",
+      "tags": [
+        "riverpod",
+        "notifier",
+        "navigation"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:lib/core/app_info.dart:AppInfo",
+      "type": "class",
+      "name": "AppInfo",
+      "filePath": "lib/core/app_info.dart",
+      "lineRange": [
+        5,
+        16
+      ],
+      "summary": "ثوابت معلومات البرنامج (الاسم والإصدار ورقم البناء) مع getter للنسخة الكاملة.",
+      "tags": [
+        "constants",
+        "versioning",
+        "metadata"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:lib/core/database/users_dao.dart:UsersDao",
+      "type": "class",
+      "name": "UsersDao",
+      "filePath": "lib/core/database/users_dao.dart",
+      "lineRange": [
+        17,
+        339
+      ],
+      "summary": "طبقة الوصول لجدول المستخدمين: استعلام وإنشاء وتحديث وحذف الحسابات مع حماية آخر مدير والتحقق من PIN.",
+      "tags": [
+        "dao",
+        "users",
+        "sqlite",
+        "security"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:lib/core/database/users_dao.dart:getUsers",
+      "type": "function",
+      "name": "getUsers",
+      "filePath": "lib/core/database/users_dao.dart",
+      "lineRange": [
+        18,
+        31
+      ],
+      "summary": "يجلب قائمة المستخدمين مع خيار تضمين غير النشطين ويحوّل الصفوف إلى نماذج User.",
+      "tags": [
+        "query",
+        "users",
+        "sqlite"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:lib/core/database/users_dao.dart:createUser",
+      "type": "function",
+      "name": "createUser",
+      "filePath": "lib/core/database/users_dao.dart",
+      "lineRange": [
+        53,
+        91
+      ],
+      "summary": "ينشئ مستخدماً جديداً بعد التحقق من الصلاحيات وتوليد ملح وتخزين بصمة PIN.",
+      "tags": [
+        "create",
+        "users",
+        "security"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:lib/core/database/users_dao.dart:updateUser",
+      "type": "function",
+      "name": "updateUser",
+      "filePath": "lib/core/database/users_dao.dart",
+      "lineRange": [
+        91,
+        148
+      ],
+      "summary": "يحدّث بيانات المستخدم ودوره وحالته، ويعيد توليد بصمة PIN عند تغييره مع حماية آخر مدير.",
+      "tags": [
+        "update",
+        "users",
+        "security"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:lib/core/database/users_dao.dart:deleteUser",
+      "type": "function",
+      "name": "deleteUser",
+      "filePath": "lib/core/database/users_dao.dart",
+      "lineRange": [
+        148,
+        166
+      ],
+      "summary": "يحذف مستخدماً بعد التأكد من وجود مدير آخر نشط.",
+      "tags": [
+        "delete",
+        "users",
+        "guard"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:lib/core/database/users_dao.dart:emergencyResetManager",
+      "type": "function",
+      "name": "emergencyResetManager",
+      "filePath": "lib/core/database/users_dao.dart",
+      "lineRange": [
+        181,
+        191
+      ],
+      "summary": "يعيد تعيين حساب المدير في حالات الطوارئ، مع خيار مسح كل المستخدمين.",
+      "tags": [
+        "recovery",
+        "admin",
+        "emergency"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:lib/core/database/users_dao.dart:emergencyReplaceManager",
+      "type": "function",
+      "name": "emergencyReplaceManager",
+      "filePath": "lib/core/database/users_dao.dart",
+      "lineRange": [
+        191,
+        238
+      ],
+      "summary": "يستبدل حساب المدير بمدير جديد (اسم ورقم سري) مع خيار إبقاء المستخدمين الآخرين.",
+      "tags": [
+        "recovery",
+        "admin",
+        "emergency"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:lib/core/database/users_dao.dart:developerForceSetPin",
+      "type": "function",
+      "name": "developerForceSetPin",
+      "filePath": "lib/core/database/users_dao.dart",
+      "lineRange": [
+        238,
+        262
+      ],
+      "summary": "يضبط رقم دخول مستخدم مباشرة من بوابة المطوّر دون الحاجة إلى الرقم القديم.",
+      "tags": [
+        "developer",
+        "pin",
+        "override"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:lib/core/database/users_dao.dart:verifyUserPin",
+      "type": "function",
+      "name": "verifyUserPin",
+      "filePath": "lib/core/database/users_dao.dart",
+      "lineRange": [
+        281,
+        313
+      ],
+      "summary": "يتحقق من رقم الدخول بمقارنة البصمة والملح ويعيد نتيجة التحقق.",
+      "tags": [
+        "auth",
+        "pin",
+        "verification"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:lib/core/database/users_dao.dart:changeOwnPin",
+      "type": "function",
+      "name": "changeOwnPin",
+      "filePath": "lib/core/database/users_dao.dart",
+      "lineRange": [
+        313,
+        339
+      ],
+      "summary": "يغيّر رقم الدخول الشخصي بعد التحقق من الرقم الحالي وتحديث الملح والبصمة.",
+      "tags": [
+        "auth",
+        "pin",
+        "update"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:lib/core/providers/license_provider.dart:LicenseNotifier",
+      "type": "class",
+      "name": "LicenseNotifier",
+      "filePath": "lib/core/providers/license_provider.dart",
+      "lineRange": [
+        11,
+        54
+      ],
+      "summary": "Notifier لحالة الترخيص يقرأ الحالة من LicenseService ويوفّر التنشيط بالمفتاح أو التنشيط المباشر وتحديث الحالة.",
+      "tags": [
+        "riverpod",
+        "licensing",
+        "notifier"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:lib/core/providers/license_provider.dart:activate",
+      "type": "function",
+      "name": "activate",
+      "filePath": "lib/core/providers/license_provider.dart",
+      "lineRange": [
+        29,
+        40
+      ],
+      "summary": "ينشّط الترخيص بمفتاح مُدخل عبر LicenseService ثم يحدّث الحالة.",
+      "tags": [
+        "licensing",
+        "activation",
+        "riverpod"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:lib/core/providers/license_provider.dart:activateDirectly",
+      "type": "function",
+      "name": "activateDirectly",
+      "filePath": "lib/core/providers/license_provider.dart",
+      "lineRange": [
+        40,
+        54
+      ],
+      "summary": "ينشّط الترخيص مباشرة بنوع ومدة محددين من بوابة المطوّر.",
+      "tags": [
+        "licensing",
+        "activation",
+        "developer"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:lib/core/security/hardware_id.dart:HardwareId",
+      "type": "class",
+      "name": "HardwareId",
+      "filePath": "lib/core/security/hardware_id.dart",
+      "lineRange": [
+        6,
+        116
+      ],
+      "summary": "يستخرج ويخزّن مؤقتاً معرّفات العتاد (عناوين MAC وMachineGuid) للتحقق من الترخيص عبر المنصات المختلفة.",
+      "tags": [
+        "security",
+        "hardware-id",
+        "platform",
+        "caching"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:lib/core/security/hardware_id.dart:getAllHardwareIds",
+      "type": "function",
+      "name": "getAllHardwareIds",
+      "filePath": "lib/core/security/hardware_id.dart",
+      "lineRange": [
+        25,
+        116
+      ],
+      "summary": "يجمع كل معرّفات الجهاز المتاحة لكل منصة (getmac وسجل ويندوز و/sys/class/net وifconfig) ويعيد قائمة موحّدة.",
+      "tags": [
+        "platform",
+        "hardware-id",
+        "process"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "class:lib/core/security/license_codec.dart:LicenseCodec",
+      "type": "class",
+      "name": "LicenseCodec",
+      "filePath": "lib/core/security/license_codec.dart",
+      "lineRange": [
+        34,
+        259
+      ],
+      "summary": "ترميز مفاتيح الترخيص: توليد مفاتيح دائمة أو مؤقتة والتحقق منها مع كشف التلاعب بتاريخ الجهاز.",
+      "tags": [
+        "licensing",
+        "encoding",
+        "validation"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "class:lib/core/security/license_codec.dart:LicenseValidationResult",
+      "type": "class",
+      "name": "LicenseValidationResult",
+      "filePath": "lib/core/security/license_codec.dart",
+      "lineRange": [
+        5,
+        25
+      ],
+      "summary": "نتيجة التحقق من الترخيص: الصلاحية والنوع وتاريخ الانتهاء ورسالة الخطأ.",
+      "tags": [
+        "model",
+        "licensing",
+        "validation"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:lib/core/security/license_codec.dart:generateKey",
+      "type": "function",
+      "name": "generateKey",
+      "filePath": "lib/core/security/license_codec.dart",
+      "lineRange": [
+        119,
+        131
+      ],
+      "summary": "يولّد مفتاح ترخيص للجهاز حسب النوع (دائم أو منتهي) ويحسب تاريخ الانتهاء.",
+      "tags": [
+        "licensing",
+        "key-generation",
+        "security"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:lib/core/security/license_codec.dart:verifyKeyDetails",
+      "type": "function",
+      "name": "verifyKeyDetails",
+      "filePath": "lib/core/security/license_codec.dart",
+      "lineRange": [
+        131,
+        251
+      ],
+      "summary": "يفك المفتاح ويتحقق من مطابقة رمز الجهاز والنوع وتاريخ الانتهاء ويكشف تقديم ساعة النظام.",
+      "tags": [
+        "licensing",
+        "verification",
+        "security"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:lib/core/security/license_codec.dart:verifyKey",
+      "type": "function",
+      "name": "verifyKey",
+      "filePath": "lib/core/security/license_codec.dart",
+      "lineRange": [
+        251,
+        259
+      ],
+      "summary": "واجهة تحقق مختصرة تعيد نتيجة LicenseValidationResult من تفاصيل المفتاح.",
+      "tags": [
+        "licensing",
+        "verification",
+        "security"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:lib/core/security/license_service.dart:LicenseService",
+      "type": "class",
+      "name": "LicenseService",
+      "filePath": "lib/core/security/license_service.dart",
+      "lineRange": [
+        94,
+        316
+      ],
+      "summary": "خدمة الترخيص المركزية: تفحص الحالة، تتحقق من المفاتيح مقابل معرّفات العتاد، وتحفظ الترخيص محلياً وفي قاعدة البيانات.",
+      "tags": [
+        "service",
+        "licensing",
+        "singleton",
+        "persistence"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "class:lib/core/security/license_service.dart:LicenseInfo",
+      "type": "class",
+      "name": "LicenseInfo",
+      "filePath": "lib/core/security/license_service.dart",
+      "lineRange": [
+        13,
+        91
+      ],
+      "summary": "نموذج حالة الترخيص: التفعيل والنوع والانتهاء والجهاز مع خصائص مساعدة وcopyWith.",
+      "tags": [
+        "model",
+        "licensing",
+        "state"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:lib/core/security/license_service.dart:checkStatus",
+      "type": "function",
+      "name": "checkStatus",
+      "filePath": "lib/core/security/license_service.dart",
+      "lineRange": [
+        129,
+        237
+      ],
+      "summary": "يقرأ الترخيص المحفوظ ويتحقق من صلاحيته وتاريخه ويحدّث حالة التفعيل في قاعدة البيانات.",
+      "tags": [
+        "licensing",
+        "status",
+        "verification"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:lib/core/security/license_service.dart:activate",
+      "type": "function",
+      "name": "activate",
+      "filePath": "lib/core/security/license_service.dart",
+      "lineRange": [
+        237,
+        260
+      ],
+      "summary": "يستقبل مفتاحاً من المستخدم، يتحقق منه ويحفظ الترخيص عند النجاح أو يعيد رسالة الخطأ.",
+      "tags": [
+        "licensing",
+        "activation",
+        "service"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:lib/core/security/license_service.dart:activateDirectly",
+      "type": "function",
+      "name": "activateDirectly",
+      "filePath": "lib/core/security/license_service.dart",
+      "lineRange": [
+        260,
+        279
+      ],
+      "summary": "يولّد ويحفظ ترخيصاً مباشراً بنوع وتاريخ انتهاء محددين من بوابة المطوّر.",
+      "tags": [
+        "licensing",
+        "activation",
+        "developer"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:lib/core/security/master_key_service.dart:MasterKeyService",
+      "type": "class",
+      "name": "MasterKeyService",
+      "filePath": "lib/core/security/master_key_service.dart",
+      "lineRange": [
+        9,
+        75
+      ],
+      "summary": "خدمة مفتاح المطوّر: تتحقق من كلمة المرور الرئيسية وتولّد أكواد استرداد مشتقة من معرّف الجهاز لعمليات الطوارئ.",
+      "tags": [
+        "security",
+        "master-key",
+        "recovery"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:lib/core/security/master_key_service.dart:generateRecoveryCode",
+      "type": "function",
+      "name": "generateRecoveryCode",
+      "filePath": "lib/core/security/master_key_service.dart",
+      "lineRange": [
+        30,
+        42
+      ],
+      "summary": "يولّد كود استرداد من معرّف الجهاز باستخدام بصمة مشتقة من المفتاح الرئيسي.",
+      "tags": [
+        "recovery",
+        "crypto",
+        "licensing"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:lib/core/security/master_key_service.dart:verifyMasterAuthorization",
+      "type": "function",
+      "name": "verifyMasterAuthorization",
+      "filePath": "lib/core/security/master_key_service.dart",
+      "lineRange": [
+        50,
+        75
+      ],
+      "summary": "يتحقق من كود التفويض المُدخل بمقارنة مشتقة من مفتاح المطوّر ومعرّف الجهاز.",
+      "tags": [
+        "security",
+        "verification",
+        "recovery"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:lib/core/security/pin_cipher.dart:PinCipher",
+      "type": "class",
+      "name": "PinCipher",
+      "filePath": "lib/core/security/pin_cipher.dart",
+      "lineRange": [
+        7,
+        37
+      ],
+      "summary": "تشفير قابل للاسترجاع لأرقام الدخول باستخدام XOR بمفتاح المطوّر وتخزين الناتج بترميز Base64.",
+      "tags": [
+        "security",
+        "encryption",
+        "pin"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:lib/core/security/pin_hash.dart:isValidPinFormat",
+      "type": "function",
+      "name": "isValidPinFormat",
+      "filePath": "lib/core/security/pin_hash.dart",
+      "lineRange": [
+        12,
+        15
+      ],
+      "summary": "يتحقق من أن رقم الدخول أرقام فقط وبطول بين 4 و8.",
+      "tags": [
+        "validation",
+        "pin",
+        "security"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:lib/core/security/pin_hash.dart:generatePinSalt",
+      "type": "function",
+      "name": "generatePinSalt",
+      "filePath": "lib/core/security/pin_hash.dart",
+      "lineRange": [
+        15,
+        24
+      ],
+      "summary": "يولّد ملحاً عشوائياً بطول 16 بايت بصيغة hex.",
+      "tags": [
+        "security",
+        "random",
+        "salt"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:lib/core/security/pin_hash.dart:hashPin",
+      "type": "function",
+      "name": "hashPin",
+      "filePath": "lib/core/security/pin_hash.dart",
+      "lineRange": [
+        24,
+        28
+      ],
+      "summary": "يحسب بصمة SHA-256 للملح مع رقم الدخول.",
+      "tags": [
+        "security",
+        "hashing",
+        "pin"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:lib/core/security/pin_hash.dart:pinMatches",
+      "type": "function",
+      "name": "pinMatches",
+      "filePath": "lib/core/security/pin_hash.dart",
+      "lineRange": [
+        28,
+        40
+      ],
+      "summary": "يقارن رقم الدخول بالبصمة المخزنة بطريقة شبه ثابتة الزمن لتفادي تسريب التوقيت.",
+      "tags": [
+        "security",
+        "verification",
+        "pin"
+      ],
+      "complexity": "simple"
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:lib/app/app_shell.dart",
+      "target": "file:lib/app/navigation.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/app/app_shell.dart",
+      "target": "file:lib/core/app_info.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/app/app_shell.dart",
+      "target": "file:lib/core/providers/core_providers.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/app/app_shell.dart",
+      "target": "file:lib/core/theme/app_colors.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/app/app_shell.dart",
+      "target": "file:lib/core/updater/app_update_manifest.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/app/app_shell.dart",
+      "target": "file:lib/core/updater/update_dialog.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/app/app_shell.dart",
+      "target": "file:lib/core/updater/updater_providers.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/app/app_shell.dart",
+      "target": "file:lib/core/utils/app_logger.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/app/app_shell.dart",
+      "target": "file:lib/core/utils/formatters.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/app/app_shell.dart",
+      "target": "file:lib/features/customers/presentation/customers_screen.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/app/app_shell.dart",
+      "target": "file:lib/features/dashboard/presentation/dashboard_screen.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/app/app_shell.dart",
+      "target": "file:lib/features/inventory/application/inventory_providers.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/app/app_shell.dart",
+      "target": "file:lib/features/inventory/domain/startup_alerts.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/app/app_shell.dart",
+      "target": "file:lib/features/inventory/presentation/inventory_screen.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/app/app_shell.dart",
+      "target": "file:lib/features/inventory/presentation/widgets/form_fields.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/app/app_shell.dart",
+      "target": "file:lib/features/inventory/presentation/widgets/startup_alerts_dialog.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/app/app_shell.dart",
+      "target": "file:lib/features/pos/application/cart_notifier.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/app/app_shell.dart",
+      "target": "file:lib/features/pos/presentation/pos_screen.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/app/app_shell.dart",
+      "target": "file:lib/features/reports/presentation/reports_screen.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/app/app_shell.dart",
+      "target": "file:lib/features/sales/presentation/sales_screen.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/app/app_shell.dart",
+      "target": "file:lib/features/settings/application/settings_actions.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/app/app_shell.dart",
+      "target": "file:lib/features/settings/presentation/settings_screen.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/app/app_shell.dart",
+      "target": "file:lib/features/shifts/application/shift_providers.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/app/app_shell.dart",
+      "target": "file:lib/features/shifts/presentation/widgets/current_shift_view.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/app/app_shell.dart",
+      "target": "file:lib/features/users/application/users_providers.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/app/app_shell.dart",
+      "target": "file:lib/features/users/domain/user_models.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/app/app_shell.dart",
+      "target": "file:lib/features/users/presentation/login_gate.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/app/navigation.dart",
+      "target": "file:lib/features/users/domain/user_models.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/core/database/users_dao.dart",
+      "target": "file:lib/core/database/database_helper.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/core/database/users_dao.dart",
+      "target": "file:lib/core/database/db_schema.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/core/database/users_dao.dart",
+      "target": "file:lib/core/security/master_key_service.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/core/database/users_dao.dart",
+      "target": "file:lib/core/security/pin_cipher.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/core/database/users_dao.dart",
+      "target": "file:lib/core/security/pin_hash.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/core/providers/license_provider.dart",
+      "target": "file:lib/core/providers/core_providers.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/core/providers/license_provider.dart",
+      "target": "file:lib/core/security/license_service.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/core/security/hardware_id.dart",
+      "target": "file:lib/core/security/license_codec.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/core/security/license_service.dart",
+      "target": "file:lib/core/database/db_schema.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/core/security/license_service.dart",
+      "target": "file:lib/core/security/hardware_id.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/core/security/license_service.dart",
+      "target": "file:lib/core/security/license_codec.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/core/security/license_service.dart",
+      "target": "file:lib/core/security/master_key_service.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/core/security/master_key_service.dart",
+      "target": "file:lib/core/security/hardware_id.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/core/security/master_key_service.dart",
+      "target": "file:lib/core/security/license_codec.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/core/security/pin_cipher.dart",
+      "target": "file:lib/core/security/license_codec.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/app/app_shell.dart",
+      "target": "class:lib/app/app_shell.dart:AppShell",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/app/app_shell.dart",
+      "target": "class:lib/app/app_shell.dart:AppShell",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/app/app_shell.dart",
+      "target": "class:lib/app/app_shell.dart:_AppShellState",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/app/app_shell.dart",
+      "target": "class:lib/app/app_shell.dart:_TopBar",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/app/app_shell.dart",
+      "target": "class:lib/app/app_shell.dart:_SideNavigation",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/app/app_shell.dart",
+      "target": "function:lib/app/app_shell.dart:_showStartupAlerts",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/app/app_shell.dart",
+      "target": "function:lib/app/app_shell.dart:_checkAutoUpdates",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/app/app_shell.dart",
+      "target": "function:lib/app/app_shell.dart:onWindowClose",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/app/app_shell.dart",
+      "target": "function:lib/app/app_shell.dart:_prepareForExit",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/app/navigation.dart",
+      "target": "class:lib/app/navigation.dart:AppSection",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/app/navigation.dart",
+      "target": "class:lib/app/navigation.dart:AppSection",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/app/navigation.dart",
+      "target": "class:lib/app/navigation.dart:NavigationNotifier",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/app/navigation.dart",
+      "target": "class:lib/app/navigation.dart:NavigationNotifier",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/core/app_info.dart",
+      "target": "class:lib/core/app_info.dart:AppInfo",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/core/app_info.dart",
+      "target": "class:lib/core/app_info.dart:AppInfo",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/core/database/users_dao.dart",
+      "target": "class:lib/core/database/users_dao.dart:UsersDao",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/core/database/users_dao.dart",
+      "target": "class:lib/core/database/users_dao.dart:UsersDao",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/core/database/users_dao.dart",
+      "target": "function:lib/core/database/users_dao.dart:getUsers",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/core/database/users_dao.dart",
+      "target": "function:lib/core/database/users_dao.dart:createUser",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/core/database/users_dao.dart",
+      "target": "function:lib/core/database/users_dao.dart:updateUser",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/core/database/users_dao.dart",
+      "target": "function:lib/core/database/users_dao.dart:deleteUser",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/core/database/users_dao.dart",
+      "target": "function:lib/core/database/users_dao.dart:emergencyResetManager",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/core/database/users_dao.dart",
+      "target": "function:lib/core/database/users_dao.dart:emergencyReplaceManager",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/core/database/users_dao.dart",
+      "target": "function:lib/core/database/users_dao.dart:developerForceSetPin",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/core/database/users_dao.dart",
+      "target": "function:lib/core/database/users_dao.dart:verifyUserPin",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/core/database/users_dao.dart",
+      "target": "function:lib/core/database/users_dao.dart:changeOwnPin",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/core/providers/license_provider.dart",
+      "target": "class:lib/core/providers/license_provider.dart:LicenseNotifier",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/core/providers/license_provider.dart",
+      "target": "class:lib/core/providers/license_provider.dart:LicenseNotifier",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/core/providers/license_provider.dart",
+      "target": "function:lib/core/providers/license_provider.dart:activate",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/core/providers/license_provider.dart",
+      "target": "function:lib/core/providers/license_provider.dart:activateDirectly",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/core/security/hardware_id.dart",
+      "target": "class:lib/core/security/hardware_id.dart:HardwareId",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/core/security/hardware_id.dart",
+      "target": "class:lib/core/security/hardware_id.dart:HardwareId",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/core/security/hardware_id.dart",
+      "target": "function:lib/core/security/hardware_id.dart:getAllHardwareIds",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/core/security/license_codec.dart",
+      "target": "class:lib/core/security/license_codec.dart:LicenseCodec",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/core/security/license_codec.dart",
+      "target": "class:lib/core/security/license_codec.dart:LicenseCodec",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/core/security/license_codec.dart",
+      "target": "class:lib/core/security/license_codec.dart:LicenseValidationResult",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/core/security/license_codec.dart",
+      "target": "class:lib/core/security/license_codec.dart:LicenseValidationResult",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/core/security/license_codec.dart",
+      "target": "function:lib/core/security/license_codec.dart:generateKey",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/core/security/license_codec.dart",
+      "target": "function:lib/core/security/license_codec.dart:verifyKeyDetails",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/core/security/license_codec.dart",
+      "target": "function:lib/core/security/license_codec.dart:verifyKey",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/core/security/license_service.dart",
+      "target": "class:lib/core/security/license_service.dart:LicenseService",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/core/security/license_service.dart",
+      "target": "class:lib/core/security/license_service.dart:LicenseService",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/core/security/license_service.dart",
+      "target": "class:lib/core/security/license_service.dart:LicenseInfo",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/core/security/license_service.dart",
+      "target": "class:lib/core/security/license_service.dart:LicenseInfo",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/core/security/license_service.dart",
+      "target": "function:lib/core/security/license_service.dart:checkStatus",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/core/security/license_service.dart",
+      "target": "function:lib/core/security/license_service.dart:activate",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/core/security/license_service.dart",
+      "target": "function:lib/core/security/license_service.dart:activateDirectly",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/core/security/master_key_service.dart",
+      "target": "class:lib/core/security/master_key_service.dart:MasterKeyService",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/core/security/master_key_service.dart",
+      "target": "class:lib/core/security/master_key_service.dart:MasterKeyService",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/core/security/master_key_service.dart",
+      "target": "function:lib/core/security/master_key_service.dart:generateRecoveryCode",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/core/security/master_key_service.dart",
+      "target": "function:lib/core/security/master_key_service.dart:verifyMasterAuthorization",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/core/security/pin_cipher.dart",
+      "target": "class:lib/core/security/pin_cipher.dart:PinCipher",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/core/security/pin_cipher.dart",
+      "target": "class:lib/core/security/pin_cipher.dart:PinCipher",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/core/security/pin_hash.dart",
+      "target": "function:lib/core/security/pin_hash.dart:isValidPinFormat",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/core/security/pin_hash.dart",
+      "target": "function:lib/core/security/pin_hash.dart:isValidPinFormat",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/core/security/pin_hash.dart",
+      "target": "function:lib/core/security/pin_hash.dart:generatePinSalt",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/core/security/pin_hash.dart",
+      "target": "function:lib/core/security/pin_hash.dart:generatePinSalt",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/core/security/pin_hash.dart",
+      "target": "function:lib/core/security/pin_hash.dart:hashPin",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/core/security/pin_hash.dart",
+      "target": "function:lib/core/security/pin_hash.dart:hashPin",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/core/security/pin_hash.dart",
+      "target": "function:lib/core/security/pin_hash.dart:pinMatches",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/core/security/pin_hash.dart",
+      "target": "function:lib/core/security/pin_hash.dart:pinMatches",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:lib/app/app_shell.dart:_showStartupAlerts",
+      "target": "function:lib/features/inventory/presentation/widgets/startup_alerts_dialog.dart:showStartupAlertsDialog",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:lib/app/app_shell.dart:_checkAutoUpdates",
+      "target": "function:lib/core/updater/update_dialog.dart:showUpdateDialog",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:lib/core/providers/license_provider.dart:activate",
+      "target": "function:lib/core/security/license_service.dart:activate",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:lib/core/security/license_service.dart:activate",
+      "target": "function:lib/core/security/license_codec.dart:verifyKey",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:lib/core/security/license_service.dart:checkStatus",
+      "target": "function:lib/core/security/license_codec.dart:verifyKeyDetails",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:lib/core/database/users_dao.dart:createUser",
+      "target": "function:lib/core/security/pin_hash.dart:hashPin",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:lib/core/database/users_dao.dart:verifyUserPin",
+      "target": "function:lib/core/security/pin_hash.dart:pinMatches",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:lib/core/database/users_dao.dart:changeOwnPin",
+      "target": "function:lib/core/security/pin_hash.dart:hashPin",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    }
+  ]
+}

@@ -117,10 +117,10 @@ class _InventoryToolbarState extends ConsumerState<InventoryToolbar> {
             ],
             if (canPrice) ...[
               const SizedBox(width: 8),
-              IconButton(
+              FilledButton.tonalIcon(
                 onPressed: () => openPricing(context),
-                tooltip: 'تسعير سريع (Ctrl+Shift+P)',
-                icon: const Icon(Icons.sell_outlined),
+                icon: const Icon(Icons.tune, size: 18),
+                label: const Text('تسعير سريع وأرصدة'),
               ),
             ],
             if (canStocktake) ...[

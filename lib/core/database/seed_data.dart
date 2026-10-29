@@ -72,6 +72,10 @@ abstract final class SeedData {
     'use_arabic_digits': '0', // 0 = أرقام 123 ، 1 = أرقام ١٢٣
     'theme_mode': 'dark', // dark | light
     'backup_after_each_operation': '0', // نسخة احتياطية بعد كل عملية
+    'contact_marquee_enabled': '1', // الشريط المتحرك للدعم والتواصل
+    'contact_marquee_text':
+        'للدعم الفني وتطوير وتراخيص النظام | م/ عبد الله جميل — هاتف / واتساب: 01201395243',
+    'contact_marquee_phone': '01201395243',
     'invoice_footer': 'شكراً لزيارتكم — نتمنى لكم دوام الصحة',
   };
 

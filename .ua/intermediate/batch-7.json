@@ -1,0 +1,793 @@
+{
+  "nodes": [
+    {
+      "id": "file:lib/core/providers/core_providers.dart",
+      "type": "file",
+      "name": "core_providers.dart",
+      "filePath": "lib/core/providers/core_providers.dart",
+      "summary": "مزودات Riverpod الأساسية للتطبيق: الوصول إلى DatabaseHelper وقاعدة البيانات والإعدادات، ساعة حية كل ثانية، وإشارة تحديث أرصدة المخزون وملخص مبيعات اليوم.",
+      "tags": ["providers", "riverpod", "database", "state", "core"],
+      "complexity": "simple",
+      "languageNotes": "يستخدم Notifier (Riverpod 2) مع select على مزود الساعة كي لا تُعاد بناء الشاشات إلا عند تغيّر اليوم لا كل ثانية."
+    },
+    {
+      "id": "class:lib/core/providers/core_providers.dart:StockRevisionNotifier",
+      "type": "class",
+      "name": "StockRevisionNotifier",
+      "filePath": "lib/core/providers/core_providers.dart",
+      "lineRange": [31, 36],
+      "summary": "Notifier يحمل عدّاد إصدار يتزايد عبر bump() عند أي بيع أو استلام بضاعة، فتُعاد قراءة كل الشاشات التي تراقب الأرصدة.",
+      "tags": ["notifier", "state", "invalidation", "riverpod"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:lib/features/customers/application/customer_actions.dart",
+      "type": "file",
+      "name": "customer_actions.dart",
+      "filePath": "lib/features/customers/application/customer_actions.dart",
+      "summary": "طبقة عمليات الكتابة على العملاء: حفظ وحذف العميل، تسجيل السداد، وتسوية الرصيد، مع تحقق عربي من المدخلات وإطلاق إشارة تحديث قائمة العملاء.",
+      "tags": ["service", "actions", "customers", "validation", "riverpod"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:lib/features/customers/application/customer_actions.dart:CustomerActions",
+      "type": "class",
+      "name": "CustomerActions",
+      "filePath": "lib/features/customers/application/customer_actions.dart",
+      "lineRange": [18, 133],
+      "summary": "غلاف حول DatabaseHelper ينفّذ عمليات العملاء ويكشفها عبر customerActionsProvider، ويحوّل أخطاء قاعدة البيانات إلى CustomerValidationException برسائل جاهزة للعرض.",
+      "tags": ["service", "actions", "database", "error-handling"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:lib/features/customers/application/customer_actions.dart:saveCustomer",
+      "type": "function",
+      "name": "saveCustomer",
+      "filePath": "lib/features/customers/application/customer_actions.dart",
+      "lineRange": [25, 33],
+      "summary": "يتحقق من الاسم وحد الائتمان ثم يُنشئ عميلًا جديدًا أو يحدّث عميلًا قائمًا حسب وجود المعرّف، ويرفع إشارة تغيير العملاء بعد النجاح.",
+      "tags": ["validation", "crud", "customers", "async"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:lib/features/customers/application/customer_actions.dart:addPayment",
+      "type": "function",
+      "name": "addPayment",
+      "filePath": "lib/features/customers/application/customer_actions.dart",
+      "lineRange": [82, 86],
+      "summary": "يسجّل دفعة سداد على حساب العميل بعد التأكد من أن المبلغ أكبر من صفر، ثم يحدّث إشارة الحسابات ويعيد معرّف الحركة.",
+      "tags": ["payments", "customers", "validation", "async"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:lib/features/customers/application/customer_actions.dart:adjustBalance",
+      "type": "function",
+      "name": "adjustBalance",
+      "filePath": "lib/features/customers/application/customer_actions.dart",
+      "lineRange": [107, 111],
+      "summary": "ينفّذ تسوية يدوية لرصيد العميل بمبلغ موجب أو سالب مع التحقق من الحد الأقصى وإلزام ذكر سبب التسوية.",
+      "tags": ["adjustment", "customers", "validation", "async"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:lib/features/customers/application/customer_providers.dart",
+      "type": "file",
+      "name": "customer_providers.dart",
+      "filePath": "lib/features/customers/application/customer_providers.dart",
+      "summary": "مزودات حالة شاشة العملاء: إشارة إصدار الحسابات، نموذج استعلام البحث والفلاتر، وقوائم العملاء النشطين وحركات وإجماليات كشف الحساب.",
+      "tags": ["providers", "riverpod", "customers", "state", "query"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:lib/features/customers/application/customer_providers.dart:CustomerRevisionNotifier",
+      "type": "class",
+      "name": "CustomerRevisionNotifier",
+      "filePath": "lib/features/customers/application/customer_providers.dart",
+      "lineRange": [7, 12],
+      "summary": "عدّاد إصدار يُزاد بعد أي كتابة على حسابات العملاء فتُعاد قراءة كل المزودات المعتمدة عليه تلقائيًا.",
+      "tags": ["notifier", "invalidation", "riverpod", "state"],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:lib/features/customers/application/customer_providers.dart:CustomersQuery",
+      "type": "class",
+      "name": "CustomersQuery",
+      "filePath": "lib/features/customers/application/customer_providers.dart",
+      "lineRange": [20, 40],
+      "summary": "نموذج ثابت (immutable) يحمل نص البحث وفلتر المديونين وإظهار الموقوفين، مع copyWith لبناء نسخة معدّلة.",
+      "tags": ["data-model", "query", "immutable", "customers"],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:lib/features/customers/application/customer_providers.dart:CustomersQueryNotifier",
+      "type": "class",
+      "name": "CustomersQueryNotifier",
+      "filePath": "lib/features/customers/application/customer_providers.dart",
+      "lineRange": [42, 51],
+      "summary": "Notifier يدير استعلام شاشة العملاء: تعيين نص البحث بعد trim وتبديل فلتر المديونين والموقوفين.",
+      "tags": ["notifier", "query", "filters", "riverpod"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:lib/features/customers/domain/customer_models.dart",
+      "type": "file",
+      "name": "customer_models.dart",
+      "filePath": "lib/features/customers/domain/customer_models.dart",
+      "summary": "نماذج مجال العملاء والبيع الآجل: بيانات العميل ورصيده وحدّه الائتماني، سطر كشف الحساب، وإجماليات الكشف — وكل المبالغ بالقرش.",
+      "tags": ["data-model", "domain", "customers", "ledger"],
+      "complexity": "moderate",
+      "languageNotes": "يعتمد على factory fromRow لتحويل صفوف قاعدة البيانات، وعلى getters محسوبة للرصيد المتاح."
+    },
+    {
+      "id": "class:lib/features/customers/domain/customer_models.dart:Customer",
+      "type": "class",
+      "name": "Customer",
+      "filePath": "lib/features/customers/domain/customer_models.dart",
+      "lineRange": [5, 71],
+      "summary": "عميل الصيدلية مع هاتفه وعنوانه وحدّه الائتماني ورصيده الحالي (الموجب مديونية عليه)، ودوال مساعدة للرصيد المتاح وفحص الحد قبل البيع الآجل.",
+      "tags": ["data-model", "customers", "credit", "domain"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:lib/features/customers/domain/customer_models.dart:CustomerLedgerEntry",
+      "type": "class",
+      "name": "CustomerLedgerEntry",
+      "filePath": "lib/features/customers/domain/customer_models.dart",
+      "lineRange": [74, 117],
+      "summary": "سطر واحد في كشف حساب العميل: نوع الحركة (فاتورة آجلة/سداد/مرتجع/تسوية) والمبلغ والتاريخ والمرجع، مع تسمية عربية للنوع.",
+      "tags": ["data-model", "ledger", "customers", "domain"],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:lib/features/customers/domain/customer_models.dart:CustomerLedger",
+      "type": "class",
+      "name": "CustomerLedger",
+      "filePath": "lib/features/customers/domain/customer_models.dart",
+      "lineRange": [120, 139],
+      "summary": "إجماليات حساب العميل (إجمالي الآجل والسداد والمرتجعات) مع حساب الرصيد الصافي من الفرق بينها.",
+      "tags": ["data-model", "ledger", "totals", "domain"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:lib/features/customers/domain/customer_models.dart:checkCreditLimit",
+      "type": "function",
+      "name": "checkCreditLimit",
+      "filePath": "lib/features/customers/domain/customer_models.dart",
+      "lineRange": [61, 61],
+      "summary": "يفحص إن كانت قيمة فاتورة آجلة ستتجاوز الحد الائتماني المتاح ويعيد رسالة رفض عربية جاهزة للعرض أو null عند السماح.",
+      "tags": ["validation", "credit", "business-rule", "customers"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:lib/features/customers/presentation/customers_screen.dart",
+      "type": "file",
+      "name": "customers_screen.dart",
+      "filePath": "lib/features/customers/presentation/customers_screen.dart",
+      "summary": "شاشة العملاء الكاملة: بحث وفلاتر المديونين والموقوفين، ملخص أرصدة، جدول عملاء، وحوارات إضافة/تعديل العميل وكشف الحساب والسداد والتسوية.",
+      "tags": ["screen", "ui", "customers", "dialogs", "flutter"],
+      "complexity": "complex",
+      "languageNotes": "شاشة واحدة تحتوي كل الودجات الخاصة بها (أكثر من 15 كلاس) بدلًا من تقسيمها لملفات منفصلة."
+    },
+    {
+      "id": "class:lib/features/customers/presentation/customers_screen.dart:CustomersScreen",
+      "type": "class",
+      "name": "CustomersScreen",
+      "filePath": "lib/features/customers/presentation/customers_screen.dart",
+      "lineRange": [15, 20],
+      "summary": "ودجت الشاشة العامة للعملاء (ConsumerStatefulWidget) التي تُركّب شريط الأدوات والملخص والجدول وتفتح حوارات الحساب.",
+      "tags": ["widget", "screen", "customers", "entry-point"],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:lib/features/customers/presentation/customers_screen.dart:_CustomersScreenState",
+      "type": "class",
+      "name": "_CustomersScreenState",
+      "filePath": "lib/features/customers/presentation/customers_screen.dart",
+      "lineRange": [22, 197],
+      "summary": "حالة الشاشة: تدير حقل البحث، تراقب استعلام العملاء وقائمتهم، وتبني الجدول وتفتح حوارات النموذج والكشف وتحذير الحذف.",
+      "tags": ["state", "screen", "search", "riverpod"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:lib/features/customers/presentation/customers_screen.dart:_SummaryBar",
+      "type": "class",
+      "name": "_SummaryBar",
+      "filePath": "lib/features/customers/presentation/customers_screen.dart",
+      "lineRange": [203, 247],
+      "summary": "شريط بطاقات إحصائية يحسب من قائمة العملاء عدد المديونين وإجمالي المديونية وأرصدة دائنة وأعداد العملاء.",
+      "tags": ["widget", "summary", "statistics", "customers"],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:lib/features/customers/presentation/customers_screen.dart:_CustomerRow",
+      "type": "class",
+      "name": "_CustomerRow",
+      "filePath": "lib/features/customers/presentation/customers_screen.dart",
+      "lineRange": [355, 491],
+      "summary": "صف عميل في الجدول يعرض الاسم والهاتف والرصيد والحد الائتماني وحالة الإيقاف، مع أزرار فتح الكشف والتعديل والحذف.",
+      "tags": ["widget", "row", "customers", "ui"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:lib/features/customers/presentation/customers_screen.dart:_CustomerFormDialogState",
+      "type": "class",
+      "name": "_CustomerFormDialogState",
+      "filePath": "lib/features/customers/presentation/customers_screen.dart",
+      "lineRange": [524, 686],
+      "summary": "حالة حوار إضافة/تعديل العميل: تحتفظ بمتحكمات الاسم والهاتف والعنوان وحد الائتمان والملاحظات والحالة، وتنفّذ الحفظ عبر CustomerActions.",
+      "tags": ["state", "form", "dialog", "validation"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:lib/features/customers/presentation/customers_screen.dart:_CustomerLedgerDialog",
+      "type": "class",
+      "name": "_CustomerLedgerDialog",
+      "filePath": "lib/features/customers/presentation/customers_screen.dart",
+      "lineRange": [692, 810],
+      "summary": "حوار كشف حساب العميل: يعرض إجماليات الآجل والسداد والمرتجعات وقائمة الحركات، ويتيح فتح حوارَي السداد والتسوية.",
+      "tags": ["dialog", "ledger", "customers", "ui"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:lib/features/customers/presentation/customers_screen.dart:_CustomerPaymentDialogState",
+      "type": "class",
+      "name": "_CustomerPaymentDialogState",
+      "filePath": "lib/features/customers/presentation/customers_screen.dart",
+      "lineRange": [978, 1084],
+      "summary": "حالة حوار سداد من حساب العميل: تتحقق من المبلغ وتستدعي addPayment وتعرض رسائل الخطأ داخل الحوار.",
+      "tags": ["state", "dialog", "payments", "customers"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:lib/features/customers/presentation/customers_screen.dart:_CustomerAdjustDialogState",
+      "type": "class",
+      "name": "_CustomerAdjustDialogState",
+      "filePath": "lib/features/customers/presentation/customers_screen.dart",
+      "lineRange": [1095, 1210],
+      "summary": "حالة حوار تسوية الرصيد: تختار زيادة أو خصمًا، وتطلب سببًا إلزاميًا، ثم تنفّذ التسوية عبر CustomerActions.adjustBalance.",
+      "tags": ["state", "dialog", "adjustment", "customers"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:lib/features/inventory/presentation/widgets/product_picker_dialog.dart",
+      "type": "file",
+      "name": "product_picker_dialog.dart",
+      "filePath": "lib/features/inventory/presentation/widgets/product_picker_dialog.dart",
+      "summary": "حوار بحث واختيار صنف من المخزون بالاسم أو المادة الفعالة أو الباركود، مع تأخير (debounce) للبحث وإرجاع الصنف المختار.",
+      "tags": ["dialog", "picker", "inventory", "search", "flutter"],
+      "complexity": "moderate",
+      "languageNotes": "يستخدم Timer debounce بزمن 250 مللي ثانية لتقليل استعلامات قاعدة البيانات أثناء الكتابة."
+    },
+    {
+      "id": "function:lib/features/inventory/presentation/widgets/product_picker_dialog.dart:showProductPickerDialog",
+      "type": "function",
+      "name": "showProductPickerDialog",
+      "filePath": "lib/features/inventory/presentation/widgets/product_picker_dialog.dart",
+      "lineRange": [11, 14],
+      "summary": "دالة مساعدة تفتح حوار اختيار الصنف بعنوان قابل للتخصيص وتعيد InventoryItem أو null عند الإلغاء.",
+      "tags": ["dialog", "helper", "picker", "inventory"],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:lib/features/inventory/presentation/widgets/product_picker_dialog.dart:_ProductPickerDialogState",
+      "type": "class",
+      "name": "_ProductPickerDialogState",
+      "filePath": "lib/features/inventory/presentation/widgets/product_picker_dialog.dart",
+      "lineRange": [30, 185],
+      "summary": "حالة حوار اختيار الصنف: تحمّل الأصناف من DatabaseHelper.getInventory، تدير حالة التحميل والخطأ، وتعرض الصفوف مع الكمية المتاحة.",
+      "tags": ["state", "dialog", "inventory", "search"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:lib/features/pos/presentation/widgets/checkout_dialog.dart",
+      "type": "file",
+      "name": "checkout_dialog.dart",
+      "filePath": "lib/features/pos/presentation/widgets/checkout_dialog.dart",
+      "summary": "حوار الدفع وإتمام البيع في الكاشير: اختيار طريقة الدفع (نقدي/بطاقة/محفظة/آجل)، إدخال المدفوع مع اقتراحات نقدية سريعة، اختيار عميل الآجل، وتأكيد الروشتة.",
+      "tags": ["dialog", "checkout", "pos", "payments", "flutter"],
+      "complexity": "complex",
+      "languageNotes": "يعتمد على enum خاص _PayKind وتحويله إلى PaymentMethod، ويستخدم FocusNode للتنقل بلوحة المفاتيح."
+    },
+    {
+      "id": "function:lib/features/pos/presentation/widgets/checkout_dialog.dart:showCheckoutDialog",
+      "type": "function",
+      "name": "showCheckoutDialog",
+      "filePath": "lib/features/pos/presentation/widgets/checkout_dialog.dart",
+      "lineRange": [17, 17],
+      "summary": "دالة مساعدة تفتح حوار الدفع غير القابل للإغلاق بالنقر خارجِه وتعيد CompletedSale بعد نجاح البيع أو null عند الإلغاء.",
+      "tags": ["dialog", "helper", "checkout", "pos"],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:lib/features/pos/presentation/widgets/checkout_dialog.dart:_CheckoutDialogState",
+      "type": "class",
+      "name": "_CheckoutDialogState",
+      "filePath": "lib/features/pos/presentation/widgets/checkout_dialog.dart",
+      "lineRange": [35, 412],
+      "summary": "حالة حوار الدفع: تحسب المدفوع والباقي، تقترح فئات نقدية، تتحقق من كفاية المبلغ واختيار عميل الآجل وتأكيد الروشتة، ثم تنفّذ checkout عبر CartNotifier.",
+      "tags": ["state", "checkout", "validation", "pos"],
+      "complexity": "complex"
+    },
+    {
+      "id": "class:lib/features/pos/presentation/widgets/checkout_dialog.dart:_CustomerCreditPicker",
+      "type": "class",
+      "name": "_CustomerCreditPicker",
+      "filePath": "lib/features/pos/presentation/widgets/checkout_dialog.dart",
+      "lineRange": [521, 594],
+      "summary": "ودجت اختيار العميل للبيع الآجل: يراقب قائمة العملاء النشطين ويعرض بحثًا واختيارًا مع إظهار رصيد كل عميل.",
+      "tags": ["widget", "picker", "customers", "credit"],
+      "complexity": "moderate"
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:lib/core/providers/core_providers.dart",
+      "target": "file:lib/core/database/database_helper.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/core/providers/core_providers.dart",
+      "target": "class:lib/core/providers/core_providers.dart:StockRevisionNotifier",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/core/providers/core_providers.dart",
+      "target": "class:lib/core/providers/core_providers.dart:StockRevisionNotifier",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/customers/application/customer_actions.dart",
+      "target": "file:lib/core/database/database_helper.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/customers/application/customer_actions.dart",
+      "target": "file:lib/core/providers/core_providers.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/customers/application/customer_actions.dart",
+      "target": "file:lib/features/customers/application/customer_providers.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/customers/application/customer_actions.dart",
+      "target": "file:lib/features/customers/domain/customer_models.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/customers/application/customer_actions.dart",
+      "target": "class:lib/features/customers/application/customer_actions.dart:CustomerActions",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/customers/application/customer_actions.dart",
+      "target": "function:lib/features/customers/application/customer_actions.dart:saveCustomer",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/customers/application/customer_actions.dart",
+      "target": "function:lib/features/customers/application/customer_actions.dart:addPayment",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/customers/application/customer_actions.dart",
+      "target": "function:lib/features/customers/application/customer_actions.dart:adjustBalance",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/customers/application/customer_actions.dart",
+      "target": "class:lib/features/customers/application/customer_actions.dart:CustomerActions",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:lib/features/customers/application/customer_actions.dart:saveCustomer",
+      "target": "function:lib/core/database/database_helper.dart:insertCustomer",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:lib/features/customers/application/customer_actions.dart:addPayment",
+      "target": "function:lib/core/database/database_helper.dart:addCustomerPayment",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:lib/features/customers/application/customer_actions.dart:adjustBalance",
+      "target": "function:lib/core/database/database_helper.dart:adjustCustomerBalance",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/customers/application/customer_providers.dart",
+      "target": "file:lib/core/providers/core_providers.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/customers/application/customer_providers.dart",
+      "target": "file:lib/features/customers/domain/customer_models.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/customers/application/customer_providers.dart",
+      "target": "class:lib/features/customers/application/customer_providers.dart:CustomerRevisionNotifier",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/customers/application/customer_providers.dart",
+      "target": "class:lib/features/customers/application/customer_providers.dart:CustomersQuery",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/customers/application/customer_providers.dart",
+      "target": "class:lib/features/customers/application/customer_providers.dart:CustomersQueryNotifier",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/customers/application/customer_providers.dart",
+      "target": "class:lib/features/customers/application/customer_providers.dart:CustomerRevisionNotifier",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/customers/application/customer_providers.dart",
+      "target": "class:lib/features/customers/application/customer_providers.dart:CustomersQuery",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/customers/application/customer_providers.dart",
+      "target": "class:lib/features/customers/application/customer_providers.dart:CustomersQueryNotifier",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/customers/domain/customer_models.dart",
+      "target": "class:lib/features/customers/domain/customer_models.dart:Customer",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/customers/domain/customer_models.dart",
+      "target": "class:lib/features/customers/domain/customer_models.dart:CustomerLedgerEntry",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/customers/domain/customer_models.dart",
+      "target": "class:lib/features/customers/domain/customer_models.dart:CustomerLedger",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/customers/domain/customer_models.dart",
+      "target": "function:lib/features/customers/domain/customer_models.dart:checkCreditLimit",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/customers/domain/customer_models.dart",
+      "target": "class:lib/features/customers/domain/customer_models.dart:Customer",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/customers/domain/customer_models.dart",
+      "target": "class:lib/features/customers/domain/customer_models.dart:CustomerLedgerEntry",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/customers/domain/customer_models.dart",
+      "target": "class:lib/features/customers/domain/customer_models.dart:CustomerLedger",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/customers/presentation/customers_screen.dart",
+      "target": "file:lib/core/theme/app_colors.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/customers/presentation/customers_screen.dart",
+      "target": "file:lib/core/utils/formatters.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/customers/presentation/customers_screen.dart",
+      "target": "file:lib/features/customers/application/customer_actions.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/customers/presentation/customers_screen.dart",
+      "target": "file:lib/features/customers/application/customer_providers.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/customers/presentation/customers_screen.dart",
+      "target": "file:lib/features/customers/domain/customer_models.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/customers/presentation/customers_screen.dart",
+      "target": "file:lib/shared/widgets/app_snackbar.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/customers/presentation/customers_screen.dart",
+      "target": "class:lib/features/customers/presentation/customers_screen.dart:CustomersScreen",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/customers/presentation/customers_screen.dart",
+      "target": "class:lib/features/customers/presentation/customers_screen.dart:_CustomersScreenState",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/customers/presentation/customers_screen.dart",
+      "target": "class:lib/features/customers/presentation/customers_screen.dart:_SummaryBar",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/customers/presentation/customers_screen.dart",
+      "target": "class:lib/features/customers/presentation/customers_screen.dart:_CustomerRow",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/customers/presentation/customers_screen.dart",
+      "target": "class:lib/features/customers/presentation/customers_screen.dart:_CustomerFormDialogState",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/customers/presentation/customers_screen.dart",
+      "target": "class:lib/features/customers/presentation/customers_screen.dart:_CustomerLedgerDialog",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/customers/presentation/customers_screen.dart",
+      "target": "class:lib/features/customers/presentation/customers_screen.dart:_CustomerPaymentDialogState",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/customers/presentation/customers_screen.dart",
+      "target": "class:lib/features/customers/presentation/customers_screen.dart:_CustomerAdjustDialogState",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/customers/presentation/customers_screen.dart",
+      "target": "class:lib/features/customers/presentation/customers_screen.dart:CustomersScreen",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/inventory/presentation/widgets/product_picker_dialog.dart",
+      "target": "file:lib/core/providers/core_providers.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/inventory/presentation/widgets/product_picker_dialog.dart",
+      "target": "file:lib/core/theme/app_colors.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/inventory/presentation/widgets/product_picker_dialog.dart",
+      "target": "file:lib/features/inventory/domain/inventory_models.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/inventory/presentation/widgets/product_picker_dialog.dart",
+      "target": "function:lib/features/inventory/presentation/widgets/product_picker_dialog.dart:showProductPickerDialog",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/inventory/presentation/widgets/product_picker_dialog.dart",
+      "target": "class:lib/features/inventory/presentation/widgets/product_picker_dialog.dart:_ProductPickerDialogState",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/inventory/presentation/widgets/product_picker_dialog.dart",
+      "target": "function:lib/features/inventory/presentation/widgets/product_picker_dialog.dart:showProductPickerDialog",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:lib/features/inventory/presentation/widgets/product_picker_dialog.dart:_ProductPickerDialogState",
+      "target": "function:lib/core/database/database_helper.dart:getInventory",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/pos/presentation/widgets/checkout_dialog.dart",
+      "target": "file:lib/core/database/db_models.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/pos/presentation/widgets/checkout_dialog.dart",
+      "target": "file:lib/core/providers/core_providers.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/pos/presentation/widgets/checkout_dialog.dart",
+      "target": "file:lib/core/theme/app_colors.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/pos/presentation/widgets/checkout_dialog.dart",
+      "target": "file:lib/core/utils/formatters.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/pos/presentation/widgets/checkout_dialog.dart",
+      "target": "file:lib/features/customers/application/customer_providers.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/pos/presentation/widgets/checkout_dialog.dart",
+      "target": "file:lib/features/customers/domain/customer_models.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/pos/presentation/widgets/checkout_dialog.dart",
+      "target": "file:lib/features/pos/application/cart_notifier.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/pos/presentation/widgets/checkout_dialog.dart",
+      "target": "file:lib/features/pos/domain/cart_item.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/pos/presentation/widgets/checkout_dialog.dart",
+      "target": "file:lib/features/users/application/users_providers.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/pos/presentation/widgets/checkout_dialog.dart",
+      "target": "file:lib/features/users/domain/user_models.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/pos/presentation/widgets/checkout_dialog.dart",
+      "target": "function:lib/features/pos/presentation/widgets/checkout_dialog.dart:showCheckoutDialog",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/pos/presentation/widgets/checkout_dialog.dart",
+      "target": "class:lib/features/pos/presentation/widgets/checkout_dialog.dart:_CheckoutDialogState",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/pos/presentation/widgets/checkout_dialog.dart",
+      "target": "class:lib/features/pos/presentation/widgets/checkout_dialog.dart:_CustomerCreditPicker",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/pos/presentation/widgets/checkout_dialog.dart",
+      "target": "function:lib/features/pos/presentation/widgets/checkout_dialog.dart:showCheckoutDialog",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:lib/features/pos/presentation/widgets/checkout_dialog.dart:_CheckoutDialogState",
+      "target": "function:lib/features/pos/application/cart_notifier.dart:checkout",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    }
+  ]
+}

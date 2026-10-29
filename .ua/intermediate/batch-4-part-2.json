@@ -1,0 +1,1024 @@
+{
+  "nodes": [
+    {
+      "id": "file:lib/features/pos/presentation/widgets/cart_item_tile.dart",
+      "type": "file",
+      "name": "cart_item_tile.dart",
+      "filePath": "lib/features/pos/presentation/widgets/cart_item_tile.dart",
+      "summary": "سطر داخل سلة الكاشير: يعرض الصنف والسعر والخصم، ويوفّر stepper للكمية وتبديل وحدة البيع وحذف السطر مع إبراز السطر المحدد بلوحة المفاتيح.",
+      "tags": [
+        "widget",
+        "cart",
+        "quantity-stepper",
+        "ui"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:lib/features/pos/presentation/widgets/cart_panel.dart",
+      "type": "file",
+      "name": "cart_panel.dart",
+      "filePath": "lib/features/pos/presentation/widgets/cart_panel.dart",
+      "summary": "لوحة الفاتورة الجانبية: قائمة بنود السلة أو حالة الفراغ، ملخص الإجماليات والخصومات، وأزرار الدفع والتعليق وتفريغ السلة.",
+      "tags": [
+        "widget",
+        "cart",
+        "totals",
+        "checkout-ui"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:lib/features/pos/presentation/widgets/category_filter_bar.dart",
+      "type": "file",
+      "name": "category_filter_bar.dart",
+      "filePath": "lib/features/pos/presentation/widgets/category_filter_bar.dart",
+      "summary": "شريط فلترة أصناف الكاشير حسب التصنيف الدوائي عبر ChoiceChips مع خيار «الكل» ونقطة بلون كل تصنيف.",
+      "tags": [
+        "widget",
+        "filter",
+        "categories",
+        "ui"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:lib/features/pos/presentation/widgets/discount_dialog.dart",
+      "type": "file",
+      "name": "discount_dialog.dart",
+      "filePath": "lib/features/pos/presentation/widgets/discount_dialog.dart",
+      "summary": "حوار إدخال خصم مبلغ أو نسبة مع معاينة مباشرة لقيمة الخصم والتحقق من الحدود، ويعيد Discount المطبّق أو null عند الإلغاء.",
+      "tags": [
+        "dialog",
+        "discount",
+        "form",
+        "validation",
+        "ui"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:lib/features/pos/presentation/widgets/held_carts_dialog.dart",
+      "type": "file",
+      "name": "held_carts_dialog.dart",
+      "filePath": "lib/features/pos/presentation/widgets/held_carts_dialog.dart",
+      "summary": "حوارات الفواتير المعلّقة: تعليق السلة الحالية باسم مميّز، واستعراض القوائم المعلّقة لاستكمالها أو حذفها مع معالجة تغيّر الأرصدة.",
+      "tags": [
+        "dialog",
+        "cart-hold",
+        "restore",
+        "pos",
+        "ui"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:lib/features/pos/presentation/widgets/pos_search_bar.dart",
+      "type": "file",
+      "name": "pos_search_bar.dart",
+      "filePath": "lib/features/pos/presentation/widgets/pos_search_bar.dart",
+      "summary": "حقل البحث السريع وقارئ الباركود: debounce للنص، وإضافة تلقائية عند تطابق الباركود أو وجود نتيجة وحيدة، مع خيار الإضافة بالوحدة الصغرى.",
+      "tags": [
+        "widget",
+        "search",
+        "barcode",
+        "debounce",
+        "pos"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:lib/features/pos/presentation/widgets/product_grid.dart",
+      "type": "file",
+      "name": "product_grid.dart",
+      "filePath": "lib/features/pos/presentation/widgets/product_grid.dart",
+      "summary": "شبكة نتائج البحث عن الأصناف: بطاقات تعرض السعر والرصيد والصلاحية وشارة الوصفة، مع إضافة الصنف للسلة بالنقر وحالات تحميل وخطأ وفراغ.",
+      "tags": [
+        "widget",
+        "grid",
+        "products",
+        "pos",
+        "ui"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:lib/features/pos/presentation/widgets/receipt_dialog.dart",
+      "type": "file",
+      "name": "receipt_dialog.dart",
+      "filePath": "lib/features/pos/presentation/widgets/receipt_dialog.dart",
+      "summary": "حوار إيصال الفاتورة بعد نجاح البيع: الرقم والعميل والإجماليات والمدفوع والباقي، وتفاصيل توزيع الصرف على التشغيلات بترتيب FEFO.",
+      "tags": [
+        "dialog",
+        "receipt",
+        "invoice",
+        "fefo",
+        "ui"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "class:lib/features/pos/presentation/widgets/cart_item_tile.dart:CartItemTile",
+      "type": "class",
+      "name": "CartItemTile",
+      "filePath": "lib/features/pos/presentation/widgets/cart_item_tile.dart",
+      "lineRange": [
+        12,
+        259
+      ],
+      "summary": "بطاقة سطر السلة: تعرض الاسم والسعر والخصم والكمية، وتتيح الحذف وتبديل وحدة البيع وتعديل الخصم.",
+      "tags": [
+        "widget",
+        "cart",
+        "interaction"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "class:lib/features/pos/presentation/widgets/cart_item_tile.dart:_QuantityStepperState",
+      "type": "class",
+      "name": "_QuantityStepperState",
+      "filePath": "lib/features/pos/presentation/widgets/cart_item_tile.dart",
+      "lineRange": [
+        276,
+        362
+      ],
+      "summary": "يدير حقل الكمية الرقمي مع أزرار الزيادة والنقصان ومزامنة القيمة مع النص بعد كل تعديل.",
+      "tags": [
+        "state",
+        "quantity",
+        "input"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:lib/features/pos/presentation/widgets/cart_panel.dart:CartPanel",
+      "type": "class",
+      "name": "CartPanel",
+      "filePath": "lib/features/pos/presentation/widgets/cart_panel.dart",
+      "lineRange": [
+        14,
+        156
+      ],
+      "summary": "لوحة الفاتورة الجانبية: رأس بعدد البنود وأزرار التعليق والتفريغ، وقائمة البنود أو حالة الفراغ، ثم الإجماليات وزر الدفع.",
+      "tags": [
+        "widget",
+        "cart",
+        "checkout-ui"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "class:lib/features/pos/presentation/widgets/cart_panel.dart:_Totals",
+      "type": "class",
+      "name": "_Totals",
+      "filePath": "lib/features/pos/presentation/widgets/cart_panel.dart",
+      "lineRange": [
+        200,
+        316
+      ],
+      "summary": "ملخص إجماليات السلة: المجموع الفرعي وخصومات الأصناف والفاتورة والإجمالي المستحق مع زر إتمام البيع.",
+      "tags": [
+        "widget",
+        "totals",
+        "cart"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:lib/features/pos/presentation/widgets/category_filter_bar.dart:CategoryFilterBar",
+      "type": "class",
+      "name": "CategoryFilterBar",
+      "filePath": "lib/features/pos/presentation/widgets/category_filter_bar.dart",
+      "lineRange": [
+        8,
+        68
+      ],
+      "summary": "شريط ChoiceChips لكل تصنيف دوائي مع خيار «الكل» ونقطة لون التصنيف، يحدّث فلتر البحث في الكاشير.",
+      "tags": [
+        "widget",
+        "filter",
+        "categories"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:lib/features/pos/presentation/widgets/discount_dialog.dart:showDiscountDialog",
+      "type": "function",
+      "name": "showDiscountDialog",
+      "filePath": "lib/features/pos/presentation/widgets/discount_dialog.dart",
+      "lineRange": [
+        12,
+        18
+      ],
+      "summary": "يفتح حوار الخصم بعنوان ومبلغ أساس وقيمة خصم حالية، ويعيد Discount المطبّق أو null عند الإلغاء.",
+      "tags": [
+        "dialog",
+        "discount",
+        "api"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:lib/features/pos/presentation/widgets/discount_dialog.dart:_DiscountDialogState",
+      "type": "class",
+      "name": "_DiscountDialogState",
+      "filePath": "lib/features/pos/presentation/widgets/discount_dialog.dart",
+      "lineRange": [
+        47,
+        229
+      ],
+      "summary": "يدير إدخال الخصم كمبلغ أو نسبة، يتحقق من الحدود المسموحة، ويعرض معاينة قيمة الخصم قبل التطبيق.",
+      "tags": [
+        "state",
+        "form",
+        "validation",
+        "discount"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:lib/features/pos/presentation/widgets/held_carts_dialog.dart:showHoldCartDialog",
+      "type": "function",
+      "name": "showHoldCartDialog",
+      "filePath": "lib/features/pos/presentation/widgets/held_carts_dialog.dart",
+      "lineRange": [
+        13,
+        13
+      ],
+      "summary": "يتحقق من وجود بنود في السلة ثم يفتح حوار تعليقها باسم مميّز، ويعيد نجاح العملية.",
+      "tags": [
+        "dialog",
+        "cart-hold",
+        "pos"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:lib/features/pos/presentation/widgets/held_carts_dialog.dart:showHeldCartsDialog",
+      "type": "function",
+      "name": "showHeldCartsDialog",
+      "filePath": "lib/features/pos/presentation/widgets/held_carts_dialog.dart",
+      "lineRange": [
+        31,
+        31
+      ],
+      "summary": "يفتح قائمة الفواتير المعلّقة لاستكمال إحداها أو حذفها.",
+      "tags": [
+        "dialog",
+        "cart-hold",
+        "list"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:lib/features/pos/presentation/widgets/held_carts_dialog.dart:_HoldCartDialogState",
+      "type": "class",
+      "name": "_HoldCartDialogState",
+      "filePath": "lib/features/pos/presentation/widgets/held_carts_dialog.dart",
+      "lineRange": [
+        49,
+        160
+      ],
+      "summary": "يدير حقلي التسمية والعميل ويستدعي holdCart لحفظ السلة ثم يغلق الحوار بنتيجة النجاح.",
+      "tags": [
+        "state",
+        "form",
+        "cart-hold"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:lib/features/pos/presentation/widgets/held_carts_dialog.dart:_HeldCartTile",
+      "type": "class",
+      "name": "_HeldCartTile",
+      "filePath": "lib/features/pos/presentation/widgets/held_carts_dialog.dart",
+      "lineRange": [
+        219,
+        378
+      ],
+      "summary": "بطاقة فاتورة معلّقة تعرض ملخصها مع أزرار الاستكمال والحذف، وتعرض ملاحظات تغيّر الأرصدة بعد الاستعادة.",
+      "tags": [
+        "widget",
+        "cart-hold",
+        "list-item"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:lib/features/pos/presentation/widgets/pos_search_bar.dart:PosSearchBar",
+      "type": "class",
+      "name": "PosSearchBar",
+      "filePath": "lib/features/pos/presentation/widgets/pos_search_bar.dart",
+      "lineRange": [
+        21,
+        26
+      ],
+      "summary": "Widget حقل البحث السريع الذي ينشئ حالته ويستخدم متحكم النص و FocusNode المشتركين.",
+      "tags": [
+        "widget",
+        "search",
+        "pos"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:lib/features/pos/presentation/widgets/pos_search_bar.dart:_PosSearchBarState",
+      "type": "class",
+      "name": "_PosSearchBarState",
+      "filePath": "lib/features/pos/presentation/widgets/pos_search_bar.dart",
+      "lineRange": [
+        28,
+        194
+      ],
+      "summary": "يدير debounce نص البحث وخيار وحدة البيع، ويضيف الصنف عند Enter أو تطابق الباركود، ويعرض النتائج أو التنبيهات.",
+      "tags": [
+        "state",
+        "search",
+        "barcode",
+        "debounce"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:lib/features/pos/presentation/widgets/product_grid.dart:ProductGrid",
+      "type": "class",
+      "name": "ProductGrid",
+      "filePath": "lib/features/pos/presentation/widgets/product_grid.dart",
+      "lineRange": [
+        12,
+        62
+      ],
+      "summary": "يعرض نتائج البحث في GridView متجاوب مع حالات التحميل والخطأ والفراغ، ويضيف الصنف للسلة عند النقر.",
+      "tags": [
+        "widget",
+        "grid",
+        "products"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "class:lib/features/pos/presentation/widgets/product_grid.dart:ProductCard",
+      "type": "class",
+      "name": "ProductCard",
+      "filePath": "lib/features/pos/presentation/widgets/product_grid.dart",
+      "lineRange": [
+        93,
+        109
+      ],
+      "summary": "بطاقة صنف قابلة للنقر تعرض تفاصيله وتنشئ حالتها لمعالجة النقر والتحويم.",
+      "tags": [
+        "widget",
+        "product-card",
+        "interaction"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:lib/features/pos/presentation/widgets/product_grid.dart:_ProductCardState",
+      "type": "class",
+      "name": "_ProductCardState",
+      "filePath": "lib/features/pos/presentation/widgets/product_grid.dart",
+      "lineRange": [
+        111,
+        325
+      ],
+      "summary": "يدير تأثير التحويم ونقر البطاقة لإضافة الصنف (علبة أو شريط) مع عرض الرصيد والصلاحية وشارة الوصفة.",
+      "tags": [
+        "state",
+        "product-card",
+        "hover",
+        "interaction"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:lib/features/pos/presentation/widgets/receipt_dialog.dart:showReceiptDialog",
+      "type": "function",
+      "name": "showReceiptDialog",
+      "filePath": "lib/features/pos/presentation/widgets/receipt_dialog.dart",
+      "lineRange": [
+        11,
+        11
+      ],
+      "summary": "يفتح حوار إيصال الفاتورة بعد اكتمال البيع.",
+      "tags": [
+        "dialog",
+        "receipt",
+        "api"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:lib/features/pos/presentation/widgets/receipt_dialog.dart:_ReceiptDialog",
+      "type": "class",
+      "name": "_ReceiptDialog",
+      "filePath": "lib/features/pos/presentation/widgets/receipt_dialog.dart",
+      "lineRange": [
+        18,
+        179
+      ],
+      "summary": "يعرض ملخص الفاتورة: الرقم والعميل والإجماليات والمدفوع والباقي وبنود الصرف من التشغيلات.",
+      "tags": [
+        "widget",
+        "receipt",
+        "invoice"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "class:lib/features/pos/presentation/widgets/receipt_dialog.dart:_FefoBlock",
+      "type": "class",
+      "name": "_FefoBlock",
+      "filePath": "lib/features/pos/presentation/widgets/receipt_dialog.dart",
+      "lineRange": [
+        299,
+        378
+      ],
+      "summary": "قسم تفاصيل توزيع الصرف على التشغيلات بترتيب FEFO مع أزرار الطباعة وإعادة الطباعة.",
+      "tags": [
+        "widget",
+        "fefo",
+        "inventory",
+        "receipt"
+      ],
+      "complexity": "moderate"
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:lib/features/pos/presentation/widgets/cart_item_tile.dart",
+      "target": "file:lib/core/theme/app_colors.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/pos/presentation/widgets/cart_item_tile.dart",
+      "target": "file:lib/core/utils/formatters.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/pos/presentation/widgets/cart_item_tile.dart",
+      "target": "file:lib/features/pos/application/cart_notifier.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/pos/presentation/widgets/cart_item_tile.dart",
+      "target": "file:lib/features/pos/domain/cart_item.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/pos/presentation/widgets/cart_item_tile.dart",
+      "target": "file:lib/features/pos/presentation/pos_actions.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/pos/presentation/widgets/cart_panel.dart",
+      "target": "file:lib/core/theme/app_colors.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/pos/presentation/widgets/cart_panel.dart",
+      "target": "file:lib/core/utils/formatters.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/pos/presentation/widgets/cart_panel.dart",
+      "target": "file:lib/features/pos/application/cart_notifier.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/pos/presentation/widgets/cart_panel.dart",
+      "target": "file:lib/features/pos/application/pos_providers.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/pos/presentation/widgets/cart_panel.dart",
+      "target": "file:lib/features/pos/domain/cart_item.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/pos/presentation/widgets/cart_panel.dart",
+      "target": "file:lib/features/pos/presentation/pos_actions.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/pos/presentation/widgets/cart_panel.dart",
+      "target": "file:lib/features/pos/presentation/widgets/cart_item_tile.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/pos/presentation/widgets/cart_panel.dart",
+      "target": "file:lib/features/pos/presentation/widgets/held_carts_dialog.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/pos/presentation/widgets/category_filter_bar.dart",
+      "target": "file:lib/core/theme/app_colors.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/pos/presentation/widgets/category_filter_bar.dart",
+      "target": "file:lib/features/pos/application/pos_providers.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/pos/presentation/widgets/discount_dialog.dart",
+      "target": "file:lib/core/theme/app_colors.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/pos/presentation/widgets/discount_dialog.dart",
+      "target": "file:lib/core/utils/formatters.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/pos/presentation/widgets/discount_dialog.dart",
+      "target": "file:lib/features/pos/domain/discount.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/pos/presentation/widgets/held_carts_dialog.dart",
+      "target": "file:lib/core/providers/core_providers.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/pos/presentation/widgets/held_carts_dialog.dart",
+      "target": "file:lib/core/theme/app_colors.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/pos/presentation/widgets/held_carts_dialog.dart",
+      "target": "file:lib/core/utils/formatters.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/pos/presentation/widgets/held_carts_dialog.dart",
+      "target": "file:lib/features/pos/application/cart_notifier.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/pos/presentation/widgets/held_carts_dialog.dart",
+      "target": "file:lib/features/pos/application/pos_providers.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/pos/presentation/widgets/held_carts_dialog.dart",
+      "target": "file:lib/features/pos/domain/cart_hold.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/pos/presentation/widgets/held_carts_dialog.dart",
+      "target": "file:lib/shared/widgets/app_snackbar.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/pos/presentation/widgets/pos_search_bar.dart",
+      "target": "file:lib/core/providers/core_providers.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/pos/presentation/widgets/pos_search_bar.dart",
+      "target": "file:lib/core/theme/app_colors.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/pos/presentation/widgets/pos_search_bar.dart",
+      "target": "file:lib/core/utils/formatters.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/pos/presentation/widgets/pos_search_bar.dart",
+      "target": "file:lib/features/pos/application/cart_notifier.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/pos/presentation/widgets/pos_search_bar.dart",
+      "target": "file:lib/features/pos/application/pos_providers.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/pos/presentation/widgets/pos_search_bar.dart",
+      "target": "file:lib/features/pos/domain/pos_product.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/pos/presentation/widgets/pos_search_bar.dart",
+      "target": "file:lib/shared/widgets/app_snackbar.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/pos/presentation/widgets/product_grid.dart",
+      "target": "file:lib/core/theme/app_colors.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/pos/presentation/widgets/product_grid.dart",
+      "target": "file:lib/core/utils/formatters.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/pos/presentation/widgets/product_grid.dart",
+      "target": "file:lib/features/pos/application/cart_notifier.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/pos/presentation/widgets/product_grid.dart",
+      "target": "file:lib/features/pos/application/pos_providers.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/pos/presentation/widgets/product_grid.dart",
+      "target": "file:lib/features/pos/domain/pos_product.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/pos/presentation/widgets/product_grid.dart",
+      "target": "file:lib/features/pos/presentation/pos_actions.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/pos/presentation/widgets/receipt_dialog.dart",
+      "target": "file:lib/core/database/db_models.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/pos/presentation/widgets/receipt_dialog.dart",
+      "target": "file:lib/core/theme/app_colors.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/pos/presentation/widgets/receipt_dialog.dart",
+      "target": "file:lib/core/utils/formatters.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/pos/presentation/widgets/receipt_dialog.dart",
+      "target": "file:lib/features/pos/domain/cart_item.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/pos/presentation/widgets/receipt_dialog.dart",
+      "target": "file:lib/features/pos/domain/pos_product.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/pos/presentation/widgets/receipt_dialog.dart",
+      "target": "file:lib/features/sales/printing/receipt_printer.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/pos/presentation/widgets/cart_item_tile.dart",
+      "target": "class:lib/features/pos/presentation/widgets/cart_item_tile.dart:CartItemTile",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/pos/presentation/widgets/cart_item_tile.dart",
+      "target": "class:lib/features/pos/presentation/widgets/cart_item_tile.dart:CartItemTile",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/pos/presentation/widgets/cart_item_tile.dart",
+      "target": "class:lib/features/pos/presentation/widgets/cart_item_tile.dart:_QuantityStepperState",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/pos/presentation/widgets/cart_panel.dart",
+      "target": "class:lib/features/pos/presentation/widgets/cart_panel.dart:CartPanel",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/pos/presentation/widgets/cart_panel.dart",
+      "target": "class:lib/features/pos/presentation/widgets/cart_panel.dart:CartPanel",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/pos/presentation/widgets/cart_panel.dart",
+      "target": "class:lib/features/pos/presentation/widgets/cart_panel.dart:_Totals",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/pos/presentation/widgets/category_filter_bar.dart",
+      "target": "class:lib/features/pos/presentation/widgets/category_filter_bar.dart:CategoryFilterBar",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/pos/presentation/widgets/category_filter_bar.dart",
+      "target": "class:lib/features/pos/presentation/widgets/category_filter_bar.dart:CategoryFilterBar",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/pos/presentation/widgets/discount_dialog.dart",
+      "target": "function:lib/features/pos/presentation/widgets/discount_dialog.dart:showDiscountDialog",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/pos/presentation/widgets/discount_dialog.dart",
+      "target": "function:lib/features/pos/presentation/widgets/discount_dialog.dart:showDiscountDialog",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/pos/presentation/widgets/discount_dialog.dart",
+      "target": "class:lib/features/pos/presentation/widgets/discount_dialog.dart:_DiscountDialogState",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/pos/presentation/widgets/held_carts_dialog.dart",
+      "target": "function:lib/features/pos/presentation/widgets/held_carts_dialog.dart:showHoldCartDialog",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/pos/presentation/widgets/held_carts_dialog.dart",
+      "target": "function:lib/features/pos/presentation/widgets/held_carts_dialog.dart:showHoldCartDialog",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/pos/presentation/widgets/held_carts_dialog.dart",
+      "target": "function:lib/features/pos/presentation/widgets/held_carts_dialog.dart:showHeldCartsDialog",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/pos/presentation/widgets/held_carts_dialog.dart",
+      "target": "function:lib/features/pos/presentation/widgets/held_carts_dialog.dart:showHeldCartsDialog",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/pos/presentation/widgets/held_carts_dialog.dart",
+      "target": "class:lib/features/pos/presentation/widgets/held_carts_dialog.dart:_HoldCartDialogState",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/pos/presentation/widgets/held_carts_dialog.dart",
+      "target": "class:lib/features/pos/presentation/widgets/held_carts_dialog.dart:_HeldCartTile",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/pos/presentation/widgets/pos_search_bar.dart",
+      "target": "class:lib/features/pos/presentation/widgets/pos_search_bar.dart:PosSearchBar",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/pos/presentation/widgets/pos_search_bar.dart",
+      "target": "class:lib/features/pos/presentation/widgets/pos_search_bar.dart:PosSearchBar",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/pos/presentation/widgets/pos_search_bar.dart",
+      "target": "class:lib/features/pos/presentation/widgets/pos_search_bar.dart:_PosSearchBarState",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/pos/presentation/widgets/product_grid.dart",
+      "target": "class:lib/features/pos/presentation/widgets/product_grid.dart:ProductGrid",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/pos/presentation/widgets/product_grid.dart",
+      "target": "class:lib/features/pos/presentation/widgets/product_grid.dart:ProductGrid",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/pos/presentation/widgets/product_grid.dart",
+      "target": "class:lib/features/pos/presentation/widgets/product_grid.dart:ProductCard",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/pos/presentation/widgets/product_grid.dart",
+      "target": "class:lib/features/pos/presentation/widgets/product_grid.dart:ProductCard",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/pos/presentation/widgets/product_grid.dart",
+      "target": "class:lib/features/pos/presentation/widgets/product_grid.dart:_ProductCardState",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/pos/presentation/widgets/receipt_dialog.dart",
+      "target": "function:lib/features/pos/presentation/widgets/receipt_dialog.dart:showReceiptDialog",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/pos/presentation/widgets/receipt_dialog.dart",
+      "target": "function:lib/features/pos/presentation/widgets/receipt_dialog.dart:showReceiptDialog",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/pos/presentation/widgets/receipt_dialog.dart",
+      "target": "class:lib/features/pos/presentation/widgets/receipt_dialog.dart:_ReceiptDialog",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/pos/presentation/widgets/receipt_dialog.dart",
+      "target": "class:lib/features/pos/presentation/widgets/receipt_dialog.dart:_FefoBlock",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/pos/presentation/widgets/cart_item_tile.dart",
+      "target": "function:lib/features/pos/presentation/pos_actions.dart:focusPosSearch",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/pos/presentation/widgets/cart_item_tile.dart",
+      "target": "function:lib/features/pos/presentation/pos_actions.dart:editItemDiscount",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/pos/presentation/widgets/cart_panel.dart",
+      "target": "function:lib/features/pos/presentation/pos_actions.dart:runCheckout",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/pos/presentation/widgets/cart_panel.dart",
+      "target": "function:lib/features/pos/presentation/pos_actions.dart:confirmClearCart",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/pos/presentation/widgets/cart_panel.dart",
+      "target": "function:lib/features/pos/presentation/widgets/held_carts_dialog.dart:showHeldCartsDialog",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/pos/presentation/widgets/pos_search_bar.dart",
+      "target": "class:lib/features/pos/application/cart_notifier.dart:CartNotifier",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/pos/presentation/widgets/product_grid.dart",
+      "target": "class:lib/features/pos/application/cart_notifier.dart:CartNotifier",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/pos/presentation/widgets/held_carts_dialog.dart",
+      "target": "class:lib/features/pos/application/cart_notifier.dart:CartNotifier",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/pos/presentation/widgets/discount_dialog.dart",
+      "target": "class:lib/features/pos/domain/discount.dart:Discount",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    }
+  ]
+}

@@ -14,7 +14,7 @@ import '../../../../core/updater/updater_providers.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../shared/widgets/app_snackbar.dart';
 import '../../../../shared/widgets/dashboard_cards.dart';
-import '../../../license/presentation/developer_control_dialog.dart';
+
 import '../../../inventory/presentation/widgets/form_fields.dart';
 import '../../application/settings_actions.dart';
 
@@ -555,12 +555,6 @@ class AboutView extends ConsumerWidget {
               title: 'ترخيص البرنامج للجهاز',
               icon: Icons.verified_user_outlined,
               actions: [
-                TextButton.icon(
-                  onPressed: () => showDeveloperControlDialog(context),
-                  icon: const Icon(Icons.shield_outlined, size: 16),
-                  label: const Text('لوحة تحكم المطور'),
-                ),
-                const SizedBox(width: 6),
                 OutlinedButton.icon(
                   onPressed: () {
                     Clipboard.setData(
@@ -725,7 +719,7 @@ class _ExternalBackupCard extends StatelessWidget {
 }
 
 // =============================================================================
-//  بطاقة التحديث الأونلاين التلقائي
+//  بطاقة التحديث التلقائي (إنترنت أو مجلد مشترك/USB)
 // =============================================================================
 class _OnlineUpdateCard extends ConsumerWidget {
   const _OnlineUpdateCard();
@@ -735,11 +729,22 @@ class _OnlineUpdateCard extends ConsumerWidget {
     final updater = ref.watch(updaterProvider);
     final notifier = ref.read(updaterProvider.notifier);
 
+    final Color accent = updater.isReadyToInstall
+        ? AppColors.success
+        : updater.isDownloading
+        ? AppColors.info
+        : updater.isAvailable
+        ? AppColors.warning
+        : updater.isUpToDate
+        ? AppColors.success
+        : AppColors.primary;
+
     return SectionCard(
-      title: 'التحديث الأونلاين (تحديث النظام عبر الإنترنت)',
+      title: 'تحديث النظام تلقائياً',
       icon: Icons.cloud_download_outlined,
       subtitle:
-          'فحص التحديثات الجديدة وتنزيلها وتثبيتها بنقرة واحدة دون الحاجة لتثبيت يدوي',
+          'يفحص التحديثات وينزّلها ويثبّتها تلقائياً — من الإنترنت أو من مجلد '
+          'مشترك/USB — دون أي تثبيت يدوي',
       actions: [
         if (updater.isChecking)
           const Padding(
@@ -749,6 +754,13 @@ class _OnlineUpdateCard extends ConsumerWidget {
               height: 20,
               child: CircularProgressIndicator(strokeWidth: 2.2),
             ),
+          )
+        else if (updater.isReadyToInstall)
+          FilledButton.icon(
+            style: FilledButton.styleFrom(backgroundColor: AppColors.success),
+            onPressed: () => notifier.installAndRestart(silent: true),
+            icon: const Icon(Icons.restart_alt_rounded, size: 18),
+            label: const Text('تثبيت وإعادة التشغيل الآن'),
           )
         else
           FilledButton.icon(
@@ -770,26 +782,20 @@ class _OnlineUpdateCard extends ConsumerWidget {
               Container(
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color:
-                      (updater.isAvailable
-                              ? AppColors.warning
-                              : updater.isUpToDate
-                              ? AppColors.success
-                              : AppColors.primary)
-                          .withValues(alpha: 0.12),
+                  color: accent.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Icon(
-                  updater.isAvailable
+                  updater.isReadyToInstall
+                      ? Icons.download_done_rounded
+                      : updater.isDownloading
+                      ? Icons.downloading_rounded
+                      : updater.isAvailable
                       ? Icons.new_releases_outlined
                       : updater.isUpToDate
                       ? Icons.check_circle_outline
                       : Icons.cloud_done_outlined,
-                  color: updater.isAvailable
-                      ? AppColors.warning
-                      : updater.isUpToDate
-                      ? AppColors.success
-                      : AppColors.primary,
+                  color: accent,
                   size: 24,
                 ),
               ),
@@ -800,10 +806,53 @@ class _OnlineUpdateCard extends ConsumerWidget {
                   children: [
                     if (updater.isChecking) ...[
                       const Text(
-                        'جاري فحص خادم التحديثات بحثاً عن إصدارات جديدة...',
+                        'جاري البحث عن إصدارات جديدة...',
                         style: TextStyle(
                           fontWeight: FontWeight.bold,
                           fontSize: 13.5,
+                        ),
+                      ),
+                    ] else if (updater.isDownloading) ...[
+                      Text(
+                        'جاري تنزيل التحديث تلقائياً في الخلفية... '
+                        '(${Fmt.digits('${updater.downloadProgress?.percentInt ?? 0}')}%)',
+                        style: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 13.5,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      LinearProgressIndicator(
+                        value: updater.downloadProgress?.progress,
+                        backgroundColor: AppColors.border,
+                        color: AppColors.info,
+                        minHeight: 7,
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        'يمكنك متابعة العمل بشكل طبيعي — التثبيت يتم عند إغلاق البرنامج.',
+                        style: TextStyle(
+                          color: AppColors.textMuted,
+                          fontSize: 12,
+                        ),
+                      ),
+                    ] else if (updater.isReadyToInstall) ...[
+                      Text(
+                        'التحديث v${Fmt.digits(updater.manifest?.version ?? '')} جاهز للتثبيت',
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 13.5,
+                          color: AppColors.success,
+                        ),
+                      ),
+                      const SizedBox(height: 3),
+                      Text(
+                        'سيُثبَّت تلقائياً عند إغلاق البرنامج، أو اضغط '
+                        '«تثبيت وإعادة التشغيل الآن» لتطبيقه فوراً.',
+                        style: TextStyle(
+                          color: AppColors.textSecondary,
+                          fontSize: 12,
                         ),
                       ),
                     ] else if (updater.isAvailable) ...[
@@ -879,7 +928,8 @@ class _OnlineUpdateCard extends ConsumerWidget {
                       ),
                       const SizedBox(height: 3),
                       Text(
-                        'يمكنك التحقق من وجود تحديثات بضغطة زر وتثبيتها دون الحاجة لملفات Setup يدوية.',
+                        'الفحص يعمل تلقائياً عند التشغيل وكل 6 ساعات — '
+                        'والتحديث الجديد يُنزَّل ويُثبَّت من تلقاء نفسه.',
                         style: TextStyle(
                           color: AppColors.textMuted,
                           fontSize: 12,

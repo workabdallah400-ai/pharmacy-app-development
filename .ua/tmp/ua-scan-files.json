@@ -1,0 +1,906 @@
+{
+  "scriptCompleted": true,
+  "contentDigest": "aab5a888bc70a38f73606c2983b583de992f1e7bd979810fb000a85ac21eab04",
+  "files": [
+    {
+      "path": ".gitattributes",
+      "language": "unknown",
+      "sizeLines": 24,
+      "fileCategory": "code"
+    },
+    {
+      "path": "CHANGELOG.md",
+      "language": "markdown",
+      "sizeLines": 245,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "README.md",
+      "language": "markdown",
+      "sizeLines": 454,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "RELEASE_CHECKLIST.md",
+      "language": "markdown",
+      "sizeLines": 166,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "analysis_options.yaml",
+      "language": "yaml",
+      "sizeLines": 34,
+      "fileCategory": "config"
+    },
+    {
+      "path": "lib/app/app_shell.dart",
+      "language": "dart",
+      "sizeLines": 783,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/app/navigation.dart",
+      "language": "dart",
+      "sizeLines": 97,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/core/app_info.dart",
+      "language": "dart",
+      "sizeLines": 16,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/core/audit/audit_session.dart",
+      "language": "dart",
+      "sizeLines": 20,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/core/database/database_helper.dart",
+      "language": "dart",
+      "sizeLines": 3027,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/core/database/db_models.dart",
+      "language": "dart",
+      "sizeLines": 193,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/core/database/db_schema.dart",
+      "language": "dart",
+      "sizeLines": 658,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/core/database/reports_dao.dart",
+      "language": "dart",
+      "sizeLines": 210,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/core/database/sales_dao.dart",
+      "language": "dart",
+      "sizeLines": 603,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/core/database/seed_data.dart",
+      "language": "dart",
+      "sizeLines": 432,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/core/database/shifts_dao.dart",
+      "language": "dart",
+      "sizeLines": 350,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/core/database/users_dao.dart",
+      "language": "dart",
+      "sizeLines": 339,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/core/providers/core_providers.dart",
+      "language": "dart",
+      "sizeLines": 59,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/core/providers/license_provider.dart",
+      "language": "dart",
+      "sizeLines": 54,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/core/security/hardware_id.dart",
+      "language": "dart",
+      "sizeLines": 116,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/core/security/license_codec.dart",
+      "language": "dart",
+      "sizeLines": 259,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/core/security/license_service.dart",
+      "language": "dart",
+      "sizeLines": 316,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/core/security/master_key_service.dart",
+      "language": "dart",
+      "sizeLines": 75,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/core/security/pin_cipher.dart",
+      "language": "dart",
+      "sizeLines": 37,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/core/security/pin_hash.dart",
+      "language": "dart",
+      "sizeLines": 40,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/core/theme/app_colors.dart",
+      "language": "dart",
+      "sizeLines": 174,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/core/theme/app_theme.dart",
+      "language": "dart",
+      "sizeLines": 286,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/core/theme/theme_mode.dart",
+      "language": "dart",
+      "sizeLines": 29,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/core/updater/app_update_manifest.dart",
+      "language": "dart",
+      "sizeLines": 162,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/core/updater/app_updater.dart",
+      "language": "dart",
+      "sizeLines": 726,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/core/updater/update_dialog.dart",
+      "language": "dart",
+      "sizeLines": 463,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/core/updater/updater_providers.dart",
+      "language": "dart",
+      "sizeLines": 334,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/core/utils/app_logger.dart",
+      "language": "dart",
+      "sizeLines": 125,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/core/utils/arabic_search.dart",
+      "language": "dart",
+      "sizeLines": 72,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/core/utils/barcode_utils.dart",
+      "language": "dart",
+      "sizeLines": 29,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/core/utils/formatters.dart",
+      "language": "dart",
+      "sizeLines": 122,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/core/utils/money_math.dart",
+      "language": "dart",
+      "sizeLines": 45,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/core/utils/window_placement.dart",
+      "language": "dart",
+      "sizeLines": 134,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/customers/application/customer_actions.dart",
+      "language": "dart",
+      "sizeLines": 135,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/customers/application/customer_providers.dart",
+      "language": "dart",
+      "sizeLines": 99,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/customers/domain/customer_models.dart",
+      "language": "dart",
+      "sizeLines": 145,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/customers/presentation/customers_screen.dart",
+      "language": "dart",
+      "sizeLines": 1210,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/dashboard/presentation/dashboard_screen.dart",
+      "language": "dart",
+      "sizeLines": 373,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/inventory/application/drug_catalog_provider.dart",
+      "language": "dart",
+      "sizeLines": 11,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/inventory/application/inventory_actions.dart",
+      "language": "dart",
+      "sizeLines": 610,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/inventory/application/inventory_providers.dart",
+      "language": "dart",
+      "sizeLines": 225,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/inventory/domain/drug_catalog.dart",
+      "language": "dart",
+      "sizeLines": 353,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/inventory/domain/excel_import.dart",
+      "language": "dart",
+      "sizeLines": 419,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/inventory/domain/inventory_models.dart",
+      "language": "dart",
+      "sizeLines": 373,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/inventory/domain/inventory_utils.dart",
+      "language": "dart",
+      "sizeLines": 90,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/inventory/domain/pricing_models.dart",
+      "language": "dart",
+      "sizeLines": 115,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/inventory/domain/purchase_models.dart",
+      "language": "dart",
+      "sizeLines": 240,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/inventory/domain/startup_alerts.dart",
+      "language": "dart",
+      "sizeLines": 136,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/inventory/domain/stocktake_models.dart",
+      "language": "dart",
+      "sizeLines": 98,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/inventory/domain/supplier_models.dart",
+      "language": "dart",
+      "sizeLines": 82,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/inventory/presentation/inventory_screen.dart",
+      "language": "dart",
+      "sizeLines": 122,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/inventory/presentation/inventory_ui_actions.dart",
+      "language": "dart",
+      "sizeLines": 254,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/inventory/presentation/widgets/batch_edit_dialog.dart",
+      "language": "dart",
+      "sizeLines": 331,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/inventory/presentation/widgets/categories_dialog.dart",
+      "language": "dart",
+      "sizeLines": 328,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/inventory/presentation/widgets/drug_catalog_dialog.dart",
+      "language": "dart",
+      "sizeLines": 258,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/inventory/presentation/widgets/drug_catalog_import_dialog.dart",
+      "language": "dart",
+      "sizeLines": 280,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/inventory/presentation/widgets/excel_import_dialog.dart",
+      "language": "dart",
+      "sizeLines": 652,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/inventory/presentation/widgets/form_fields.dart",
+      "language": "dart",
+      "sizeLines": 332,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/inventory/presentation/widgets/inventory_stats_bar.dart",
+      "language": "dart",
+      "sizeLines": 193,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/inventory/presentation/widgets/inventory_table.dart",
+      "language": "dart",
+      "sizeLines": 506,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/inventory/presentation/widgets/inventory_toolbar.dart",
+      "language": "dart",
+      "sizeLines": 263,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/inventory/presentation/widgets/label_print_dialog.dart",
+      "language": "dart",
+      "sizeLines": 183,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/inventory/presentation/widgets/pricing_dialog.dart",
+      "language": "dart",
+      "sizeLines": 658,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/inventory/presentation/widgets/product_details_panel.dart",
+      "language": "dart",
+      "sizeLines": 875,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/inventory/presentation/widgets/product_form_dialog.dart",
+      "language": "dart",
+      "sizeLines": 769,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/inventory/presentation/widgets/product_picker_dialog.dart",
+      "language": "dart",
+      "sizeLines": 185,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/inventory/presentation/widgets/purchase_invoice_dialog.dart",
+      "language": "dart",
+      "sizeLines": 803,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/inventory/presentation/widgets/purchase_invoices_dialog.dart",
+      "language": "dart",
+      "sizeLines": 376,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/inventory/presentation/widgets/quick_barcode_dialog.dart",
+      "language": "dart",
+      "sizeLines": 277,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/inventory/presentation/widgets/receive_batch_dialog.dart",
+      "language": "dart",
+      "sizeLines": 809,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/inventory/presentation/widgets/startup_alerts_dialog.dart",
+      "language": "dart",
+      "sizeLines": 418,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/inventory/presentation/widgets/stocktake_sheet.dart",
+      "language": "dart",
+      "sizeLines": 660,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/inventory/presentation/widgets/supplier_return_dialog.dart",
+      "language": "dart",
+      "sizeLines": 192,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/inventory/presentation/widgets/supplier_statement_dialog.dart",
+      "language": "dart",
+      "sizeLines": 436,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/inventory/presentation/widgets/suppliers_dialog.dart",
+      "language": "dart",
+      "sizeLines": 498,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/inventory/printing/barcode_labels.dart",
+      "language": "dart",
+      "sizeLines": 196,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/pos/application/cart_notifier.dart",
+      "language": "dart",
+      "sizeLines": 470,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/pos/application/pos_providers.dart",
+      "language": "dart",
+      "sizeLines": 94,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/pos/domain/cart_hold.dart",
+      "language": "dart",
+      "sizeLines": 107,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/pos/domain/cart_item.dart",
+      "language": "dart",
+      "sizeLines": 145,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/pos/domain/discount.dart",
+      "language": "dart",
+      "sizeLines": 53,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/pos/domain/pos_product.dart",
+      "language": "dart",
+      "sizeLines": 108,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/pos/presentation/pos_actions.dart",
+      "language": "dart",
+      "sizeLines": 157,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/pos/presentation/pos_screen.dart",
+      "language": "dart",
+      "sizeLines": 213,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/pos/presentation/widgets/cart_item_tile.dart",
+      "language": "dart",
+      "sizeLines": 390,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/pos/presentation/widgets/cart_panel.dart",
+      "language": "dart",
+      "sizeLines": 316,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/pos/presentation/widgets/category_filter_bar.dart",
+      "language": "dart",
+      "sizeLines": 68,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/pos/presentation/widgets/checkout_dialog.dart",
+      "language": "dart",
+      "sizeLines": 594,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/pos/presentation/widgets/discount_dialog.dart",
+      "language": "dart",
+      "sizeLines": 229,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/pos/presentation/widgets/held_carts_dialog.dart",
+      "language": "dart",
+      "sizeLines": 378,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/pos/presentation/widgets/pos_search_bar.dart",
+      "language": "dart",
+      "sizeLines": 194,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/pos/presentation/widgets/product_grid.dart",
+      "language": "dart",
+      "sizeLines": 348,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/pos/presentation/widgets/receipt_dialog.dart",
+      "language": "dart",
+      "sizeLines": 378,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/reports/application/report_providers.dart",
+      "language": "dart",
+      "sizeLines": 216,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/reports/domain/report_models.dart",
+      "language": "dart",
+      "sizeLines": 476,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/reports/domain/tax_report.dart",
+      "language": "dart",
+      "sizeLines": 139,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/reports/presentation/reports_screen.dart",
+      "language": "dart",
+      "sizeLines": 184,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/reports/presentation/widgets/overview_tab.dart",
+      "language": "dart",
+      "sizeLines": 414,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/reports/presentation/widgets/products_tab.dart",
+      "language": "dart",
+      "sizeLines": 444,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/reports/presentation/widgets/returns_tab.dart",
+      "language": "dart",
+      "sizeLines": 237,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/reports/presentation/widgets/stock_tab.dart",
+      "language": "dart",
+      "sizeLines": 572,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/reports/presentation/widgets/tax_tab.dart",
+      "language": "dart",
+      "sizeLines": 275,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/reports/printing/tax_report_pdf.dart",
+      "language": "dart",
+      "sizeLines": 307,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/sales/application/sales_actions.dart",
+      "language": "dart",
+      "sizeLines": 37,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/sales/application/sales_providers.dart",
+      "language": "dart",
+      "sizeLines": 188,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/sales/domain/sales_models.dart",
+      "language": "dart",
+      "sizeLines": 428,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/sales/presentation/sales_screen.dart",
+      "language": "dart",
+      "sizeLines": 100,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/sales/presentation/sales_ui_actions.dart",
+      "language": "dart",
+      "sizeLines": 105,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/sales/presentation/widgets/return_dialog.dart",
+      "language": "dart",
+      "sizeLines": 667,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/sales/presentation/widgets/sale_details_panel.dart",
+      "language": "dart",
+      "sizeLines": 527,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/sales/presentation/widgets/sales_badges.dart",
+      "language": "dart",
+      "sizeLines": 90,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/sales/presentation/widgets/sales_summary_bar.dart",
+      "language": "dart",
+      "sizeLines": 176,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/sales/presentation/widgets/sales_table.dart",
+      "language": "dart",
+      "sizeLines": 335,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/sales/presentation/widgets/sales_toolbar.dart",
+      "language": "dart",
+      "sizeLines": 251,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/sales/printing/print_preview_dialog.dart",
+      "language": "dart",
+      "sizeLines": 196,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/sales/printing/receipt_pdf.dart",
+      "language": "dart",
+      "sizeLines": 518,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/sales/printing/receipt_printer.dart",
+      "language": "dart",
+      "sizeLines": 104,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/settings/application/settings_actions.dart",
+      "language": "dart",
+      "sizeLines": 204,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/settings/presentation/settings_screen.dart",
+      "language": "dart",
+      "sizeLines": 127,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/settings/presentation/widgets/audit_log_view.dart",
+      "language": "dart",
+      "sizeLines": 306,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/settings/presentation/widgets/backup_view.dart",
+      "language": "dart",
+      "sizeLines": 954,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/settings/presentation/widgets/general_settings_view.dart",
+      "language": "dart",
+      "sizeLines": 744,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/settings/presentation/widgets/license_settings_view.dart",
+      "language": "dart",
+      "sizeLines": 293,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/settings/presentation/widgets/users_view.dart",
+      "language": "dart",
+      "sizeLines": 756,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/shifts/application/shift_providers.dart",
+      "language": "dart",
+      "sizeLines": 112,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/shifts/domain/shift_models.dart",
+      "language": "dart",
+      "sizeLines": 137,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/shifts/presentation/widgets/close_shift_dialog.dart",
+      "language": "dart",
+      "sizeLines": 470,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/shifts/presentation/widgets/current_shift_view.dart",
+      "language": "dart",
+      "sizeLines": 480,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/shifts/presentation/widgets/shift_dialogs.dart",
+      "language": "dart",
+      "sizeLines": 342,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/shifts/presentation/widgets/shift_history_view.dart",
+      "language": "dart",
+      "sizeLines": 371,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/users/application/users_actions.dart",
+      "language": "dart",
+      "sizeLines": 141,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/users/application/users_providers.dart",
+      "language": "dart",
+      "sizeLines": 225,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/users/domain/user_models.dart",
+      "language": "dart",
+      "sizeLines": 135,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/users/presentation/emergency_reset_dialog.dart",
+      "language": "dart",
+      "sizeLines": 410,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/users/presentation/login_gate.dart",
+      "language": "dart",
+      "sizeLines": 596,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/main.dart",
+      "language": "dart",
+      "sizeLines": 169,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/shared/export/xlsx_export.dart",
+      "language": "dart",
+      "sizeLines": 594,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/shared/import/xlsx_reader.dart",
+      "language": "dart",
+      "sizeLines": 352,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/shared/widgets/app_snackbar.dart",
+      "language": "dart",
+      "sizeLines": 49,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/shared/widgets/charts.dart",
+      "language": "dart",
+      "sizeLines": 427,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/shared/widgets/dashboard_cards.dart",
+      "language": "dart",
+      "sizeLines": 214,
+      "fileCategory": "code"
+    },
+    {
+      "path": "pubspec.yaml",
+      "language": "yaml",
+      "sizeLines": 59,
+      "fileCategory": "config"
+    }
+  ],
+  "totalFiles": 147,
+  "filteredByIgnore": 113,
+  "estimatedComplexity": "moderate",
+  "failures": [],
+  "stats": {
+    "filesScanned": 147,
+    "byCategory": {
+      "code": 142,
+      "docs": 3,
+      "config": 2
+    },
+    "byLanguage": {
+      "unknown": 1,
+      "markdown": 3,
+      "yaml": 2,
+      "dart": 141
+    }
+  }
+}

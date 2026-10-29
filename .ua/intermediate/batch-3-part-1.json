@@ -1,0 +1,1268 @@
+{
+  "nodes": [
+    {
+      "id": "file:lib/core/utils/formatters.dart",
+      "type": "file",
+      "name": "formatters.dart",
+      "filePath": "lib/core/utils/formatters.dart",
+      "summary": "أدوات تنسيق مركزية للعملة المصرية (تحويل القروش إلى جنيهات) والكميات بوحدتين والتواريخ العربية، مع دعم تحويل الأرقام الهندية والغربية.",
+      "tags": [
+        "utility",
+        "formatting",
+        "currency",
+        "localization",
+        "date"
+      ],
+      "complexity": "moderate",
+      "languageNotes": "كل المبالغ محفوظة كأعداد صحيحة بالقروش والنِّسب بنقاط الأساس (basis points) لتجنّب أخطاء الفاصلة العائمة."
+    },
+    {
+      "id": "file:lib/features/inventory/presentation/widgets/label_print_dialog.dart",
+      "type": "file",
+      "name": "label_print_dialog.dart",
+      "filePath": "lib/features/inventory/presentation/widgets/label_print_dialog.dart",
+      "summary": "حوار اختيار مقاس الملصق وعدد النسخ وخيارات إظهار السعر واسم الصيدلية، ثم يبني ملف PDF للملصقات ويفتح نافذة معاينة الطباعة.",
+      "tags": [
+        "dialog",
+        "printing",
+        "labels",
+        "widget",
+        "inventory"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:lib/features/inventory/printing/barcode_labels.dart",
+      "type": "file",
+      "name": "barcode_labels.dart",
+      "filePath": "lib/features/inventory/printing/barcode_labels.dart",
+      "summary": "بناء ملف PDF لملصقات باركود الأصناف على ورق A4 بمقاسات مصرية شائعة وباركود Code-128 وخط Cairo، مع شبكة ملصقات وحساب الصفوف والأعمدة.",
+      "tags": [
+        "printing",
+        "pdf",
+        "barcode",
+        "labels",
+        "inventory"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:lib/features/reports/application/report_providers.dart",
+      "type": "file",
+      "name": "report_providers.dart",
+      "filePath": "lib/features/reports/application/report_providers.dart",
+      "summary": "مزوّدات Riverpod لتقارير المبيعات: الفترة المحددة والفترة السابقة للمقارنة، الإجماليات، السلاسل الزمنية، أداء الأصناف والفئات، الركود، الصلاحية والتقييم والضريبة.",
+      "tags": [
+        "riverpod",
+        "provider",
+        "reporting",
+        "state-management",
+        "analytics"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:lib/features/reports/domain/report_models.dart",
+      "type": "file",
+      "name": "report_models.dart",
+      "filePath": "lib/features/reports/domain/report_models.dart",
+      "summary": "نماذج نطاق التقارير: نقاط السلاسل الزمنية والساعات، أداء الأصناف والفئات، الأصناف الراكدة، ودفعات الصلاحية والتقييم وأسباب المرتجعات، مع حسابات مشتقة للربح والهامش.",
+      "tags": [
+        "domain-models",
+        "reporting",
+        "analytics",
+        "aggregation"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:lib/features/reports/domain/tax_report.dart",
+      "type": "file",
+      "name": "tax_report.dart",
+      "filePath": "lib/features/reports/domain/tax_report.dart",
+      "summary": "حسابات ضريبة القيمة المضافة بدوال نقية بلا اعتماد على Flutter: تفكيك الضريبة للأسعار الشاملة أو غير الشاملة وتجميع النقاط اليومية في تقرير شهري.",
+      "tags": [
+        "tax",
+        "vat",
+        "domain-logic",
+        "reporting"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:lib/features/reports/presentation/reports_screen.dart",
+      "type": "file",
+      "name": "reports_screen.dart",
+      "filePath": "lib/features/reports/presentation/reports_screen.dart",
+      "summary": "شاشة التقارير الرئيسية: شريط اختيار الفترة (اليوم/الأسبوع/الشهر/مخصص) وخمسة تبويبات تغطي النظرة العامة والأصناف والمرتجعات والمخزون والضريبة.",
+      "tags": [
+        "screen",
+        "reporting",
+        "navigation",
+        "tabs"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:lib/features/reports/presentation/widgets/overview_tab.dart",
+      "type": "file",
+      "name": "overview_tab.dart",
+      "filePath": "lib/features/reports/presentation/widgets/overview_tab.dart",
+      "summary": "تبويب النظرة العامة في التقارير: بطاقات مؤشرات الأداء، مخطط المبيعات اليومية، توزيع طرق الدفع، ساعات الذروة وأداء الفئات، مع تصدير Excel.",
+      "tags": [
+        "widget",
+        "dashboard",
+        "charts",
+        "reporting"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:lib/features/reports/presentation/widgets/products_tab.dart",
+      "type": "file",
+      "name": "products_tab.dart",
+      "filePath": "lib/features/reports/presentation/widgets/products_tab.dart",
+      "summary": "تبويب الأصناف: جدول ترتيب الأصناف حسب الإيراد أو الكمية أو الربح، مع بحث وتلوين الفئات وتصدير Excel.",
+      "tags": [
+        "widget",
+        "table",
+        "reporting",
+        "export"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "class:lib/core/utils/formatters.dart:Fmt",
+      "type": "class",
+      "name": "Fmt",
+      "filePath": "lib/core/utils/formatters.dart",
+      "lineRange": [
+        4,
+        122
+      ],
+      "summary": "صنف ثابت (abstract final) يجمع دوال التنسيق والتحليل: العملة والنِّسب والكميات والتواريخ والصلاحية، مع مفتاح لتفعيل الأرقام الهندية.",
+      "tags": [
+        "utility",
+        "formatting",
+        "static-utility",
+        "localization"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:lib/core/utils/formatters.dart:parseEgp",
+      "type": "function",
+      "name": "parseEgp",
+      "filePath": "lib/core/utils/formatters.dart",
+      "lineRange": [
+        34,
+        34
+      ],
+      "summary": "يحلّل نص مبلغ مُدخل (غربي أو هندي) إلى عدد صحيح بالقروش مع تجاهل الفواصل والرموز.",
+      "tags": [
+        "parsing",
+        "currency",
+        "input",
+        "localization"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:lib/core/utils/formatters.dart:quantity",
+      "type": "function",
+      "name": "quantity",
+      "filePath": "lib/core/utils/formatters.dart",
+      "lineRange": [
+        78,
+        83
+      ],
+      "summary": "يعرض الكمية بوحدتين (علبة/شريط) بصيغة «3 علبة + 1 شريط» اعتماداً على عدد الوحدات الفرعية لكل وحدة.",
+      "tags": [
+        "formatting",
+        "quantity",
+        "units",
+        "localization"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:lib/features/inventory/presentation/widgets/label_print_dialog.dart:showLabelPrintDialog",
+      "type": "function",
+      "name": "showLabelPrintDialog",
+      "filePath": "lib/features/inventory/presentation/widgets/label_print_dialog.dart",
+      "lineRange": [
+        12,
+        12
+      ],
+      "summary": "يفتح حوار طباعة الملصقات لصنف مخزون محدد عبر showDialog.",
+      "tags": [
+        "dialog",
+        "entry-point",
+        "printing"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:lib/features/inventory/presentation/widgets/label_print_dialog.dart:_LabelPrintDialogState",
+      "type": "class",
+      "name": "_LabelPrintDialogState",
+      "filePath": "lib/features/inventory/presentation/widgets/label_print_dialog.dart",
+      "lineRange": [
+        28,
+        183
+      ],
+      "summary": "يدير حالة حوار الملصقات: المقاس وعدد النسخ وخيارات العرض، ويبني طلب الطباعة مع مؤشر انتظار.",
+      "tags": [
+        "widget",
+        "state",
+        "printing",
+        "dialog"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:lib/features/inventory/printing/barcode_labels.dart:LabelSize",
+      "type": "class",
+      "name": "LabelSize",
+      "filePath": "lib/features/inventory/printing/barcode_labels.dart",
+      "lineRange": [
+        16,
+        17
+      ],
+      "summary": "تعداد مقاسات الملصقات الشائعة (صغير/متوسط/كبير) مع الأبعاد بالمليمتر ووصف نصي.",
+      "tags": [
+        "enum",
+        "label-size",
+        "printing"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:lib/features/inventory/printing/barcode_labels.dart:buildLabelsPdf",
+      "type": "function",
+      "name": "buildLabelsPdf",
+      "filePath": "lib/features/inventory/printing/barcode_labels.dart",
+      "lineRange": [
+        61,
+        127
+      ],
+      "summary": "ينشئ مستند PDF متعدد الصفحات بملصقات الأصناف (الاسم والسعر والباركود) موزعة على شبكة A4 حسب المقاس والهوامش.",
+      "tags": [
+        "pdf-generation",
+        "barcode",
+        "layout",
+        "printing"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "class:lib/features/reports/application/report_providers.dart:ReportRange",
+      "type": "class",
+      "name": "ReportRange",
+      "filePath": "lib/features/reports/application/report_providers.dart",
+      "lineRange": [
+        11,
+        42
+      ],
+      "summary": "فترة التقرير (بداية ونهاية) مع حساب عدد الأيام والفترة السابقة المماثلة للمقارنة.",
+      "tags": [
+        "value-object",
+        "date-range",
+        "reporting"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:lib/features/reports/application/report_providers.dart:ReportRangeNotifier",
+      "type": "class",
+      "name": "ReportRangeNotifier",
+      "filePath": "lib/features/reports/application/report_providers.dart",
+      "lineRange": [
+        44,
+        59
+      ],
+      "summary": "Notifier يدير فترة التقرير ويستجيب لتغيّر اليوم الحالي، ويوفّر تعيين preset أو نطاق مخصص.",
+      "tags": [
+        "notifier",
+        "riverpod",
+        "state"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:lib/features/reports/application/report_providers.dart:TaxConfig",
+      "type": "class",
+      "name": "TaxConfig",
+      "filePath": "lib/features/reports/application/report_providers.dart",
+      "lineRange": [
+        175,
+        185
+      ],
+      "summary": "إعدادات الضريبة المقروءة من إعدادات التطبيق: النسبة بنقاط الأساس وهل الأسعار شاملة للضريبة.",
+      "tags": [
+        "value-object",
+        "tax",
+        "configuration"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:lib/features/reports/domain/report_models.dart:SeriesPoint",
+      "type": "class",
+      "name": "SeriesPoint",
+      "filePath": "lib/features/reports/domain/report_models.dart",
+      "lineRange": [
+        24,
+        54
+      ],
+      "summary": "نقطة في سلسلة زمنية (يوم أو شهر) تجمع عدد الفواتير والمبيعات والمرتجعات وتتيح الصافي والدمج مع نقطة أخرى.",
+      "tags": [
+        "data-model",
+        "time-series",
+        "reporting"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:lib/features/reports/domain/report_models.dart:HourPoint",
+      "type": "class",
+      "name": "HourPoint",
+      "filePath": "lib/features/reports/domain/report_models.dart",
+      "lineRange": [
+        134,
+        144
+      ],
+      "summary": "نقطة ساعية تجمع عدد الفواتير والمبيعات لساعة محددة مع تسمية عربية للساعة.",
+      "tags": [
+        "data-model",
+        "hourly",
+        "reporting"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:lib/features/reports/domain/report_models.dart:ProductPerformance",
+      "type": "class",
+      "name": "ProductPerformance",
+      "filePath": "lib/features/reports/domain/report_models.dart",
+      "lineRange": [
+        162,
+        255
+      ],
+      "summary": "أداء صنف داخل التقرير: الكميات المباعة والمرتجعة والتالفة والإيراد والتكلفة، مع حساب الصافي والربح والهامش ومعدل الإرجاع واللون حسب الفئة.",
+      "tags": [
+        "data-model",
+        "product-analytics",
+        "profit",
+        "reporting"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "class:lib/features/reports/domain/report_models.dart:CategoryPerformance",
+      "type": "class",
+      "name": "CategoryPerformance",
+      "filePath": "lib/features/reports/domain/report_models.dart",
+      "lineRange": [
+        257,
+        273
+      ],
+      "summary": "تجميع أداء الأصناف على مستوى الفئة مع صافي الإيراد والربح واللون المميز للفئة.",
+      "tags": [
+        "data-model",
+        "category",
+        "aggregation"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:lib/features/reports/domain/report_models.dart:SlowMover",
+      "type": "class",
+      "name": "SlowMover",
+      "filePath": "lib/features/reports/domain/report_models.dart",
+      "lineRange": [
+        297,
+        344
+      ],
+      "summary": "صنف راكد: الكمية المتاحة وقيمة التكلفة وآخر بيع وأقرب صلاحية مع عدد الأيام منذ آخر بيع.",
+      "tags": [
+        "data-model",
+        "inventory",
+        "slow-moving",
+        "reporting"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:lib/features/reports/domain/report_models.dart:buildSalesSeries",
+      "type": "function",
+      "name": "buildSalesSeries",
+      "filePath": "lib/features/reports/domain/report_models.dart",
+      "lineRange": [
+        58,
+        63
+      ],
+      "summary": "يبني سلسلة نقاط يومية أو شهرية بين تاريخين من صفوف المبيعات والمرتجعات، مع تجميع الصافي لكل فترة.",
+      "tags": [
+        "aggregation",
+        "time-series",
+        "reporting"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:lib/features/reports/domain/report_models.dart:groupByCategory",
+      "type": "function",
+      "name": "groupByCategory",
+      "filePath": "lib/features/reports/domain/report_models.dart",
+      "lineRange": [
+        275,
+        275
+      ],
+      "summary": "يجمع أداء الأصناف حسب الفئة وينتج قائمة فئات مع إجمالي الإيراد والربح.",
+      "tags": [
+        "aggregation",
+        "category",
+        "reporting"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:lib/features/reports/domain/tax_report.dart:TaxBreakdown",
+      "type": "class",
+      "name": "TaxBreakdown",
+      "filePath": "lib/features/reports/domain/tax_report.dart",
+      "lineRange": [
+        10,
+        100
+      ],
+      "summary": "تفصيل ضريبي لمبلغ: صافي المبيعات ونسبة الضريبة وقيمتها والوعاء الضريبي والإجمالي، مع دعم الأسعار الشاملة وغير الشاملة والجمع.",
+      "tags": [
+        "data-model",
+        "tax",
+        "calculation"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:lib/features/reports/domain/tax_report.dart:TaxMonth",
+      "type": "class",
+      "name": "TaxMonth",
+      "filePath": "lib/features/reports/domain/tax_report.dart",
+      "lineRange": [
+        103,
+        112
+      ],
+      "summary": "شهر داخل التقرير الضريبي يحمل أول يوم في الشهر وتفصيل الضريبة الخاص به.",
+      "tags": [
+        "data-model",
+        "tax",
+        "monthly"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:lib/features/reports/domain/tax_report.dart:monthlyTaxReport",
+      "type": "function",
+      "name": "monthlyTaxReport",
+      "filePath": "lib/features/reports/domain/tax_report.dart",
+      "lineRange": [
+        115,
+        119
+      ],
+      "summary": "يجمع نقاط السلسلة الزمنية في أشهر مرتبة ويحسب تفصيل الضريبة لكل شهر.",
+      "tags": [
+        "aggregation",
+        "tax",
+        "reporting"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:lib/features/reports/presentation/reports_screen.dart:ReportsScreen",
+      "type": "class",
+      "name": "ReportsScreen",
+      "filePath": "lib/features/reports/presentation/reports_screen.dart",
+      "lineRange": [
+        16,
+        84
+      ],
+      "summary": "يبني شاشة التقارير مع DefaultTabController وشريط اختيار الفترة وربط التبويبات بمزوّدات التقارير.",
+      "tags": [
+        "widget",
+        "screen",
+        "tabs"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:lib/features/reports/presentation/reports_screen.dart:_RangeBar",
+      "type": "class",
+      "name": "_RangeBar",
+      "filePath": "lib/features/reports/presentation/reports_screen.dart",
+      "lineRange": [
+        87,
+        184
+      ],
+      "summary": "شريط اختيار الفترة الزمنية مع أزرار سريعة ومنتقي تاريخ مخصص وعرض الفترة الحالية.",
+      "tags": [
+        "widget",
+        "date-range",
+        "filter"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:lib/features/reports/presentation/widgets/overview_tab.dart:OverviewTab",
+      "type": "class",
+      "name": "OverviewTab",
+      "filePath": "lib/features/reports/presentation/widgets/overview_tab.dart",
+      "lineRange": [
+        16,
+        49
+      ],
+      "summary": "يبني تخطيط تبويب النظرة العامة من صف مؤشرات الأداء وبطاقات المخططات وطرق الدفع.",
+      "tags": [
+        "widget",
+        "dashboard",
+        "layout"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:lib/features/reports/presentation/widgets/overview_tab.dart:_SalesChartCard",
+      "type": "class",
+      "name": "_SalesChartCard",
+      "filePath": "lib/features/reports/presentation/widgets/overview_tab.dart",
+      "lineRange": [
+        133,
+        199
+      ],
+      "summary": "بطاقة رسم المبيعات اليومية مع مقارنة بالفترة السابقة وأزرار التصدير.",
+      "tags": [
+        "widget",
+        "chart",
+        "sales"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:lib/features/reports/presentation/widgets/overview_tab.dart:_PaymentCard",
+      "type": "class",
+      "name": "_PaymentCard",
+      "filePath": "lib/features/reports/presentation/widgets/overview_tab.dart",
+      "lineRange": [
+        201,
+        307
+      ],
+      "summary": "بطاقة توزيع طرق الدفع مع مخطط دائري وقائمة نسب لكل طريقة.",
+      "tags": [
+        "widget",
+        "chart",
+        "payments"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:lib/features/reports/presentation/widgets/products_tab.dart:_ProductsTabState",
+      "type": "class",
+      "name": "_ProductsTabState",
+      "filePath": "lib/features/reports/presentation/widgets/products_tab.dart",
+      "lineRange": [
+        29,
+        211
+      ],
+      "summary": "يدير حالة تبويب الأصناف: وضع الترتيب ونص البحث وتحميل أداء الأصناف من المزوّد وبناء الجدول.",
+      "tags": [
+        "state",
+        "widget",
+        "filter"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "class:lib/features/reports/presentation/widgets/products_tab.dart:_Row",
+      "type": "class",
+      "name": "_Row",
+      "filePath": "lib/features/reports/presentation/widgets/products_tab.dart",
+      "lineRange": [
+        261,
+        444
+      ],
+      "summary": "صف صنف في جدول الترتيب يعرض الكميات والإيراد والربح والهامش ومعدل الإرجاع بأشرطة نسب.",
+      "tags": [
+        "widget",
+        "table-row",
+        "product-analytics"
+      ],
+      "complexity": "complex"
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:lib/features/inventory/presentation/widgets/label_print_dialog.dart",
+      "target": "file:lib/core/providers/core_providers.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/inventory/presentation/widgets/label_print_dialog.dart",
+      "target": "file:lib/core/theme/app_colors.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/inventory/presentation/widgets/label_print_dialog.dart",
+      "target": "file:lib/core/utils/formatters.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/inventory/presentation/widgets/label_print_dialog.dart",
+      "target": "file:lib/features/inventory/domain/inventory_models.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/inventory/presentation/widgets/label_print_dialog.dart",
+      "target": "file:lib/features/inventory/printing/barcode_labels.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/inventory/presentation/widgets/label_print_dialog.dart",
+      "target": "file:lib/features/sales/printing/print_preview_dialog.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/inventory/printing/barcode_labels.dart",
+      "target": "file:lib/core/utils/formatters.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/reports/application/report_providers.dart",
+      "target": "file:lib/core/database/reports_dao.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/reports/application/report_providers.dart",
+      "target": "file:lib/core/database/sales_dao.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/reports/application/report_providers.dart",
+      "target": "file:lib/core/providers/core_providers.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/reports/application/report_providers.dart",
+      "target": "file:lib/features/reports/domain/report_models.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/reports/application/report_providers.dart",
+      "target": "file:lib/features/reports/domain/tax_report.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/reports/application/report_providers.dart",
+      "target": "file:lib/features/sales/application/sales_providers.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/reports/domain/report_models.dart",
+      "target": "file:lib/core/theme/app_colors.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/reports/domain/report_models.dart",
+      "target": "file:lib/core/utils/formatters.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/reports/domain/report_models.dart",
+      "target": "file:lib/features/inventory/domain/inventory_models.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/reports/domain/tax_report.dart",
+      "target": "file:lib/features/reports/domain/report_models.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/reports/presentation/reports_screen.dart",
+      "target": "file:lib/core/theme/app_colors.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/reports/presentation/reports_screen.dart",
+      "target": "file:lib/core/utils/formatters.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/reports/presentation/reports_screen.dart",
+      "target": "file:lib/features/reports/application/report_providers.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/reports/presentation/reports_screen.dart",
+      "target": "file:lib/features/reports/presentation/widgets/overview_tab.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/reports/presentation/reports_screen.dart",
+      "target": "file:lib/features/reports/presentation/widgets/products_tab.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/reports/presentation/reports_screen.dart",
+      "target": "file:lib/features/reports/presentation/widgets/returns_tab.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/reports/presentation/reports_screen.dart",
+      "target": "file:lib/features/reports/presentation/widgets/stock_tab.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/reports/presentation/reports_screen.dart",
+      "target": "file:lib/features/reports/presentation/widgets/tax_tab.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/reports/presentation/reports_screen.dart",
+      "target": "file:lib/features/sales/application/sales_providers.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/reports/presentation/widgets/overview_tab.dart",
+      "target": "file:lib/core/database/db_models.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/reports/presentation/widgets/overview_tab.dart",
+      "target": "file:lib/core/database/sales_dao.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/reports/presentation/widgets/overview_tab.dart",
+      "target": "file:lib/core/theme/app_colors.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/reports/presentation/widgets/overview_tab.dart",
+      "target": "file:lib/core/utils/formatters.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/reports/presentation/widgets/overview_tab.dart",
+      "target": "file:lib/features/reports/application/report_providers.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/reports/presentation/widgets/overview_tab.dart",
+      "target": "file:lib/features/reports/domain/report_models.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/reports/presentation/widgets/overview_tab.dart",
+      "target": "file:lib/features/sales/presentation/widgets/sales_badges.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/reports/presentation/widgets/overview_tab.dart",
+      "target": "file:lib/shared/export/xlsx_export.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/reports/presentation/widgets/overview_tab.dart",
+      "target": "file:lib/shared/widgets/charts.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/reports/presentation/widgets/overview_tab.dart",
+      "target": "file:lib/shared/widgets/dashboard_cards.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/reports/presentation/widgets/products_tab.dart",
+      "target": "file:lib/core/theme/app_colors.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/reports/presentation/widgets/products_tab.dart",
+      "target": "file:lib/core/utils/formatters.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/reports/presentation/widgets/products_tab.dart",
+      "target": "file:lib/features/reports/application/report_providers.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/reports/presentation/widgets/products_tab.dart",
+      "target": "file:lib/features/reports/domain/report_models.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/reports/presentation/widgets/products_tab.dart",
+      "target": "file:lib/shared/export/xlsx_export.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/reports/presentation/widgets/products_tab.dart",
+      "target": "file:lib/shared/widgets/dashboard_cards.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/core/utils/formatters.dart",
+      "target": "class:lib/core/utils/formatters.dart:Fmt",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/core/utils/formatters.dart",
+      "target": "class:lib/core/utils/formatters.dart:Fmt",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/core/utils/formatters.dart",
+      "target": "function:lib/core/utils/formatters.dart:parseEgp",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/core/utils/formatters.dart",
+      "target": "function:lib/core/utils/formatters.dart:parseEgp",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/core/utils/formatters.dart",
+      "target": "function:lib/core/utils/formatters.dart:quantity",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/core/utils/formatters.dart",
+      "target": "function:lib/core/utils/formatters.dart:quantity",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/inventory/presentation/widgets/label_print_dialog.dart",
+      "target": "function:lib/features/inventory/presentation/widgets/label_print_dialog.dart:showLabelPrintDialog",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/features/inventory/presentation/widgets/label_print_dialog.dart",
+      "target": "function:lib/features/inventory/presentation/widgets/label_print_dialog.dart:showLabelPrintDialog",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/inventory/presentation/widgets/label_print_dialog.dart",
+      "target": "class:lib/features/inventory/presentation/widgets/label_print_dialog.dart:_LabelPrintDialogState",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/features/inventory/printing/barcode_labels.dart",
+      "target": "class:lib/features/inventory/printing/barcode_labels.dart:LabelSize",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/features/inventory/printing/barcode_labels.dart",
+      "target": "class:lib/features/inventory/printing/barcode_labels.dart:LabelSize",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/inventory/printing/barcode_labels.dart",
+      "target": "function:lib/features/inventory/printing/barcode_labels.dart:buildLabelsPdf",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/features/inventory/printing/barcode_labels.dart",
+      "target": "function:lib/features/inventory/printing/barcode_labels.dart:buildLabelsPdf",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/reports/application/report_providers.dart",
+      "target": "class:lib/features/reports/application/report_providers.dart:ReportRange",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/features/reports/application/report_providers.dart",
+      "target": "class:lib/features/reports/application/report_providers.dart:ReportRange",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/reports/application/report_providers.dart",
+      "target": "class:lib/features/reports/application/report_providers.dart:ReportRangeNotifier",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/features/reports/application/report_providers.dart",
+      "target": "class:lib/features/reports/application/report_providers.dart:ReportRangeNotifier",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/reports/application/report_providers.dart",
+      "target": "class:lib/features/reports/application/report_providers.dart:TaxConfig",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/features/reports/application/report_providers.dart",
+      "target": "class:lib/features/reports/application/report_providers.dart:TaxConfig",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/reports/domain/report_models.dart",
+      "target": "class:lib/features/reports/domain/report_models.dart:SeriesPoint",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/features/reports/domain/report_models.dart",
+      "target": "class:lib/features/reports/domain/report_models.dart:SeriesPoint",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/reports/domain/report_models.dart",
+      "target": "class:lib/features/reports/domain/report_models.dart:HourPoint",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/features/reports/domain/report_models.dart",
+      "target": "class:lib/features/reports/domain/report_models.dart:HourPoint",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/reports/domain/report_models.dart",
+      "target": "class:lib/features/reports/domain/report_models.dart:ProductPerformance",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/features/reports/domain/report_models.dart",
+      "target": "class:lib/features/reports/domain/report_models.dart:ProductPerformance",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/reports/domain/report_models.dart",
+      "target": "class:lib/features/reports/domain/report_models.dart:CategoryPerformance",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/features/reports/domain/report_models.dart",
+      "target": "class:lib/features/reports/domain/report_models.dart:CategoryPerformance",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/reports/domain/report_models.dart",
+      "target": "class:lib/features/reports/domain/report_models.dart:SlowMover",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/features/reports/domain/report_models.dart",
+      "target": "class:lib/features/reports/domain/report_models.dart:SlowMover",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/reports/domain/report_models.dart",
+      "target": "function:lib/features/reports/domain/report_models.dart:buildSalesSeries",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/features/reports/domain/report_models.dart",
+      "target": "function:lib/features/reports/domain/report_models.dart:buildSalesSeries",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/reports/domain/report_models.dart",
+      "target": "function:lib/features/reports/domain/report_models.dart:groupByCategory",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/features/reports/domain/report_models.dart",
+      "target": "function:lib/features/reports/domain/report_models.dart:groupByCategory",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/reports/domain/tax_report.dart",
+      "target": "class:lib/features/reports/domain/tax_report.dart:TaxBreakdown",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/features/reports/domain/tax_report.dart",
+      "target": "class:lib/features/reports/domain/tax_report.dart:TaxBreakdown",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/reports/domain/tax_report.dart",
+      "target": "class:lib/features/reports/domain/tax_report.dart:TaxMonth",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/features/reports/domain/tax_report.dart",
+      "target": "class:lib/features/reports/domain/tax_report.dart:TaxMonth",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/reports/domain/tax_report.dart",
+      "target": "function:lib/features/reports/domain/tax_report.dart:monthlyTaxReport",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/features/reports/domain/tax_report.dart",
+      "target": "function:lib/features/reports/domain/tax_report.dart:monthlyTaxReport",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/reports/presentation/reports_screen.dart",
+      "target": "class:lib/features/reports/presentation/reports_screen.dart:ReportsScreen",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/features/reports/presentation/reports_screen.dart",
+      "target": "class:lib/features/reports/presentation/reports_screen.dart:ReportsScreen",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/reports/presentation/reports_screen.dart",
+      "target": "class:lib/features/reports/presentation/reports_screen.dart:_RangeBar",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/features/reports/presentation/widgets/overview_tab.dart",
+      "target": "class:lib/features/reports/presentation/widgets/overview_tab.dart:OverviewTab",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/features/reports/presentation/widgets/overview_tab.dart",
+      "target": "class:lib/features/reports/presentation/widgets/overview_tab.dart:OverviewTab",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/reports/presentation/widgets/overview_tab.dart",
+      "target": "class:lib/features/reports/presentation/widgets/overview_tab.dart:_SalesChartCard",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/features/reports/presentation/widgets/overview_tab.dart",
+      "target": "class:lib/features/reports/presentation/widgets/overview_tab.dart:_PaymentCard",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/features/reports/presentation/widgets/products_tab.dart",
+      "target": "class:lib/features/reports/presentation/widgets/products_tab.dart:_ProductsTabState",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/features/reports/presentation/widgets/products_tab.dart",
+      "target": "class:lib/features/reports/presentation/widgets/products_tab.dart:_Row",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/features/inventory/presentation/widgets/label_print_dialog.dart",
+      "target": "function:lib/features/inventory/printing/barcode_labels.dart:buildLabelsPdf",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:lib/features/reports/application/report_providers.dart:ReportRangeNotifier",
+      "target": "class:lib/features/reports/application/report_providers.dart:ReportRange",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "class:lib/features/reports/domain/report_models.dart:CategoryPerformance",
+      "target": "class:lib/features/reports/domain/report_models.dart:ProductPerformance",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "class:lib/features/reports/domain/tax_report.dart:TaxMonth",
+      "target": "class:lib/features/reports/domain/tax_report.dart:TaxBreakdown",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:lib/features/reports/presentation/widgets/overview_tab.dart",
+      "target": "class:lib/features/reports/domain/report_models.dart:SeriesPoint",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    }
+  ]
+}

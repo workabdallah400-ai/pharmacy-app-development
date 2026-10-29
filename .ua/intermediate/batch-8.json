@@ -1,0 +1,784 @@
+{
+  "nodes": [
+    {
+      "id": "file:lib/core/theme/app_theme.dart",
+      "type": "file",
+      "name": "app_theme.dart",
+      "filePath": "lib/core/theme/app_theme.dart",
+      "summary": "يبني ثيمي Material 3 الكاملين للوضع الداكن والفاتح انطلاقًا من لوحة ألوان مشتركة، ويغطي الحوارات والأزرار والجداول والشرائح وشريط التنقل.",
+      "tags": ["theme", "material-3", "styling", "presentation"],
+      "complexity": "complex",
+      "languageNotes": "يولّد ColorScheme من AppPalette بدل الألوان الحرفية، لذلك يتبدّل الثيم بدل تغيير كل Widget على حدة."
+    },
+    {
+      "id": "class:lib/core/theme/app_theme.dart:AppTheme",
+      "type": "class",
+      "name": "AppTheme",
+      "filePath": "lib/core/theme/app_theme.dart",
+      "lineRange": [6, 286],
+      "summary": "صنف ثابت (abstract final) يجمّع ثيمي التطبيق الداكن والفاتح ويوحّد عائلة الخط Cairo ونصف قطر الحواف 12 لكل المكونات.",
+      "tags": ["theme", "singleton", "appearance", "material-3"],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:lib/core/theme/app_theme.dart:_build",
+      "type": "function",
+      "name": "_build",
+      "filePath": "lib/core/theme/app_theme.dart",
+      "lineRange": [19, 286],
+      "summary": "يبني ThemeData كاملًا من لوحة ألوان وقيمة Brightness محددتين، فيعرّف ColorScheme ثم ثيمات البطاقات والأزرار والحقول والجداول والحوارات والشريط الجانبي.",
+      "tags": ["theme-builder", "factory", "material-3"],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:lib/core/theme/app_theme.dart:dark",
+      "type": "function",
+      "name": "dark",
+      "filePath": "lib/core/theme/app_theme.dart",
+      "lineRange": [13, 13],
+      "summary": "getter ثابت يعيد الثيم الداكن المبني من AppPalette.dark وهو الوضع الافتراضي للتطبيق.",
+      "tags": ["theme", "dark-mode", "getter"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:lib/core/theme/app_theme.dart:light",
+      "type": "function",
+      "name": "light",
+      "filePath": "lib/core/theme/app_theme.dart",
+      "lineRange": [16, 16],
+      "summary": "getter ثابت يعيد الثيم الفاتح المبني من AppPalette.light عند اختيار المستخدم الوضع الفاتح.",
+      "tags": ["theme", "light-mode", "getter"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:lib/core/theme/theme_mode.dart",
+      "type": "file",
+      "name": "theme_mode.dart",
+      "filePath": "lib/core/theme/theme_mode.dart",
+      "summary": "يدير وضع العرض (داكن/فاتح) عبر Notifier من Riverpod، ويوفّر تحويلًا نصيًا للقراءة من الإعدادات والكتابة فيها.",
+      "tags": ["state", "riverpod", "theme", "dark-mode"],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:lib/core/theme/theme_mode.dart:ThemeModeController",
+      "type": "class",
+      "name": "ThemeModeController",
+      "filePath": "lib/core/theme/theme_mode.dart",
+      "lineRange": [8, 25],
+      "summary": "Notifier يحمل ThemeMode الحالي ويسمح بتغييره فورًا من شاشة الإعدادات دون إعادة تشغيل، مع قيمة initial تُضبط من main بعد قراءة قاعدة البيانات.",
+      "tags": ["state", "notifier", "riverpod", "theme"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:lib/core/utils/app_logger.dart",
+      "type": "file",
+      "name": "app_logger.dart",
+      "filePath": "lib/core/utils/app_logger.dart",
+      "summary": "سجل أخطاء محلي يكتب ملفًا يوميًا في مجلد logs داخل مسار دعم التطبيق ويحتفظ بآخر 14 يومًا فقط دون إرسال أي شيء للخارج.",
+      "tags": ["logging", "utility", "diagnostics", "file-io"],
+      "complexity": "moderate",
+      "languageNotes": "يعتمد على path_provider للوصول لمجلد دعم التطبيق، ويستخدم stat لحذف الملفات الأقدم من مدة الاحتفاظ."
+    },
+    {
+      "id": "class:lib/core/utils/app_logger.dart:AppLogger",
+      "type": "class",
+      "name": "AppLogger",
+      "filePath": "lib/core/utils/app_logger.dart",
+      "lineRange": [17, 125],
+      "summary": "صنف ثابت يدير مجلد السجلات وتهيئته وتنظيف القديم منه، ويكتب السطور بمستويات LogLevel ويقرأ آخر السطور للعرض.",
+      "tags": ["logging", "singleton", "diagnostics"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:lib/core/utils/app_logger.dart:init",
+      "type": "function",
+      "name": "init",
+      "filePath": "lib/core/utils/app_logger.dart",
+      "lineRange": [28, 28],
+      "summary": "يهيئ مجلد logs داخل مسار دعم التطبيق، ينشئه إن لم يوجد، ينظف الملفات الأقدم من keepDays ثم يكتب سطر بدء التشغيل.",
+      "tags": ["logging", "initialization", "file-io"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:lib/core/utils/app_logger.dart:_write",
+      "type": "function",
+      "name": "_write",
+      "filePath": "lib/core/utils/app_logger.dart",
+      "lineRange": [68, 73],
+      "summary": "يبني سطر السجل بالطابع الزمني والمستوى والرسالة، ويضيف أول سطور من stack trace عند وجود خطأ، ثم يضيفه لملف اليوم.",
+      "tags": ["logging", "formatting", "file-io"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:lib/core/utils/app_logger.dart:log",
+      "type": "function",
+      "name": "log",
+      "filePath": "lib/core/utils/app_logger.dart",
+      "lineRange": [99, 104],
+      "summary": "نقطة الدخول الموحّدة للتسجيل: تتحقق من التهيئة وتفلتر المستوى ثم توجّه الرسالة إلى الكتابة على القرص.",
+      "tags": ["logging", "api", "diagnostics"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:lib/core/utils/app_logger.dart:tail",
+      "type": "function",
+      "name": "tail",
+      "filePath": "lib/core/utils/app_logger.dart",
+      "lineRange": [116, 116],
+      "summary": "يعيد آخر عدد محدد من سطور ملف سجل اليوم لاستخدامها في شاشة التشخيص أو تقرير المشكلة.",
+      "tags": ["logging", "diagnostics", "read"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:lib/core/utils/window_placement.dart",
+      "type": "file",
+      "name": "window_placement.dart",
+      "filePath": "lib/core/utils/window_placement.dart",
+      "summary": "يحفظ ويستعيد حجم وموضع نافذة سطح المكتب بين التشغيلات في ملف JSON داخل مجلد دعم التطبيق، ويستمع لأحداث النافذة ليحفظ التغييرات.",
+      "tags": ["window", "persistence", "desktop", "utility"],
+      "complexity": "moderate",
+      "languageNotes": "يستخدم Timer لتأخير الحفظ (debounce) حتى لا يُكتب الملف مع كل حدث سحب أو تحجيم."
+    },
+    {
+      "id": "class:lib/core/utils/window_placement.dart:WindowPlacement",
+      "type": "class",
+      "name": "WindowPlacement",
+      "filePath": "lib/core/utils/window_placement.dart",
+      "lineRange": [17, 86],
+      "summary": "نموذج يحمل Rect الحدود وحالة التكبير مع ثوابت الحد الأدنى والأبعاد الافتراضية، ويقرأ ويكتب تمثيله JSON ويتجاهل القيم غير المنطقية.",
+      "tags": ["data-model", "persistence", "window"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:lib/core/utils/window_placement.dart:_PlacementWatcher",
+      "type": "class",
+      "name": "_PlacementWatcher",
+      "filePath": "lib/core/utils/window_placement.dart",
+      "lineRange": [88, 134],
+      "summary": "مستمع لأحداث window_manager يحفظ الموضع بعد تأخير debounce عند التحجيم أو النقل أو التكبير، ويحفظ فورًا عند الإغلاق.",
+      "tags": ["event-handler", "debounce", "window"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:lib/core/utils/window_placement.dart:load",
+      "type": "function",
+      "name": "load",
+      "filePath": "lib/core/utils/window_placement.dart",
+      "lineRange": [46, 46],
+      "summary": "يقرأ ملف window_placement.json ويعيد WindowPlacement، أو null إذا كان الملف مفقودًا أو تالفًا أو كانت الأبعاد أصغر من الحد المقبول.",
+      "tags": ["persistence", "parsing", "window"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:lib/core/utils/window_placement.dart:save",
+      "type": "function",
+      "name": "save",
+      "filePath": "lib/core/utils/window_placement.dart",
+      "lineRange": [72, 72],
+      "summary": "يكتب الموضع الحالي بصيغة JSON في مجلد دعم التطبيق، ويكتفي بتسجيل تحذير في السجل عند فشل الكتابة.",
+      "tags": ["persistence", "serialization", "window"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:lib/features/settings/presentation/widgets/general_settings_view.dart",
+      "type": "file",
+      "name": "general_settings_view.dart",
+      "filePath": "lib/features/settings/presentation/widgets/general_settings_view.dart",
+      "summary": "شاشتا الإعدادات العامة: بيانات الصيدلية الأساسية، وتفضيلات الكاشير والطباعة والمخزون والضريبة والنسخ الاحتياطي والتحديثات ووضع الألوان.",
+      "tags": ["settings", "presentation", "forms", "riverpod"],
+      "complexity": "complex",
+      "languageNotes": "كل نموذج عبارة عن ConsumerStatefulWidget يقرأ settingsProvider ويحفظ عبر settingsActionsProvider، مع مفاتيح نصية '1'/'0' للقيم المنطقية."
+    },
+    {
+      "id": "class:lib/features/settings/presentation/widgets/general_settings_view.dart:PharmacySettingsView",
+      "type": "class",
+      "name": "PharmacySettingsView",
+      "filePath": "lib/features/settings/presentation/widgets/general_settings_view.dart",
+      "lineRange": [18, 31],
+      "summary": "Widget يقرأ settingsProvider ويعرض مؤشر تحميل أو رسالة خطأ أو نموذج بيانات الصيدلية بعد اكتمال القراءة.",
+      "tags": ["widget", "provider-consumer", "settings"],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:lib/features/settings/presentation/widgets/general_settings_view.dart:_PharmacyFormState",
+      "type": "class",
+      "name": "_PharmacyFormState",
+      "filePath": "lib/features/settings/presentation/widgets/general_settings_view.dart",
+      "lineRange": [41, 288],
+      "summary": "حالة نموذج بيانات الصيدلية: تدير وحدات تحكم النصوص لاسم الصيدلية والعنوان والهاتف والرقم الضريبي والسجل التجاري وتذييل الفاتورة ثم تحفظها.",
+      "tags": ["state", "form", "settings", "validation"],
+      "complexity": "complex"
+    },
+    {
+      "id": "class:lib/features/settings/presentation/widgets/general_settings_view.dart:PreferencesSettingsView",
+      "type": "class",
+      "name": "PreferencesSettingsView",
+      "filePath": "lib/features/settings/presentation/widgets/general_settings_view.dart",
+      "lineRange": [294, 307],
+      "summary": "Widget يقرأ settingsProvider ويعرض نموذج تفضيلات البيع والطباعة والمخزون والنسخ الاحتياطي والتحديثات.",
+      "tags": ["widget", "provider-consumer", "preferences"],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:lib/features/settings/presentation/widgets/general_settings_view.dart:_PreferencesFormState",
+      "type": "class",
+      "name": "_PreferencesFormState",
+      "filePath": "lib/features/settings/presentation/widgets/general_settings_view.dart",
+      "lineRange": [317, 744],
+      "summary": "حالة تفضيلات التشغيل: أيام تنبيه الصلاحية ونافذة الإرجاع، الوردية، الطباعة التلقائية وشكل الإيصال، الأرقام العربية، النسخ الاحتياطي، الضريبة، التحديثات ووضع الألوان.",
+      "tags": ["state", "form", "preferences", "riverpod"],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:lib/features/settings/presentation/widgets/general_settings_view.dart:_field",
+      "type": "function",
+      "name": "_field",
+      "filePath": "lib/features/settings/presentation/widgets/general_settings_view.dart",
+      "lineRange": [103, 110],
+      "summary": "يبني حقل نصيًا موحّدًا بعنوان وأيقونة وقيد إدخال اختياري واتجاه LTR للحقول اللاتينية مثل الأرقام الضريبية.",
+      "tags": ["ui-builder", "form-field", "widget"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:lib/features/settings/presentation/widgets/general_settings_view.dart:_applyTheme",
+      "type": "function",
+      "name": "_applyTheme",
+      "filePath": "lib/features/settings/presentation/widgets/general_settings_view.dart",
+      "lineRange": [360, 360],
+      "summary": "يبدّل وضع الألوان فورًا عبر themeModeProvider ثم يحفظ الاختيار في قاعدة البيانات، ويعرض SnackBar عند فشل الحفظ.",
+      "tags": ["theme", "event-handler", "state"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:lib/features/settings/presentation/widgets/general_settings_view.dart:_pickUpdateFolder",
+      "type": "function",
+      "name": "_pickUpdateFolder",
+      "filePath": "lib/features/settings/presentation/widgets/general_settings_view.dart",
+      "lineRange": [379, 379],
+      "summary": "يفتح منتقي مجلدات لاختيار مجلد التحديثات ويكتب المسار المختار في حقل update_manifest_url مع معالجة أخطاء الاختيار.",
+      "tags": ["file-picker", "event-handler", "updates"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:lib/features/settings/presentation/widgets/general_settings_view.dart:_dayItems",
+      "type": "function",
+      "name": "_dayItems",
+      "filePath": "lib/features/settings/presentation/widgets/general_settings_view.dart",
+      "lineRange": [437, 437],
+      "summary": "يبني عناصر القائمة المنسدلة لأيام تنبيه الصلاحية أو نافذة الإرجاع، مع إدراج القيمة الحالية وفرزها وتنسيق الأرقام عبر Fmt.",
+      "tags": ["ui-builder", "dropdown", "formatting"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:lib/main.dart",
+      "type": "file",
+      "name": "main.dart",
+      "filePath": "lib/main.dart",
+      "summary": "نقطة دخول تطبيق سطح المكتب: يهيئ السجل وقاعدة SQLite وموضع النافذة والتعريب العربي وفرض RTL، ثم يشغّل PharmacyApp داخل ProviderScope.",
+      "tags": ["entry-point", "bootstrap", "desktop", "riverpod"],
+      "complexity": "moderate",
+      "languageNotes": "يوقف الأرقام الهندية الافتراضية في intl لـ ar_EG كي تبقى المبالغ والتواريخ بالأرقام اللاتينية، ويترك التحويل لإعداد المستخدم."
+    },
+    {
+      "id": "function:lib/main.dart:main",
+      "type": "function",
+      "name": "main",
+      "filePath": "lib/main.dart",
+      "lineRange": [31, 113],
+      "summary": "يهيئ AppLogger والتقاط أخطاء Flutter، يضبط intl على ar_EG، يحمّل موضع النافذة ويظهرها، يفتح قاعدة البيانات ويقرأ الإعدادات (وضع الألوان، النسخ الاحتياطي) ثم يشغّل التطبيق.",
+      "tags": ["entry-point", "bootstrap", "initialization"],
+      "complexity": "complex"
+    },
+    {
+      "id": "class:lib/main.dart:PharmacyApp",
+      "type": "class",
+      "name": "PharmacyApp",
+      "filePath": "lib/main.dart",
+      "lineRange": [121, 169],
+      "summary": "ConsumerWidget الجذر الذي يبني MaterialApp بثيمي الداكن والفاتح والتعريب الكامل وفرض الاتجاه من اليمين لليسار على كل الشاشات.",
+      "tags": ["root-widget", "material-app", "rtl"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:lib/main.dart:build",
+      "type": "function",
+      "name": "build",
+      "filePath": "lib/main.dart",
+      "lineRange": [125, 169],
+      "summary": "يراقب themeModeProvider ويضبط سطوع AppColors قبل بناء الواجهة، ثم يبني MaterialApp بلغة ar_EG ويلفّ الشجرة بـ Directionality RTL وMediaQuery مقيّد لتكبير الخط.",
+      "tags": ["build", "widget", "rtl", "theme"],
+      "complexity": "moderate"
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:lib/core/theme/app_theme.dart",
+      "target": "file:lib/core/theme/app_colors.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/core/utils/app_logger.dart",
+      "target": "file:lib/core/app_info.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/core/utils/window_placement.dart",
+      "target": "file:lib/core/utils/app_logger.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/settings/presentation/widgets/general_settings_view.dart",
+      "target": "file:lib/core/providers/core_providers.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/settings/presentation/widgets/general_settings_view.dart",
+      "target": "file:lib/core/theme/app_colors.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/settings/presentation/widgets/general_settings_view.dart",
+      "target": "file:lib/core/theme/theme_mode.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/settings/presentation/widgets/general_settings_view.dart",
+      "target": "file:lib/core/utils/formatters.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/settings/presentation/widgets/general_settings_view.dart",
+      "target": "file:lib/features/settings/application/settings_actions.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/settings/presentation/widgets/general_settings_view.dart",
+      "target": "file:lib/shared/widgets/app_snackbar.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/settings/presentation/widgets/general_settings_view.dart",
+      "target": "file:lib/shared/widgets/dashboard_cards.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/main.dart",
+      "target": "file:lib/app/app_shell.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/main.dart",
+      "target": "file:lib/core/database/database_helper.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/main.dart",
+      "target": "file:lib/core/theme/app_colors.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/main.dart",
+      "target": "file:lib/core/theme/app_theme.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/main.dart",
+      "target": "file:lib/core/theme/theme_mode.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/main.dart",
+      "target": "file:lib/core/utils/app_logger.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/main.dart",
+      "target": "file:lib/core/utils/formatters.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/main.dart",
+      "target": "file:lib/core/utils/window_placement.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/core/theme/app_theme.dart",
+      "target": "class:lib/core/theme/app_theme.dart:AppTheme",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/core/theme/app_theme.dart",
+      "target": "function:lib/core/theme/app_theme.dart:_build",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/core/theme/app_theme.dart",
+      "target": "function:lib/core/theme/app_theme.dart:dark",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/core/theme/app_theme.dart",
+      "target": "function:lib/core/theme/app_theme.dart:light",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/core/theme/theme_mode.dart",
+      "target": "class:lib/core/theme/theme_mode.dart:ThemeModeController",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/core/utils/app_logger.dart",
+      "target": "class:lib/core/utils/app_logger.dart:AppLogger",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/core/utils/app_logger.dart",
+      "target": "function:lib/core/utils/app_logger.dart:init",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/core/utils/app_logger.dart",
+      "target": "function:lib/core/utils/app_logger.dart:_write",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/core/utils/app_logger.dart",
+      "target": "function:lib/core/utils/app_logger.dart:log",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/core/utils/app_logger.dart",
+      "target": "function:lib/core/utils/app_logger.dart:tail",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/core/utils/window_placement.dart",
+      "target": "class:lib/core/utils/window_placement.dart:WindowPlacement",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/core/utils/window_placement.dart",
+      "target": "class:lib/core/utils/window_placement.dart:_PlacementWatcher",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/core/utils/window_placement.dart",
+      "target": "function:lib/core/utils/window_placement.dart:load",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/core/utils/window_placement.dart",
+      "target": "function:lib/core/utils/window_placement.dart:save",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/settings/presentation/widgets/general_settings_view.dart",
+      "target": "class:lib/features/settings/presentation/widgets/general_settings_view.dart:PharmacySettingsView",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/settings/presentation/widgets/general_settings_view.dart",
+      "target": "class:lib/features/settings/presentation/widgets/general_settings_view.dart:_PharmacyFormState",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/settings/presentation/widgets/general_settings_view.dart",
+      "target": "class:lib/features/settings/presentation/widgets/general_settings_view.dart:PreferencesSettingsView",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/settings/presentation/widgets/general_settings_view.dart",
+      "target": "class:lib/features/settings/presentation/widgets/general_settings_view.dart:_PreferencesFormState",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/settings/presentation/widgets/general_settings_view.dart",
+      "target": "function:lib/features/settings/presentation/widgets/general_settings_view.dart:_field",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/settings/presentation/widgets/general_settings_view.dart",
+      "target": "function:lib/features/settings/presentation/widgets/general_settings_view.dart:_applyTheme",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/settings/presentation/widgets/general_settings_view.dart",
+      "target": "function:lib/features/settings/presentation/widgets/general_settings_view.dart:_pickUpdateFolder",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/settings/presentation/widgets/general_settings_view.dart",
+      "target": "function:lib/features/settings/presentation/widgets/general_settings_view.dart:_dayItems",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/main.dart",
+      "target": "function:lib/main.dart:main",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/main.dart",
+      "target": "class:lib/main.dart:PharmacyApp",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/main.dart",
+      "target": "function:lib/main.dart:build",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/core/theme/app_theme.dart",
+      "target": "class:lib/core/theme/app_theme.dart:AppTheme",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/core/theme/app_theme.dart",
+      "target": "function:lib/core/theme/app_theme.dart:dark",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/core/theme/app_theme.dart",
+      "target": "function:lib/core/theme/app_theme.dart:light",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/core/theme/theme_mode.dart",
+      "target": "class:lib/core/theme/theme_mode.dart:ThemeModeController",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/core/utils/app_logger.dart",
+      "target": "class:lib/core/utils/app_logger.dart:AppLogger",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/core/utils/app_logger.dart",
+      "target": "function:lib/core/utils/app_logger.dart:init",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/core/utils/app_logger.dart",
+      "target": "function:lib/core/utils/app_logger.dart:log",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/core/utils/app_logger.dart",
+      "target": "function:lib/core/utils/app_logger.dart:tail",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/core/utils/window_placement.dart",
+      "target": "class:lib/core/utils/window_placement.dart:WindowPlacement",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/core/utils/window_placement.dart",
+      "target": "function:lib/core/utils/window_placement.dart:load",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/core/utils/window_placement.dart",
+      "target": "function:lib/core/utils/window_placement.dart:save",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/settings/presentation/widgets/general_settings_view.dart",
+      "target": "class:lib/features/settings/presentation/widgets/general_settings_view.dart:PharmacySettingsView",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/settings/presentation/widgets/general_settings_view.dart",
+      "target": "class:lib/features/settings/presentation/widgets/general_settings_view.dart:PreferencesSettingsView",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/main.dart",
+      "target": "function:lib/main.dart:main",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/main.dart",
+      "target": "class:lib/main.dart:PharmacyApp",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/main.dart",
+      "target": "function:lib/main.dart:build",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:lib/core/theme/app_theme.dart:dark",
+      "target": "function:lib/core/theme/app_theme.dart:_build",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:lib/core/theme/app_theme.dart:light",
+      "target": "function:lib/core/theme/app_theme.dart:_build",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:lib/core/utils/app_logger.dart:log",
+      "target": "function:lib/core/utils/app_logger.dart:_write",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:lib/main.dart:main",
+      "target": "function:lib/core/utils/app_logger.dart:init",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:lib/main.dart:main",
+      "target": "function:lib/core/utils/window_placement.dart:load",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:lib/main.dart:main",
+      "target": "function:lib/core/database/database_helper.dart:getSettings",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:lib/main.dart:main",
+      "target": "function:lib/core/database/database_helper.dart:autoBackupIfDue",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:lib/main.dart:main",
+      "target": "function:lib/core/database/database_helper.dart:setOperationBackupEnabled",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    }
+  ]
+}

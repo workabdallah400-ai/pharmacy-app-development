@@ -1,0 +1,42 @@
+{
+  "projectRoot": "C:/Users/abdal/final",
+  "batchFiles": [
+    {
+      "path": "CHANGELOG.md",
+      "language": "markdown",
+      "sizeLines": 245,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "README.md",
+      "language": "markdown",
+      "sizeLines": 454,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "RELEASE_CHECKLIST.md",
+      "language": "markdown",
+      "sizeLines": 166,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "analysis_options.yaml",
+      "language": "yaml",
+      "sizeLines": 34,
+      "fileCategory": "config"
+    },
+    {
+      "path": "pubspec.yaml",
+      "language": "yaml",
+      "sizeLines": 59,
+      "fileCategory": "config"
+    }
+  ],
+  "batchImportData": {
+    "CHANGELOG.md": [],
+    "README.md": [],
+    "RELEASE_CHECKLIST.md": [],
+    "analysis_options.yaml": [],
+    "pubspec.yaml": []
+  }
+}

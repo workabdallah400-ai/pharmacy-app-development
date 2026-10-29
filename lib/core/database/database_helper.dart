@@ -1831,6 +1831,8 @@ class DatabaseHelper {
     int? categoryId,
     bool onlyMissingPrice = false,
     bool onlyMissingBarcode = false,
+    bool onlyMissingCost = false,
+    bool onlyMissingStock = false,
     bool includeInactive = false,
     int limit = 500,
   }) async {
@@ -1842,6 +1844,15 @@ class DatabaseHelper {
     if (onlyMissingPrice) where.add('p.sell_price_piasters <= 0');
     if (onlyMissingBarcode) {
       where.add("(p.barcode IS NULL OR TRIM(p.barcode) = '')");
+    }
+    if (onlyMissingCost) {
+      where.add(
+        'COALESCE((SELECT b.cost_piasters FROM ${DbSchema.batches} b '
+        'WHERE b.product_id = p.id ORDER BY b.id DESC LIMIT 1), 0) <= 0',
+      );
+    }
+    if (onlyMissingStock) {
+      where.add('COALESCE(v.sellable_quantity, 0) <= 0');
     }
     if (categoryId != null) {
       where.add('p.category_id = ?');
@@ -1912,6 +1923,116 @@ class DatabaseHelper {
       action: 'pricing_bulk_update',
       entity: 'product',
       details: '${rows.length} صنف',
+    );
+    return rows.length;
+  }
+
+  /// تحديث التسعير السريع الشامل: سعر البيع، وسعر الشراء (التكلفة)، والكمية (الرصيد)
+  /// لعدة أصناف في Transaction واحدة موثقة.
+  Future<int> updateQuickPricingBulk(
+    List<
+      ({
+        int id,
+        int sellPricePiasters,
+        int? costPiasters,
+        int? quantity,
+        int reorderLevel,
+      })
+    >
+    rows,
+  ) async {
+    if (rows.isEmpty) return 0;
+    final db = await database;
+    final stamp = DateTime.now()
+        .toIso8601String()
+        .replaceFirst('T', ' ')
+        .substring(0, 19);
+
+    await db.transaction((txn) async {
+      for (final r in rows) {
+        // 1) تحديث سعر البيع وحد الطلب على الصنف
+        await txn.rawUpdate(
+          'UPDATE ${DbSchema.products} SET sell_price_piasters = ?, '
+          'reorder_level = ?, updated_at = ? WHERE id = ?',
+          [r.sellPricePiasters, r.reorderLevel, stamp, r.id],
+        );
+
+        // 2) تحديث التكلفة والكمية إن وُجدت
+        if (r.costPiasters != null || r.quantity != null) {
+          final batches = await txn.rawQuery(
+            'SELECT id, quantity, cost_piasters FROM ${DbSchema.batches} '
+            'WHERE product_id = ? ORDER BY id DESC',
+            [r.id],
+          );
+
+          if (batches.isNotEmpty) {
+            final latest = batches.first;
+            final latestId = latest['id'] as int;
+
+            // تحديث سعر الشراء (التكلفة)
+            if (r.costPiasters != null) {
+              await txn.rawUpdate(
+                'UPDATE ${DbSchema.batches} SET cost_piasters = ? WHERE id = ?',
+                [r.costPiasters, latestId],
+              );
+            }
+
+            // تحديث الكمية (الرصيد)
+            if (r.quantity != null) {
+              final currentTotal = batches.fold<int>(
+                0,
+                (sum, b) => sum + ((b['quantity'] as num?)?.toInt() ?? 0),
+              );
+              final diff = r.quantity! - currentTotal;
+              if (diff != 0) {
+                final currentLatestQty =
+                    (latest['quantity'] as num?)?.toInt() ?? 0;
+                final newLatestQty = (currentLatestQty + diff).clamp(0, 999999);
+                await txn.rawUpdate(
+                  'UPDATE ${DbSchema.batches} SET quantity = ? WHERE id = ?',
+                  [newLatestQty, latestId],
+                );
+                await txn.rawInsert(
+                  'INSERT INTO ${DbSchema.stockMovements} '
+                  '(product_id, batch_id, type, quantity, reference, created_at) '
+                  'VALUES (?, ?, "adjustment", ?, "تسعير سريع وتعديل رصيد", ?)',
+                  [r.id, latestId, diff, stamp],
+                );
+              }
+            }
+          } else {
+            // صنف بدون أي تشغيلة مسجلة (رصيد 0)
+            final qty = r.quantity ?? 0;
+            final cost = r.costPiasters ?? 0;
+            if (qty > 0 || cost > 0) {
+              final defaultExpiry = DateTime.now()
+                  .add(const Duration(days: 730))
+                  .toIso8601String()
+                  .substring(0, 10);
+              final batchId = await txn.rawInsert(
+                'INSERT INTO ${DbSchema.batches} '
+                '(product_id, batch_number, expiry_date, quantity, initial_quantity, cost_piasters, created_at) '
+                'VALUES (?, "OP-01", ?, ?, ?, ?, ?)',
+                [r.id, defaultExpiry, qty, qty, cost, stamp],
+              );
+              if (qty > 0) {
+                await txn.rawInsert(
+                  'INSERT INTO ${DbSchema.stockMovements} '
+                  '(product_id, batch_id, type, quantity, reference, created_at) '
+                  'VALUES (?, ?, "purchase", ?, "رصيد افتتاحي (تسعير سريع)", ?)',
+                  [r.id, batchId, qty, stamp],
+                );
+              }
+            }
+          }
+        }
+      }
+    });
+
+    await recordAudit(
+      action: 'quick_pricing_bulk',
+      entity: 'product',
+      details: 'تحديث تسعير وتكلفة ورصيد لـ ${rows.length} صنف',
     );
     return rows.length;
   }

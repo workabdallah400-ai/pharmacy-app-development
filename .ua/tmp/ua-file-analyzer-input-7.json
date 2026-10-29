@@ -1,0 +1,88 @@
+{
+  "projectRoot": "C:/Users/abdal/final",
+  "batchFiles": [
+    {
+      "path": "lib/core/providers/core_providers.dart",
+      "language": "dart",
+      "sizeLines": 59,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/customers/application/customer_actions.dart",
+      "language": "dart",
+      "sizeLines": 135,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/customers/application/customer_providers.dart",
+      "language": "dart",
+      "sizeLines": 99,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/customers/domain/customer_models.dart",
+      "language": "dart",
+      "sizeLines": 145,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/customers/presentation/customers_screen.dart",
+      "language": "dart",
+      "sizeLines": 1210,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/inventory/presentation/widgets/product_picker_dialog.dart",
+      "language": "dart",
+      "sizeLines": 185,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/pos/presentation/widgets/checkout_dialog.dart",
+      "language": "dart",
+      "sizeLines": 594,
+      "fileCategory": "code"
+    }
+  ],
+  "batchImportData": {
+    "lib/core/providers/core_providers.dart": [
+      "lib/core/database/database_helper.dart"
+    ],
+    "lib/features/customers/application/customer_actions.dart": [
+      "lib/core/database/database_helper.dart",
+      "lib/core/providers/core_providers.dart",
+      "lib/features/customers/application/customer_providers.dart",
+      "lib/features/customers/domain/customer_models.dart"
+    ],
+    "lib/features/customers/application/customer_providers.dart": [
+      "lib/core/providers/core_providers.dart",
+      "lib/features/customers/domain/customer_models.dart"
+    ],
+    "lib/features/customers/domain/customer_models.dart": [],
+    "lib/features/customers/presentation/customers_screen.dart": [
+      "lib/core/theme/app_colors.dart",
+      "lib/core/utils/formatters.dart",
+      "lib/features/customers/application/customer_actions.dart",
+      "lib/features/customers/application/customer_providers.dart",
+      "lib/features/customers/domain/customer_models.dart",
+      "lib/shared/widgets/app_snackbar.dart"
+    ],
+    "lib/features/inventory/presentation/widgets/product_picker_dialog.dart": [
+      "lib/core/providers/core_providers.dart",
+      "lib/core/theme/app_colors.dart",
+      "lib/features/inventory/domain/inventory_models.dart"
+    ],
+    "lib/features/pos/presentation/widgets/checkout_dialog.dart": [
+      "lib/core/database/db_models.dart",
+      "lib/core/providers/core_providers.dart",
+      "lib/core/theme/app_colors.dart",
+      "lib/core/utils/formatters.dart",
+      "lib/features/customers/application/customer_providers.dart",
+      "lib/features/customers/domain/customer_models.dart",
+      "lib/features/pos/application/cart_notifier.dart",
+      "lib/features/pos/domain/cart_item.dart",
+      "lib/features/users/application/users_providers.dart",
+      "lib/features/users/domain/user_models.dart"
+    ]
+  }
+}

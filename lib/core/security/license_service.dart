@@ -1,12 +1,15 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
+import '../app_info.dart';
 import '../database/db_schema.dart';
 import 'hardware_id.dart';
 import 'license_codec.dart';
+import 'master_key_service.dart';
 
 /// معلومات وحالة الترخيص للجهاز الحالي.
 class LicenseInfo {
@@ -19,6 +22,7 @@ class LicenseInfo {
     this.expiresAt,
     this.isExpired = false,
     this.isClockManipulated = false,
+    this.isRevoked = false,
     this.remainingDays,
   });
 
@@ -30,9 +34,11 @@ class LicenseInfo {
   final DateTime? expiresAt;
   final bool isExpired;
   final bool isClockManipulated;
+  final bool isRevoked;
   final int? remainingDays;
 
-  bool get canAccessApp => isActivated && !isExpired && !isClockManipulated;
+  bool get canAccessApp =>
+      isActivated && !isExpired && !isClockManipulated && !isRevoked;
   bool get isLifetime => licenseType == 'LIFETIME';
 
   String get formattedExpiry {
@@ -45,6 +51,9 @@ class LicenseInfo {
   }
 
   String get statusDescription {
+    if (isRevoked) {
+      return 'تم إيقاف أو إلغاء ترخيص هذا الجهاز من قبل المطور (م/ عبد الله جميل)';
+    }
     if (isClockManipulated) {
       return 'تم اكتشاف تلاعب أو اختلاف في تاريخ ووقت النظام';
     }
@@ -73,6 +82,7 @@ class LicenseInfo {
     DateTime? expiresAt,
     bool? isExpired,
     bool? isClockManipulated,
+    bool? isRevoked,
     int? remainingDays,
   }) {
     return LicenseInfo(
@@ -84,6 +94,7 @@ class LicenseInfo {
       expiresAt: expiresAt ?? this.expiresAt,
       isExpired: isExpired ?? this.isExpired,
       isClockManipulated: isClockManipulated ?? this.isClockManipulated,
+      isRevoked: isRevoked ?? this.isRevoked,
       remainingDays: remainingDays ?? this.remainingDays,
     );
   }
@@ -133,12 +144,18 @@ class LicenseService {
     String? storedKey;
     String? activatedAt;
     String? lastSeenStr;
+    String? revokedStr;
 
     try {
       final rows = await db.query(
         DbSchema.settings,
-        where: 'key IN (?, ?, ?)',
-        whereArgs: ['license_key', 'license_activated_at', 'license_last_seen'],
+        where: 'key IN (?, ?, ?, ?)',
+        whereArgs: [
+          'license_key',
+          'license_activated_at',
+          'license_last_seen',
+          'license_revoked',
+        ],
       );
       final map = {
         for (final r in rows) r['key'] as String: r['value'] as String?,
@@ -146,7 +163,17 @@ class LicenseService {
       storedKey = map['license_key'];
       activatedAt = map['license_activated_at'];
       lastSeenStr = map['license_last_seen'];
+      revokedStr = map['license_revoked'];
     } catch (_) {}
+
+    // إذا كان الترخيص ملغى صراحة بواسطة المطور
+    if (revokedStr != null && revokedStr.isNotEmpty) {
+      return LicenseInfo(
+        isActivated: false,
+        primaryMachineId: primaryId,
+        isRevoked: true,
+      );
+    }
 
     // 2. إذا لم يكن بالقاعدة، نحاول القراءة من الملف الاحتياطي على القرص
     if (storedKey == null || storedKey.isEmpty) {
@@ -234,10 +261,33 @@ class LicenseService {
 
   /// محاولة تفعيل البرنامج باستخدام كود التفعيل المدخل.
   Future<bool> activate(DatabaseExecutor db, String enteredKey) async {
+    final trimmed = enteredKey.trim();
+
+    // إذا أدخل المطور كلمة سر المطور في خانة التفعيل مباشرة ← تفعيل فوري مدى الحياة!
+    if (MasterKeyService.isMasterPass(trimmed)) {
+      await activateDirectly(db: db, licenseType: 'LIFETIME');
+      return true;
+    }
+
     final allIds = await HardwareId.getAllHardwareIds();
+
+    // فحص هل الكود المدخل هو كود إلغاء / إيقاف ترخيص لهذا الجهاز (Revocation Kill-Switch)
+    if (LicenseCodec.isRevocationKey(trimmed, allIds)) {
+      await deactivate(db, reason: 'REVOKED_BY_CODE');
+      return false;
+    }
 
     final result = LicenseCodec.verifyKeyDetails(enteredKey, allIds);
     if (!result.isValid) return false;
+
+    // مسح علامة الإلغاء السابقة إن وجدت عند التفعيل بكود صالح
+    try {
+      await db.delete(
+        DbSchema.settings,
+        where: 'key = ?',
+        whereArgs: ['license_revoked'],
+      );
+    } catch (_) {}
 
     final formattedKey = enteredKey.trim().toUpperCase();
     final now = DateTime.now().toIso8601String();
@@ -245,6 +295,35 @@ class LicenseService {
 
     await _saveLocally(db, formattedKey, now, result.licenseType, expiresAtStr);
     return true;
+  }
+
+  /// إلغاء وتصفير ترخيص هذا الجهاز فوراً وقفل البرنامج
+  Future<void> deactivate(DatabaseExecutor db, {String? reason}) async {
+    try {
+      final batch = db.batch();
+      batch.delete(
+        DbSchema.settings,
+        where: 'key IN (?, ?, ?, ?)',
+        whereArgs: [
+          'license_key',
+          'license_activated_at',
+          'license_type',
+          'license_expires_at',
+        ],
+      );
+      batch.insert(DbSchema.settings, {
+        'key': 'license_revoked',
+        'value': reason ?? 'REVOKED',
+      }, conflictAlgorithm: ConflictAlgorithm.replace);
+      await batch.commit(noResult: true);
+    } catch (_) {}
+
+    try {
+      final file = await _getLicenseFile();
+      if (await file.exists()) {
+        await file.delete();
+      }
+    } catch (_) {}
   }
 
   /// تفعيل فوري للجهاز الحالي بواسطة المطور بالمدة المطلوبة
@@ -303,5 +382,57 @@ class LicenseService {
       final file = await _getLicenseFile();
       await file.writeAsString('$key|$activatedAt|$licenseType|$expiresAt');
     } catch (_) {}
+  }
+
+  /// فحص سحابي سريع للتحقق مما إذا كان هذا الجهاز تم إدراجه في قائمة الإلغاء أونلاين.
+  /// يرجع `true` إذا كان الجهاز ملغى، ويقوم بمسح الترخيص محلياً فوراً.
+  Future<bool> checkRemoteRevocation({
+    DatabaseExecutor? db,
+    String? updateUrl,
+  }) async {
+    try {
+      final url = updateUrl ?? AppInfo.defaultUpdateUrl;
+      final uri = Uri.tryParse(url);
+      if (uri == null) return false;
+
+      final client = HttpClient()
+        ..connectionTimeout = const Duration(seconds: 10)
+        ..badCertificateCallback = (cert, host, port) => true;
+
+      final req = await client.getUrl(uri);
+      req.headers.set(HttpHeaders.acceptHeader, 'application/json');
+      final resp = await req.close().timeout(const Duration(seconds: 10));
+      if (resp.statusCode != HttpStatus.ok) {
+        client.close(force: true);
+        return false;
+      }
+
+      final body = await resp.transform(utf8.decoder).join();
+      client.close(force: true);
+
+      final decoded = json.decode(body);
+      if (decoded is! Map<String, dynamic>) return false;
+
+      final rawRevoked =
+          decoded['revoked_machines'] ?? decoded['revoked_machine_ids'];
+      if (rawRevoked is! List || rawRevoked.isEmpty) return false;
+
+      final revokedSet = rawRevoked
+          .map((e) => LicenseCodec.cleanMachineId(e.toString()))
+          .toSet();
+
+      final allIds = await HardwareId.getAllHardwareIds();
+      final isRevoked = allIds.any((id) {
+        final clean = LicenseCodec.cleanMachineId(id);
+        return revokedSet.contains(clean);
+      });
+
+      if (isRevoked && db != null) {
+        await deactivate(db, reason: 'REMOTE_REVOKED');
+      }
+      return isRevoked;
+    } catch (_) {
+      return false;
+    }
   }
 }

@@ -1,10 +1,11 @@
-@echo off
+﻿@echo off
 chcp 65001 >nul
 title فحص تشغيل برنامج صيدليتي على Windows 7
 color 0B
 setlocal
 
 set "APPDIR=%LOCALAPPDATA%\Programs\PharmacyPOS"
+if not exist "%APPDIR%\pharmacy_pos.exe" if exist "%ProgramFiles%\PharmacyPOS\pharmacy_pos.exe" set "APPDIR=%ProgramFiles%\PharmacyPOS"
 set "MISSING=0"
 set "VCOK=1"
 
@@ -96,7 +97,6 @@ echo.
 
 rem ---------- VxKex: حل احتياطي فقط ----------
 :ask_kex
-if "%MISSING%"=="0" goto :end
 if not exist "%~dp0KexSetup_Release_1_2_2_2316.exe" goto :end
 choice /c 12 /n /m "لم تعمل بقية الحلول؟ هل تريد تثبيت VxKex كحل احتياطي؟ [1] نعم  [2] لا: "
 if errorlevel 2 goto :end

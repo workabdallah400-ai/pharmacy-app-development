@@ -1,0 +1,938 @@
+{
+  "importMap": {
+    ".gitattributes": [],
+    "CHANGELOG.md": [],
+    "README.md": [],
+    "RELEASE_CHECKLIST.md": [],
+    "analysis_options.yaml": [],
+    "lib/app/app_shell.dart": [
+      "lib/app/navigation.dart",
+      "lib/core/app_info.dart",
+      "lib/core/providers/core_providers.dart",
+      "lib/core/theme/app_colors.dart",
+      "lib/core/updater/app_update_manifest.dart",
+      "lib/core/updater/update_dialog.dart",
+      "lib/core/updater/updater_providers.dart",
+      "lib/core/utils/app_logger.dart",
+      "lib/core/utils/formatters.dart",
+      "lib/features/customers/presentation/customers_screen.dart",
+      "lib/features/dashboard/presentation/dashboard_screen.dart",
+      "lib/features/inventory/application/inventory_providers.dart",
+      "lib/features/inventory/domain/startup_alerts.dart",
+      "lib/features/inventory/presentation/inventory_screen.dart",
+      "lib/features/inventory/presentation/widgets/form_fields.dart",
+      "lib/features/inventory/presentation/widgets/startup_alerts_dialog.dart",
+      "lib/features/pos/application/cart_notifier.dart",
+      "lib/features/pos/presentation/pos_screen.dart",
+      "lib/features/reports/presentation/reports_screen.dart",
+      "lib/features/sales/presentation/sales_screen.dart",
+      "lib/features/settings/application/settings_actions.dart",
+      "lib/features/settings/presentation/settings_screen.dart",
+      "lib/features/shifts/application/shift_providers.dart",
+      "lib/features/shifts/presentation/widgets/current_shift_view.dart",
+      "lib/features/users/application/users_providers.dart",
+      "lib/features/users/domain/user_models.dart",
+      "lib/features/users/presentation/login_gate.dart"
+    ],
+    "lib/app/navigation.dart": [
+      "lib/features/users/domain/user_models.dart"
+    ],
+    "lib/core/app_info.dart": [],
+    "lib/core/audit/audit_session.dart": [],
+    "lib/core/database/database_helper.dart": [
+      "lib/core/audit/audit_session.dart",
+      "lib/core/database/db_models.dart",
+      "lib/core/database/db_schema.dart",
+      "lib/core/database/seed_data.dart",
+      "lib/core/utils/arabic_search.dart",
+      "lib/core/utils/barcode_utils.dart",
+      "lib/core/utils/money_math.dart"
+    ],
+    "lib/core/database/db_models.dart": [],
+    "lib/core/database/db_schema.dart": [],
+    "lib/core/database/reports_dao.dart": [
+      "lib/core/database/database_helper.dart",
+      "lib/core/database/db_schema.dart"
+    ],
+    "lib/core/database/sales_dao.dart": [
+      "lib/core/database/database_helper.dart",
+      "lib/core/database/db_schema.dart",
+      "lib/core/utils/money_math.dart"
+    ],
+    "lib/core/database/seed_data.dart": [
+      "lib/core/database/db_schema.dart",
+      "lib/features/inventory/domain/drug_catalog.dart"
+    ],
+    "lib/core/database/shifts_dao.dart": [
+      "lib/core/database/database_helper.dart",
+      "lib/core/database/db_schema.dart"
+    ],
+    "lib/core/database/users_dao.dart": [
+      "lib/core/database/database_helper.dart",
+      "lib/core/database/db_schema.dart",
+      "lib/core/security/master_key_service.dart",
+      "lib/core/security/pin_cipher.dart",
+      "lib/core/security/pin_hash.dart"
+    ],
+    "lib/core/providers/core_providers.dart": [
+      "lib/core/database/database_helper.dart"
+    ],
+    "lib/core/providers/license_provider.dart": [
+      "lib/core/providers/core_providers.dart",
+      "lib/core/security/license_service.dart"
+    ],
+    "lib/core/security/hardware_id.dart": [
+      "lib/core/security/license_codec.dart"
+    ],
+    "lib/core/security/license_codec.dart": [],
+    "lib/core/security/license_service.dart": [
+      "lib/core/database/db_schema.dart",
+      "lib/core/security/hardware_id.dart",
+      "lib/core/security/license_codec.dart",
+      "lib/core/security/master_key_service.dart"
+    ],
+    "lib/core/security/master_key_service.dart": [
+      "lib/core/security/hardware_id.dart",
+      "lib/core/security/license_codec.dart"
+    ],
+    "lib/core/security/pin_cipher.dart": [
+      "lib/core/security/license_codec.dart"
+    ],
+    "lib/core/security/pin_hash.dart": [],
+    "lib/core/theme/app_colors.dart": [],
+    "lib/core/theme/app_theme.dart": [
+      "lib/core/theme/app_colors.dart"
+    ],
+    "lib/core/theme/theme_mode.dart": [],
+    "lib/core/updater/app_update_manifest.dart": [],
+    "lib/core/updater/app_updater.dart": [
+      "lib/core/app_info.dart",
+      "lib/core/updater/app_update_manifest.dart"
+    ],
+    "lib/core/updater/update_dialog.dart": [
+      "lib/core/app_info.dart",
+      "lib/core/theme/app_colors.dart",
+      "lib/core/updater/app_update_manifest.dart",
+      "lib/core/updater/updater_providers.dart",
+      "lib/core/utils/formatters.dart"
+    ],
+    "lib/core/updater/updater_providers.dart": [
+      "lib/core/app_info.dart",
+      "lib/core/providers/core_providers.dart",
+      "lib/core/updater/app_update_manifest.dart",
+      "lib/core/updater/app_updater.dart"
+    ],
+    "lib/core/utils/app_logger.dart": [
+      "lib/core/app_info.dart"
+    ],
+    "lib/core/utils/arabic_search.dart": [],
+    "lib/core/utils/barcode_utils.dart": [],
+    "lib/core/utils/formatters.dart": [],
+    "lib/core/utils/money_math.dart": [],
+    "lib/core/utils/window_placement.dart": [
+      "lib/core/utils/app_logger.dart"
+    ],
+    "lib/features/customers/application/customer_actions.dart": [
+      "lib/core/database/database_helper.dart",
+      "lib/core/providers/core_providers.dart",
+      "lib/features/customers/application/customer_providers.dart",
+      "lib/features/customers/domain/customer_models.dart"
+    ],
+    "lib/features/customers/application/customer_providers.dart": [
+      "lib/core/providers/core_providers.dart",
+      "lib/features/customers/domain/customer_models.dart"
+    ],
+    "lib/features/customers/domain/customer_models.dart": [],
+    "lib/features/customers/presentation/customers_screen.dart": [
+      "lib/core/theme/app_colors.dart",
+      "lib/core/utils/formatters.dart",
+      "lib/features/customers/application/customer_actions.dart",
+      "lib/features/customers/application/customer_providers.dart",
+      "lib/features/customers/domain/customer_models.dart",
+      "lib/shared/widgets/app_snackbar.dart"
+    ],
+    "lib/features/dashboard/presentation/dashboard_screen.dart": [
+      "lib/app/navigation.dart",
+      "lib/core/providers/core_providers.dart",
+      "lib/core/theme/app_colors.dart",
+      "lib/core/utils/formatters.dart",
+      "lib/features/inventory/application/inventory_providers.dart",
+      "lib/features/inventory/presentation/inventory_ui_actions.dart",
+      "lib/features/settings/application/settings_actions.dart",
+      "lib/features/users/application/users_providers.dart",
+      "lib/features/users/domain/user_models.dart",
+      "lib/shared/widgets/dashboard_cards.dart"
+    ],
+    "lib/features/inventory/application/drug_catalog_provider.dart": [
+      "lib/features/inventory/domain/drug_catalog.dart"
+    ],
+    "lib/features/inventory/application/inventory_actions.dart": [
+      "lib/core/database/database_helper.dart",
+      "lib/core/providers/core_providers.dart",
+      "lib/features/inventory/domain/drug_catalog.dart",
+      "lib/features/inventory/domain/excel_import.dart",
+      "lib/features/inventory/domain/pricing_models.dart",
+      "lib/features/inventory/domain/purchase_models.dart",
+      "lib/features/users/application/users_providers.dart",
+      "lib/features/users/domain/user_models.dart"
+    ],
+    "lib/features/inventory/application/inventory_providers.dart": [
+      "lib/core/database/database_helper.dart",
+      "lib/core/providers/core_providers.dart",
+      "lib/features/inventory/domain/inventory_models.dart",
+      "lib/features/inventory/domain/supplier_models.dart"
+    ],
+    "lib/features/inventory/domain/drug_catalog.dart": [
+      "lib/core/utils/arabic_search.dart"
+    ],
+    "lib/features/inventory/domain/excel_import.dart": [
+      "lib/core/utils/formatters.dart",
+      "lib/features/inventory/domain/drug_catalog.dart",
+      "lib/features/inventory/domain/pricing_models.dart"
+    ],
+    "lib/features/inventory/domain/inventory_models.dart": [
+      "lib/core/theme/app_colors.dart",
+      "lib/core/utils/formatters.dart"
+    ],
+    "lib/features/inventory/domain/inventory_utils.dart": [],
+    "lib/features/inventory/domain/pricing_models.dart": [],
+    "lib/features/inventory/domain/purchase_models.dart": [],
+    "lib/features/inventory/domain/startup_alerts.dart": [],
+    "lib/features/inventory/domain/stocktake_models.dart": [],
+    "lib/features/inventory/domain/supplier_models.dart": [],
+    "lib/features/inventory/presentation/inventory_screen.dart": [
+      "lib/features/inventory/application/inventory_providers.dart",
+      "lib/features/inventory/presentation/inventory_ui_actions.dart",
+      "lib/features/inventory/presentation/widgets/inventory_stats_bar.dart",
+      "lib/features/inventory/presentation/widgets/inventory_table.dart",
+      "lib/features/inventory/presentation/widgets/inventory_toolbar.dart",
+      "lib/features/inventory/presentation/widgets/product_details_panel.dart",
+      "lib/features/users/application/users_providers.dart",
+      "lib/features/users/domain/user_models.dart"
+    ],
+    "lib/features/inventory/presentation/inventory_ui_actions.dart": [
+      "lib/core/utils/formatters.dart",
+      "lib/features/inventory/application/inventory_actions.dart",
+      "lib/features/inventory/application/inventory_providers.dart",
+      "lib/features/inventory/domain/inventory_models.dart",
+      "lib/features/inventory/presentation/widgets/batch_edit_dialog.dart",
+      "lib/features/inventory/presentation/widgets/categories_dialog.dart",
+      "lib/features/inventory/presentation/widgets/drug_catalog_import_dialog.dart",
+      "lib/features/inventory/presentation/widgets/excel_import_dialog.dart",
+      "lib/features/inventory/presentation/widgets/form_fields.dart",
+      "lib/features/inventory/presentation/widgets/pricing_dialog.dart",
+      "lib/features/inventory/presentation/widgets/product_form_dialog.dart",
+      "lib/features/inventory/presentation/widgets/purchase_invoices_dialog.dart",
+      "lib/features/inventory/presentation/widgets/quick_barcode_dialog.dart",
+      "lib/features/inventory/presentation/widgets/receive_batch_dialog.dart",
+      "lib/features/inventory/presentation/widgets/stocktake_sheet.dart",
+      "lib/features/inventory/presentation/widgets/suppliers_dialog.dart",
+      "lib/shared/widgets/app_snackbar.dart"
+    ],
+    "lib/features/inventory/presentation/widgets/batch_edit_dialog.dart": [
+      "lib/core/theme/app_colors.dart",
+      "lib/core/utils/formatters.dart",
+      "lib/features/inventory/application/inventory_actions.dart",
+      "lib/features/inventory/application/inventory_providers.dart",
+      "lib/features/inventory/domain/inventory_models.dart",
+      "lib/features/inventory/presentation/widgets/form_fields.dart",
+      "lib/features/inventory/presentation/widgets/supplier_return_dialog.dart"
+    ],
+    "lib/features/inventory/presentation/widgets/categories_dialog.dart": [
+      "lib/core/theme/app_colors.dart",
+      "lib/core/utils/formatters.dart",
+      "lib/features/inventory/application/inventory_actions.dart",
+      "lib/features/inventory/application/inventory_providers.dart",
+      "lib/features/inventory/domain/inventory_models.dart",
+      "lib/features/inventory/presentation/widgets/form_fields.dart",
+      "lib/shared/widgets/app_snackbar.dart"
+    ],
+    "lib/features/inventory/presentation/widgets/drug_catalog_dialog.dart": [
+      "lib/core/theme/app_colors.dart",
+      "lib/features/inventory/application/drug_catalog_provider.dart",
+      "lib/features/inventory/domain/drug_catalog.dart"
+    ],
+    "lib/features/inventory/presentation/widgets/drug_catalog_import_dialog.dart": [
+      "lib/core/theme/app_colors.dart",
+      "lib/core/utils/formatters.dart",
+      "lib/features/inventory/application/drug_catalog_provider.dart",
+      "lib/features/inventory/application/inventory_actions.dart",
+      "lib/features/inventory/application/inventory_providers.dart",
+      "lib/features/inventory/domain/drug_catalog.dart"
+    ],
+    "lib/features/inventory/presentation/widgets/excel_import_dialog.dart": [
+      "lib/core/theme/app_colors.dart",
+      "lib/core/utils/formatters.dart",
+      "lib/features/inventory/application/inventory_actions.dart",
+      "lib/features/inventory/application/inventory_providers.dart",
+      "lib/features/inventory/domain/excel_import.dart",
+      "lib/features/inventory/domain/inventory_models.dart",
+      "lib/shared/export/xlsx_export.dart",
+      "lib/shared/import/xlsx_reader.dart",
+      "lib/shared/widgets/app_snackbar.dart"
+    ],
+    "lib/features/inventory/presentation/widgets/form_fields.dart": [
+      "lib/core/theme/app_colors.dart",
+      "lib/core/utils/formatters.dart",
+      "lib/features/inventory/domain/inventory_models.dart",
+      "lib/features/inventory/domain/inventory_utils.dart"
+    ],
+    "lib/features/inventory/presentation/widgets/inventory_stats_bar.dart": [
+      "lib/core/database/database_helper.dart",
+      "lib/core/theme/app_colors.dart",
+      "lib/core/utils/formatters.dart",
+      "lib/features/inventory/application/inventory_providers.dart"
+    ],
+    "lib/features/inventory/presentation/widgets/inventory_table.dart": [
+      "lib/core/theme/app_colors.dart",
+      "lib/core/utils/formatters.dart",
+      "lib/features/inventory/application/inventory_providers.dart",
+      "lib/features/inventory/domain/inventory_models.dart",
+      "lib/features/inventory/presentation/inventory_ui_actions.dart",
+      "lib/features/inventory/presentation/widgets/label_print_dialog.dart"
+    ],
+    "lib/features/inventory/presentation/widgets/inventory_toolbar.dart": [
+      "lib/core/database/database_helper.dart",
+      "lib/core/theme/app_colors.dart",
+      "lib/features/inventory/application/inventory_providers.dart",
+      "lib/features/inventory/presentation/inventory_ui_actions.dart",
+      "lib/features/users/application/users_providers.dart",
+      "lib/features/users/domain/user_models.dart"
+    ],
+    "lib/features/inventory/presentation/widgets/label_print_dialog.dart": [
+      "lib/core/providers/core_providers.dart",
+      "lib/core/theme/app_colors.dart",
+      "lib/core/utils/formatters.dart",
+      "lib/features/inventory/domain/inventory_models.dart",
+      "lib/features/inventory/printing/barcode_labels.dart",
+      "lib/features/sales/printing/print_preview_dialog.dart"
+    ],
+    "lib/features/inventory/presentation/widgets/pricing_dialog.dart": [
+      "lib/core/providers/core_providers.dart",
+      "lib/core/theme/app_colors.dart",
+      "lib/core/utils/formatters.dart",
+      "lib/features/inventory/application/inventory_actions.dart",
+      "lib/features/inventory/application/inventory_providers.dart",
+      "lib/features/inventory/domain/inventory_models.dart",
+      "lib/features/inventory/domain/pricing_models.dart",
+      "lib/features/inventory/presentation/widgets/form_fields.dart",
+      "lib/shared/widgets/app_snackbar.dart"
+    ],
+    "lib/features/inventory/presentation/widgets/product_details_panel.dart": [
+      "lib/core/theme/app_colors.dart",
+      "lib/core/utils/formatters.dart",
+      "lib/features/inventory/application/inventory_providers.dart",
+      "lib/features/inventory/domain/inventory_models.dart",
+      "lib/features/inventory/presentation/inventory_ui_actions.dart",
+      "lib/features/inventory/presentation/widgets/label_print_dialog.dart",
+      "lib/features/users/application/users_providers.dart",
+      "lib/features/users/domain/user_models.dart"
+    ],
+    "lib/features/inventory/presentation/widgets/product_form_dialog.dart": [
+      "lib/core/database/db_models.dart",
+      "lib/core/theme/app_colors.dart",
+      "lib/core/utils/formatters.dart",
+      "lib/features/inventory/application/inventory_actions.dart",
+      "lib/features/inventory/application/inventory_providers.dart",
+      "lib/features/inventory/domain/drug_catalog.dart",
+      "lib/features/inventory/domain/inventory_models.dart",
+      "lib/features/inventory/domain/inventory_utils.dart",
+      "lib/features/inventory/presentation/widgets/drug_catalog_dialog.dart",
+      "lib/features/inventory/presentation/widgets/form_fields.dart",
+      "lib/features/users/application/users_providers.dart",
+      "lib/features/users/domain/user_models.dart"
+    ],
+    "lib/features/inventory/presentation/widgets/product_picker_dialog.dart": [
+      "lib/core/providers/core_providers.dart",
+      "lib/core/theme/app_colors.dart",
+      "lib/features/inventory/domain/inventory_models.dart"
+    ],
+    "lib/features/inventory/presentation/widgets/purchase_invoice_dialog.dart": [
+      "lib/core/providers/core_providers.dart",
+      "lib/core/theme/app_colors.dart",
+      "lib/core/utils/formatters.dart",
+      "lib/features/inventory/application/inventory_actions.dart",
+      "lib/features/inventory/application/inventory_providers.dart",
+      "lib/features/inventory/domain/inventory_models.dart",
+      "lib/features/inventory/domain/purchase_models.dart",
+      "lib/features/inventory/presentation/widgets/form_fields.dart",
+      "lib/features/inventory/presentation/widgets/product_picker_dialog.dart",
+      "lib/features/inventory/presentation/widgets/quick_barcode_dialog.dart",
+      "lib/shared/widgets/app_snackbar.dart"
+    ],
+    "lib/features/inventory/presentation/widgets/purchase_invoices_dialog.dart": [
+      "lib/core/providers/core_providers.dart",
+      "lib/core/theme/app_colors.dart",
+      "lib/core/utils/formatters.dart",
+      "lib/features/inventory/domain/purchase_models.dart",
+      "lib/features/inventory/presentation/widgets/purchase_invoice_dialog.dart",
+      "lib/shared/widgets/app_snackbar.dart"
+    ],
+    "lib/features/inventory/presentation/widgets/quick_barcode_dialog.dart": [
+      "lib/core/theme/app_colors.dart",
+      "lib/core/utils/barcode_utils.dart",
+      "lib/features/inventory/application/inventory_actions.dart",
+      "lib/shared/widgets/app_snackbar.dart"
+    ],
+    "lib/features/inventory/presentation/widgets/receive_batch_dialog.dart": [
+      "lib/core/providers/core_providers.dart",
+      "lib/core/theme/app_colors.dart",
+      "lib/core/utils/formatters.dart",
+      "lib/features/inventory/application/inventory_actions.dart",
+      "lib/features/inventory/application/inventory_providers.dart",
+      "lib/features/inventory/domain/inventory_models.dart",
+      "lib/features/inventory/domain/inventory_utils.dart",
+      "lib/features/inventory/presentation/widgets/form_fields.dart",
+      "lib/shared/widgets/app_snackbar.dart"
+    ],
+    "lib/features/inventory/presentation/widgets/startup_alerts_dialog.dart": [
+      "lib/core/database/database_helper.dart",
+      "lib/core/theme/app_colors.dart",
+      "lib/core/utils/formatters.dart",
+      "lib/features/inventory/domain/startup_alerts.dart"
+    ],
+    "lib/features/inventory/presentation/widgets/stocktake_sheet.dart": [
+      "lib/core/providers/core_providers.dart",
+      "lib/core/theme/app_colors.dart",
+      "lib/core/utils/formatters.dart",
+      "lib/features/inventory/application/inventory_actions.dart",
+      "lib/features/inventory/domain/stocktake_models.dart",
+      "lib/shared/export/xlsx_export.dart",
+      "lib/shared/widgets/app_snackbar.dart"
+    ],
+    "lib/features/inventory/presentation/widgets/supplier_return_dialog.dart": [
+      "lib/core/theme/app_colors.dart",
+      "lib/core/utils/formatters.dart",
+      "lib/features/inventory/application/inventory_actions.dart",
+      "lib/features/inventory/domain/inventory_models.dart",
+      "lib/features/inventory/presentation/widgets/form_fields.dart",
+      "lib/shared/widgets/app_snackbar.dart"
+    ],
+    "lib/features/inventory/presentation/widgets/supplier_statement_dialog.dart": [
+      "lib/core/providers/core_providers.dart",
+      "lib/core/theme/app_colors.dart",
+      "lib/core/utils/formatters.dart",
+      "lib/features/inventory/application/inventory_actions.dart",
+      "lib/features/inventory/domain/purchase_models.dart",
+      "lib/features/inventory/presentation/widgets/form_fields.dart",
+      "lib/features/inventory/presentation/widgets/purchase_invoices_dialog.dart",
+      "lib/shared/widgets/app_snackbar.dart"
+    ],
+    "lib/features/inventory/presentation/widgets/suppliers_dialog.dart": [
+      "lib/core/theme/app_colors.dart",
+      "lib/core/utils/formatters.dart",
+      "lib/features/inventory/application/inventory_actions.dart",
+      "lib/features/inventory/application/inventory_providers.dart",
+      "lib/features/inventory/domain/supplier_models.dart",
+      "lib/features/inventory/presentation/widgets/supplier_statement_dialog.dart",
+      "lib/shared/widgets/app_snackbar.dart"
+    ],
+    "lib/features/inventory/printing/barcode_labels.dart": [
+      "lib/core/utils/formatters.dart"
+    ],
+    "lib/features/pos/application/cart_notifier.dart": [
+      "lib/core/database/db_models.dart",
+      "lib/core/providers/core_providers.dart",
+      "lib/features/pos/application/pos_providers.dart",
+      "lib/features/pos/domain/cart_hold.dart",
+      "lib/features/pos/domain/cart_item.dart",
+      "lib/features/pos/domain/discount.dart",
+      "lib/features/pos/domain/pos_product.dart"
+    ],
+    "lib/features/pos/application/pos_providers.dart": [
+      "lib/core/providers/core_providers.dart",
+      "lib/features/pos/domain/cart_hold.dart",
+      "lib/features/pos/domain/pos_product.dart"
+    ],
+    "lib/features/pos/domain/cart_hold.dart": [
+      "lib/features/pos/domain/cart_item.dart",
+      "lib/features/pos/domain/discount.dart"
+    ],
+    "lib/features/pos/domain/cart_item.dart": [
+      "lib/core/database/db_models.dart",
+      "lib/features/pos/domain/discount.dart",
+      "lib/features/pos/domain/pos_product.dart"
+    ],
+    "lib/features/pos/domain/discount.dart": [
+      "lib/core/utils/formatters.dart"
+    ],
+    "lib/features/pos/domain/pos_product.dart": [
+      "lib/core/theme/app_colors.dart",
+      "lib/core/utils/formatters.dart"
+    ],
+    "lib/features/pos/presentation/pos_actions.dart": [
+      "lib/core/providers/core_providers.dart",
+      "lib/core/theme/app_colors.dart",
+      "lib/core/utils/formatters.dart",
+      "lib/features/pos/application/cart_notifier.dart",
+      "lib/features/pos/application/pos_providers.dart",
+      "lib/features/pos/domain/cart_item.dart",
+      "lib/features/pos/presentation/widgets/checkout_dialog.dart",
+      "lib/features/pos/presentation/widgets/discount_dialog.dart",
+      "lib/features/pos/presentation/widgets/receipt_dialog.dart",
+      "lib/features/sales/printing/receipt_printer.dart",
+      "lib/features/shifts/presentation/widgets/shift_dialogs.dart",
+      "lib/shared/widgets/app_snackbar.dart"
+    ],
+    "lib/features/pos/presentation/pos_screen.dart": [
+      "lib/app/navigation.dart",
+      "lib/core/theme/app_colors.dart",
+      "lib/features/pos/application/cart_notifier.dart",
+      "lib/features/pos/application/pos_providers.dart",
+      "lib/features/pos/presentation/pos_actions.dart",
+      "lib/features/pos/presentation/widgets/cart_panel.dart",
+      "lib/features/pos/presentation/widgets/category_filter_bar.dart",
+      "lib/features/pos/presentation/widgets/held_carts_dialog.dart",
+      "lib/features/pos/presentation/widgets/pos_search_bar.dart",
+      "lib/features/pos/presentation/widgets/product_grid.dart",
+      "lib/shared/widgets/app_snackbar.dart"
+    ],
+    "lib/features/pos/presentation/widgets/cart_item_tile.dart": [
+      "lib/core/theme/app_colors.dart",
+      "lib/core/utils/formatters.dart",
+      "lib/features/pos/application/cart_notifier.dart",
+      "lib/features/pos/domain/cart_item.dart",
+      "lib/features/pos/presentation/pos_actions.dart"
+    ],
+    "lib/features/pos/presentation/widgets/cart_panel.dart": [
+      "lib/core/theme/app_colors.dart",
+      "lib/core/utils/formatters.dart",
+      "lib/features/pos/application/cart_notifier.dart",
+      "lib/features/pos/application/pos_providers.dart",
+      "lib/features/pos/domain/cart_item.dart",
+      "lib/features/pos/presentation/pos_actions.dart",
+      "lib/features/pos/presentation/widgets/cart_item_tile.dart",
+      "lib/features/pos/presentation/widgets/held_carts_dialog.dart"
+    ],
+    "lib/features/pos/presentation/widgets/category_filter_bar.dart": [
+      "lib/core/theme/app_colors.dart",
+      "lib/features/pos/application/pos_providers.dart"
+    ],
+    "lib/features/pos/presentation/widgets/checkout_dialog.dart": [
+      "lib/core/database/db_models.dart",
+      "lib/core/providers/core_providers.dart",
+      "lib/core/theme/app_colors.dart",
+      "lib/core/utils/formatters.dart",
+      "lib/features/customers/application/customer_providers.dart",
+      "lib/features/customers/domain/customer_models.dart",
+      "lib/features/pos/application/cart_notifier.dart",
+      "lib/features/pos/domain/cart_item.dart",
+      "lib/features/users/application/users_providers.dart",
+      "lib/features/users/domain/user_models.dart"
+    ],
+    "lib/features/pos/presentation/widgets/discount_dialog.dart": [
+      "lib/core/theme/app_colors.dart",
+      "lib/core/utils/formatters.dart",
+      "lib/features/pos/domain/discount.dart"
+    ],
+    "lib/features/pos/presentation/widgets/held_carts_dialog.dart": [
+      "lib/core/providers/core_providers.dart",
+      "lib/core/theme/app_colors.dart",
+      "lib/core/utils/formatters.dart",
+      "lib/features/pos/application/cart_notifier.dart",
+      "lib/features/pos/application/pos_providers.dart",
+      "lib/features/pos/domain/cart_hold.dart",
+      "lib/shared/widgets/app_snackbar.dart"
+    ],
+    "lib/features/pos/presentation/widgets/pos_search_bar.dart": [
+      "lib/core/providers/core_providers.dart",
+      "lib/core/theme/app_colors.dart",
+      "lib/core/utils/formatters.dart",
+      "lib/features/pos/application/cart_notifier.dart",
+      "lib/features/pos/application/pos_providers.dart",
+      "lib/features/pos/domain/pos_product.dart",
+      "lib/shared/widgets/app_snackbar.dart"
+    ],
+    "lib/features/pos/presentation/widgets/product_grid.dart": [
+      "lib/core/theme/app_colors.dart",
+      "lib/core/utils/formatters.dart",
+      "lib/features/pos/application/cart_notifier.dart",
+      "lib/features/pos/application/pos_providers.dart",
+      "lib/features/pos/domain/pos_product.dart",
+      "lib/features/pos/presentation/pos_actions.dart"
+    ],
+    "lib/features/pos/presentation/widgets/receipt_dialog.dart": [
+      "lib/core/database/db_models.dart",
+      "lib/core/theme/app_colors.dart",
+      "lib/core/utils/formatters.dart",
+      "lib/features/pos/domain/cart_item.dart",
+      "lib/features/pos/domain/pos_product.dart",
+      "lib/features/sales/printing/receipt_printer.dart"
+    ],
+    "lib/features/reports/application/report_providers.dart": [
+      "lib/core/database/reports_dao.dart",
+      "lib/core/database/sales_dao.dart",
+      "lib/core/providers/core_providers.dart",
+      "lib/features/reports/domain/report_models.dart",
+      "lib/features/reports/domain/tax_report.dart",
+      "lib/features/sales/application/sales_providers.dart"
+    ],
+    "lib/features/reports/domain/report_models.dart": [
+      "lib/core/theme/app_colors.dart",
+      "lib/core/utils/formatters.dart",
+      "lib/features/inventory/domain/inventory_models.dart"
+    ],
+    "lib/features/reports/domain/tax_report.dart": [
+      "lib/features/reports/domain/report_models.dart"
+    ],
+    "lib/features/reports/presentation/reports_screen.dart": [
+      "lib/core/theme/app_colors.dart",
+      "lib/core/utils/formatters.dart",
+      "lib/features/reports/application/report_providers.dart",
+      "lib/features/reports/presentation/widgets/overview_tab.dart",
+      "lib/features/reports/presentation/widgets/products_tab.dart",
+      "lib/features/reports/presentation/widgets/returns_tab.dart",
+      "lib/features/reports/presentation/widgets/stock_tab.dart",
+      "lib/features/reports/presentation/widgets/tax_tab.dart",
+      "lib/features/sales/application/sales_providers.dart"
+    ],
+    "lib/features/reports/presentation/widgets/overview_tab.dart": [
+      "lib/core/database/db_models.dart",
+      "lib/core/database/sales_dao.dart",
+      "lib/core/theme/app_colors.dart",
+      "lib/core/utils/formatters.dart",
+      "lib/features/reports/application/report_providers.dart",
+      "lib/features/reports/domain/report_models.dart",
+      "lib/features/sales/presentation/widgets/sales_badges.dart",
+      "lib/shared/export/xlsx_export.dart",
+      "lib/shared/widgets/charts.dart",
+      "lib/shared/widgets/dashboard_cards.dart"
+    ],
+    "lib/features/reports/presentation/widgets/products_tab.dart": [
+      "lib/core/theme/app_colors.dart",
+      "lib/core/utils/formatters.dart",
+      "lib/features/reports/application/report_providers.dart",
+      "lib/features/reports/domain/report_models.dart",
+      "lib/shared/export/xlsx_export.dart",
+      "lib/shared/widgets/dashboard_cards.dart"
+    ],
+    "lib/features/reports/presentation/widgets/returns_tab.dart": [
+      "lib/core/theme/app_colors.dart",
+      "lib/core/utils/formatters.dart",
+      "lib/features/reports/application/report_providers.dart",
+      "lib/features/reports/domain/report_models.dart",
+      "lib/shared/export/xlsx_export.dart",
+      "lib/shared/widgets/charts.dart",
+      "lib/shared/widgets/dashboard_cards.dart"
+    ],
+    "lib/features/reports/presentation/widgets/stock_tab.dart": [
+      "lib/core/theme/app_colors.dart",
+      "lib/core/utils/formatters.dart",
+      "lib/features/reports/application/report_providers.dart",
+      "lib/features/reports/domain/report_models.dart",
+      "lib/shared/export/xlsx_export.dart",
+      "lib/shared/widgets/charts.dart",
+      "lib/shared/widgets/dashboard_cards.dart"
+    ],
+    "lib/features/reports/presentation/widgets/tax_tab.dart": [
+      "lib/core/providers/core_providers.dart",
+      "lib/core/theme/app_colors.dart",
+      "lib/core/utils/formatters.dart",
+      "lib/features/reports/application/report_providers.dart",
+      "lib/features/reports/domain/tax_report.dart",
+      "lib/features/reports/printing/tax_report_pdf.dart",
+      "lib/features/sales/printing/print_preview_dialog.dart",
+      "lib/features/sales/printing/receipt_pdf.dart",
+      "lib/shared/export/xlsx_export.dart",
+      "lib/shared/widgets/dashboard_cards.dart"
+    ],
+    "lib/features/reports/printing/tax_report_pdf.dart": [
+      "lib/core/utils/formatters.dart",
+      "lib/features/reports/domain/tax_report.dart",
+      "lib/features/sales/printing/receipt_pdf.dart"
+    ],
+    "lib/features/sales/application/sales_actions.dart": [
+      "lib/core/database/db_models.dart",
+      "lib/core/database/sales_dao.dart",
+      "lib/core/providers/core_providers.dart"
+    ],
+    "lib/features/sales/application/sales_providers.dart": [
+      "lib/core/database/db_models.dart",
+      "lib/core/database/sales_dao.dart",
+      "lib/core/providers/core_providers.dart",
+      "lib/features/sales/domain/sales_models.dart"
+    ],
+    "lib/features/sales/domain/sales_models.dart": [
+      "lib/core/database/db_models.dart",
+      "lib/core/database/sales_dao.dart",
+      "lib/core/theme/app_colors.dart",
+      "lib/core/utils/formatters.dart",
+      "lib/core/utils/money_math.dart"
+    ],
+    "lib/features/sales/presentation/sales_screen.dart": [
+      "lib/app/navigation.dart",
+      "lib/features/sales/application/sales_providers.dart",
+      "lib/features/sales/presentation/sales_ui_actions.dart",
+      "lib/features/sales/presentation/widgets/sale_details_panel.dart",
+      "lib/features/sales/presentation/widgets/sales_summary_bar.dart",
+      "lib/features/sales/presentation/widgets/sales_table.dart",
+      "lib/features/sales/presentation/widgets/sales_toolbar.dart",
+      "lib/features/sales/printing/receipt_printer.dart"
+    ],
+    "lib/features/sales/presentation/sales_ui_actions.dart": [
+      "lib/core/database/sales_dao.dart",
+      "lib/core/providers/core_providers.dart",
+      "lib/core/theme/app_colors.dart",
+      "lib/core/utils/formatters.dart",
+      "lib/features/sales/domain/sales_models.dart",
+      "lib/features/sales/presentation/widgets/return_dialog.dart",
+      "lib/features/sales/printing/receipt_printer.dart",
+      "lib/features/shifts/presentation/widgets/shift_dialogs.dart",
+      "lib/shared/widgets/app_snackbar.dart"
+    ],
+    "lib/features/sales/presentation/widgets/return_dialog.dart": [
+      "lib/core/database/db_models.dart",
+      "lib/core/database/sales_dao.dart",
+      "lib/core/theme/app_colors.dart",
+      "lib/core/utils/formatters.dart",
+      "lib/core/utils/money_math.dart",
+      "lib/features/sales/application/sales_actions.dart",
+      "lib/features/sales/application/sales_providers.dart",
+      "lib/features/sales/domain/sales_models.dart",
+      "lib/features/sales/presentation/widgets/sales_badges.dart"
+    ],
+    "lib/features/sales/presentation/widgets/sale_details_panel.dart": [
+      "lib/core/database/db_models.dart",
+      "lib/core/theme/app_colors.dart",
+      "lib/core/utils/formatters.dart",
+      "lib/features/sales/application/sales_providers.dart",
+      "lib/features/sales/domain/sales_models.dart",
+      "lib/features/sales/presentation/sales_ui_actions.dart",
+      "lib/features/sales/presentation/widgets/sales_badges.dart",
+      "lib/features/sales/printing/receipt_printer.dart"
+    ],
+    "lib/features/sales/presentation/widgets/sales_badges.dart": [
+      "lib/core/database/db_models.dart",
+      "lib/core/theme/app_colors.dart",
+      "lib/features/sales/domain/sales_models.dart"
+    ],
+    "lib/features/sales/presentation/widgets/sales_summary_bar.dart": [
+      "lib/core/theme/app_colors.dart",
+      "lib/core/utils/formatters.dart",
+      "lib/features/sales/application/sales_providers.dart"
+    ],
+    "lib/features/sales/presentation/widgets/sales_table.dart": [
+      "lib/core/database/sales_dao.dart",
+      "lib/core/theme/app_colors.dart",
+      "lib/core/utils/formatters.dart",
+      "lib/features/sales/application/sales_providers.dart",
+      "lib/features/sales/domain/sales_models.dart",
+      "lib/features/sales/presentation/sales_ui_actions.dart",
+      "lib/features/sales/presentation/widgets/sales_badges.dart",
+      "lib/features/sales/printing/receipt_printer.dart"
+    ],
+    "lib/features/sales/presentation/widgets/sales_toolbar.dart": [
+      "lib/core/database/db_models.dart",
+      "lib/core/database/sales_dao.dart",
+      "lib/core/providers/core_providers.dart",
+      "lib/core/theme/app_colors.dart",
+      "lib/core/utils/formatters.dart",
+      "lib/features/sales/application/sales_providers.dart",
+      "lib/shared/widgets/app_snackbar.dart"
+    ],
+    "lib/features/sales/printing/print_preview_dialog.dart": [
+      "lib/core/theme/app_colors.dart",
+      "lib/shared/widgets/app_snackbar.dart"
+    ],
+    "lib/features/sales/printing/receipt_pdf.dart": [
+      "lib/core/database/db_models.dart",
+      "lib/core/database/shifts_dao.dart",
+      "lib/core/utils/formatters.dart",
+      "lib/features/sales/domain/sales_models.dart",
+      "lib/features/shifts/domain/shift_models.dart"
+    ],
+    "lib/features/sales/printing/receipt_printer.dart": [
+      "lib/core/database/sales_dao.dart",
+      "lib/core/database/shifts_dao.dart",
+      "lib/core/providers/core_providers.dart",
+      "lib/features/sales/domain/sales_models.dart",
+      "lib/features/sales/printing/print_preview_dialog.dart",
+      "lib/features/sales/printing/receipt_pdf.dart",
+      "lib/features/shifts/domain/shift_models.dart",
+      "lib/shared/widgets/app_snackbar.dart"
+    ],
+    "lib/features/settings/application/settings_actions.dart": [
+      "lib/core/database/database_helper.dart",
+      "lib/core/providers/core_providers.dart",
+      "lib/core/utils/formatters.dart",
+      "lib/features/inventory/application/inventory_providers.dart",
+      "lib/features/pos/application/cart_notifier.dart",
+      "lib/features/sales/application/sales_providers.dart",
+      "lib/features/shifts/application/shift_providers.dart",
+      "lib/features/users/application/users_providers.dart",
+      "lib/features/users/domain/user_models.dart"
+    ],
+    "lib/features/settings/presentation/settings_screen.dart": [
+      "lib/core/theme/app_colors.dart",
+      "lib/features/settings/application/settings_actions.dart",
+      "lib/features/settings/presentation/widgets/audit_log_view.dart",
+      "lib/features/settings/presentation/widgets/backup_view.dart",
+      "lib/features/settings/presentation/widgets/general_settings_view.dart",
+      "lib/features/settings/presentation/widgets/license_settings_view.dart",
+      "lib/features/settings/presentation/widgets/users_view.dart",
+      "lib/features/shifts/application/shift_providers.dart",
+      "lib/features/shifts/presentation/widgets/current_shift_view.dart",
+      "lib/features/shifts/presentation/widgets/shift_history_view.dart",
+      "lib/features/users/application/users_providers.dart"
+    ],
+    "lib/features/settings/presentation/widgets/audit_log_view.dart": [
+      "lib/core/theme/app_colors.dart",
+      "lib/features/users/application/users_providers.dart",
+      "lib/features/users/domain/user_models.dart",
+      "lib/shared/export/xlsx_export.dart",
+      "lib/shared/widgets/dashboard_cards.dart"
+    ],
+    "lib/features/settings/presentation/widgets/backup_view.dart": [
+      "lib/core/app_info.dart",
+      "lib/core/providers/core_providers.dart",
+      "lib/core/providers/license_provider.dart",
+      "lib/core/theme/app_colors.dart",
+      "lib/core/updater/update_dialog.dart",
+      "lib/core/updater/updater_providers.dart",
+      "lib/core/utils/formatters.dart",
+      "lib/features/inventory/presentation/widgets/form_fields.dart",
+      "lib/features/settings/application/settings_actions.dart",
+      "lib/shared/widgets/app_snackbar.dart",
+      "lib/shared/widgets/dashboard_cards.dart"
+    ],
+    "lib/features/settings/presentation/widgets/general_settings_view.dart": [
+      "lib/core/providers/core_providers.dart",
+      "lib/core/theme/app_colors.dart",
+      "lib/core/theme/theme_mode.dart",
+      "lib/core/utils/formatters.dart",
+      "lib/features/settings/application/settings_actions.dart",
+      "lib/shared/widgets/app_snackbar.dart",
+      "lib/shared/widgets/dashboard_cards.dart"
+    ],
+    "lib/features/settings/presentation/widgets/license_settings_view.dart": [
+      "lib/core/providers/license_provider.dart",
+      "lib/core/security/license_codec.dart",
+      "lib/core/theme/app_colors.dart",
+      "lib/shared/widgets/app_snackbar.dart",
+      "lib/shared/widgets/dashboard_cards.dart"
+    ],
+    "lib/features/settings/presentation/widgets/users_view.dart": [
+      "lib/core/security/pin_hash.dart",
+      "lib/core/theme/app_colors.dart",
+      "lib/core/utils/formatters.dart",
+      "lib/features/inventory/presentation/widgets/form_fields.dart",
+      "lib/features/users/application/users_actions.dart",
+      "lib/features/users/application/users_providers.dart",
+      "lib/features/users/domain/user_models.dart",
+      "lib/features/users/presentation/emergency_reset_dialog.dart",
+      "lib/shared/widgets/app_snackbar.dart",
+      "lib/shared/widgets/dashboard_cards.dart"
+    ],
+    "lib/features/shifts/application/shift_providers.dart": [
+      "lib/core/database/database_helper.dart",
+      "lib/core/database/shifts_dao.dart",
+      "lib/core/providers/core_providers.dart",
+      "lib/features/shifts/domain/shift_models.dart"
+    ],
+    "lib/features/shifts/domain/shift_models.dart": [
+      "lib/core/utils/formatters.dart"
+    ],
+    "lib/features/shifts/presentation/widgets/close_shift_dialog.dart": [
+      "lib/core/database/shifts_dao.dart",
+      "lib/core/theme/app_colors.dart",
+      "lib/core/utils/formatters.dart",
+      "lib/features/inventory/presentation/widgets/form_fields.dart",
+      "lib/features/shifts/application/shift_providers.dart",
+      "lib/features/shifts/domain/shift_models.dart"
+    ],
+    "lib/features/shifts/presentation/widgets/current_shift_view.dart": [
+      "lib/core/database/shifts_dao.dart",
+      "lib/core/providers/core_providers.dart",
+      "lib/core/theme/app_colors.dart",
+      "lib/core/utils/formatters.dart",
+      "lib/features/inventory/presentation/widgets/form_fields.dart",
+      "lib/features/sales/printing/receipt_printer.dart",
+      "lib/features/shifts/application/shift_providers.dart",
+      "lib/features/shifts/domain/shift_models.dart",
+      "lib/features/shifts/presentation/widgets/close_shift_dialog.dart",
+      "lib/features/shifts/presentation/widgets/shift_dialogs.dart",
+      "lib/shared/widgets/app_snackbar.dart",
+      "lib/shared/widgets/dashboard_cards.dart"
+    ],
+    "lib/features/shifts/presentation/widgets/shift_dialogs.dart": [
+      "lib/core/database/shifts_dao.dart",
+      "lib/core/providers/core_providers.dart",
+      "lib/core/theme/app_colors.dart",
+      "lib/core/utils/formatters.dart",
+      "lib/features/inventory/presentation/widgets/form_fields.dart",
+      "lib/features/shifts/application/shift_providers.dart",
+      "lib/features/shifts/domain/shift_models.dart"
+    ],
+    "lib/features/shifts/presentation/widgets/shift_history_view.dart": [
+      "lib/core/theme/app_colors.dart",
+      "lib/core/utils/formatters.dart",
+      "lib/features/sales/printing/receipt_printer.dart",
+      "lib/features/shifts/application/shift_providers.dart",
+      "lib/features/shifts/domain/shift_models.dart",
+      "lib/shared/export/xlsx_export.dart",
+      "lib/shared/widgets/dashboard_cards.dart"
+    ],
+    "lib/features/users/application/users_actions.dart": [
+      "lib/core/database/database_helper.dart",
+      "lib/core/database/users_dao.dart",
+      "lib/core/providers/core_providers.dart",
+      "lib/features/users/application/users_providers.dart"
+    ],
+    "lib/features/users/application/users_providers.dart": [
+      "lib/core/audit/audit_session.dart",
+      "lib/core/database/users_dao.dart",
+      "lib/core/providers/core_providers.dart",
+      "lib/features/users/domain/user_models.dart"
+    ],
+    "lib/features/users/domain/user_models.dart": [],
+    "lib/features/users/presentation/emergency_reset_dialog.dart": [
+      "lib/core/security/hardware_id.dart",
+      "lib/core/security/license_codec.dart",
+      "lib/core/security/master_key_service.dart",
+      "lib/core/security/pin_hash.dart",
+      "lib/core/theme/app_colors.dart",
+      "lib/features/users/application/users_actions.dart",
+      "lib/features/users/application/users_providers.dart",
+      "lib/shared/widgets/app_snackbar.dart"
+    ],
+    "lib/features/users/presentation/login_gate.dart": [
+      "lib/core/security/pin_hash.dart",
+      "lib/core/theme/app_colors.dart",
+      "lib/features/users/application/users_actions.dart",
+      "lib/features/users/application/users_providers.dart",
+      "lib/features/users/domain/user_models.dart",
+      "lib/features/users/presentation/emergency_reset_dialog.dart"
+    ],
+    "lib/main.dart": [
+      "lib/app/app_shell.dart",
+      "lib/core/database/database_helper.dart",
+      "lib/core/theme/app_colors.dart",
+      "lib/core/theme/app_theme.dart",
+      "lib/core/theme/theme_mode.dart",
+      "lib/core/utils/app_logger.dart",
+      "lib/core/utils/formatters.dart",
+      "lib/core/utils/window_placement.dart"
+    ],
+    "lib/shared/export/xlsx_export.dart": [
+      "lib/shared/widgets/app_snackbar.dart"
+    ],
+    "lib/shared/import/xlsx_reader.dart": [],
+    "lib/shared/widgets/app_snackbar.dart": [
+      "lib/core/theme/app_colors.dart"
+    ],
+    "lib/shared/widgets/charts.dart": [
+      "lib/core/theme/app_colors.dart",
+      "lib/core/utils/formatters.dart"
+    ],
+    "lib/shared/widgets/dashboard_cards.dart": [
+      "lib/core/theme/app_colors.dart",
+      "lib/core/utils/formatters.dart"
+    ],
+    "pubspec.yaml": []
+  },
+  "stats": {
+    "filesScanned": 141,
+    "filesWithImports": 119,
+    "totalEdges": 663
+  }
+}

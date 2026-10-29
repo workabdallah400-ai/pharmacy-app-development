@@ -1,0 +1,105 @@
+{
+  "nodes": [
+    {
+      "id": "document:CHANGELOG.md",
+      "type": "document",
+      "name": "CHANGELOG.md",
+      "filePath": "CHANGELOG.md",
+      "summary": "سجل تغييرات المشروع بصيغة Keep a Changelog، يوثّق الإصدارات من 1.0.0 حتى 1.4.4 مع أقسام الإضافات والتغييرات والإصلاحات لكل إصدار. يركّز الإصدار الأخير على التحديثات التلقائية ومرونة مصدر التحديث والتثبيت الصامت.",
+      "tags": ["documentation", "changelog", "release-notes", "versioning", "updater"],
+      "complexity": "complex",
+      "languageNotes": "مكتوب بالعربية بالكامل مع ترويسات إنجليزية للإصدارات على نمط [1.4.4] — YYYY-MM-DD، ما يسمح بأتمتة استخراج الإصدارات لاحقًا."
+    },
+    {
+      "id": "document:README.md",
+      "type": "document",
+      "name": "README.md",
+      "filePath": "README.md",
+      "summary": "الدليل الرئيسي للمشروع: متطلبات التشغيل على سطح المكتب، خطوات البناء والتشغيل، هيكل مجلدات lib كاملًا، واختصارات لوحة المفاتيح وقواعد المخزون والفواتير والمرتجعات والورديات والنسخ الاحتياطي. كما يغطي ملاحظات التوافق مع Windows 7/8 وقسم البناء والنشر.",
+      "tags": ["documentation", "entry-point", "overview", "setup-guide", "keyboard-shortcuts"],
+      "complexity": "complex",
+      "languageNotes": "يستخدم جداول Markdown عربية RTL مع مقتطفات أوامر bash، ويصف شجرة lib/ تعليقًا بجانب كل ملف ما يجعله مرجعًا لهيكل المشروع."
+    },
+    {
+      "id": "document:RELEASE_CHECKLIST.md",
+      "type": "document",
+      "name": "RELEASE_CHECKLIST.md",
+      "filePath": "RELEASE_CHECKLIST.md",
+      "summary": "قائمة جاهزية الإصدار: جدول مراجعة التكامل بعشرين مشكلة مصنّفة بالخطورة مع إصلاح كل منها (المعاملات المتداخلة، shift_id، النسخ قبل الترحيل، مزامنة سلة الكاشير)، ثم خطوات ما قبل البناء والبناء والاختبار اليدوي ومُثبّت Windows والتحديث التلقائي.",
+      "tags": ["documentation", "release-checklist", "quality-assurance", "deployment", "testing"],
+      "complexity": "moderate",
+      "languageNotes": "يخلط العربية بأسماء رموز Dart وSQL ومصطلحات sqflite داخل خلايا الجدول، وهو نمط شائع لتوثيق مراجعات الكود في المشاريع العربية."
+    },
+    {
+      "id": "config:analysis_options.yaml",
+      "type": "config",
+      "name": "analysis_options.yaml",
+      "filePath": "analysis_options.yaml",
+      "summary": "إعدادات المحلّل واللينتر لمشروع Flutter: يضمّ flutter_lints مع تفعيل strict-casts و strict-raw-types، وترقية missing_required_param و body_might_complete_normally إلى أخطاء، واستثناء build/ والملفات المولّدة ومجلدات المنصات، مع قائمة قواعد لينت مخصّصة.",
+      "tags": ["configuration", "linter", "static-analysis", "dart", "build-system"],
+      "complexity": "simple",
+      "languageNotes": "require_trailing_commas مستثناة عمدًا لتعارضها مع منسّق Dart 3.7+، و use_build_context_synchronously مضبوطة كتحذير لا كخطأ."
+    },
+    {
+      "id": "config:pubspec.yaml",
+      "type": "config",
+      "name": "pubspec.yaml",
+      "filePath": "pubspec.yaml",
+      "summary": "بيان حزم المشروع pharmacy_pos بالإصدار 1.4.4+9: يعرّف اعتماديات Flutter Desktop الأساسية (flutter_riverpod، sqflite_common_ffi، sqlite3_flutter_libs، pdf و printing، window_manager، crypto، archive و xml) مع الأصول وخط Cairo بأوزان 400/600/700.",
+      "tags": ["configuration", "dependencies", "flutter", "build-system", "assets"],
+      "complexity": "simple",
+      "languageNotes": "يقيد SDK على ^3.9.0 و Flutter >= 3.35.0 بسبب خاصية DropdownButtonFormField.initialValue، ويضمّن sqlite3.dll أصلًا عبر sqlite3_flutter_libs لتفادي الاعتماد على مكتبة النظام."
+    }
+  ],
+  "edges": [
+    {
+      "source": "config:pubspec.yaml",
+      "target": "file:lib/main.dart",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:analysis_options.yaml",
+      "target": "file:lib/main.dart",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "document:README.md",
+      "target": "file:lib/main.dart",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:README.md",
+      "target": "file:lib/app/app_shell.dart",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:README.md",
+      "target": "file:lib/core/database/database_helper.dart",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:RELEASE_CHECKLIST.md",
+      "target": "file:lib/core/database/database_helper.dart",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:CHANGELOG.md",
+      "target": "file:lib/core/updater/app_updater.dart",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    }
+  ]
+}

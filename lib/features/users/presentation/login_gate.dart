@@ -7,7 +7,7 @@ import '../../../core/theme/app_colors.dart';
 import '../application/users_actions.dart';
 import '../application/users_providers.dart';
 import '../domain/user_models.dart';
-import '../../license/presentation/developer_control_dialog.dart';
+import '../../../core/utils/url_launcher_utils.dart';
 import 'emergency_reset_dialog.dart';
 
 /// بوابة الدخول:
@@ -51,18 +51,7 @@ class LoginGate extends ConsumerWidget {
       return child;
     }
 
-    return CallbackShortcuts(
-      bindings: {
-        const SingleActivator(
-          LogicalKeyboardKey.keyD,
-          control: true,
-          shift: true,
-        ): () {
-          showDeveloperControlDialog(context);
-        },
-      },
-      child: Focus(autofocus: true, child: content),
-    );
+    return content;
   }
 }
 
@@ -473,11 +462,25 @@ class _LoginScreenState extends ConsumerState<_LoginScreen> {
                 spacing: 12,
                 children: [
                   TextButton.icon(
-                    onPressed: () => showDeveloperControlDialog(context),
-                    icon: const Icon(Icons.shield_outlined, size: 16),
+                    onPressed: () async {
+                      await UrlLauncherUtils.openWhatsApp(
+                        phone: UrlLauncherUtils.defaultDeveloperPhone,
+                        message:
+                            'السلام عليكم م/ عبد الله جميل، أود التواصل مع الدعم الفني لبرنامج صيدليتي.',
+                      );
+                    },
+                    icon: const Icon(
+                      Icons.chat_bubble_outline_rounded,
+                      size: 16,
+                      color: Color(0xFF25D366),
+                    ),
                     label: const Text(
-                      'لوحة تحكم وصلاحيات المطور',
-                      style: TextStyle(fontSize: 12),
+                      'الدعم الفني (واتساب)',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: Color(0xFF25D366),
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                   ),
                   TextButton.icon(

@@ -11,6 +11,7 @@ class AppUpdateManifest {
     this.sha256,
     this.mandatory = false,
     this.minSupportedVersion,
+    this.revokedMachineIds = const <String>[],
   });
 
   /// رقم الإصدار الدلالي المقروء (مثال: '1.3.1').
@@ -43,8 +44,49 @@ class AppUpdateManifest {
   /// أقل إصدار مدعوم للترقية المباشرة (اختياري).
   final String? minSupportedVersion;
 
+  /// قائمة أكواد الأجهزة الملغى ترخيصها بواسطة المطور (Blacklist)
+  final List<String> revokedMachineIds;
+
+  /// نسخة معدّلة من البيانات (تُستخدم لتحويل رابط التنزيل إلى مسار محلي
+  /// عند قراءة التحديث من مجلد/USB بدلاً من الإنترنت).
+  AppUpdateManifest copyWith({
+    String? version,
+    int? buildNumber,
+    String? releaseDate,
+    String? title,
+    String? releaseNotes,
+    String? downloadUrl,
+    int? fileSizeBytes,
+    String? sha256,
+    bool? mandatory,
+    String? minSupportedVersion,
+    List<String>? revokedMachineIds,
+  }) {
+    return AppUpdateManifest(
+      version: version ?? this.version,
+      buildNumber: buildNumber ?? this.buildNumber,
+      releaseDate: releaseDate ?? this.releaseDate,
+      title: title ?? this.title,
+      releaseNotes: releaseNotes ?? this.releaseNotes,
+      downloadUrl: downloadUrl ?? this.downloadUrl,
+      fileSizeBytes: fileSizeBytes ?? this.fileSizeBytes,
+      sha256: sha256 ?? this.sha256,
+      mandatory: mandatory ?? this.mandatory,
+      minSupportedVersion: minSupportedVersion ?? this.minSupportedVersion,
+      revokedMachineIds: revokedMachineIds ?? this.revokedMachineIds,
+    );
+  }
+
   /// تحليل كائن التحديث من JSON
   factory AppUpdateManifest.fromJson(Map<String, dynamic> json) {
+    final rawRevoked = json['revoked_machines'] ?? json['revoked_machine_ids'];
+    final List<String> revokedList;
+    if (rawRevoked is List) {
+      revokedList = rawRevoked.map((e) => e.toString().trim()).toList();
+    } else {
+      revokedList = const <String>[];
+    }
+
     return AppUpdateManifest(
       version: (json['version'] as String?)?.trim() ?? '0.0.0',
       buildNumber: _parseInt(json['build_number']) ?? 0,
@@ -59,6 +101,7 @@ class AppUpdateManifest {
           json['mandatory'] == 1 ||
           json['mandatory'] == 'true',
       minSupportedVersion: (json['min_supported_version'] as String?)?.trim(),
+      revokedMachineIds: revokedList,
     );
   }
 
@@ -80,6 +123,10 @@ class AppUpdateManifest {
     'mandatory': mandatory,
     if (minSupportedVersion != null)
       'min_supported_version': minSupportedVersion,
+    if (revokedMachineIds.isNotEmpty) ...{
+      'revoked_machines': revokedMachineIds,
+      'revoked_machine_ids': revokedMachineIds,
+    },
   };
 
   /// تنسيق حجم الملف بشكل مقروء (م.ب / ك.ب)

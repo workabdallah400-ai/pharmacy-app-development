@@ -30,11 +30,13 @@ class ProductGrid extends ConsumerWidget {
         if (products.isEmpty) {
           return const _EmptyResults();
         }
+        final textScale = MediaQuery.textScalerOf(context).scale(1.0);
+        final cardHeight = (186.0 * textScale).clamp(186.0, 240.0);
         return GridView.builder(
           padding: const EdgeInsets.only(bottom: 12),
-          gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+          gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
             maxCrossAxisExtent: 240,
-            mainAxisExtent: 186,
+            mainAxisExtent: cardHeight,
             crossAxisSpacing: 12,
             mainAxisSpacing: 12,
           ),
@@ -224,7 +226,7 @@ class _ProductCardState extends State<ProductCard> {
                           color: AppColors.textMuted,
                         ),
                       ),
-                    const Spacer(),
+                    const Expanded(child: SizedBox(height: 4)),
 
                     // ---------------- السعر ----------------
                     Row(

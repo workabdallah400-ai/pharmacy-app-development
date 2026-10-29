@@ -51,4 +51,12 @@ class LicenseNotifier extends AsyncNotifier<LicenseInfo> {
     state = AsyncValue.data(updated);
     return key;
   }
+
+  /// إلغاء وتصفير ترخيص هذا الجهاز فوراً وقفل البرنامج
+  Future<void> deactivate({String? reason}) async {
+    final db = await ref.read(databaseHelperProvider).database;
+    await LicenseService.instance.deactivate(db, reason: reason);
+    final updated = await LicenseService.instance.checkStatus(db);
+    state = AsyncValue.data(updated);
+  }
 }

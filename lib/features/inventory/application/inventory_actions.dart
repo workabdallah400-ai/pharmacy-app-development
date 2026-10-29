@@ -196,6 +196,47 @@ class InventoryActions {
     return saved;
   }
 
+  /// حفظ تعديلات شاشة التسعير السريع الشاملة (سعر البيع + سعر الشراء/التكلفة + الكمية/الرصيد).
+  Future<int> saveQuickPricing(
+    List<
+      ({
+        int id,
+        int sellPricePiasters,
+        int? costPiasters,
+        int? quantity,
+        int reorderLevel,
+      })
+    >
+    rows,
+  ) async {
+    _require(AppPermission.pricing, 'تعديل الأسعار متاح لحساب المدير فقط');
+    for (final r in rows) {
+      if (r.sellPricePiasters < 0 ||
+          r.sellPricePiasters > maxSellPricePiasters) {
+        throw const InventoryValidationException(
+          'سعر البيع يجب أن يكون بين صفر و 99,999.99 ج.م',
+        );
+      }
+      if (r.costPiasters != null &&
+          (r.costPiasters! < 0 || r.costPiasters! > maxSellPricePiasters)) {
+        throw const InventoryValidationException(
+          'سعر الشراء يجب أن يكون بين صفر و 99,999.99 ج.م',
+        );
+      }
+      if (r.quantity != null && (r.quantity! < 0 || r.quantity! > 999999)) {
+        throw const InventoryValidationException(
+          'الكمية يجب أن تكون بين صفر و 999,999',
+        );
+      }
+      if (r.reorderLevel < 0) {
+        throw const InventoryValidationException('حد التنبيه لا يكون سالبًا');
+      }
+    }
+    final saved = await _db.updateQuickPricingBulk(rows);
+    if (saved > 0) _changed();
+    return saved;
+  }
+
   /// تعيين أو تعديل باركود صنف محدد.
   Future<void> setProductBarcode(int productId, String? barcode) async {
     _require(AppPermission.inventory, 'ليس لديك صلاحية تعديل المخزون');

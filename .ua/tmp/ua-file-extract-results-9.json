@@ -1,0 +1,469 @@
+{
+  "scriptCompleted": true,
+  "filesAnalyzed": 5,
+  "filesSkipped": [],
+  "filesUnreadable": [],
+  "analysisOutcomes": {
+    "structure": {
+      "succeeded": 5,
+      "failed": 0
+    },
+    "callGraph": {
+      "succeeded": 0,
+      "failed": 0,
+      "skipped": 5
+    }
+  },
+  "results": [
+    {
+      "path": "CHANGELOG.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 245,
+      "nonEmptyLines": 215,
+      "sections": [
+        {
+          "heading": "سجل التغييرات — صيدليتي",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "[1.4.4] — 2026-10-29",
+          "level": 2,
+          "line": 6
+        },
+        {
+          "heading": "أُضيف",
+          "level": 3,
+          "line": 8
+        },
+        {
+          "heading": "تغيّر",
+          "level": 3,
+          "line": 22
+        },
+        {
+          "heading": "إصلاح",
+          "level": 3,
+          "line": 28
+        },
+        {
+          "heading": "[1.4.3] — 2026-10-29",
+          "level": 2,
+          "line": 32
+        },
+        {
+          "heading": "أُضيف",
+          "level": 3,
+          "line": 34
+        },
+        {
+          "heading": "تغيّر",
+          "level": 3,
+          "line": 55
+        },
+        {
+          "heading": "[1.4.2] — 2026-10-29",
+          "level": 2,
+          "line": 65
+        },
+        {
+          "heading": "أُضيف",
+          "level": 3,
+          "line": 67
+        },
+        {
+          "heading": "تغيّر",
+          "level": 3,
+          "line": 82
+        },
+        {
+          "heading": "[1.4.1] — 2026-10-29",
+          "level": 2,
+          "line": 89
+        },
+        {
+          "heading": "أُصلح",
+          "level": 3,
+          "line": 91
+        },
+        {
+          "heading": "[1.4.0] — 2026-10-28",
+          "level": 2,
+          "line": 103
+        },
+        {
+          "heading": "أُضيف",
+          "level": 3,
+          "line": 105
+        },
+        {
+          "heading": "[1.3.0] — 2026-10-27",
+          "level": 2,
+          "line": 115
+        },
+        {
+          "heading": "أُضيف",
+          "level": 3,
+          "line": 117
+        },
+        {
+          "heading": "تغيّر",
+          "level": 3,
+          "line": 125
+        },
+        {
+          "heading": "اختبارات",
+          "level": 3,
+          "line": 131
+        },
+        {
+          "heading": "[1.2.0] — 2026-10-26",
+          "level": 2,
+          "line": 136
+        },
+        {
+          "heading": "أُضيف",
+          "level": 3,
+          "line": 138
+        },
+        {
+          "heading": "تغيّر",
+          "level": 3,
+          "line": 151
+        },
+        {
+          "heading": "[1.1.0] — 2026-10-26",
+          "level": 2,
+          "line": 159
+        },
+        {
+          "heading": "أُضيف",
+          "level": 3,
+          "line": 161
+        },
+        {
+          "heading": "أُصلح",
+          "level": 3,
+          "line": 215
+        },
+        {
+          "heading": "تغيّر",
+          "level": 3,
+          "line": 225
+        },
+        {
+          "heading": "مؤجَّل بوعي",
+          "level": 3,
+          "line": 233
+        },
+        {
+          "heading": "[1.0.0] — 2026-10-23",
+          "level": 2,
+          "line": 242
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 28
+      }
+    },
+    {
+      "path": "README.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 454,
+      "nonEmptyLines": 395,
+      "sections": [
+        {
+          "heading": "صيدليتي — نظام إدارة الصيدليات ونقاط البيع (Flutter Desktop)",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "متطلبات التشغيل",
+          "level": 2,
+          "line": 7
+        },
+        {
+          "heading": "خطوات التشغيل",
+          "level": 2,
+          "line": 26
+        },
+        {
+          "heading": "هيكل المجلدات",
+          "level": 2,
+          "line": 52
+        },
+        {
+          "heading": "اختصارات شاشة المخزون",
+          "level": 2,
+          "line": 161
+        },
+        {
+          "heading": "قواعد المخزون",
+          "level": 2,
+          "line": 175
+        },
+        {
+          "heading": "اختصارات شاشة الفواتير",
+          "level": 2,
+          "line": 186
+        },
+        {
+          "heading": "قواعد المرتجعات",
+          "level": 2,
+          "line": 196
+        },
+        {
+          "heading": "التقارير والإحصائيات (F4)",
+          "level": 2,
+          "line": 214
+        },
+        {
+          "heading": "الورديات (الإعدادات ← الوردية الحالية)",
+          "level": 2,
+          "line": 228
+        },
+        {
+          "heading": "الإعدادات والنسخ الاحتياطي",
+          "level": 2,
+          "line": 236
+        },
+        {
+          "heading": "اختصارات شاشة الكاشير",
+          "level": 2,
+          "line": 245
+        },
+        {
+          "heading": "قواعد البيانات",
+          "level": 2,
+          "line": 262
+        },
+        {
+          "heading": "إضافات ما بعد الإصدار الأول",
+          "level": 2,
+          "line": 269
+        },
+        {
+          "heading": "الجديد في 1.2 — الدخول والمدير والموظف",
+          "level": 2,
+          "line": 295
+        },
+        {
+          "heading": "الجديد في 1.1",
+          "level": 2,
+          "line": 317
+        },
+        {
+          "heading": "المشتريات والموردون",
+          "level": 3,
+          "line": 322
+        },
+        {
+          "heading": "التسعير والباركود الداخلي",
+          "level": 3,
+          "line": 331
+        },
+        {
+          "heading": "الجرد والتنبيهات والبحث",
+          "level": 3,
+          "line": 339
+        },
+        {
+          "heading": "العملاء والآجل",
+          "level": 3,
+          "line": 351
+        },
+        {
+          "heading": "المستخدمون والصلاحيات",
+          "level": 3,
+          "line": 359
+        },
+        {
+          "heading": "الكاشير",
+          "level": 3,
+          "line": 369
+        },
+        {
+          "heading": "Excel والتثبيت",
+          "level": 3,
+          "line": 375
+        },
+        {
+          "heading": "التوثيق والترخيص",
+          "level": 2,
+          "line": 392
+        },
+        {
+          "heading": "البناء والنشر",
+          "level": 2,
+          "line": 403
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 25
+      }
+    },
+    {
+      "path": "RELEASE_CHECKLIST.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 166,
+      "nonEmptyLines": 146,
+      "sections": [
+        {
+          "heading": "قائمة الجاهزية للإصدار — صيدليتي 1.2",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "1) نتائج مراجعة التكامل (تم إصلاحها في هذه المرحلة)",
+          "level": 2,
+          "line": 3
+        },
+        {
+          "heading": "2) قبل البناء",
+          "level": 2,
+          "line": 29
+        },
+        {
+          "heading": "3) البناء",
+          "level": 2,
+          "line": 43
+        },
+        {
+          "heading": "4) اختبار يدوي قبل التسليم (15 دقيقة)",
+          "level": 2,
+          "line": 56
+        },
+        {
+          "heading": "5) نصائح الأداء والتشغيل",
+          "level": 2,
+          "line": 69
+        },
+        {
+          "heading": "6) قواعد التطوير بعد الإصدار",
+          "level": 2,
+          "line": 81
+        },
+        {
+          "heading": "7) إضافات ما بعد مراجعة الجاهزية (تحتاج اختبارًا يدويًا)",
+          "level": 2,
+          "line": 90
+        },
+        {
+          "heading": "8) مُثبّت Windows",
+          "level": 2,
+          "line": 119
+        },
+        {
+          "heading": "8.1) التحديث التلقائي (منذ 1.4.4)",
+          "level": 2,
+          "line": 149
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 10
+      }
+    },
+    {
+      "path": "analysis_options.yaml",
+      "language": "yaml",
+      "fileCategory": "config",
+      "totalLines": 34,
+      "nonEmptyLines": 32,
+      "sections": [
+        {
+          "heading": "include",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "analyzer",
+          "level": 1,
+          "line": 3
+        },
+        {
+          "heading": "linter",
+          "level": 1,
+          "line": 19
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 3
+      }
+    },
+    {
+      "path": "pubspec.yaml",
+      "language": "yaml",
+      "fileCategory": "config",
+      "totalLines": 59,
+      "nonEmptyLines": 50,
+      "sections": [
+        {
+          "heading": "name",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "description",
+          "level": 1,
+          "line": 2
+        },
+        {
+          "heading": "publish_to",
+          "level": 1,
+          "line": 3
+        },
+        {
+          "heading": "version",
+          "level": 1,
+          "line": 4
+        },
+        {
+          "heading": "environment",
+          "level": 1,
+          "line": 6
+        },
+        {
+          "heading": "dependencies",
+          "level": 1,
+          "line": 11
+        },
+        {
+          "heading": "dev_dependencies",
+          "level": 1,
+          "line": 39
+        },
+        {
+          "heading": "flutter",
+          "level": 1,
+          "line": 44
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 8
+      }
+    }
+  ]
+}

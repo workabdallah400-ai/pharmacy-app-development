@@ -40,56 +40,62 @@ class _NoShift extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final required = ref.watch(requireOpenShiftProvider);
     return Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 520),
-        child: Card(
-          child: Padding(
-            padding: const EdgeInsets.all(32),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  width: 80,
-                  height: 80,
-                  decoration: BoxDecoration(
-                    color: AppColors.warning.withValues(alpha: 0.14),
-                    shape: BoxShape.circle,
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(16),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 520),
+          child: Card(
+            child: Padding(
+              padding: const EdgeInsets.all(32),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: 80,
+                    height: 80,
+                    decoration: BoxDecoration(
+                      color: AppColors.warning.withValues(alpha: 0.14),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      Icons.lock_clock,
+                      size: 40,
+                      color: AppColors.warning,
+                    ),
                   ),
-                  child: Icon(
-                    Icons.lock_clock,
-                    size: 40,
-                    color: AppColors.warning,
+                  const SizedBox(height: 18),
+                  const Text(
+                    'لا توجد وردية مفتوحة',
+                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
                   ),
-                ),
-                const SizedBox(height: 18),
-                const Text(
-                  'لا توجد وردية مفتوحة',
-                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  required
-                      ? 'إتمام البيع في الكاشير يتطلب وردية مفتوحة.\nيمكن تغيير ذلك من «البيع والطباعة والمخزون».'
-                      : 'الورديات اختيارية حالياً — ويُنصح بها لضبط حساب النقدية بالدرج.',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(color: AppColors.textSecondary, height: 1.7),
-                ),
-                const SizedBox(height: 22),
-                FilledButton.icon(
-                  onPressed: () async {
-                    final ok = await showOpenShiftDialog(context);
-                    if (ok && context.mounted) {
-                      showAppSnack(
-                        context,
-                        'تم فتح الوردية — بالتوفيق',
-                        kind: SnackKind.success,
-                      );
-                    }
-                  },
-                  icon: const Icon(Icons.lock_open),
-                  label: const Text('فتح وردية جديدة'),
-                ),
-              ],
+                  const SizedBox(height: 8),
+                  Text(
+                    required
+                        ? 'إتمام البيع في الكاشير يتطلب وردية مفتوحة.\nيمكن تغيير ذلك من «البيع والطباعة والمخزون».'
+                        : 'الورديات اختيارية حالياً — ويُنصح بها لضبط حساب النقدية بالدرج.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: AppColors.textSecondary,
+                      height: 1.7,
+                    ),
+                  ),
+                  const SizedBox(height: 22),
+                  FilledButton.icon(
+                    onPressed: () async {
+                      final ok = await showOpenShiftDialog(context);
+                      if (ok && context.mounted) {
+                        showAppSnack(
+                          context,
+                          'تم فتح الوردية — بالتوفيق',
+                          kind: SnackKind.success,
+                        );
+                      }
+                    },
+                    icon: const Icon(Icons.lock_open),
+                    label: const Text('فتح وردية جديدة'),
+                  ),
+                ],
+              ),
             ),
           ),
         ),

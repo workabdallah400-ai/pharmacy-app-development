@@ -1,0 +1,1532 @@
+{
+  "nodes": [
+    {
+      "id": "file:lib/features/settings/presentation/settings_screen.dart",
+      "type": "file",
+      "name": "settings_screen.dart",
+      "filePath": "lib/features/settings/presentation/settings_screen.dart",
+      "summary": "شاشة الإعدادات: قائمة جانبية بأقسام الإعدادات (الوردية، الصيدلية، النسخ الاحتياطي، المستخدمون، الترخيص، التدقيق) وعرض القسم المحدد حسب الصلاحية.",
+      "tags": [
+        "ui",
+        "settings",
+        "screen",
+        "navigation"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:lib/features/settings/presentation/widgets/audit_log_view.dart",
+      "type": "file",
+      "name": "audit_log_view.dart",
+      "filePath": "lib/features/settings/presentation/widgets/audit_log_view.dart",
+      "summary": "عرض سجل التدقيق مع بحث مؤجّل وتصدير السجلات إلى ملف Excel.",
+      "tags": [
+        "ui",
+        "audit",
+        "log",
+        "export",
+        "search"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:lib/features/settings/presentation/widgets/backup_view.dart",
+      "type": "file",
+      "name": "backup_view.dart",
+      "filePath": "lib/features/settings/presentation/widgets/backup_view.dart",
+      "summary": "إعدادات النسخ الاحتياطي والاستعادة: نسخة داخلية أو إلى مجلد خارجي، جدولة النسخ التلقائي، وشاشة حول البرنامج مع بطاقة التحديث عبر الإنترنت.",
+      "tags": [
+        "ui",
+        "backup",
+        "restore",
+        "about",
+        "update"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:lib/features/settings/presentation/widgets/license_settings_view.dart",
+      "type": "file",
+      "name": "license_settings_view.dart",
+      "filePath": "lib/features/settings/presentation/widgets/license_settings_view.dart",
+      "summary": "شاشة إدارة الترخيص: عرض رمز الجهاز والمفتاح وحالة التفعيل وإدخال مفتاح تنشيط جديد مع شرح المزايا.",
+      "tags": [
+        "ui",
+        "licensing",
+        "settings",
+        "activation",
+        "view"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:lib/features/settings/presentation/widgets/users_view.dart",
+      "type": "file",
+      "name": "users_view.dart",
+      "filePath": "lib/features/settings/presentation/widgets/users_view.dart",
+      "summary": "إدارة المستخدمين والصلاحيات: قائمة الحسابات، إضافة وتعديل وحذف المستخدمين، وتغيير الرقم السري مع حوارات منفصلة.",
+      "tags": [
+        "ui",
+        "users",
+        "management",
+        "dialog",
+        "permissions"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:lib/features/users/application/users_actions.dart",
+      "type": "file",
+      "name": "users_actions.dart",
+      "filePath": "lib/features/users/application/users_actions.dart",
+      "summary": "خدمات إدارة المستخدمين: إنشاء وتحديث وحذف الحسابات، تغيير الرقم السري، وإجراءات الطوارئ مع تحديث المزوّدات.",
+      "tags": [
+        "application-service",
+        "users",
+        "crud",
+        "riverpod",
+        "audit"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:lib/features/users/application/users_providers.dart",
+      "type": "file",
+      "name": "users_providers.dart",
+      "filePath": "lib/features/users/application/users_providers.dart",
+      "summary": "مزوّدات المستخدمين والمصادقة: حالة الجلسة، تسجيل الدخول بالـ PIN، دخول المطوّر، تسجيل الخروج، وعدّاد مراجعة القوائم.",
+      "tags": [
+        "riverpod",
+        "state",
+        "auth",
+        "users",
+        "notifier"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:lib/features/users/domain/user_models.dart",
+      "type": "file",
+      "name": "user_models.dart",
+      "filePath": "lib/features/users/domain/user_models.dart",
+      "summary": "نماذج المستخدمين والصلاحيات: تعداد الصلاحيات، أدوار المستخدمين وصلاحياتها، نموذج المستخدم، وسطر سجل التدقيق.",
+      "tags": [
+        "domain-model",
+        "users",
+        "permissions",
+        "roles",
+        "serialization"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:lib/features/users/presentation/emergency_reset_dialog.dart",
+      "type": "file",
+      "name": "emergency_reset_dialog.dart",
+      "filePath": "lib/features/users/presentation/emergency_reset_dialog.dart",
+      "summary": "حوار الطوارئ لإعادة تعيين أو استبدال حساب مدير النظام بعد التحقق من كود تفويض المطوّر ومعرّف الجهاز.",
+      "tags": [
+        "ui",
+        "dialog",
+        "emergency",
+        "recovery",
+        "security"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:lib/features/users/presentation/login_gate.dart",
+      "type": "file",
+      "name": "login_gate.dart",
+      "filePath": "lib/features/users/presentation/login_gate.dart",
+      "summary": "بوابة الدخول: توجّه المستخدم بين إنشاء حساب المدير أول مرة، شاشة تسجيل الدخول بالـ PIN، أو التطبيق حسب حالة المصادقة.",
+      "tags": [
+        "ui",
+        "auth",
+        "login",
+        "pin",
+        "gate"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "class:lib/features/settings/presentation/settings_screen.dart:SettingsScreen",
+      "type": "class",
+      "name": "SettingsScreen",
+      "filePath": "lib/features/settings/presentation/settings_screen.dart",
+      "lineRange": [
+        18,
+        127
+      ],
+      "summary": "شاشة الإعدادات: قائمة جانبية بأقسام الإعدادات وعرض القسم المحدد حسب الصلاحية.",
+      "tags": [
+        "ui",
+        "settings",
+        "screen",
+        "navigation"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:lib/features/settings/presentation/widgets/audit_log_view.dart:AuditLogView",
+      "type": "class",
+      "name": "AuditLogView",
+      "filePath": "lib/features/settings/presentation/widgets/audit_log_view.dart",
+      "lineRange": [
+        13,
+        20
+      ],
+      "summary": "عرض سجل التدقيق مع بحث وتصدير إلى Excel.",
+      "tags": [
+        "ui",
+        "audit",
+        "log",
+        "export"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "class:lib/features/settings/presentation/widgets/audit_log_view.dart:_AuditLogViewState",
+      "type": "class",
+      "name": "_AuditLogViewState",
+      "filePath": "lib/features/settings/presentation/widgets/audit_log_view.dart",
+      "lineRange": [
+        20,
+        154
+      ],
+      "summary": "حالة سجل التدقيق: تحميل السجلات والبحث المؤجّل والتصدير إلى ملف XLSX.",
+      "tags": [
+        "state",
+        "audit",
+        "search",
+        "export"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "class:lib/features/settings/presentation/widgets/backup_view.dart:BackupSettingsView",
+      "type": "class",
+      "name": "BackupSettingsView",
+      "filePath": "lib/features/settings/presentation/widgets/backup_view.dart",
+      "lineRange": [
+        29,
+        294
+      ],
+      "summary": "إعدادات النسخ الاحتياطي: نسخة داخلية أو خارجية، جدولة النسخ التلقائي، واستعادة من ملف.",
+      "tags": [
+        "ui",
+        "backup",
+        "restore",
+        "settings"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "class:lib/features/settings/presentation/widgets/backup_view.dart:AboutView",
+      "type": "class",
+      "name": "AboutView",
+      "filePath": "lib/features/settings/presentation/widgets/backup_view.dart",
+      "lineRange": [
+        390,
+        668
+      ],
+      "summary": "شاشة حول البرنامج: معلومات الإصدار والترخيص وأزرار فحص التحديث اليدوي.",
+      "tags": [
+        "ui",
+        "about",
+        "versioning",
+        "update"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "class:lib/features/settings/presentation/widgets/backup_view.dart:_OnlineUpdateCard",
+      "type": "class",
+      "name": "_OnlineUpdateCard",
+      "filePath": "lib/features/settings/presentation/widgets/backup_view.dart",
+      "lineRange": [
+        730,
+        954
+      ],
+      "summary": "بطاقة التحديث عبر الإنترنت: فحص وتنزيل وتثبيت التحديث مع عرض الحالة والتقدم.",
+      "tags": [
+        "ui",
+        "update",
+        "settings"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "class:lib/features/settings/presentation/widgets/license_settings_view.dart:LicenseSettingsView",
+      "type": "class",
+      "name": "LicenseSettingsView",
+      "filePath": "lib/features/settings/presentation/widgets/license_settings_view.dart",
+      "lineRange": [
+        13,
+        293
+      ],
+      "summary": "شاشة إدارة الترخيص: عرض رمز الجهاز والمفتاح والحالة وإدخال مفتاح تنشيط جديد مع شرح المزايا.",
+      "tags": [
+        "ui",
+        "licensing",
+        "settings",
+        "activation"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "class:lib/features/settings/presentation/widgets/users_view.dart:UsersSettingsView",
+      "type": "class",
+      "name": "UsersSettingsView",
+      "filePath": "lib/features/settings/presentation/widgets/users_view.dart",
+      "lineRange": [
+        18,
+        152
+      ],
+      "summary": "إدارة المستخدمين والصلاحيات: قائمة الحسابات وإضافة وتعديل وحذف وتغيير الرقم السري.",
+      "tags": [
+        "ui",
+        "users",
+        "management",
+        "permissions"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "class:lib/features/settings/presentation/widgets/users_view.dart:_UserRow",
+      "type": "class",
+      "name": "_UserRow",
+      "filePath": "lib/features/settings/presentation/widgets/users_view.dart",
+      "lineRange": [
+        235,
+        449
+      ],
+      "summary": "صف مستخدم يعرض الاسم والدور والحالة مع إجراءات التعديل والحذف.",
+      "tags": [
+        "ui",
+        "users",
+        "row"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "class:lib/features/settings/presentation/widgets/users_view.dart:_UserDialogState",
+      "type": "class",
+      "name": "_UserDialogState",
+      "filePath": "lib/features/settings/presentation/widgets/users_view.dart",
+      "lineRange": [
+        459,
+        621
+      ],
+      "summary": "حالة حوار إضافة أو تعديل المستخدم مع التحقق وحفظ التغييرات.",
+      "tags": [
+        "state",
+        "dialog",
+        "users"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "class:lib/features/settings/presentation/widgets/users_view.dart:_ChangePinDialogState",
+      "type": "class",
+      "name": "_ChangePinDialogState",
+      "filePath": "lib/features/settings/presentation/widgets/users_view.dart",
+      "lineRange": [
+        631,
+        756
+      ],
+      "summary": "حالة حوار تغيير الرقم السري مع التحقق من الطول والتطابق.",
+      "tags": [
+        "state",
+        "dialog",
+        "pin"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "class:lib/features/users/application/users_actions.dart:UsersActions",
+      "type": "class",
+      "name": "UsersActions",
+      "filePath": "lib/features/users/application/users_actions.dart",
+      "lineRange": [
+        9,
+        139
+      ],
+      "summary": "خدمات إدارة المستخدمين: إنشاء وتحديث وحذف الحسابات وتغيير الرقم السري وإجراءات الطوارئ مع تحديث المزوّدات.",
+      "tags": [
+        "service",
+        "users",
+        "crud",
+        "riverpod"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:lib/features/users/application/users_actions.dart:create",
+      "type": "function",
+      "name": "create",
+      "filePath": "lib/features/users/application/users_actions.dart",
+      "lineRange": [
+        20,
+        42
+      ],
+      "summary": "ينشئ مستخدماً عبر UsersDao ويتحقق من المدخلات ثم يحدّث القوائم.",
+      "tags": [
+        "create",
+        "users",
+        "validation"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:lib/features/users/application/users_actions.dart:update",
+      "type": "function",
+      "name": "update",
+      "filePath": "lib/features/users/application/users_actions.dart",
+      "lineRange": [
+        42,
+        68
+      ],
+      "summary": "يحدّث بيانات مستخدم قائم ويعالج تغيير الرقم السري اختيارياً.",
+      "tags": [
+        "update",
+        "users",
+        "application-service"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:lib/features/users/application/users_actions.dart:changeOwnPin",
+      "type": "function",
+      "name": "changeOwnPin",
+      "filePath": "lib/features/users/application/users_actions.dart",
+      "lineRange": [
+        83,
+        106
+      ],
+      "summary": "يغيّر رقم دخول المستخدم الحالي بعد التحقق من الرقم القديم.",
+      "tags": [
+        "pin",
+        "auth",
+        "update"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:lib/features/users/application/users_actions.dart:emergencyReplaceManager",
+      "type": "function",
+      "name": "emergencyReplaceManager",
+      "filePath": "lib/features/users/application/users_actions.dart",
+      "lineRange": [
+        119,
+        139
+      ],
+      "summary": "يستبدل حساب المدير في حالات الطوارئ ويحدّث حالة الجلسة.",
+      "tags": [
+        "emergency",
+        "admin",
+        "recovery"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:lib/features/users/application/users_providers.dart:UsersRevisionNotifier",
+      "type": "class",
+      "name": "UsersRevisionNotifier",
+      "filePath": "lib/features/users/application/users_providers.dart",
+      "lineRange": [
+        9,
+        14
+      ],
+      "summary": "Notifier لعدّاد مراجعة المستخدمين لإعادة بناء المزوّدات التابعة.",
+      "tags": [
+        "riverpod",
+        "notifier",
+        "revision"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:lib/features/users/application/users_providers.dart:AuthState",
+      "type": "class",
+      "name": "AuthState",
+      "filePath": "lib/features/users/application/users_providers.dart",
+      "lineRange": [
+        21,
+        64
+      ],
+      "summary": "حالة المصادقة: المستخدم الحالي والوضع المفتوح والحاجة للإعداد وقائمة المستخدمين النشطين.",
+      "tags": [
+        "state",
+        "auth",
+        "immutable"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:lib/features/users/application/users_providers.dart:AuthNotifier",
+      "type": "class",
+      "name": "AuthNotifier",
+      "filePath": "lib/features/users/application/users_providers.dart",
+      "lineRange": [
+        66,
+        185
+      ],
+      "summary": "Notifier المصادقة: تحميل المستخدمين وتسجيل الدخول بالـ PIN ودخول المطوّر وتسجيل الخروج.",
+      "tags": [
+        "riverpod",
+        "auth",
+        "notifier",
+        "session"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "class:lib/features/users/application/users_providers.dart:AuditQueryNotifier",
+      "type": "class",
+      "name": "AuditQueryNotifier",
+      "filePath": "lib/features/users/application/users_providers.dart",
+      "lineRange": [
+        206,
+        211
+      ],
+      "summary": "Notifier لنص بحث سجل التدقيق.",
+      "tags": [
+        "riverpod",
+        "audit",
+        "query"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:lib/features/users/domain/user_models.dart:AppPermission",
+      "type": "class",
+      "name": "AppPermission",
+      "filePath": "lib/features/users/domain/user_models.dart",
+      "lineRange": [
+        6,
+        26
+      ],
+      "summary": "تعداد الصلاحيات المنفصلة (نقطة البيع والمخزون والتقارير والنسخ الاحتياطي وغيرها) مع تسمياتها العربية.",
+      "tags": [
+        "enum",
+        "permissions",
+        "domain-model"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:lib/features/users/domain/user_models.dart:UserRole",
+      "type": "class",
+      "name": "UserRole",
+      "filePath": "lib/features/users/domain/user_models.dart",
+      "lineRange": [
+        29,
+        55
+      ],
+      "summary": "أدوار المستخدمين (مدير النظام ومدير الصيدلية وموظف) مع الصلاحيات الممنوحة لكل دور.",
+      "tags": [
+        "enum",
+        "roles",
+        "permissions"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:lib/features/users/domain/user_models.dart:User",
+      "type": "class",
+      "name": "User",
+      "filePath": "lib/features/users/domain/user_models.dart",
+      "lineRange": [
+        57,
+        91
+      ],
+      "summary": "نموذج المستخدم مع الدور والحالة وتواريخ الدخول والتحويل من صف قاعدة البيانات.",
+      "tags": [
+        "model",
+        "users",
+        "serialization"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:lib/features/users/domain/user_models.dart:AuditEntry",
+      "type": "class",
+      "name": "AuditEntry",
+      "filePath": "lib/features/users/domain/user_models.dart",
+      "lineRange": [
+        98,
+        135
+      ],
+      "summary": "نموذج سطر في سجل التدقيق مع المستخدم والإجراء والكيان والتفاصيل.",
+      "tags": [
+        "model",
+        "audit",
+        "serialization"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:lib/features/users/presentation/emergency_reset_dialog.dart:showEmergencyResetManagerDialog",
+      "type": "function",
+      "name": "showEmergencyResetManagerDialog",
+      "filePath": "lib/features/users/presentation/emergency_reset_dialog.dart",
+      "lineRange": [
+        15,
+        22
+      ],
+      "summary": "يفتح حوار إعادة تعيين مدير النظام في حالات الطوارئ.",
+      "tags": [
+        "dialog",
+        "emergency",
+        "entry-point"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:lib/features/users/presentation/emergency_reset_dialog.dart:EmergencyResetManagerDialog",
+      "type": "class",
+      "name": "EmergencyResetManagerDialog",
+      "filePath": "lib/features/users/presentation/emergency_reset_dialog.dart",
+      "lineRange": [
+        22,
+        30
+      ],
+      "summary": "Widget حوار الطوارئ لإعادة تعيين أو استبدال حساب المدير.",
+      "tags": [
+        "widget",
+        "dialog",
+        "emergency"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:lib/features/users/presentation/emergency_reset_dialog.dart:_EmergencyResetManagerDialogState",
+      "type": "class",
+      "name": "_EmergencyResetManagerDialogState",
+      "filePath": "lib/features/users/presentation/emergency_reset_dialog.dart",
+      "lineRange": [
+        30,
+        410
+      ],
+      "summary": "يجمع معرّف الجهاز ويتحقق من كود المطوّر وينفّذ إعادة التعيين أو الاستبدال.",
+      "tags": [
+        "state",
+        "emergency",
+        "security"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "class:lib/features/users/presentation/login_gate.dart:LoginGate",
+      "type": "class",
+      "name": "LoginGate",
+      "filePath": "lib/features/users/presentation/login_gate.dart",
+      "lineRange": [
+        16,
+        67
+      ],
+      "summary": "بوابة الدخول: توجّه المستخدم بين الإعداد الأول وشاشة تسجيل الدخول والتطبيق حسب حالة المصادقة.",
+      "tags": [
+        "ui",
+        "auth",
+        "gate",
+        "entry-point"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:lib/features/users/presentation/login_gate.dart:_AuthShell",
+      "type": "class",
+      "name": "_AuthShell",
+      "filePath": "lib/features/users/presentation/login_gate.dart",
+      "lineRange": [
+        70,
+        150
+      ],
+      "summary": "إطار مشترك لشاشات المصادقة مع خلفية وهوية بصرية.",
+      "tags": [
+        "ui",
+        "layout",
+        "auth"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:lib/features/users/presentation/login_gate.dart:_FirstRunSetupState",
+      "type": "class",
+      "name": "_FirstRunSetupState",
+      "filePath": "lib/features/users/presentation/login_gate.dart",
+      "lineRange": [
+        163,
+        285
+      ],
+      "summary": "حالة إنشاء حساب المدير عند أول تشغيل مع التحقق من الاسم والرقم السري.",
+      "tags": [
+        "state",
+        "setup",
+        "auth"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "class:lib/features/users/presentation/login_gate.dart:_LoginScreenState",
+      "type": "class",
+      "name": "_LoginScreenState",
+      "filePath": "lib/features/users/presentation/login_gate.dart",
+      "lineRange": [
+        298,
+        499
+      ],
+      "summary": "حالة شاشة تسجيل الدخول: اختيار المستخدم وإدخال الرقم السري ومعالجة المحاولات الفاشلة.",
+      "tags": [
+        "state",
+        "login",
+        "auth"
+      ],
+      "complexity": "complex"
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:lib/features/settings/presentation/settings_screen.dart",
+      "target": "file:lib/core/theme/app_colors.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/settings/presentation/settings_screen.dart",
+      "target": "file:lib/features/settings/application/settings_actions.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/settings/presentation/settings_screen.dart",
+      "target": "file:lib/features/settings/presentation/widgets/audit_log_view.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/settings/presentation/settings_screen.dart",
+      "target": "file:lib/features/settings/presentation/widgets/backup_view.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/settings/presentation/settings_screen.dart",
+      "target": "file:lib/features/settings/presentation/widgets/general_settings_view.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/settings/presentation/settings_screen.dart",
+      "target": "file:lib/features/settings/presentation/widgets/license_settings_view.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/settings/presentation/settings_screen.dart",
+      "target": "file:lib/features/settings/presentation/widgets/users_view.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/settings/presentation/settings_screen.dart",
+      "target": "file:lib/features/shifts/application/shift_providers.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/settings/presentation/settings_screen.dart",
+      "target": "file:lib/features/shifts/presentation/widgets/current_shift_view.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/settings/presentation/settings_screen.dart",
+      "target": "file:lib/features/shifts/presentation/widgets/shift_history_view.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/settings/presentation/settings_screen.dart",
+      "target": "file:lib/features/users/application/users_providers.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/settings/presentation/widgets/audit_log_view.dart",
+      "target": "file:lib/core/theme/app_colors.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/settings/presentation/widgets/audit_log_view.dart",
+      "target": "file:lib/features/users/application/users_providers.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/settings/presentation/widgets/audit_log_view.dart",
+      "target": "file:lib/features/users/domain/user_models.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/settings/presentation/widgets/audit_log_view.dart",
+      "target": "file:lib/shared/export/xlsx_export.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/settings/presentation/widgets/audit_log_view.dart",
+      "target": "file:lib/shared/widgets/dashboard_cards.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/settings/presentation/widgets/backup_view.dart",
+      "target": "file:lib/core/app_info.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/settings/presentation/widgets/backup_view.dart",
+      "target": "file:lib/core/providers/core_providers.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/settings/presentation/widgets/backup_view.dart",
+      "target": "file:lib/core/providers/license_provider.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/settings/presentation/widgets/backup_view.dart",
+      "target": "file:lib/core/theme/app_colors.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/settings/presentation/widgets/backup_view.dart",
+      "target": "file:lib/core/updater/update_dialog.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/settings/presentation/widgets/backup_view.dart",
+      "target": "file:lib/core/updater/updater_providers.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/settings/presentation/widgets/backup_view.dart",
+      "target": "file:lib/core/utils/formatters.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/settings/presentation/widgets/backup_view.dart",
+      "target": "file:lib/features/inventory/presentation/widgets/form_fields.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/settings/presentation/widgets/backup_view.dart",
+      "target": "file:lib/features/settings/application/settings_actions.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/settings/presentation/widgets/backup_view.dart",
+      "target": "file:lib/shared/widgets/app_snackbar.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/settings/presentation/widgets/backup_view.dart",
+      "target": "file:lib/shared/widgets/dashboard_cards.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/settings/presentation/widgets/license_settings_view.dart",
+      "target": "file:lib/core/providers/license_provider.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/settings/presentation/widgets/license_settings_view.dart",
+      "target": "file:lib/core/security/license_codec.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/settings/presentation/widgets/license_settings_view.dart",
+      "target": "file:lib/core/theme/app_colors.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/settings/presentation/widgets/license_settings_view.dart",
+      "target": "file:lib/shared/widgets/app_snackbar.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/settings/presentation/widgets/license_settings_view.dart",
+      "target": "file:lib/shared/widgets/dashboard_cards.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/settings/presentation/widgets/users_view.dart",
+      "target": "file:lib/core/security/pin_hash.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/settings/presentation/widgets/users_view.dart",
+      "target": "file:lib/core/theme/app_colors.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/settings/presentation/widgets/users_view.dart",
+      "target": "file:lib/core/utils/formatters.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/settings/presentation/widgets/users_view.dart",
+      "target": "file:lib/features/inventory/presentation/widgets/form_fields.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/settings/presentation/widgets/users_view.dart",
+      "target": "file:lib/features/users/application/users_actions.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/settings/presentation/widgets/users_view.dart",
+      "target": "file:lib/features/users/application/users_providers.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/settings/presentation/widgets/users_view.dart",
+      "target": "file:lib/features/users/domain/user_models.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/settings/presentation/widgets/users_view.dart",
+      "target": "file:lib/features/users/presentation/emergency_reset_dialog.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/settings/presentation/widgets/users_view.dart",
+      "target": "file:lib/shared/widgets/app_snackbar.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/settings/presentation/widgets/users_view.dart",
+      "target": "file:lib/shared/widgets/dashboard_cards.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/users/application/users_actions.dart",
+      "target": "file:lib/core/database/database_helper.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/users/application/users_actions.dart",
+      "target": "file:lib/core/database/users_dao.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/users/application/users_actions.dart",
+      "target": "file:lib/core/providers/core_providers.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/users/application/users_actions.dart",
+      "target": "file:lib/features/users/application/users_providers.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/users/application/users_providers.dart",
+      "target": "file:lib/core/audit/audit_session.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/users/application/users_providers.dart",
+      "target": "file:lib/core/database/users_dao.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/users/application/users_providers.dart",
+      "target": "file:lib/core/providers/core_providers.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/users/application/users_providers.dart",
+      "target": "file:lib/features/users/domain/user_models.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/users/presentation/emergency_reset_dialog.dart",
+      "target": "file:lib/core/security/hardware_id.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/users/presentation/emergency_reset_dialog.dart",
+      "target": "file:lib/core/security/license_codec.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/users/presentation/emergency_reset_dialog.dart",
+      "target": "file:lib/core/security/master_key_service.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/users/presentation/emergency_reset_dialog.dart",
+      "target": "file:lib/core/security/pin_hash.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/users/presentation/emergency_reset_dialog.dart",
+      "target": "file:lib/core/theme/app_colors.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/users/presentation/emergency_reset_dialog.dart",
+      "target": "file:lib/features/users/application/users_actions.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/users/presentation/emergency_reset_dialog.dart",
+      "target": "file:lib/features/users/application/users_providers.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/users/presentation/emergency_reset_dialog.dart",
+      "target": "file:lib/shared/widgets/app_snackbar.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/users/presentation/login_gate.dart",
+      "target": "file:lib/core/security/pin_hash.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/users/presentation/login_gate.dart",
+      "target": "file:lib/core/theme/app_colors.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/users/presentation/login_gate.dart",
+      "target": "file:lib/features/users/application/users_actions.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/users/presentation/login_gate.dart",
+      "target": "file:lib/features/users/application/users_providers.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/users/presentation/login_gate.dart",
+      "target": "file:lib/features/users/domain/user_models.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/users/presentation/login_gate.dart",
+      "target": "file:lib/features/users/presentation/emergency_reset_dialog.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/settings/presentation/settings_screen.dart",
+      "target": "class:lib/features/settings/presentation/settings_screen.dart:SettingsScreen",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/features/settings/presentation/settings_screen.dart",
+      "target": "class:lib/features/settings/presentation/settings_screen.dart:SettingsScreen",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/settings/presentation/widgets/audit_log_view.dart",
+      "target": "class:lib/features/settings/presentation/widgets/audit_log_view.dart:AuditLogView",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/features/settings/presentation/widgets/audit_log_view.dart",
+      "target": "class:lib/features/settings/presentation/widgets/audit_log_view.dart:AuditLogView",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/settings/presentation/widgets/audit_log_view.dart",
+      "target": "class:lib/features/settings/presentation/widgets/audit_log_view.dart:_AuditLogViewState",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/features/settings/presentation/widgets/backup_view.dart",
+      "target": "class:lib/features/settings/presentation/widgets/backup_view.dart:BackupSettingsView",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/features/settings/presentation/widgets/backup_view.dart",
+      "target": "class:lib/features/settings/presentation/widgets/backup_view.dart:BackupSettingsView",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/settings/presentation/widgets/backup_view.dart",
+      "target": "class:lib/features/settings/presentation/widgets/backup_view.dart:AboutView",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/features/settings/presentation/widgets/backup_view.dart",
+      "target": "class:lib/features/settings/presentation/widgets/backup_view.dart:AboutView",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/settings/presentation/widgets/backup_view.dart",
+      "target": "class:lib/features/settings/presentation/widgets/backup_view.dart:_OnlineUpdateCard",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/features/settings/presentation/widgets/license_settings_view.dart",
+      "target": "class:lib/features/settings/presentation/widgets/license_settings_view.dart:LicenseSettingsView",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/features/settings/presentation/widgets/license_settings_view.dart",
+      "target": "class:lib/features/settings/presentation/widgets/license_settings_view.dart:LicenseSettingsView",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/settings/presentation/widgets/users_view.dart",
+      "target": "class:lib/features/settings/presentation/widgets/users_view.dart:UsersSettingsView",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/features/settings/presentation/widgets/users_view.dart",
+      "target": "class:lib/features/settings/presentation/widgets/users_view.dart:UsersSettingsView",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/settings/presentation/widgets/users_view.dart",
+      "target": "class:lib/features/settings/presentation/widgets/users_view.dart:_UserRow",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/features/settings/presentation/widgets/users_view.dart",
+      "target": "class:lib/features/settings/presentation/widgets/users_view.dart:_UserDialogState",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/features/settings/presentation/widgets/users_view.dart",
+      "target": "class:lib/features/settings/presentation/widgets/users_view.dart:_ChangePinDialogState",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/features/users/application/users_actions.dart",
+      "target": "class:lib/features/users/application/users_actions.dart:UsersActions",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/features/users/application/users_actions.dart",
+      "target": "class:lib/features/users/application/users_actions.dart:UsersActions",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/users/application/users_actions.dart",
+      "target": "function:lib/features/users/application/users_actions.dart:create",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/features/users/application/users_actions.dart",
+      "target": "function:lib/features/users/application/users_actions.dart:update",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/features/users/application/users_actions.dart",
+      "target": "function:lib/features/users/application/users_actions.dart:changeOwnPin",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/features/users/application/users_actions.dart",
+      "target": "function:lib/features/users/application/users_actions.dart:emergencyReplaceManager",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/features/users/application/users_providers.dart",
+      "target": "class:lib/features/users/application/users_providers.dart:UsersRevisionNotifier",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/features/users/application/users_providers.dart",
+      "target": "class:lib/features/users/application/users_providers.dart:UsersRevisionNotifier",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/users/application/users_providers.dart",
+      "target": "class:lib/features/users/application/users_providers.dart:AuthState",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/features/users/application/users_providers.dart",
+      "target": "class:lib/features/users/application/users_providers.dart:AuthState",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/users/application/users_providers.dart",
+      "target": "class:lib/features/users/application/users_providers.dart:AuthNotifier",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/features/users/application/users_providers.dart",
+      "target": "class:lib/features/users/application/users_providers.dart:AuthNotifier",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/users/application/users_providers.dart",
+      "target": "class:lib/features/users/application/users_providers.dart:AuditQueryNotifier",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/features/users/application/users_providers.dart",
+      "target": "class:lib/features/users/application/users_providers.dart:AuditQueryNotifier",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/users/domain/user_models.dart",
+      "target": "class:lib/features/users/domain/user_models.dart:AppPermission",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/features/users/domain/user_models.dart",
+      "target": "class:lib/features/users/domain/user_models.dart:AppPermission",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/users/domain/user_models.dart",
+      "target": "class:lib/features/users/domain/user_models.dart:UserRole",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/features/users/domain/user_models.dart",
+      "target": "class:lib/features/users/domain/user_models.dart:UserRole",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/users/domain/user_models.dart",
+      "target": "class:lib/features/users/domain/user_models.dart:User",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/features/users/domain/user_models.dart",
+      "target": "class:lib/features/users/domain/user_models.dart:User",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/users/domain/user_models.dart",
+      "target": "class:lib/features/users/domain/user_models.dart:AuditEntry",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/features/users/domain/user_models.dart",
+      "target": "class:lib/features/users/domain/user_models.dart:AuditEntry",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/users/presentation/emergency_reset_dialog.dart",
+      "target": "function:lib/features/users/presentation/emergency_reset_dialog.dart:showEmergencyResetManagerDialog",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/features/users/presentation/emergency_reset_dialog.dart",
+      "target": "function:lib/features/users/presentation/emergency_reset_dialog.dart:showEmergencyResetManagerDialog",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/users/presentation/emergency_reset_dialog.dart",
+      "target": "class:lib/features/users/presentation/emergency_reset_dialog.dart:EmergencyResetManagerDialog",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/features/users/presentation/emergency_reset_dialog.dart",
+      "target": "class:lib/features/users/presentation/emergency_reset_dialog.dart:EmergencyResetManagerDialog",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/users/presentation/emergency_reset_dialog.dart",
+      "target": "class:lib/features/users/presentation/emergency_reset_dialog.dart:_EmergencyResetManagerDialogState",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/features/users/presentation/login_gate.dart",
+      "target": "class:lib/features/users/presentation/login_gate.dart:LoginGate",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/features/users/presentation/login_gate.dart",
+      "target": "class:lib/features/users/presentation/login_gate.dart:LoginGate",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/users/presentation/login_gate.dart",
+      "target": "class:lib/features/users/presentation/login_gate.dart:_AuthShell",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/features/users/presentation/login_gate.dart",
+      "target": "class:lib/features/users/presentation/login_gate.dart:_FirstRunSetupState",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/features/users/presentation/login_gate.dart",
+      "target": "class:lib/features/users/presentation/login_gate.dart:_LoginScreenState",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "function:lib/features/users/application/users_actions.dart:create",
+      "target": "function:lib/core/database/users_dao.dart:createUser",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:lib/features/users/application/users_actions.dart:update",
+      "target": "function:lib/core/database/users_dao.dart:updateUser",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:lib/features/users/application/users_actions.dart:changeOwnPin",
+      "target": "function:lib/core/database/users_dao.dart:changeOwnPin",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:lib/features/users/application/users_actions.dart:emergencyReplaceManager",
+      "target": "function:lib/core/database/users_dao.dart:emergencyReplaceManager",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:lib/features/users/presentation/emergency_reset_dialog.dart:_EmergencyResetManagerDialogState",
+      "target": "function:lib/features/users/application/users_actions.dart:emergencyReplaceManager",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:lib/features/settings/presentation/widgets/users_view.dart:_ChangePinDialogState",
+      "target": "function:lib/features/users/application/users_actions.dart:changeOwnPin",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:lib/features/users/presentation/login_gate.dart:_FirstRunSetupState",
+      "target": "function:lib/features/users/application/users_actions.dart:create",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    }
+  ]
+}

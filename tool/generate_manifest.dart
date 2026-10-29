@@ -32,6 +32,19 @@ void main() async {
   final dateStr =
       '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
 
+  final revocationsFile = File(
+    p.join(root, 'developer_tools', 'revocations.json'),
+  );
+  List<String> revokedList = const [];
+  if (revocationsFile.existsSync()) {
+    try {
+      final decoded = json.decode(revocationsFile.readAsStringSync());
+      if (decoded is List) {
+        revokedList = decoded.map((e) => e.toString()).toList();
+      }
+    } catch (_) {}
+  }
+
   final manifest = {
     'version': AppInfo.version,
     'build_number': AppInfo.buildNumber,
@@ -39,15 +52,28 @@ void main() async {
     'title': 'تحديث نظام صيدليتي ${AppInfo.version}',
     'release_notes': _releaseNotes(root),
     'download_url':
-        'https://raw.githubusercontent.com/saidaliti/pharmacy_pos/main/releases/PharmacyPOS-Setup-${AppInfo.version}.exe',
+        'https://github.com/workabdallah400-ai/pharmacy-pos-updates/releases/download/v${AppInfo.version}/PharmacyPOS-Setup-${AppInfo.version}.exe',
     'file_size_bytes': size,
     'sha256': hash,
     'mandatory': false,
+    if (revokedList.isNotEmpty) ...{
+      'revoked_machines': revokedList,
+      'revoked_machine_ids': revokedList,
+    },
   };
 
   final outputFile = File(p.join(root, 'installer', 'output', 'version.json'));
   final jsonString = const JsonEncoder.withIndent('  ').convert(manifest);
   await outputFile.writeAsString(jsonString, encoding: utf8);
+
+  final eDir = Directory(r'E:\Application');
+  if (eDir.existsSync()) {
+    try {
+      final eFile = File(p.join(eDir.path, 'version.json'));
+      await eFile.writeAsString(jsonString, encoding: utf8);
+      print('   تم النسخ إلى: ${eFile.path}');
+    } catch (_) {}
+  }
 
   print('✅ تم إنشاء ملف التحديث الأونلاين بنجاح:');
   print('   المسار:   ${outputFile.path}');

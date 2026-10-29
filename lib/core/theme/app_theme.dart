@@ -276,9 +276,24 @@ abstract final class AppTheme {
       ),
       dividerTheme: DividerThemeData(color: c.border, thickness: 1, space: 1),
       scrollbarTheme: ScrollbarThemeData(
-        thumbColor: WidgetStateProperty.all(c.border),
+        thumbVisibility: const WidgetStatePropertyAll(true),
+        trackVisibility: const WidgetStatePropertyAll(true),
+        interactive: true,
+        thickness: const WidgetStatePropertyAll(10.0),
         radius: const Radius.circular(8),
-        thickness: WidgetStateProperty.all(6),
+        thumbColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.dragged)) return c.primary;
+          if (states.contains(WidgetState.hovered)) return c.primary;
+          return brightness == Brightness.dark
+              ? const Color(0xFF6B7280) // رمادي واضح وسهل التمييز في الداكن
+              : const Color(0xFF9CA3AF); // رمادي واضح وسهل التمييز في الفاتح
+        }),
+        trackColor: WidgetStateProperty.resolveWith((states) {
+          return brightness == Brightness.dark
+              ? const Color(0xFF1E2430)
+              : const Color(0xFFE2E8F0);
+        }),
+        trackBorderColor: WidgetStateProperty.all(c.borderSoft),
       ),
       progressIndicatorTheme: ProgressIndicatorThemeData(color: c.primary),
     );

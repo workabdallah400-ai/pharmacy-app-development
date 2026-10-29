@@ -1,0 +1,1245 @@
+{
+  "nodes": [
+    {
+      "id": "file:lib/core/theme/app_colors.dart",
+      "type": "file",
+      "name": "app_colors.dart",
+      "filePath": "lib/core/theme/app_colors.dart",
+      "summary": "لوحة ألوان التطبيق: تعرّف ثوابت الوضعين الداكن والفاتح داخل AppPalette، وتكشف كل الألوان عبر getters ثابتة في AppColors حتى يمكن تبديل السمة لحظياً دون تغيير بقية الكود.",
+      "tags": [
+        "theme",
+        "design-tokens",
+        "colors",
+        "ui"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:lib/features/pos/application/cart_notifier.dart",
+      "type": "file",
+      "name": "cart_notifier.dart",
+      "filePath": "lib/features/pos/application/cart_notifier.dart",
+      "summary": "منطق سلة الكاشير عبر Riverpod Notifier: إضافة الأصناف والكميات ووحدات البيع والخصومات، مزامنة لقطات الأصناف مع قاعدة البيانات، ثم إتمام البيع ذرياً (FEFO) وتعليق الفواتير واستكمالها.",
+      "tags": [
+        "state-management",
+        "riverpod",
+        "cart",
+        "checkout",
+        "pos"
+      ],
+      "complexity": "complex",
+      "languageNotes": "كل الدوال القابلة للفشل تُرجع String? (null = نجاح، نص = رسالة خطأ عربية جاهزة للعرض) بدلاً من رمي استثناءات في مسار الواجهة."
+    },
+    {
+      "id": "file:lib/features/pos/application/pos_providers.dart",
+      "type": "file",
+      "name": "pos_providers.dart",
+      "filePath": "lib/features/pos/application/pos_providers.dart",
+      "summary": "مزوّدات Riverpod لشاشة الكاشير: نص البحث وفلتر التصنيف وقائمة التصنيفات ونتائج البحث ومتحكم النص و FocusNode لقارئ الباركود، إضافة إلى إشارة تحديث الفواتير المعلّقة.",
+      "tags": [
+        "riverpod",
+        "providers",
+        "state",
+        "pos",
+        "search"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:lib/features/pos/domain/cart_hold.dart",
+      "type": "file",
+      "name": "cart_hold.dart",
+      "filePath": "lib/features/pos/domain/cart_hold.dart",
+      "summary": "نماذج الفواتير المعلّقة: CartHoldLine و HeldCart مع تسلسل JSON وتحويل صفوف قاعدة البيانات، ودالتا encode/decode لتخزين بنود السلة واستعادتها.",
+      "tags": [
+        "data-model",
+        "serialization",
+        "json",
+        "cart",
+        "persistence"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:lib/features/pos/domain/cart_item.dart",
+      "type": "file",
+      "name": "cart_item.dart",
+      "filePath": "lib/features/pos/domain/cart_item.dart",
+      "summary": "نماذج السلة: CartItem لسطر واحد بحسابات السعر والخصم، و CartState بالإجماليات المشتقة بالقرش، و CompletedSale لنتيجة البيع المكتملة.",
+      "tags": [
+        "data-model",
+        "cart",
+        "pricing",
+        "immutable",
+        "pos"
+      ],
+      "complexity": "moderate",
+      "languageNotes": "كل المبالغ أعداد صحيحة بالقرش (Piasters) لتجنّب أخطاء الفاصلة العائمة في الحسابات المالية."
+    },
+    {
+      "id": "file:lib/features/pos/domain/discount.dart",
+      "type": "file",
+      "name": "discount.dart",
+      "filePath": "lib/features/pos/domain/discount.dart",
+      "summary": "نموذج الخصم على الصنف أو الفاتورة: مبلغ بالقرش أو نسبة بنقاط الأساس (1000 = 10%)، مع تطبيق لا يتجاوز مبلغ الأساس وتسمية عربية جاهزة للعرض.",
+      "tags": [
+        "data-model",
+        "discount",
+        "pricing",
+        "immutable"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:lib/features/pos/domain/pos_product.dart",
+      "type": "file",
+      "name": "pos_product.dart",
+      "filePath": "lib/features/pos/domain/pos_product.dart",
+      "summary": "لقطة صنف كما يظهر في الكاشير من العرض v_product_stock: بيانات الوحدة والوحدة الصغرى والسعر والرصيد القابل للبيع، مع حسابات سعر الشريط والنفاد وأيام الصلاحية ولون التصنيف.",
+      "tags": [
+        "data-model",
+        "product",
+        "inventory",
+        "pricing"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:lib/features/pos/presentation/pos_actions.dart",
+      "type": "file",
+      "name": "pos_actions.dart",
+      "filePath": "lib/features/pos/presentation/pos_actions.dart",
+      "summary": "إجراءات الكاشير المشتركة بين الأزرار واختصارات لوحة المفاتيح: إتمام البيع، خصم الفاتورة والصنف، تأكيد تفريغ السلة، وإعادة التركيز على حقل البحث.",
+      "tags": [
+        "actions",
+        "ui-handlers",
+        "checkout",
+        "keyboard-shortcuts",
+        "pos"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:lib/features/pos/presentation/pos_screen.dart",
+      "type": "file",
+      "name": "pos_screen.dart",
+      "filePath": "lib/features/pos/presentation/pos_screen.dart",
+      "summary": "شاشة الكاشير الرئيسية: تخطيط حقل البحث وشريط التصنيفات وشبكة الأصناف ولوحة السلة جنباً إلى جنب، مع اختصارات لوحة المفاتيح والاستماع لإشعارات السلة.",
+      "tags": [
+        "screen",
+        "layout",
+        "keyboard-shortcuts",
+        "pos",
+        "ui"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:lib/core/theme/app_colors.dart:AppPalette",
+      "type": "class",
+      "name": "AppPalette",
+      "filePath": "lib/core/theme/app_colors.dart",
+      "lineRange": [
+        7,
+        129
+      ],
+      "summary": "ثوابت ألوان لوحة عرض واحدة (داكن/فاتح): الخلفيات والأسطح والحدود والألوان الدلالية وقائمة ألوان التصنيفات.",
+      "tags": [
+        "design-tokens",
+        "palette",
+        "theme",
+        "constants"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:lib/core/theme/app_colors.dart:AppColors",
+      "type": "class",
+      "name": "AppColors",
+      "filePath": "lib/core/theme/app_colors.dart",
+      "lineRange": [
+        135,
+        174
+      ],
+      "summary": "واجهة getters ثابتة تقرأ الألوان من اللوحة النشطة حسب brightness، فتسمح بتبديل السمة دون تعديل بقية الكود.",
+      "tags": [
+        "theme",
+        "getters",
+        "dark-mode",
+        "ui"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:lib/features/pos/application/cart_notifier.dart:CartNotifier",
+      "type": "class",
+      "name": "CartNotifier",
+      "filePath": "lib/features/pos/application/cart_notifier.dart",
+      "lineRange": [
+        18,
+        453
+      ],
+      "summary": "Notifier يدير CartState: إضافة وتعديل الأصناف والكميات، الخصومات، التحديد بلوحة المفاتيح، الدفع الذري FEFO، وتعليق الفواتير واستكمالها.",
+      "tags": [
+        "state-management",
+        "cart",
+        "checkout",
+        "riverpod"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "class:lib/features/pos/application/cart_notifier.dart:CartNoticeNotifier",
+      "type": "class",
+      "name": "CartNoticeNotifier",
+      "filePath": "lib/features/pos/application/cart_notifier.dart",
+      "lineRange": [
+        460,
+        466
+      ],
+      "summary": "Notifier لرسالة تنبيه عابرة تُعرض للكاشير عند تغيّر السلة من الخلفية، مثل حذف صنف موقوف.",
+      "tags": [
+        "state",
+        "notification",
+        "riverpod"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:lib/features/pos/application/pos_providers.dart:PosSearchQueryNotifier",
+      "type": "class",
+      "name": "PosSearchQueryNotifier",
+      "filePath": "lib/features/pos/application/pos_providers.dart",
+      "lineRange": [
+        9,
+        15
+      ],
+      "summary": "يدير نص البحث الحالي في شاشة الكاشير مع trim عند التعيين ومسح سريع.",
+      "tags": [
+        "state",
+        "search",
+        "riverpod"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:lib/features/pos/application/pos_providers.dart:PosCategoryFilterNotifier",
+      "type": "class",
+      "name": "PosCategoryFilterNotifier",
+      "filePath": "lib/features/pos/application/pos_providers.dart",
+      "lineRange": [
+        22,
+        27
+      ],
+      "summary": "يحفظ معرّف التصنيف المحدد في فلتر الأصناف، أو null لاختيار كل التصنيفات.",
+      "tags": [
+        "state",
+        "filter",
+        "riverpod"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:lib/features/pos/domain/cart_hold.dart:CartHoldLine",
+      "type": "class",
+      "name": "CartHoldLine",
+      "filePath": "lib/features/pos/domain/cart_hold.dart",
+      "lineRange": [
+        7,
+        47
+      ],
+      "summary": "سطر محفوظ في فاتورة معلّقة: معرّف الصنف والكمية ووحدة البيع والخصم، مع تسلسل JSON واستعادة كائن Discount.",
+      "tags": [
+        "data-model",
+        "serialization",
+        "cart"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:lib/features/pos/domain/cart_hold.dart:HeldCart",
+      "type": "class",
+      "name": "HeldCart",
+      "filePath": "lib/features/pos/domain/cart_hold.dart",
+      "lineRange": [
+        50,
+        81
+      ],
+      "summary": "فاتورة معلّقة كصف قاعدة بيانات: التسمية والعميل والإجمالي وعدد البنود وتاريخ الإنشاء، مع فك ترميز بنودها.",
+      "tags": [
+        "data-model",
+        "persistence",
+        "cart"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:lib/features/pos/domain/cart_hold.dart:encodeCartItems",
+      "type": "function",
+      "name": "encodeCartItems",
+      "filePath": "lib/features/pos/domain/cart_hold.dart",
+      "lineRange": [
+        84,
+        84
+      ],
+      "summary": "يحوّل بنود السلة إلى JSON مضغوط (معرّف، كمية، وحدة، نوع الخصم وقيمته) لتخزينه مع الفاتورة المعلّقة.",
+      "tags": [
+        "serialization",
+        "json",
+        "utility"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:lib/features/pos/domain/cart_hold.dart:decodeCartItems",
+      "type": "function",
+      "name": "decodeCartItems",
+      "filePath": "lib/features/pos/domain/cart_hold.dart",
+      "lineRange": [
+        96,
+        96
+      ],
+      "summary": "يفك ترميز JSON الفاتورة المعلّقة إلى قائمة CartHoldLine ويتجاهل البنود التالفة.",
+      "tags": [
+        "deserialization",
+        "json",
+        "utility"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:lib/features/pos/domain/cart_item.dart:CartItem",
+      "type": "class",
+      "name": "CartItem",
+      "filePath": "lib/features/pos/domain/cart_item.dart",
+      "lineRange": [
+        6,
+        65
+      ],
+      "summary": "سطر سلة غير قابل للتعديل: يحسب الكمية بالوحدة الصغرى وسعر الوحدة والإجمالي والخصم الصافي، ويحوّل نفسه إلى CheckoutLine.",
+      "tags": [
+        "data-model",
+        "cart",
+        "pricing",
+        "immutable"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:lib/features/pos/domain/cart_item.dart:CartState",
+      "type": "class",
+      "name": "CartState",
+      "filePath": "lib/features/pos/domain/cart_item.dart",
+      "lineRange": [
+        68,
+        137
+      ],
+      "summary": "حالة السلة الكاملة مع الإجماليات المشتقة بالقرش (قبل وبعد خصومات الأصناف والفاتورة)، والصنف المحدد، والكميات المحجوزة لكل صنف.",
+      "tags": [
+        "state",
+        "cart",
+        "totals",
+        "immutable"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:lib/features/pos/domain/discount.dart:Discount",
+      "type": "class",
+      "name": "Discount",
+      "filePath": "lib/features/pos/domain/discount.dart",
+      "lineRange": [
+        16,
+        53
+      ],
+      "summary": "خصم ثابت بمبلغ بالقرش أو نسبة بنقاط الأساس، يطبّق على مبلغ أساس دون تجاوزه ويعرض تسمية عربية منسّقة.",
+      "tags": [
+        "data-model",
+        "discount",
+        "pricing"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:lib/features/pos/domain/pos_product.dart:PosProduct",
+      "type": "class",
+      "name": "PosProduct",
+      "filePath": "lib/features/pos/domain/pos_product.dart",
+      "lineRange": [
+        9,
+        108
+      ],
+      "summary": "صنف الكاشير مع الوحدة والوحدة الصغرى والسعر والرصيد القابل للبيع، ودوال مشتقة لسعر الشريط والنفاد وأيام الصلاحية ولون التصنيف.",
+      "tags": [
+        "data-model",
+        "product",
+        "inventory",
+        "pricing"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:lib/features/pos/presentation/pos_actions.dart:focusPosSearch",
+      "type": "function",
+      "name": "focusPosSearch",
+      "filePath": "lib/features/pos/presentation/pos_actions.dart",
+      "lineRange": [
+        20,
+        20
+      ],
+      "summary": "يعيد التركيز إلى حقل البحث بعد إطار الرسم التالي ليبقى قارئ الباركود جاهزاً دون نقر.",
+      "tags": [
+        "focus",
+        "barcode",
+        "utility"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:lib/features/pos/presentation/pos_actions.dart:reportCartResult",
+      "type": "function",
+      "name": "reportCartResult",
+      "filePath": "lib/features/pos/presentation/pos_actions.dart",
+      "lineRange": [
+        27,
+        27
+      ],
+      "summary": "يعرض رسالة الخطأ العربية الناتجة عن عملية على السلة كتنبيه للمستخدم إن وُجدت.",
+      "tags": [
+        "error-handling",
+        "snackbar",
+        "utility"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:lib/features/pos/presentation/pos_actions.dart:runCheckout",
+      "type": "function",
+      "name": "runCheckout",
+      "filePath": "lib/features/pos/presentation/pos_actions.dart",
+      "lineRange": [
+        32,
+        32
+      ],
+      "summary": "F12: يتحقق من السلة والوردية المفتوحة، يفتح حوار الدفع، يطبع الإيصال تلقائياً حسب الإعدادات، ثم يعرض الإيصال وتنبيه النجاح.",
+      "tags": [
+        "checkout",
+        "orchestration",
+        "printing",
+        "keyboard-shortcuts"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:lib/features/pos/presentation/pos_actions.dart:editInvoiceDiscount",
+      "type": "function",
+      "name": "editInvoiceDiscount",
+      "filePath": "lib/features/pos/presentation/pos_actions.dart",
+      "lineRange": [
+        72,
+        72
+      ],
+      "summary": "F8: يفتح حوار خصم الفاتورة على أساس المبلغ بعد خصومات الأصناف ويطبّق النتيجة على السلة.",
+      "tags": [
+        "discount",
+        "dialog",
+        "pos"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:lib/features/pos/presentation/pos_actions.dart:editItemDiscount",
+      "type": "function",
+      "name": "editItemDiscount",
+      "filePath": "lib/features/pos/presentation/pos_actions.dart",
+      "lineRange": [
+        97,
+        101
+      ],
+      "summary": "F7: يفتح حوار خصم لسطر محدد ويعيد تعيين خصمه في السلة ثم يرجع التركيز للبحث.",
+      "tags": [
+        "discount",
+        "dialog",
+        "cart"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:lib/features/pos/presentation/pos_actions.dart:editSelectedItemDiscount",
+      "type": "function",
+      "name": "editSelectedItemDiscount",
+      "filePath": "lib/features/pos/presentation/pos_actions.dart",
+      "lineRange": [
+        117,
+        120
+      ],
+      "summary": "يطبّق إجراء خصم الصنف على السطر المحدد حالياً، وينبّه الكاشير عند عدم وجود تحديد.",
+      "tags": [
+        "discount",
+        "selection",
+        "pos"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:lib/features/pos/presentation/pos_actions.dart:confirmClearCart",
+      "type": "function",
+      "name": "confirmClearCart",
+      "filePath": "lib/features/pos/presentation/pos_actions.dart",
+      "lineRange": [
+        130,
+        130
+      ],
+      "summary": "يطلب تأكيداً صريحاً من الكاشير ثم يفرّغ السلة ويعيد التركيز إلى حقل البحث.",
+      "tags": [
+        "cart",
+        "confirmation",
+        "dialog"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:lib/features/pos/presentation/pos_screen.dart:PosScreen",
+      "type": "class",
+      "name": "PosScreen",
+      "filePath": "lib/features/pos/presentation/pos_screen.dart",
+      "lineRange": [
+        33,
+        38
+      ],
+      "summary": "Widget جذر شاشة الكاشير الذي ينشئ حالة الشاشة.",
+      "tags": [
+        "screen",
+        "widget",
+        "pos"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:lib/features/pos/presentation/pos_screen.dart:_PosScreenState",
+      "type": "class",
+      "name": "_PosScreenState",
+      "filePath": "lib/features/pos/presentation/pos_screen.dart",
+      "lineRange": [
+        40,
+        144
+      ],
+      "summary": "يبني تخطيط الشاشة ويضبط خريطة اختصارات لوحة المفاتيح ويستمع لتغيّرات السلة وإشعاراتها.",
+      "tags": [
+        "state",
+        "layout",
+        "keyboard-shortcuts"
+      ],
+      "complexity": "moderate"
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:lib/features/pos/application/cart_notifier.dart",
+      "target": "file:lib/core/database/db_models.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/pos/application/cart_notifier.dart",
+      "target": "file:lib/core/providers/core_providers.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/pos/application/cart_notifier.dart",
+      "target": "file:lib/features/pos/application/pos_providers.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/pos/application/cart_notifier.dart",
+      "target": "file:lib/features/pos/domain/cart_hold.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/pos/application/cart_notifier.dart",
+      "target": "file:lib/features/pos/domain/cart_item.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/pos/application/cart_notifier.dart",
+      "target": "file:lib/features/pos/domain/discount.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/pos/application/cart_notifier.dart",
+      "target": "file:lib/features/pos/domain/pos_product.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/pos/application/pos_providers.dart",
+      "target": "file:lib/core/providers/core_providers.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/pos/application/pos_providers.dart",
+      "target": "file:lib/features/pos/domain/cart_hold.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/pos/application/pos_providers.dart",
+      "target": "file:lib/features/pos/domain/pos_product.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/pos/domain/cart_hold.dart",
+      "target": "file:lib/features/pos/domain/cart_item.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/pos/domain/cart_hold.dart",
+      "target": "file:lib/features/pos/domain/discount.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/pos/domain/cart_item.dart",
+      "target": "file:lib/core/database/db_models.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/pos/domain/cart_item.dart",
+      "target": "file:lib/features/pos/domain/discount.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/pos/domain/cart_item.dart",
+      "target": "file:lib/features/pos/domain/pos_product.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/pos/domain/discount.dart",
+      "target": "file:lib/core/utils/formatters.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/pos/domain/pos_product.dart",
+      "target": "file:lib/core/theme/app_colors.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/pos/domain/pos_product.dart",
+      "target": "file:lib/core/utils/formatters.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/pos/presentation/pos_actions.dart",
+      "target": "file:lib/core/providers/core_providers.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/pos/presentation/pos_actions.dart",
+      "target": "file:lib/core/theme/app_colors.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/pos/presentation/pos_actions.dart",
+      "target": "file:lib/core/utils/formatters.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/pos/presentation/pos_actions.dart",
+      "target": "file:lib/features/pos/application/cart_notifier.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/pos/presentation/pos_actions.dart",
+      "target": "file:lib/features/pos/application/pos_providers.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/pos/presentation/pos_actions.dart",
+      "target": "file:lib/features/pos/domain/cart_item.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/pos/presentation/pos_actions.dart",
+      "target": "file:lib/features/pos/presentation/widgets/checkout_dialog.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/pos/presentation/pos_actions.dart",
+      "target": "file:lib/features/pos/presentation/widgets/discount_dialog.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/pos/presentation/pos_actions.dart",
+      "target": "file:lib/features/pos/presentation/widgets/receipt_dialog.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/pos/presentation/pos_actions.dart",
+      "target": "file:lib/features/sales/printing/receipt_printer.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/pos/presentation/pos_actions.dart",
+      "target": "file:lib/features/shifts/presentation/widgets/shift_dialogs.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/pos/presentation/pos_actions.dart",
+      "target": "file:lib/shared/widgets/app_snackbar.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/pos/presentation/pos_screen.dart",
+      "target": "file:lib/app/navigation.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/pos/presentation/pos_screen.dart",
+      "target": "file:lib/core/theme/app_colors.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/pos/presentation/pos_screen.dart",
+      "target": "file:lib/features/pos/application/cart_notifier.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/pos/presentation/pos_screen.dart",
+      "target": "file:lib/features/pos/application/pos_providers.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/pos/presentation/pos_screen.dart",
+      "target": "file:lib/features/pos/presentation/pos_actions.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/pos/presentation/pos_screen.dart",
+      "target": "file:lib/features/pos/presentation/widgets/cart_panel.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/pos/presentation/pos_screen.dart",
+      "target": "file:lib/features/pos/presentation/widgets/category_filter_bar.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/pos/presentation/pos_screen.dart",
+      "target": "file:lib/features/pos/presentation/widgets/held_carts_dialog.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/pos/presentation/pos_screen.dart",
+      "target": "file:lib/features/pos/presentation/widgets/pos_search_bar.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/pos/presentation/pos_screen.dart",
+      "target": "file:lib/features/pos/presentation/widgets/product_grid.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/pos/presentation/pos_screen.dart",
+      "target": "file:lib/shared/widgets/app_snackbar.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/core/theme/app_colors.dart",
+      "target": "class:lib/core/theme/app_colors.dart:AppPalette",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/core/theme/app_colors.dart",
+      "target": "class:lib/core/theme/app_colors.dart:AppPalette",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/core/theme/app_colors.dart",
+      "target": "class:lib/core/theme/app_colors.dart:AppColors",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/core/theme/app_colors.dart",
+      "target": "class:lib/core/theme/app_colors.dart:AppColors",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/pos/application/cart_notifier.dart",
+      "target": "class:lib/features/pos/application/cart_notifier.dart:CartNotifier",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/pos/application/cart_notifier.dart",
+      "target": "class:lib/features/pos/application/cart_notifier.dart:CartNotifier",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/pos/application/cart_notifier.dart",
+      "target": "class:lib/features/pos/application/cart_notifier.dart:CartNoticeNotifier",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/pos/application/cart_notifier.dart",
+      "target": "class:lib/features/pos/application/cart_notifier.dart:CartNoticeNotifier",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/pos/application/pos_providers.dart",
+      "target": "class:lib/features/pos/application/pos_providers.dart:PosSearchQueryNotifier",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/pos/application/pos_providers.dart",
+      "target": "class:lib/features/pos/application/pos_providers.dart:PosSearchQueryNotifier",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/pos/application/pos_providers.dart",
+      "target": "class:lib/features/pos/application/pos_providers.dart:PosCategoryFilterNotifier",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/pos/application/pos_providers.dart",
+      "target": "class:lib/features/pos/application/pos_providers.dart:PosCategoryFilterNotifier",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/pos/domain/cart_hold.dart",
+      "target": "class:lib/features/pos/domain/cart_hold.dart:CartHoldLine",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/pos/domain/cart_hold.dart",
+      "target": "class:lib/features/pos/domain/cart_hold.dart:CartHoldLine",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/pos/domain/cart_hold.dart",
+      "target": "class:lib/features/pos/domain/cart_hold.dart:HeldCart",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/pos/domain/cart_hold.dart",
+      "target": "class:lib/features/pos/domain/cart_hold.dart:HeldCart",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/pos/domain/cart_hold.dart",
+      "target": "function:lib/features/pos/domain/cart_hold.dart:encodeCartItems",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/pos/domain/cart_hold.dart",
+      "target": "function:lib/features/pos/domain/cart_hold.dart:encodeCartItems",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/pos/domain/cart_hold.dart",
+      "target": "function:lib/features/pos/domain/cart_hold.dart:decodeCartItems",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/pos/domain/cart_hold.dart",
+      "target": "function:lib/features/pos/domain/cart_hold.dart:decodeCartItems",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/pos/domain/cart_item.dart",
+      "target": "class:lib/features/pos/domain/cart_item.dart:CartItem",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/pos/domain/cart_item.dart",
+      "target": "class:lib/features/pos/domain/cart_item.dart:CartItem",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/pos/domain/cart_item.dart",
+      "target": "class:lib/features/pos/domain/cart_item.dart:CartState",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/pos/domain/cart_item.dart",
+      "target": "class:lib/features/pos/domain/cart_item.dart:CartState",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/pos/domain/discount.dart",
+      "target": "class:lib/features/pos/domain/discount.dart:Discount",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/pos/domain/discount.dart",
+      "target": "class:lib/features/pos/domain/discount.dart:Discount",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/pos/domain/pos_product.dart",
+      "target": "class:lib/features/pos/domain/pos_product.dart:PosProduct",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/pos/domain/pos_product.dart",
+      "target": "class:lib/features/pos/domain/pos_product.dart:PosProduct",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/pos/presentation/pos_actions.dart",
+      "target": "function:lib/features/pos/presentation/pos_actions.dart:focusPosSearch",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/pos/presentation/pos_actions.dart",
+      "target": "function:lib/features/pos/presentation/pos_actions.dart:focusPosSearch",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/pos/presentation/pos_actions.dart",
+      "target": "function:lib/features/pos/presentation/pos_actions.dart:reportCartResult",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/pos/presentation/pos_actions.dart",
+      "target": "function:lib/features/pos/presentation/pos_actions.dart:reportCartResult",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/pos/presentation/pos_actions.dart",
+      "target": "function:lib/features/pos/presentation/pos_actions.dart:runCheckout",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/pos/presentation/pos_actions.dart",
+      "target": "function:lib/features/pos/presentation/pos_actions.dart:runCheckout",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/pos/presentation/pos_actions.dart",
+      "target": "function:lib/features/pos/presentation/pos_actions.dart:editInvoiceDiscount",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/pos/presentation/pos_actions.dart",
+      "target": "function:lib/features/pos/presentation/pos_actions.dart:editInvoiceDiscount",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/pos/presentation/pos_actions.dart",
+      "target": "function:lib/features/pos/presentation/pos_actions.dart:editItemDiscount",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/pos/presentation/pos_actions.dart",
+      "target": "function:lib/features/pos/presentation/pos_actions.dart:editItemDiscount",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/pos/presentation/pos_actions.dart",
+      "target": "function:lib/features/pos/presentation/pos_actions.dart:editSelectedItemDiscount",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/pos/presentation/pos_actions.dart",
+      "target": "function:lib/features/pos/presentation/pos_actions.dart:editSelectedItemDiscount",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/pos/presentation/pos_actions.dart",
+      "target": "function:lib/features/pos/presentation/pos_actions.dart:confirmClearCart",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/pos/presentation/pos_actions.dart",
+      "target": "function:lib/features/pos/presentation/pos_actions.dart:confirmClearCart",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/pos/presentation/pos_screen.dart",
+      "target": "class:lib/features/pos/presentation/pos_screen.dart:PosScreen",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/pos/presentation/pos_screen.dart",
+      "target": "class:lib/features/pos/presentation/pos_screen.dart:PosScreen",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/pos/presentation/pos_screen.dart",
+      "target": "class:lib/features/pos/presentation/pos_screen.dart:_PosScreenState",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/pos/application/cart_notifier.dart",
+      "target": "function:lib/features/pos/domain/cart_hold.dart:encodeCartItems",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/pos/application/cart_notifier.dart",
+      "target": "class:lib/features/pos/domain/pos_product.dart:PosProduct",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/pos/application/cart_notifier.dart",
+      "target": "class:lib/features/pos/domain/cart_item.dart:CartState",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/pos/presentation/pos_actions.dart",
+      "target": "function:lib/features/pos/presentation/widgets/receipt_dialog.dart:showReceiptDialog",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/pos/presentation/pos_actions.dart",
+      "target": "function:lib/features/pos/presentation/widgets/discount_dialog.dart:showDiscountDialog",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/pos/presentation/pos_actions.dart",
+      "target": "function:lib/features/pos/presentation/widgets/checkout_dialog.dart:showCheckoutDialog",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/pos/presentation/pos_actions.dart",
+      "target": "function:lib/features/shifts/presentation/widgets/shift_dialogs.dart:ensureShiftOpen",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/pos/presentation/pos_screen.dart",
+      "target": "function:lib/features/pos/presentation/pos_actions.dart:focusPosSearch",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/pos/presentation/pos_screen.dart",
+      "target": "function:lib/features/pos/presentation/pos_actions.dart:runCheckout",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/pos/presentation/pos_screen.dart",
+      "target": "function:lib/features/pos/presentation/pos_actions.dart:editInvoiceDiscount",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/pos/presentation/pos_screen.dart",
+      "target": "function:lib/features/pos/presentation/pos_actions.dart:editSelectedItemDiscount",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/pos/presentation/pos_screen.dart",
+      "target": "function:lib/features/pos/presentation/pos_actions.dart:confirmClearCart",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/pos/presentation/pos_screen.dart",
+      "target": "function:lib/features/pos/presentation/pos_actions.dart:reportCartResult",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/pos/presentation/pos_screen.dart",
+      "target": "function:lib/features/pos/presentation/widgets/held_carts_dialog.dart:showHoldCartDialog",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/pos/presentation/pos_screen.dart",
+      "target": "function:lib/features/pos/presentation/widgets/held_carts_dialog.dart:showHeldCartsDialog",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    }
+  ]
+}

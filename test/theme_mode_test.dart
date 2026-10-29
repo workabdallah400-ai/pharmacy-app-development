@@ -3,6 +3,7 @@
 // التشغيل: flutter test test/theme_mode_test.dart
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pharmacy_pos/core/theme/app_colors.dart';
 import 'package:pharmacy_pos/core/theme/app_theme.dart';
@@ -71,6 +72,14 @@ void main() {
       expect(dark.scaffoldBackgroundColor, AppPalette.dark.background);
       expect(dark.colorScheme.onSurface, AppPalette.dark.textPrimary);
     });
+
+    test('شريط التمرير مفعّل ومرئي دائماً بسُمك تفاعلي', () {
+      final theme = AppTheme.dark;
+      expect(theme.scrollbarTheme.thumbVisibility?.resolve({}), isTrue);
+      expect(theme.scrollbarTheme.trackVisibility?.resolve({}), isTrue);
+      expect(theme.scrollbarTheme.interactive, isTrue);
+      expect(theme.scrollbarTheme.thickness?.resolve({}), 10.0);
+    });
   });
 
   group('حالة وضع العرض', () {
@@ -81,6 +90,25 @@ void main() {
       expect(ThemeModeController.parse(''), ThemeMode.dark);
       expect(ThemeModeController.encode(ThemeMode.light), 'light');
       expect(ThemeModeController.encode(ThemeMode.dark), 'dark');
+    });
+  });
+
+  group('مقياس الخط وحجم الواجهة التكيفي', () {
+    test('تحليل المعاملات parseFactor', () {
+      expect(UiFontScaleController.parseFactor('auto'), isNull);
+      expect(UiFontScaleController.parseFactor(null), isNull);
+      expect(UiFontScaleController.parseFactor('0.90'), 0.90);
+      expect(UiFontScaleController.parseFactor('1.00'), 1.00);
+      expect(UiFontScaleController.parseFactor('1.10'), 1.10);
+      expect(UiFontScaleController.parseFactor('1.20'), 1.20);
+    });
+
+    test('تغيير الحالة المباشر عبر UiFontScaleController', () {
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
+      expect(container.read(uiFontScaleProvider), 'auto');
+      container.read(uiFontScaleProvider.notifier).set('1.10');
+      expect(container.read(uiFontScaleProvider), '1.10');
     });
   });
 }

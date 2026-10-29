@@ -127,6 +127,31 @@ abstract final class LicenseCodec {
     return generateLifetimeKey(rawMachineCode);
   }
 
+  /// توليد كود إلغاء / إيقاف ترخيص لجهاز معين (Revocation Kill-Code):
+  /// ينتج كوداً بصيغة: REV-XXXX-XXXX-XXXX-XXXX
+  static String generateRevocationKey(String rawMachineCode) {
+    final clean = cleanMachineId(rawMachineCode);
+    final payload = utf8.encode('$clean:REVOKED');
+    final hmac = Hmac(sha256, utf8.encode(masterSecret));
+    final digest = hmac.convert(payload).toString().toUpperCase();
+    final rawKey = digest.substring(0, 16);
+    return 'REV-${rawKey.substring(0, 4)}-${rawKey.substring(4, 8)}-${rawKey.substring(8, 12)}-${rawKey.substring(12, 16)}';
+  }
+
+  /// التحقق هل الكود المدخل هو كود إلغاء ترخيص لهذا الجهاز
+  static bool isRevocationKey(
+    String enteredKey,
+    List<String> availableMachineIds,
+  ) {
+    final cleanEntered = cleanKey(enteredKey);
+    for (final rawId in availableMachineIds) {
+      final cleanId = cleanMachineId(rawId);
+      final expected = cleanKey(generateRevocationKey(cleanId));
+      if (cleanEntered == expected) return true;
+    }
+    return false;
+  }
+
   /// فحص تفصيلي لصحة وصلاحية المفتاح
   static LicenseValidationResult verifyKeyDetails(
     String enteredKey,

@@ -70,6 +70,7 @@ class PricingSummary {
     required this.withoutPrice,
     required this.withoutBarcode,
     required this.withoutCost,
+    required this.withoutStock,
   });
 
   factory PricingSummary.fromRows(Iterable<PricingRow> rows) {
@@ -77,17 +78,20 @@ class PricingSummary {
     var noPrice = 0;
     var noBarcode = 0;
     var noCost = 0;
+    var noStock = 0;
     for (final r in rows) {
       total++;
       if (!r.hasPrice) noPrice++;
       if (!r.hasBarcode) noBarcode++;
       if (!r.hasCost) noCost++;
+      if (r.stockQuantity <= 0) noStock++;
     }
     return PricingSummary(
       total: total,
       withoutPrice: noPrice,
       withoutBarcode: noBarcode,
       withoutCost: noCost,
+      withoutStock: noStock,
     );
   }
 
@@ -95,6 +99,7 @@ class PricingSummary {
   final int withoutPrice;
   final int withoutBarcode;
   final int withoutCost;
+  final int withoutStock;
 
   bool get isEmpty => total == 0;
 }

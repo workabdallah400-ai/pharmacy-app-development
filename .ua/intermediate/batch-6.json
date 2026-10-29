@@ -1,0 +1,688 @@
+{
+  "nodes": [
+    {
+      "id": "file:lib/core/audit/audit_session.dart",
+      "type": "file",
+      "name": "audit_session.dart",
+      "filePath": "lib/core/audit/audit_session.dart",
+      "summary": "يحمل جلسة التدقيق العامة (معرّف المستخدم واسمه) التي يعتمد عليها سجل التدقيق لتسجيل من نفّذ كل عملية.",
+      "tags": ["audit", "state", "session", "core"],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:lib/core/audit/audit_session.dart:AuditSession",
+      "type": "class",
+      "name": "AuditSession",
+      "filePath": "lib/core/audit/audit_session.dart",
+      "lineRange": [5, 20],
+      "summary": "حاوية ثابتة (static) لحالة الدخول: تخزّن userId وuserName وتوفّر signIn/signOut/isSignedIn ليقرأها DatabaseHelper عند كتابة سجل التدقيق.",
+      "tags": ["audit", "singleton", "session", "state"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:lib/core/database/database_helper.dart",
+      "type": "file",
+      "name": "database_helper.dart",
+      "filePath": "lib/core/database/database_helper.dart",
+      "summary": "القلب المركزي لطبقة البيانات: يفتح قاعدة SQLite عبر sqflite FFI، يدير الترقيات والنسخ الاحتياطي والاستعادة، ويضم استعلامات الأصناف والتشغيلات والعملاء والموردين والمخزون وإتمام البيع.",
+      "tags": ["database", "singleton", "sqlite", "data-access", "core"],
+      "languageNotes": "يعتمد onConfigure/onCreate/onUpgrade في sqflite، ويستخدم FTS5 لفهرس البحث العربي ونسخًا احتياطية قبل الترقية.",
+      "complexity": "complex"
+    },
+    {
+      "id": "class:lib/core/database/database_helper.dart:DatabaseHelper",
+      "type": "class",
+      "name": "DatabaseHelper",
+      "filePath": "lib/core/database/database_helper.dart",
+      "lineRange": [39, 3027],
+      "summary": "صنف مفرد يدير اتصال قاعدة البيانات وكل عمليات القراءة والكتابة: الترقيات، النسخ الاحتياطي التلقائي، إتمام البيع FEFO، التشغيلات، العملاء والموردين، والورديات.",
+      "tags": ["database", "singleton", "data-access", "sqlite", "core"],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:lib/core/database/database_helper.dart:checkout",
+      "type": "function",
+      "name": "checkout",
+      "filePath": "lib/core/database/database_helper.dart",
+      "lineRange": [2665, 2676],
+      "summary": "ينفّذ عملية بيع كاملة داخل معاملة واحدة: تخصيص التشغيلات بنظام FEFO، خصم الكميات، حساب الخصومات، تسجيل الفاتورة وبنودها وحركات المخزون، ومعالجة البيع الآجل.",
+      "tags": ["sales", "transaction", "fefo", "critical-path"],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:lib/core/database/database_helper.dart:createPurchaseInvoice",
+      "type": "function",
+      "name": "createPurchaseInvoice",
+      "filePath": "lib/core/database/database_helper.dart",
+      "lineRange": [876, 895],
+      "summary": "ينشئ فاتورة مشتريات من مورد مع بنودها، ويحدّث أرصدة التشغيلات وتكلفتها ورصيد المورد داخل معاملة واحدة.",
+      "tags": ["purchases", "suppliers", "transaction", "inventory"],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:lib/core/database/database_helper.dart:allocateFefo",
+      "type": "function",
+      "name": "allocateFefo",
+      "filePath": "lib/core/database/database_helper.dart",
+      "lineRange": [2321, 2326],
+      "summary": "يوزّع الكمية المطلوبة من صنف على تشغيلاته حسب أقرب تاريخ صلاحية (First Expired First Out) ويعيد توزيع التكلفة على الأجزاء.",
+      "tags": ["inventory", "fefo", "allocation", "batches"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:lib/core/database/database_helper.dart:restoreFrom",
+      "type": "function",
+      "name": "restoreFrom",
+      "filePath": "lib/core/database/database_helper.dart",
+      "lineRange": [484, 484],
+      "summary": "يستعيد قاعدة البيانات من ملف نسخة احتياطية: يغلق الاتصال الحالي، يستبدل الملف، ويعيد فتح القاعدة مع الحفاظ على نسخة أمان.",
+      "tags": ["backup", "restore", "database", "recovery"],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:lib/core/database/database_helper.dart:getInventory",
+      "type": "function",
+      "name": "getInventory",
+      "filePath": "lib/core/database/database_helper.dart",
+      "lineRange": [1589, 1595],
+      "summary": "يقرأ صفوف المخزون من العرض v_product_stock مع الفلترة بالبحث والتصنيف وقرب انتهاء الصلاحية وإخفاء الأصناف غير النشطة.",
+      "tags": ["inventory", "query", "filtering", "sqlite"],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:lib/core/database/database_helper.dart:createBackup",
+      "type": "function",
+      "name": "createBackup",
+      "filePath": "lib/core/database/database_helper.dart",
+      "lineRange": [387, 387],
+      "summary": "ينشئ نسخة احتياطية من قاعدة البيانات في مجلد النسخ مع طابع زمني، وينسخها إلى مجلد خارجي اختياريًا ويحذف الأقدم من حد معيّن.",
+      "tags": ["backup", "maintenance", "database", "files"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:lib/core/database/database_helper.dart:receiveBatch",
+      "type": "function",
+      "name": "receiveBatch",
+      "filePath": "lib/core/database/database_helper.dart",
+      "lineRange": [2004, 2012],
+      "summary": "يستقبل تشغيلة جديدة (رقم التشغيلة، الصلاحية، الكمية، التكلفة، المورد) أو يدمجها مع تشغيلة قائمة ويسجّل حركة مخزون.",
+      "tags": ["inventory", "batches", "receiving", "transaction"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:lib/core/database/database_helper.dart:searchProducts",
+      "type": "function",
+      "name": "searchProducts",
+      "filePath": "lib/core/database/database_helper.dart",
+      "lineRange": [1532, 1536],
+      "summary": "يبحث عن الأصناف بالاسم أو الاسم العلمي أو الباركود مستخدمًا فهرس FTS مع دعم التطبيع العربي والفلترة بالتصنيف.",
+      "tags": ["search", "fts", "inventory", "query"],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:lib/core/database/database_helper.dart:inventoryStats",
+      "type": "function",
+      "name": "inventoryStats",
+      "filePath": "lib/core/database/database_helper.dart",
+      "lineRange": [2523, 2523],
+      "summary": "يحسب مؤشرات المخزون المجمّعة (عدد الأصناف، النواقص، قرب انتهاء الصلاحية، قيمة المخزون) لعرضها في شريط الإحصائيات.",
+      "tags": ["inventory", "statistics", "sqlite", "kpi"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:lib/core/database/database_helper.dart:getStartupAlerts",
+      "type": "function",
+      "name": "getStartupAlerts",
+      "filePath": "lib/core/database/database_helper.dart",
+      "lineRange": [2574, 2577],
+      "summary": "يجمع تنبيهات بدء التشغيل (نواقص المخزون والتشغيلات قاربة الانتهاء) لعرضها في حوار التنبيهات عند فتح التطبيق.",
+      "tags": ["alerts", "inventory", "startup", "query"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:lib/core/database/db_schema.dart",
+      "type": "file",
+      "name": "db_schema.dart",
+      "filePath": "lib/core/database/db_schema.dart",
+      "summary": "يعرّف مخطط قاعدة البيانات: الإصدار 13، قوائم عبارات الترقية، أسماء كل الجداول، أوامر الإنشاء والفهارس وعرض v_product_stock.",
+      "tags": ["database", "schema-definition", "migration", "sqlite"],
+      "languageNotes": "يستخدم ثوابت نصية لأسماء الجداول داخل استعلامات SQL لضمان تطابق المخطط مع بقية طبقة البيانات.",
+      "complexity": "complex"
+    },
+    {
+      "id": "class:lib/core/database/db_schema.dart:DbSchema",
+      "type": "class",
+      "name": "DbSchema",
+      "filePath": "lib/core/database/db_schema.dart",
+      "lineRange": [10, 658],
+      "summary": "صنف ثابت يحمل رقم إصدار المخطط وخريطة الترقيات وأسماء الجداول وعبارات CREATE TABLE/INDEX وVIEW الخاصة بالمخزون.",
+      "tags": ["database", "schema-definition", "sqlite", "constants"],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:lib/core/database/reports_dao.dart",
+      "type": "file",
+      "name": "reports_dao.dart",
+      "filePath": "lib/core/database/reports_dao.dart",
+      "summary": "امتداد على DatabaseHelper يوفّر استعلامات التقارير التحليلية: المبيعات اليومية وبالساعة، أداء الأصناف، الأصناف الراكدة، الصلاحية، تقييم المخزون وأسباب المرتجعات.",
+      "tags": ["data-access", "reports", "analytics", "sqlite", "extension"],
+      "languageNotes": "يستخدم Dart extension لإضافة دوال التقارير إلى DatabaseHelper دون تعديل الصنف الأصلي، ويعيد Records معرّفة بـ typedef.",
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:lib/core/database/reports_dao.dart:dailyRows",
+      "type": "function",
+      "name": "dailyRows",
+      "filePath": "lib/core/database/reports_dao.dart",
+      "lineRange": [39, 58],
+      "summary": "يجمع المبيعات والمرتجعات لكل يوم داخل فترة محددة ويعيدهما كسجلات مجمّعة لبناء تقرير الأرباح اليومية.",
+      "tags": ["reports", "sales", "aggregation", "sqlite"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:lib/core/database/reports_dao.dart:hourlyRows",
+      "type": "function",
+      "name": "hourlyRows",
+      "filePath": "lib/core/database/reports_dao.dart",
+      "lineRange": [61, 73],
+      "summary": "يوزّع عدد الفواتير والإجمالي على ساعات اليوم لكشف ساعات الذروة في فترة التقرير.",
+      "tags": ["reports", "sales", "aggregation", "peaks"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:lib/core/database/reports_dao.dart:productPerformanceRows",
+      "type": "function",
+      "name": "productPerformanceRows",
+      "filePath": "lib/core/database/reports_dao.dart",
+      "lineRange": [77, 121],
+      "summary": "يحسب أداء كل صنف: الكمية والإيراد بعد نصيب البند من خصم الفاتورة والتكلفة من التشغيلة، مقابل المرتجع والمسترد وتكلفة ما عاد للمخزون.",
+      "tags": ["reports", "products", "profit", "sqlite"],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:lib/core/database/reports_dao.dart:slowMoverRows",
+      "type": "function",
+      "name": "slowMoverRows",
+      "filePath": "lib/core/database/reports_dao.dart",
+      "lineRange": [124, 153],
+      "summary": "يستخرج الأصناف الراكدة التي لها رصيد صالح ولم تُبع منذ عدد أيام محدد، مع تكلفة المخزون وتاريخ آخر بيع.",
+      "tags": ["reports", "inventory", "slow-moving", "sqlite"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:lib/core/database/reports_dao.dart:expiryRows",
+      "type": "function",
+      "name": "expiryRows",
+      "filePath": "lib/core/database/reports_dao.dart",
+      "lineRange": [156, 177],
+      "summary": "يُرجع التشغيلات التي بها رصيد وانتهت صلاحيتها أو تنتهي خلال عدد أيام محدد مع عدد الأيام المتبقية والمورد.",
+      "tags": ["reports", "expiry", "batches", "sqlite"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:lib/core/database/reports_dao.dart:valuationByCategoryRows",
+      "type": "function",
+      "name": "valuationByCategoryRows",
+      "filePath": "lib/core/database/reports_dao.dart",
+      "lineRange": [180, 194],
+      "summary": "يقيّم المخزون الصالح لكل تصنيف بالتكلفة وبسعر الجمهور مع عدد الأصناف المميزة.",
+      "tags": ["reports", "valuation", "inventory", "sqlite"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:lib/core/database/reports_dao.dart:returnReasonRows",
+      "type": "function",
+      "name": "returnReasonRows",
+      "filePath": "lib/core/database/reports_dao.dart",
+      "lineRange": [197, 209],
+      "summary": "يجمع المرتجعات حسب السبب مع العدد وإجمالي المبالغ المستردة داخل فترة التقرير.",
+      "tags": ["reports", "returns", "aggregation", "sqlite"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:lib/core/database/seed_data.dart",
+      "type": "file",
+      "name": "seed_data.dart",
+      "filePath": "lib/core/database/seed_data.dart",
+      "summary": "بيانات التهيئة الأولية التي تُزرع عند إنشاء قاعدة البيانات: التصنيفات الدوائية والوحدات والموردين والأصناف، مع دعم استيراد كتالوج الأدوية وبيانات تجريبية للعرض.",
+      "tags": ["seed-data", "database", "bootstrap", "drug-catalog"],
+      "languageNotes": "يقرأ الكتالوج من assets عبر rootBundle ويستخدم Batch من sqflite لإدخال الأصناف بكفاءة.",
+      "complexity": "complex"
+    },
+    {
+      "id": "class:lib/core/database/seed_data.dart:SeedData",
+      "type": "class",
+      "name": "SeedData",
+      "filePath": "lib/core/database/seed_data.dart",
+      "lineRange": [11, 395],
+      "summary": "صنف ثابت يحتوي قوائم التصنيفات والوحدات الافتراضية ودوال insertDefaults وinsertCatalogProducts وinsertDemoProducts لزرع البيانات الأولية.",
+      "tags": ["seed-data", "database", "bootstrap", "constants"],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:lib/core/database/shifts_dao.dart",
+      "type": "file",
+      "name": "shifts_dao.dart",
+      "filePath": "lib/core/database/shifts_dao.dart",
+      "summary": "طبقة بيانات الورديات والحركات النقدية بالدرج: فتح وإغلاق الوردية، حساب الإجماليات والنقدية المتوقعة، وتسجيل الإيداعات والمسحوبات.",
+      "tags": ["data-access", "shifts", "cash-drawer", "sqlite", "extension"],
+      "languageNotes": "يعتمد فهرسًا فريدًا جزئيًا يضمن وردية مفتوحة واحدة، ويحسب المبيعات بالفترة الزمنية بين الفتح والإغلاق.",
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:lib/core/database/shifts_dao.dart:ShiftTotals",
+      "type": "class",
+      "name": "ShiftTotals",
+      "filePath": "lib/core/database/shifts_dao.dart",
+      "lineRange": [36, 80],
+      "summary": "نموذج إجماليات الوردية (نقدي/شبكة/محفظة، إيداعات ومسحوبات، النقدية المتوقعة والفرق) مع دوال مساعدة لحساب صافي كل وسيلة دفع.",
+      "tags": ["data-model", "shifts", "cash-drawer", "totals"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:lib/core/database/shifts_dao.dart:ShiftsDao",
+      "type": "class",
+      "name": "ShiftsDao",
+      "filePath": "lib/core/database/shifts_dao.dart",
+      "lineRange": [82, 286],
+      "summary": "امتداد على DatabaseHelper يوفّر getOpenShiftRow وlistShifts وshiftTotals وopenShift وaddCashMovement وcloseShift لعمليات الوردية النقدية.",
+      "tags": ["data-access", "shifts", "sqlite", "extension"],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:lib/core/utils/barcode_utils.dart",
+      "type": "file",
+      "name": "barcode_utils.dart",
+      "filePath": "lib/core/utils/barcode_utils.dart",
+      "summary": "أدوات الباركود الداخلي: توليد كود ثابت مشتق من معرّف الصنف (بادئة 29 + 6 أرقام) للأصناف التي لا تحمل باركود شركة، والتحقق من نوع الكود.",
+      "tags": ["utility", "barcode", "inventory", "formatting"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:lib/core/utils/barcode_utils.dart:internalBarcodeFor",
+      "type": "function",
+      "name": "internalBarcodeFor",
+      "filePath": "lib/core/utils/barcode_utils.dart",
+      "lineRange": [17, 20],
+      "summary": "يبني باركودًا داخليًا ثابتًا من معرّف الصنف (29 + 6 أرقام) أو يعيد null خارج النطاق المسموح.",
+      "tags": ["barcode", "utility", "inventory", "formatting"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:lib/core/utils/barcode_utils.dart:isInternalBarcode",
+      "type": "function",
+      "name": "isInternalBarcode",
+      "filePath": "lib/core/utils/barcode_utils.dart",
+      "lineRange": [23, 29],
+      "summary": "يتحقق إن كان الكود بطول 8 أحرف ويبدأ بالبادئة 29 وبقية أرقامه رقمية، أي أنه باركود داخلي مولّد.",
+      "tags": ["barcode", "validation", "utility"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:lib/features/inventory/presentation/widgets/inventory_stats_bar.dart",
+      "type": "file",
+      "name": "inventory_stats_bar.dart",
+      "filePath": "lib/features/inventory/presentation/widgets/inventory_stats_bar.dart",
+      "summary": "شريط بطاقات إحصائية أعلى شاشة المخزون يعرض أعداد الأصناف والكميات وقيمة المخزون وقرب انتهاء الصلاحية، والنقر على بطاقة يطبّق الفلتر الموافق.",
+      "tags": ["ui", "widget", "inventory", "kpi", "riverpod"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:lib/features/inventory/presentation/widgets/inventory_stats_bar.dart:InventoryStatsBar",
+      "type": "class",
+      "name": "InventoryStatsBar",
+      "filePath": "lib/features/inventory/presentation/widgets/inventory_stats_bar.dart",
+      "lineRange": [10, 92],
+      "summary": "ConsumerWidget يقرأ inventoryStatsProvider وinventoryQueryProvider ويعرض صفًا من بطاقات المؤشرات القابلة للنقر لتفعيل الفلتر المقابل.",
+      "tags": ["ui", "widget", "riverpod", "inventory"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:lib/features/inventory/presentation/widgets/inventory_stats_bar.dart:_StatCard",
+      "type": "class",
+      "name": "_StatCard",
+      "filePath": "lib/features/inventory/presentation/widgets/inventory_stats_bar.dart",
+      "lineRange": [94, 193],
+      "summary": "بطاقة إحصائية خاصة: أيقونة وعنوان وقيمة مع تمييز بصري عند كون الفلتر نشطًا ومعالجة النقر.",
+      "tags": ["ui", "widget", "card", "private"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:lib/features/shifts/application/shift_providers.dart",
+      "type": "file",
+      "name": "shift_providers.dart",
+      "filePath": "lib/features/shifts/application/shift_providers.dart",
+      "summary": "Providers الخاصة بالورديات عبر Riverpod: الوردية المفتوحة وإجمالياتها وحركاتها النقدية وسجلها، مع ShiftActions لعمليات الفتح والحركة والإغلاق وإبطال الحالة.",
+      "tags": ["riverpod", "state", "shifts", "provider", "application"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:lib/features/shifts/application/shift_providers.dart:ShiftRevisionNotifier",
+      "type": "class",
+      "name": "ShiftRevisionNotifier",
+      "filePath": "lib/features/shifts/application/shift_providers.dart",
+      "lineRange": [9, 14],
+      "summary": "Notifier لعدّاد إصدار الورديات؛ يستخدمه bump لإجبار كل providers الورديات على إعادة القراءة بعد أي تغيير.",
+      "tags": ["riverpod", "state", "notifier", "shifts"],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:lib/features/shifts/application/shift_providers.dart:ShiftActions",
+      "type": "class",
+      "name": "ShiftActions",
+      "filePath": "lib/features/shifts/application/shift_providers.dart",
+      "lineRange": [58, 110],
+      "summary": "غلاف عمليات الكتابة على الورديات: open وaddMovement وclose تستدعي DatabaseHelper ثم تحفظ اسم الكاشير وتُبطل الحالة عبر shiftRevisionProvider.",
+      "tags": ["riverpod", "shifts", "actions", "state"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:lib/features/shifts/domain/shift_models.dart",
+      "type": "file",
+      "name": "shift_models.dart",
+      "filePath": "lib/features/shifts/domain/shift_models.dart",
+      "summary": "نماذج نطاق الورديات: Shift وCashMovement وDenomination مع تحويلها من صفوف قاعدة البيانات وتنسيق المدد والفروقات.",
+      "tags": ["data-model", "shifts", "domain", "serialization"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:lib/features/shifts/domain/shift_models.dart:Shift",
+      "type": "class",
+      "name": "Shift",
+      "filePath": "lib/features/shifts/domain/shift_models.dart",
+      "lineRange": [8, 70],
+      "summary": "نموذج الوردية بحقولها (الرقم، الكاشير، أوقات الفتح والإغلاق، النقدية الافتتاحية والمتوقعة والمعدودة والفرق) مع منشئ fromRow وحساب المدة.",
+      "tags": ["data-model", "shifts", "domain", "serialization"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:lib/features/shifts/domain/shift_models.dart:CashMovement",
+      "type": "class",
+      "name": "CashMovement",
+      "filePath": "lib/features/shifts/domain/shift_models.dart",
+      "lineRange": [76, 98],
+      "summary": "نموذج حركة نقدية بالدرج (إيداع أو سحب) مع المبلغ والسبب والوقت ومنشئ fromRow لتحويل صف قاعدة البيانات.",
+      "tags": ["data-model", "shifts", "cash-drawer", "serialization"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:lib/features/shifts/presentation/widgets/close_shift_dialog.dart",
+      "type": "file",
+      "name": "close_shift_dialog.dart",
+      "filePath": "lib/features/shifts/presentation/widgets/close_shift_dialog.dart",
+      "summary": "حوار إغلاق الوردية مع جرد الدرج بالفئات النقدية المصرية وحساب الفرق بين المتوقع والمعدود ثم إرسال الإغلاق عبر ShiftActions.",
+      "tags": ["ui", "dialog", "shifts", "cash-count", "riverpod"],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:lib/features/shifts/presentation/widgets/close_shift_dialog.dart:showCloseShiftDialog",
+      "type": "function",
+      "name": "showCloseShiftDialog",
+      "filePath": "lib/features/shifts/presentation/widgets/close_shift_dialog.dart",
+      "lineRange": [13, 13],
+      "summary": "يفتح حوار إغلاق الوردية غير قابل للإلغاء بالنقر خارجًا، ويعيد إجماليات الوردية عند النجاح أو null عند الإلغاء.",
+      "tags": ["ui", "dialog", "shifts", "entry-point"],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:lib/features/shifts/presentation/widgets/close_shift_dialog.dart:_CloseShiftDialogState",
+      "type": "class",
+      "name": "_CloseShiftDialogState",
+      "filePath": "lib/features/shifts/presentation/widgets/close_shift_dialog.dart",
+      "lineRange": [29, 342],
+      "summary": "حالة الحوار: تحتفظ بمبالغ الفئات النقدية، تحسب المعدود والفرق، وترسل الإغلاق عبر ShiftActions مع عرض الأخطاء وتعطيل الزر أثناء التنفيذ.",
+      "tags": ["ui", "state", "shifts", "cash-count"],
+      "complexity": "complex"
+    },
+    {
+      "id": "class:lib/features/shifts/presentation/widgets/close_shift_dialog.dart:_ExpectedSummary",
+      "type": "class",
+      "name": "_ExpectedSummary",
+      "filePath": "lib/features/shifts/presentation/widgets/close_shift_dialog.dart",
+      "lineRange": [344, 470],
+      "summary": "لوحة ملخّص تعرض المبيعات والمرتجعات والحركات والنقدية المتوقعة مقابل المعدودة والفرق بلون تحذيري عند وجود عجز.",
+      "tags": ["ui", "widget", "summary", "shifts"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:lib/features/shifts/presentation/widgets/current_shift_view.dart",
+      "type": "file",
+      "name": "current_shift_view.dart",
+      "filePath": "lib/features/shifts/presentation/widgets/current_shift_view.dart",
+      "summary": "شاشة الوردية الحالية: تعرض بيانات الوردية المفتوحة وإجمالياتها وحركاتها النقدية مع أزرار الحركة والإغلاق وطباعة تقرير الوردية.",
+      "tags": ["ui", "screen", "shifts", "riverpod", "printing"],
+      "complexity": "complex"
+    },
+    {
+      "id": "class:lib/features/shifts/presentation/widgets/current_shift_view.dart:CurrentShiftView",
+      "type": "class",
+      "name": "CurrentShiftView",
+      "filePath": "lib/features/shifts/presentation/widgets/current_shift_view.dart",
+      "lineRange": [19, 34],
+      "summary": "نقطة الدخول للشاشة: تراقب currentShiftProvider وتختار عرض حالة عدم وجود وردية أو تفاصيل الوردية المفتوحة.",
+      "tags": ["ui", "widget", "riverpod", "shifts"],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:lib/features/shifts/presentation/widgets/current_shift_view.dart:_NoShift",
+      "type": "class",
+      "name": "_NoShift",
+      "filePath": "lib/features/shifts/presentation/widgets/current_shift_view.dart",
+      "lineRange": [36, 99],
+      "summary": "حالة فارغة تُعرض عند عدم وجود وردية مفتوحة، مع شرح وزر لفتح وردية جديدة عبر showOpenShiftDialog.",
+      "tags": ["ui", "widget", "empty-state", "shifts"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:lib/features/shifts/presentation/widgets/current_shift_view.dart:_OpenShift",
+      "type": "class",
+      "name": "_OpenShift",
+      "filePath": "lib/features/shifts/presentation/widgets/current_shift_view.dart",
+      "lineRange": [101, 304],
+      "summary": "عرض الوردية المفتوحة: بطاقات النقدية المتوقعة والمبيعات والمرتجعات، أزرار إيداع/سحب وإغلاق الوردية وطباعة التقرير، واستدعاء الحوارات.",
+      "tags": ["ui", "widget", "shifts", "actions"],
+      "complexity": "complex"
+    },
+    {
+      "id": "class:lib/features/shifts/presentation/widgets/current_shift_view.dart:_MovementsCard",
+      "type": "class",
+      "name": "_MovementsCard",
+      "filePath": "lib/features/shifts/presentation/widgets/current_shift_view.dart",
+      "lineRange": [387, 480],
+      "summary": "بطاقة جدول الحركات النقدية للوردية (إيداع/سحب، المبلغ، السبب، الوقت) مع حالة فراغ عند عدم وجود حركات.",
+      "tags": ["ui", "widget", "shifts", "table"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:lib/features/shifts/presentation/widgets/shift_dialogs.dart",
+      "type": "file",
+      "name": "shift_dialogs.dart",
+      "filePath": "lib/features/shifts/presentation/widgets/shift_dialogs.dart",
+      "summary": "حوارات الورديات: فتح وردية جديدة وتسجيل حركة نقدية (إيداع/سحب)، مع ensureShiftOpen الذي يفرض وجود وردية مفتوحة قبل إتمام البيع.",
+      "tags": ["ui", "dialog", "shifts", "riverpod", "validation"],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:lib/features/shifts/presentation/widgets/shift_dialogs.dart:ensureShiftOpen",
+      "type": "function",
+      "name": "ensureShiftOpen",
+      "filePath": "lib/features/shifts/presentation/widgets/shift_dialogs.dart",
+      "lineRange": [14, 14],
+      "summary": "يتحقق من إعداد require_open_shift قبل البيع، وإن لم توجد وردية مفتوحة يعرض حوار الافتتاح ويعيد هل يمكن المتابعة.",
+      "tags": ["shifts", "guard", "validation", "ui"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:lib/features/shifts/presentation/widgets/shift_dialogs.dart:showOpenShiftDialog",
+      "type": "function",
+      "name": "showOpenShiftDialog",
+      "filePath": "lib/features/shifts/presentation/widgets/shift_dialogs.dart",
+      "lineRange": [36, 36],
+      "summary": "يفتح حوار فتح وردية جديدة ويعيد معرّف الوردية المنشأة أو null عند الإلغاء.",
+      "tags": ["ui", "dialog", "shifts", "entry-point"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:lib/features/shifts/presentation/widgets/shift_dialogs.dart:showCashMovementDialog",
+      "type": "function",
+      "name": "showCashMovementDialog",
+      "filePath": "lib/features/shifts/presentation/widgets/shift_dialogs.dart",
+      "lineRange": [174, 177],
+      "summary": "يفتح حوار تسجيل حركة نقدية (إيداع أو سحب) على الوردية الحالية ويعيد نجاح العملية.",
+      "tags": ["ui", "dialog", "cash-drawer", "shifts"],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:lib/features/shifts/presentation/widgets/shift_dialogs.dart:_OpenShiftDialogState",
+      "type": "class",
+      "name": "_OpenShiftDialogState",
+      "filePath": "lib/features/shifts/presentation/widgets/shift_dialogs.dart",
+      "lineRange": [52, 168],
+      "summary": "حالة حوار فتح الوردية: تحمّل اسم الكاشير الافتراضي من الإعدادات، تتحقق من المدخلات، وتستدعي ShiftActions.open ثم تغلق الحوار.",
+      "tags": ["ui", "state", "shifts", "validation"],
+      "complexity": "complex"
+    },
+    {
+      "id": "class:lib/features/shifts/presentation/widgets/shift_dialogs.dart:_CashMovementDialogState",
+      "type": "class",
+      "name": "_CashMovementDialogState",
+      "filePath": "lib/features/shifts/presentation/widgets/shift_dialogs.dart",
+      "lineRange": [194, 342],
+      "summary": "حالة حوار الحركة النقدية: تبديل نوع الحركة (إيداع/سحب)، التحقق من المبلغ والسبب، واستدعاء ShiftActions.addMovement مع معالجة الأخطاء.",
+      "tags": ["ui", "state", "cash-drawer", "validation"],
+      "complexity": "complex"
+    }
+  ],
+  "edges": [
+    { "source": "file:lib/core/audit/audit_session.dart", "target": "class:lib/core/audit/audit_session.dart:AuditSession", "type": "contains", "direction": "forward", "weight": 1.0 },
+    { "source": "file:lib/core/audit/audit_session.dart", "target": "class:lib/core/audit/audit_session.dart:AuditSession", "type": "exports", "direction": "forward", "weight": 0.8 },
+
+    { "source": "file:lib/core/database/database_helper.dart", "target": "class:lib/core/database/database_helper.dart:DatabaseHelper", "type": "contains", "direction": "forward", "weight": 1.0 },
+    { "source": "file:lib/core/database/database_helper.dart", "target": "class:lib/core/database/database_helper.dart:DatabaseHelper", "type": "exports", "direction": "forward", "weight": 0.8 },
+    { "source": "file:lib/core/database/database_helper.dart", "target": "function:lib/core/database/database_helper.dart:checkout", "type": "contains", "direction": "forward", "weight": 1.0 },
+    { "source": "file:lib/core/database/database_helper.dart", "target": "function:lib/core/database/database_helper.dart:createPurchaseInvoice", "type": "contains", "direction": "forward", "weight": 1.0 },
+    { "source": "file:lib/core/database/database_helper.dart", "target": "function:lib/core/database/database_helper.dart:allocateFefo", "type": "contains", "direction": "forward", "weight": 1.0 },
+    { "source": "file:lib/core/database/database_helper.dart", "target": "function:lib/core/database/database_helper.dart:restoreFrom", "type": "contains", "direction": "forward", "weight": 1.0 },
+    { "source": "file:lib/core/database/database_helper.dart", "target": "function:lib/core/database/database_helper.dart:getInventory", "type": "contains", "direction": "forward", "weight": 1.0 },
+    { "source": "file:lib/core/database/database_helper.dart", "target": "function:lib/core/database/database_helper.dart:createBackup", "type": "contains", "direction": "forward", "weight": 1.0 },
+    { "source": "file:lib/core/database/database_helper.dart", "target": "function:lib/core/database/database_helper.dart:receiveBatch", "type": "contains", "direction": "forward", "weight": 1.0 },
+    { "source": "file:lib/core/database/database_helper.dart", "target": "function:lib/core/database/database_helper.dart:searchProducts", "type": "contains", "direction": "forward", "weight": 1.0 },
+    { "source": "file:lib/core/database/database_helper.dart", "target": "function:lib/core/database/database_helper.dart:inventoryStats", "type": "contains", "direction": "forward", "weight": 1.0 },
+    { "source": "file:lib/core/database/database_helper.dart", "target": "function:lib/core/database/database_helper.dart:getStartupAlerts", "type": "contains", "direction": "forward", "weight": 1.0 },
+
+    { "source": "file:lib/core/database/database_helper.dart", "target": "file:lib/core/audit/audit_session.dart", "type": "imports", "direction": "forward", "weight": 0.7 },
+    { "source": "file:lib/core/database/database_helper.dart", "target": "file:lib/core/database/db_models.dart", "type": "imports", "direction": "forward", "weight": 0.7 },
+    { "source": "file:lib/core/database/database_helper.dart", "target": "file:lib/core/database/db_schema.dart", "type": "imports", "direction": "forward", "weight": 0.7 },
+    { "source": "file:lib/core/database/database_helper.dart", "target": "file:lib/core/database/seed_data.dart", "type": "imports", "direction": "forward", "weight": 0.7 },
+    { "source": "file:lib/core/database/database_helper.dart", "target": "file:lib/core/utils/arabic_search.dart", "type": "imports", "direction": "forward", "weight": 0.7 },
+    { "source": "file:lib/core/database/database_helper.dart", "target": "file:lib/core/utils/barcode_utils.dart", "type": "imports", "direction": "forward", "weight": 0.7 },
+    { "source": "file:lib/core/database/database_helper.dart", "target": "file:lib/core/utils/money_math.dart", "type": "imports", "direction": "forward", "weight": 0.7 },
+
+    { "source": "file:lib/core/database/db_schema.dart", "target": "class:lib/core/database/db_schema.dart:DbSchema", "type": "contains", "direction": "forward", "weight": 1.0 },
+    { "source": "file:lib/core/database/db_schema.dart", "target": "class:lib/core/database/db_schema.dart:DbSchema", "type": "exports", "direction": "forward", "weight": 0.8 },
+
+    { "source": "file:lib/core/database/reports_dao.dart", "target": "function:lib/core/database/reports_dao.dart:dailyRows", "type": "contains", "direction": "forward", "weight": 1.0 },
+    { "source": "file:lib/core/database/reports_dao.dart", "target": "function:lib/core/database/reports_dao.dart:hourlyRows", "type": "contains", "direction": "forward", "weight": 1.0 },
+    { "source": "file:lib/core/database/reports_dao.dart", "target": "function:lib/core/database/reports_dao.dart:productPerformanceRows", "type": "contains", "direction": "forward", "weight": 1.0 },
+    { "source": "file:lib/core/database/reports_dao.dart", "target": "function:lib/core/database/reports_dao.dart:slowMoverRows", "type": "contains", "direction": "forward", "weight": 1.0 },
+    { "source": "file:lib/core/database/reports_dao.dart", "target": "function:lib/core/database/reports_dao.dart:expiryRows", "type": "contains", "direction": "forward", "weight": 1.0 },
+    { "source": "file:lib/core/database/reports_dao.dart", "target": "function:lib/core/database/reports_dao.dart:valuationByCategoryRows", "type": "contains", "direction": "forward", "weight": 1.0 },
+    { "source": "file:lib/core/database/reports_dao.dart", "target": "function:lib/core/database/reports_dao.dart:returnReasonRows", "type": "contains", "direction": "forward", "weight": 1.0 },
+
+    { "source": "file:lib/core/database/reports_dao.dart", "target": "file:lib/core/database/database_helper.dart", "type": "imports", "direction": "forward", "weight": 0.7 },
+    { "source": "file:lib/core/database/reports_dao.dart", "target": "file:lib/core/database/db_schema.dart", "type": "imports", "direction": "forward", "weight": 0.7 },
+
+    { "source": "file:lib/core/database/seed_data.dart", "target": "class:lib/core/database/seed_data.dart:SeedData", "type": "contains", "direction": "forward", "weight": 1.0 },
+    { "source": "file:lib/core/database/seed_data.dart", "target": "class:lib/core/database/seed_data.dart:SeedData", "type": "exports", "direction": "forward", "weight": 0.8 },
+
+    { "source": "file:lib/core/database/seed_data.dart", "target": "file:lib/core/database/db_schema.dart", "type": "imports", "direction": "forward", "weight": 0.7 },
+    { "source": "file:lib/core/database/seed_data.dart", "target": "file:lib/features/inventory/domain/drug_catalog.dart", "type": "imports", "direction": "forward", "weight": 0.7 },
+
+    { "source": "file:lib/core/database/shifts_dao.dart", "target": "class:lib/core/database/shifts_dao.dart:ShiftTotals", "type": "contains", "direction": "forward", "weight": 1.0 },
+    { "source": "file:lib/core/database/shifts_dao.dart", "target": "class:lib/core/database/shifts_dao.dart:ShiftsDao", "type": "contains", "direction": "forward", "weight": 1.0 },
+    { "source": "file:lib/core/database/shifts_dao.dart", "target": "class:lib/core/database/shifts_dao.dart:ShiftTotals", "type": "exports", "direction": "forward", "weight": 0.8 },
+    { "source": "file:lib/core/database/shifts_dao.dart", "target": "class:lib/core/database/shifts_dao.dart:ShiftsDao", "type": "exports", "direction": "forward", "weight": 0.8 },
+
+    { "source": "file:lib/core/database/shifts_dao.dart", "target": "file:lib/core/database/database_helper.dart", "type": "imports", "direction": "forward", "weight": 0.7 },
+    { "source": "file:lib/core/database/shifts_dao.dart", "target": "file:lib/core/database/db_schema.dart", "type": "imports", "direction": "forward", "weight": 0.7 },
+
+    { "source": "file:lib/core/utils/barcode_utils.dart", "target": "function:lib/core/utils/barcode_utils.dart:internalBarcodeFor", "type": "contains", "direction": "forward", "weight": 1.0 },
+    { "source": "file:lib/core/utils/barcode_utils.dart", "target": "function:lib/core/utils/barcode_utils.dart:isInternalBarcode", "type": "contains", "direction": "forward", "weight": 1.0 },
+    { "source": "file:lib/core/utils/barcode_utils.dart", "target": "function:lib/core/utils/barcode_utils.dart:internalBarcodeFor", "type": "exports", "direction": "forward", "weight": 0.8 },
+    { "source": "file:lib/core/utils/barcode_utils.dart", "target": "function:lib/core/utils/barcode_utils.dart:isInternalBarcode", "type": "exports", "direction": "forward", "weight": 0.8 },
+
+    { "source": "file:lib/features/inventory/presentation/widgets/inventory_stats_bar.dart", "target": "class:lib/features/inventory/presentation/widgets/inventory_stats_bar.dart:InventoryStatsBar", "type": "contains", "direction": "forward", "weight": 1.0 },
+    { "source": "file:lib/features/inventory/presentation/widgets/inventory_stats_bar.dart", "target": "class:lib/features/inventory/presentation/widgets/inventory_stats_bar.dart:_StatCard", "type": "contains", "direction": "forward", "weight": 1.0 },
+    { "source": "file:lib/features/inventory/presentation/widgets/inventory_stats_bar.dart", "target": "class:lib/features/inventory/presentation/widgets/inventory_stats_bar.dart:InventoryStatsBar", "type": "exports", "direction": "forward", "weight": 0.8 },
+
+    { "source": "file:lib/features/inventory/presentation/widgets/inventory_stats_bar.dart", "target": "file:lib/core/database/database_helper.dart", "type": "imports", "direction": "forward", "weight": 0.7 },
+    { "source": "file:lib/features/inventory/presentation/widgets/inventory_stats_bar.dart", "target": "file:lib/core/theme/app_colors.dart", "type": "imports", "direction": "forward", "weight": 0.7 },
+    { "source": "file:lib/features/inventory/presentation/widgets/inventory_stats_bar.dart", "target": "file:lib/core/utils/formatters.dart", "type": "imports", "direction": "forward", "weight": 0.7 },
+    { "source": "file:lib/features/inventory/presentation/widgets/inventory_stats_bar.dart", "target": "file:lib/features/inventory/application/inventory_providers.dart", "type": "imports", "direction": "forward", "weight": 0.7 },
+
+    { "source": "file:lib/features/shifts/application/shift_providers.dart", "target": "class:lib/features/shifts/application/shift_providers.dart:ShiftRevisionNotifier", "type": "contains", "direction": "forward", "weight": 1.0 },
+    { "source": "file:lib/features/shifts/application/shift_providers.dart", "target": "class:lib/features/shifts/application/shift_providers.dart:ShiftActions", "type": "contains", "direction": "forward", "weight": 1.0 },
+    { "source": "file:lib/features/shifts/application/shift_providers.dart", "target": "class:lib/features/shifts/application/shift_providers.dart:ShiftRevisionNotifier", "type": "exports", "direction": "forward", "weight": 0.8 },
+    { "source": "file:lib/features/shifts/application/shift_providers.dart", "target": "class:lib/features/shifts/application/shift_providers.dart:ShiftActions", "type": "exports", "direction": "forward", "weight": 0.8 },
+
+    { "source": "file:lib/features/shifts/application/shift_providers.dart", "target": "file:lib/core/database/database_helper.dart", "type": "imports", "direction": "forward", "weight": 0.7 },
+    { "source": "file:lib/features/shifts/application/shift_providers.dart", "target": "file:lib/core/database/shifts_dao.dart", "type": "imports", "direction": "forward", "weight": 0.7 },
+    { "source": "file:lib/features/shifts/application/shift_providers.dart", "target": "file:lib/core/providers/core_providers.dart", "type": "imports", "direction": "forward", "weight": 0.7 },
+    { "source": "file:lib/features/shifts/application/shift_providers.dart", "target": "file:lib/features/shifts/domain/shift_models.dart", "type": "imports", "direction": "forward", "weight": 0.7 },
+
+    { "source": "file:lib/features/shifts/domain/shift_models.dart", "target": "class:lib/features/shifts/domain/shift_models.dart:Shift", "type": "contains", "direction": "forward", "weight": 1.0 },
+    { "source": "file:lib/features/shifts/domain/shift_models.dart", "target": "class:lib/features/shifts/domain/shift_models.dart:CashMovement", "type": "contains", "direction": "forward", "weight": 1.0 },
+    { "source": "file:lib/features/shifts/domain/shift_models.dart", "target": "class:lib/features/shifts/domain/shift_models.dart:Shift", "type": "exports", "direction": "forward", "weight": 0.8 },
+    { "source": "file:lib/features/shifts/domain/shift_models.dart", "target": "class:lib/features/shifts/domain/shift_models.dart:CashMovement", "type": "exports", "direction": "forward", "weight": 0.8 },
+
+    { "source": "file:lib/features/shifts/domain/shift_models.dart", "target": "file:lib/core/utils/formatters.dart", "type": "imports", "direction": "forward", "weight": 0.7 },
+
+    { "source": "file:lib/features/shifts/presentation/widgets/close_shift_dialog.dart", "target": "function:lib/features/shifts/presentation/widgets/close_shift_dialog.dart:showCloseShiftDialog", "type": "contains", "direction": "forward", "weight": 1.0 },
+    { "source": "file:lib/features/shifts/presentation/widgets/close_shift_dialog.dart", "target": "class:lib/features/shifts/presentation/widgets/close_shift_dialog.dart:_CloseShiftDialogState", "type": "contains", "direction": "forward", "weight": 1.0 },
+    { "source": "file:lib/features/shifts/presentation/widgets/close_shift_dialog.dart", "target": "class:lib/features/shifts/presentation/widgets/close_shift_dialog.dart:_ExpectedSummary", "type": "contains", "direction": "forward", "weight": 1.0 },
+    { "source": "file:lib/features/shifts/presentation/widgets/close_shift_dialog.dart", "target": "function:lib/features/shifts/presentation/widgets/close_shift_dialog.dart:showCloseShiftDialog", "type": "exports", "direction": "forward", "weight": 0.8 },
+
+    { "source": "file:lib/features/shifts/presentation/widgets/close_shift_dialog.dart", "target": "file:lib/core/database/shifts_dao.dart", "type": "imports", "direction": "forward", "weight": 0.7 },
+    { "source": "file:lib/features/shifts/presentation/widgets/close_shift_dialog.dart", "target": "file:lib/core/theme/app_colors.dart", "type": "imports", "direction": "forward", "weight": 0.7 },
+    { "source": "file:lib/features/shifts/presentation/widgets/close_shift_dialog.dart", "target": "file:lib/core/utils/formatters.dart", "type": "imports", "direction": "forward", "weight": 0.7 },
+    { "source": "file:lib/features/shifts/presentation/widgets/close_shift_dialog.dart", "target": "file:lib/features/inventory/presentation/widgets/form_fields.dart", "type": "imports", "direction": "forward", "weight": 0.7 },
+    { "source": "file:lib/features/shifts/presentation/widgets/close_shift_dialog.dart", "target": "file:lib/features/shifts/application/shift_providers.dart", "type": "imports", "direction": "forward", "weight": 0.7 },
+    { "source": "file:lib/features/shifts/presentation/widgets/close_shift_dialog.dart", "target": "file:lib/features/shifts/domain/shift_models.dart", "type": "imports", "direction": "forward", "weight": 0.7 },
+
+    { "source": "file:lib/features/shifts/presentation/widgets/current_shift_view.dart", "target": "class:lib/features/shifts/presentation/widgets/current_shift_view.dart:CurrentShiftView", "type": "contains", "direction": "forward", "weight": 1.0 },
+    { "source": "file:lib/features/shifts/presentation/widgets/current_shift_view.dart", "target": "class:lib/features/shifts/presentation/widgets/current_shift_view.dart:_NoShift", "type": "contains", "direction": "forward", "weight": 1.0 },
+    { "source": "file:lib/features/shifts/presentation/widgets/current_shift_view.dart", "target": "class:lib/features/shifts/presentation/widgets/current_shift_view.dart:_OpenShift", "type": "contains", "direction": "forward", "weight": 1.0 },
+    { "source": "file:lib/features/shifts/presentation/widgets/current_shift_view.dart", "target": "class:lib/features/shifts/presentation/widgets/current_shift_view.dart:_MovementsCard", "type": "contains", "direction": "forward", "weight": 1.0 },
+    { "source": "file:lib/features/shifts/presentation/widgets/current_shift_view.dart", "target": "class:lib/features/shifts/presentation/widgets/current_shift_view.dart:CurrentShiftView", "type": "exports", "direction": "forward", "weight": 0.8 },
+
+    { "source": "file:lib/features/shifts/presentation/widgets/current_shift_view.dart", "target": "file:lib/core/database/shifts_dao.dart", "type": "imports", "direction": "forward", "weight": 0.7 },
+    { "source": "file:lib/features/shifts/presentation/widgets/current_shift_view.dart", "target": "file:lib/core/providers/core_providers.dart", "type": "imports", "direction": "forward", "weight": 0.7 },
+    { "source": "file:lib/features/shifts/presentation/widgets/current_shift_view.dart", "target": "file:lib/core/theme/app_colors.dart", "type": "imports", "direction": "forward", "weight": 0.7 },
+    { "source": "file:lib/features/shifts/presentation/widgets/current_shift_view.dart", "target": "file:lib/core/utils/formatters.dart", "type": "imports", "direction": "forward", "weight": 0.7 },
+    { "source": "file:lib/features/shifts/presentation/widgets/current_shift_view.dart", "target": "file:lib/features/inventory/presentation/widgets/form_fields.dart", "type": "imports", "direction": "forward", "weight": 0.7 },
+    { "source": "file:lib/features/shifts/presentation/widgets/current_shift_view.dart", "target": "file:lib/features/sales/printing/receipt_printer.dart", "type": "imports", "direction": "forward", "weight": 0.7 },
+    { "source": "file:lib/features/shifts/presentation/widgets/current_shift_view.dart", "target": "file:lib/features/shifts/application/shift_providers.dart", "type": "imports", "direction": "forward", "weight": 0.7 },
+    { "source": "file:lib/features/shifts/presentation/widgets/current_shift_view.dart", "target": "file:lib/features/shifts/domain/shift_models.dart", "type": "imports", "direction": "forward", "weight": 0.7 },
+    { "source": "file:lib/features/shifts/presentation/widgets/current_shift_view.dart", "target": "file:lib/features/shifts/presentation/widgets/close_shift_dialog.dart", "type": "imports", "direction": "forward", "weight": 0.7 },
+    { "source": "file:lib/features/shifts/presentation/widgets/current_shift_view.dart", "target": "file:lib/features/shifts/presentation/widgets/shift_dialogs.dart", "type": "imports", "direction": "forward", "weight": 0.7 },
+    { "source": "file:lib/features/shifts/presentation/widgets/current_shift_view.dart", "target": "file:lib/shared/widgets/app_snackbar.dart", "type": "imports", "direction": "forward", "weight": 0.7 },
+    { "source": "file:lib/features/shifts/presentation/widgets/current_shift_view.dart", "target": "file:lib/shared/widgets/dashboard_cards.dart", "type": "imports", "direction": "forward", "weight": 0.7 },
+
+    { "source": "file:lib/features/shifts/presentation/widgets/shift_dialogs.dart", "target": "function:lib/features/shifts/presentation/widgets/shift_dialogs.dart:ensureShiftOpen", "type": "contains", "direction": "forward", "weight": 1.0 },
+    { "source": "file:lib/features/shifts/presentation/widgets/shift_dialogs.dart", "target": "function:lib/features/shifts/presentation/widgets/shift_dialogs.dart:showOpenShiftDialog", "type": "contains", "direction": "forward", "weight": 1.0 },
+    { "source": "file:lib/features/shifts/presentation/widgets/shift_dialogs.dart", "target": "function:lib/features/shifts/presentation/widgets/shift_dialogs.dart:showCashMovementDialog", "type": "contains", "direction": "forward", "weight": 1.0 },
+    { "source": "file:lib/features/shifts/presentation/widgets/shift_dialogs.dart", "target": "class:lib/features/shifts/presentation/widgets/shift_dialogs.dart:_OpenShiftDialogState", "type": "contains", "direction": "forward", "weight": 1.0 },
+    { "source": "file:lib/features/shifts/presentation/widgets/shift_dialogs.dart", "target": "class:lib/features/shifts/presentation/widgets/shift_dialogs.dart:_CashMovementDialogState", "type": "contains", "direction": "forward", "weight": 1.0 },
+    { "source": "file:lib/features/shifts/presentation/widgets/shift_dialogs.dart", "target": "function:lib/features/shifts/presentation/widgets/shift_dialogs.dart:ensureShiftOpen", "type": "exports", "direction": "forward", "weight": 0.8 },
+    { "source": "file:lib/features/shifts/presentation/widgets/shift_dialogs.dart", "target": "function:lib/features/shifts/presentation/widgets/shift_dialogs.dart:showOpenShiftDialog", "type": "exports", "direction": "forward", "weight": 0.8 },
+    { "source": "file:lib/features/shifts/presentation/widgets/shift_dialogs.dart", "target": "function:lib/features/shifts/presentation/widgets/shift_dialogs.dart:showCashMovementDialog", "type": "exports", "direction": "forward", "weight": 0.8 },
+
+    { "source": "file:lib/features/shifts/presentation/widgets/shift_dialogs.dart", "target": "file:lib/core/database/shifts_dao.dart", "type": "imports", "direction": "forward", "weight": 0.7 },
+    { "source": "file:lib/features/shifts/presentation/widgets/shift_dialogs.dart", "target": "file:lib/core/providers/core_providers.dart", "type": "imports", "direction": "forward", "weight": 0.7 },
+    { "source": "file:lib/features/shifts/presentation/widgets/shift_dialogs.dart", "target": "file:lib/core/theme/app_colors.dart", "type": "imports", "direction": "forward", "weight": 0.7 },
+    { "source": "file:lib/features/shifts/presentation/widgets/shift_dialogs.dart", "target": "file:lib/core/utils/formatters.dart", "type": "imports", "direction": "forward", "weight": 0.7 },
+    { "source": "file:lib/features/shifts/presentation/widgets/shift_dialogs.dart", "target": "file:lib/features/inventory/presentation/widgets/form_fields.dart", "type": "imports", "direction": "forward", "weight": 0.7 },
+    { "source": "file:lib/features/shifts/presentation/widgets/shift_dialogs.dart", "target": "file:lib/features/shifts/application/shift_providers.dart", "type": "imports", "direction": "forward", "weight": 0.7 },
+    { "source": "file:lib/features/shifts/presentation/widgets/shift_dialogs.dart", "target": "file:lib/features/shifts/domain/shift_models.dart", "type": "imports", "direction": "forward", "weight": 0.7 }
+  ]
+}

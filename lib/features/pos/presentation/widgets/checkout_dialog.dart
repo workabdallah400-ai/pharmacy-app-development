@@ -6,8 +6,11 @@ import '../../../../core/database/db_models.dart';
 import '../../../../core/providers/core_providers.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/formatters.dart';
+import '../../../../shared/widgets/app_snackbar.dart';
+import '../../../customers/application/customer_actions.dart';
 import '../../../customers/application/customer_providers.dart';
 import '../../../customers/domain/customer_models.dart';
+import '../../../inventory/presentation/widgets/form_fields.dart';
 import '../../../users/application/users_providers.dart';
 import '../../../users/domain/user_models.dart';
 import '../../application/cart_notifier.dart';
@@ -529,6 +532,131 @@ class _CustomerCreditPicker extends ConsumerWidget {
   final bool enabled;
   final ValueChanged<int?> onChanged;
 
+  Future<void> _quickAddCustomer(BuildContext context, WidgetRef ref) async {
+    final nameCtrl = TextEditingController();
+    final phoneCtrl = TextEditingController();
+    final limitCtrl = TextEditingController();
+    final formKey = GlobalKey<FormState>();
+
+    final createdId = await showDialog<int>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: AppColors.primary.withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Icon(
+                Icons.person_add_alt_1,
+                color: AppColors.primary,
+                size: 22,
+              ),
+            ),
+            const SizedBox(width: 10),
+            const Text(
+              'إضافة عميل آجل جديد',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            ),
+          ],
+        ),
+        content: SizedBox(
+          width: 380,
+          child: Form(
+            key: formKey,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextFormField(
+                  controller: nameCtrl,
+                  autofocus: true,
+                  decoration: const InputDecoration(
+                    labelText: 'اسم العميل *',
+                    hintText: 'مثال: أحمد محمد',
+                    prefixIcon: Icon(Icons.person_outline),
+                  ),
+                  validator: (v) => (v == null || v.trim().isEmpty)
+                      ? 'أدخل اسم العميل'
+                      : null,
+                ),
+                const SizedBox(height: 12),
+                TextFormField(
+                  controller: phoneCtrl,
+                  keyboardType: TextInputType.phone,
+                  decoration: const InputDecoration(
+                    labelText: 'رقم الهاتف (اختياري)',
+                    hintText: '01xxxxxxxxx',
+                    prefixIcon: Icon(Icons.phone_outlined),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                TextFormField(
+                  controller: limitCtrl,
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  inputFormatters: moneyInputFormatters,
+                  decoration: const InputDecoration(
+                    labelText: 'حد الائتمان (اختياري)',
+                    hintText: '0 = بدون حد',
+                    prefixText: 'ج.م ',
+                    prefixIcon: Icon(Icons.credit_card_outlined),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: const Text('إلغاء'),
+          ),
+          FilledButton.icon(
+            icon: const Icon(Icons.check),
+            label: const Text('حفظ واختيار العميل'),
+            onPressed: () async {
+              if (!formKey.currentState!.validate()) return;
+              try {
+                final actions = ref.read(customerActionsProvider);
+                final limitPiasters = Fmt.parseEgp(limitCtrl.text);
+                final id = await actions.saveCustomer(
+                  name: nameCtrl.text.trim(),
+                  phone: phoneCtrl.text.trim().isEmpty
+                      ? null
+                      : phoneCtrl.text.trim(),
+                  creditLimitPiasters: limitPiasters,
+                );
+                if (ctx.mounted) Navigator.of(ctx).pop(id);
+              } catch (e) {
+                if (ctx.mounted) {
+                  showAppSnack(
+                    ctx,
+                    'تعذر إضافة العميل: $e',
+                    kind: SnackKind.error,
+                  );
+                }
+              }
+            },
+          ),
+        ],
+      ),
+    );
+
+    if (createdId != null) {
+      onChanged(createdId);
+      if (context.mounted) {
+        showAppSnack(
+          context,
+          'تمت إضافة العميل واختياره للبيع الآجل تلقائياً',
+          kind: SnackKind.success,
+        );
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final async = ref.watch(activeCustomersProvider);
@@ -546,28 +674,52 @@ class _CustomerCreditPicker extends ConsumerWidget {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            DropdownButtonFormField<int?>(
-              key: ValueKey('credit-customer-${customers.length}'),
-              initialValue: selected?.id,
-              isExpanded: true,
-              decoration: const InputDecoration(
-                labelText: 'العميل *',
-                prefixIcon: Icon(Icons.person_search_outlined),
-              ),
-              items: [
-                for (final c in customers)
-                  DropdownMenuItem<int?>(
-                    value: c.id,
-                    child: Text(
-                      c.hasDebt
-                          ? '${c.name} — عليه ${Fmt.egp(c.balancePiasters)}'
-                          : c.name,
-                      overflow: TextOverflow.ellipsis,
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: DropdownButtonFormField<int?>(
+                    key: ValueKey('credit-customer-${customers.length}'),
+                    initialValue: selected?.id,
+                    isExpanded: true,
+                    decoration: const InputDecoration(
+                      labelText: 'العميل *',
+                      prefixIcon: Icon(Icons.person_search_outlined),
+                    ),
+                    items: [
+                      for (final c in customers)
+                        DropdownMenuItem<int?>(
+                          value: c.id,
+                          child: Text(
+                            c.hasDebt
+                                ? '${c.name} — عليه ${Fmt.egp(c.balancePiasters)}'
+                                : c.name,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                    ],
+                    onChanged: enabled ? onChanged : null,
+                    validator: (_) => selectedId == null ? 'اختر العميل' : null,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Tooltip(
+                  message: 'إضافة عميل آجل جديد فوراً',
+                  child: OutlinedButton.icon(
+                    onPressed: enabled
+                        ? () => _quickAddCustomer(context, ref)
+                        : null,
+                    icon: const Icon(Icons.person_add_alt_1, size: 18),
+                    label: const Text('عميل جديد'),
+                    style: OutlinedButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 16,
+                      ),
                     ),
                   ),
+                ),
               ],
-              onChanged: enabled ? onChanged : null,
-              validator: (_) => selectedId == null ? 'اختر العميل' : null,
             ),
             if (selected != null) ...[
               const SizedBox(height: 8),

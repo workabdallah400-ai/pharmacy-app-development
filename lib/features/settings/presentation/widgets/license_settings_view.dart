@@ -5,9 +5,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/providers/license_provider.dart';
 import '../../../../core/security/license_codec.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/url_launcher_utils.dart';
 import '../../../../shared/widgets/app_snackbar.dart';
 import '../../../../shared/widgets/dashboard_cards.dart';
-import '../../../license/presentation/developer_control_dialog.dart';
 
 /// صفحة إدارة التراخيص وبوابة المطور داخل إعدادات النظام
 class LicenseSettingsView extends ConsumerWidget {
@@ -143,23 +143,20 @@ class LicenseSettingsView extends ConsumerWidget {
           ),
           const SizedBox(height: 24),
 
-          // 2. بطاقة لوحة تحكم المطور الشاملة (بارزة وكبيرة)
+          // 2. بطاقة الدعم الفني وتجديد التراخيص
           Container(
-            padding: const EdgeInsets.all(24),
+            padding: const EdgeInsets.all(22),
             decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [
-                  AppColors.primary.withValues(alpha: 0.08),
-                  AppColors.secondary.withValues(alpha: 0.04),
-                ],
-                begin: Alignment.topRight,
-                end: Alignment.bottomLeft,
-              ),
+              color: AppColors.surface,
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(
-                color: AppColors.primary.withValues(alpha: 0.35),
-                width: 1.5,
-              ),
+              border: Border.all(color: AppColors.border),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.04),
+                  blurRadius: 10,
+                  offset: const Offset(0, 3),
+                ),
+              ],
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -169,19 +166,12 @@ class LicenseSettingsView extends ConsumerWidget {
                     Container(
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: AppColors.primary,
+                        color: const Color(0xFF25D366).withValues(alpha: 0.15),
                         borderRadius: BorderRadius.circular(12),
-                        boxShadow: [
-                          BoxShadow(
-                            color: AppColors.primary.withValues(alpha: 0.3),
-                            blurRadius: 8,
-                            offset: const Offset(0, 3),
-                          ),
-                        ],
                       ),
                       child: const Icon(
-                        Icons.shield_rounded,
-                        color: Colors.white,
+                        Icons.support_agent_rounded,
+                        color: Color(0xFF25D366),
                         size: 28,
                       ),
                     ),
@@ -191,15 +181,15 @@ class LicenseSettingsView extends ConsumerWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           const Text(
-                            'لوحة تحكم وصلاحيات المطور (Master Control)',
+                            'الدعم الفني وتجديد تراخيص النظام',
                             style: TextStyle(
-                              fontSize: 17,
+                              fontSize: 16.5,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            'خاصة بصاحب ومطور البرنامج للتحكم الشامل بدون الحاجة لأي أوامر',
+                            'تواصل مباشرة مع المطور لتجديد الترخيص، إضافة أجهزة جديدة، أو طلب الترقية والدعم الفني.',
                             style: TextStyle(
                               fontSize: 12.5,
                               color: AppColors.textMuted,
@@ -210,61 +200,76 @@ class LicenseSettingsView extends ConsumerWidget {
                     ),
                   ],
                 ),
-                const SizedBox(height: 20),
+                const SizedBox(height: 18),
                 const Divider(),
-                const SizedBox(height: 16),
-                const Text(
-                  'ماذا يمكنك فعله من لوحة المطور؟',
-                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+                const SizedBox(height: 14),
+                Row(
+                  children: [
+                    Icon(
+                      Icons.person_outline_rounded,
+                      size: 18,
+                      color: AppColors.primary,
+                    ),
+                    const SizedBox(width: 8),
+                    const Text(
+                      'المطور: ${UrlLauncherUtils.defaultDeveloperName}',
+                      style: TextStyle(
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const Spacer(),
+                    Icon(
+                      Icons.phone_iphone_rounded,
+                      size: 18,
+                      color: AppColors.primary,
+                    ),
+                    const SizedBox(width: 6),
+                    const Text(
+                      'هاتف / واتساب: ${UrlLauncherUtils.defaultDeveloperPhone}',
+                      textDirection: TextDirection.ltr,
+                      style: TextStyle(
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 10),
-                _buildFeatureBullet(
-                  icon: Icons.key_rounded,
-                  text:
-                      'كشف الأرقام السرية (PIN) لجميع المستخدمين والمدير مباشرة على الشاشة.',
-                ),
-                const SizedBox(height: 8),
-                _buildFeatureBullet(
-                  icon: Icons.login_rounded,
-                  text:
-                      'الدخول الفوري باسم المدير أو أي حساب، أو الدخول كـ Super Admin لمعاينة كل شيء (المبيعات، الفواتير، التقارير، المخزون).',
-                ),
-                const SizedBox(height: 8),
-                _buildFeatureBullet(
-                  icon: Icons.timer_outlined,
-                  text:
-                      'تفعيل هذا الجهاز فوراً بنقرة واحدة بالمدة التي تختارها (مدى الحياة، أيام، شهور، سنين، أو تاريخ محدد).',
-                ),
-                const SizedBox(height: 8),
-                _buildFeatureBullet(
-                  icon: Icons.phonelink_setup_rounded,
-                  text:
-                      'توليد أكواد تفعيل لأجهزة عملاء آخرين عن بُعد وإرسالها لهم عبر الواتساب.',
-                ),
-                const SizedBox(height: 8),
-                _buildFeatureBullet(
-                  icon: Icons.lock_reset_rounded,
-                  text:
-                      'استبدال أو مسح حساب المدير في حالات بيع الصيدلية أو الطوارئ دون فقدان البيانات.',
-                ),
-                const SizedBox(height: 24),
+                const SizedBox(height: 18),
                 SizedBox(
-                  height: 52,
+                  height: 48,
                   child: FilledButton.icon(
-                    onPressed: () => showDeveloperControlDialog(context),
+                    onPressed: () async {
+                      final machineId = lic?.primaryMachineId ?? '';
+                      final msg =
+                          'السلام عليكم ${UrlLauncherUtils.defaultDeveloperName}،\n'
+                          'أود التواصل معكم بخصوص ترخيص برنامج صيدليتي.\n'
+                          'كود الجهاز: $machineId';
+                      await UrlLauncherUtils.openWhatsApp(
+                        phone: UrlLauncherUtils.defaultDeveloperPhone,
+                        message: msg,
+                      );
+                      if (context.mounted) {
+                        showAppSnack(
+                          context,
+                          'تم فتح محادثة واتساب للتواصل مع المطور',
+                          kind: SnackKind.success,
+                        );
+                      }
+                    },
                     style: FilledButton.styleFrom(
-                      backgroundColor: AppColors.primary,
-                      foregroundColor: AppColors.onPrimary,
+                      backgroundColor: const Color(0xFF25D366),
+                      foregroundColor: Colors.white,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
                       ),
                       elevation: 2,
                     ),
-                    icon: const Icon(Icons.tune_rounded, size: 22),
+                    icon: const Icon(Icons.chat_bubble_rounded, size: 20),
                     label: const Text(
-                      'فتح لوحة تحكم المطور الشاملة الآن',
+                      'مراسلة المطور عبر واتساب (01201395243)',
                       style: TextStyle(
-                        fontSize: 16,
+                        fontSize: 14.5,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
@@ -275,19 +280,6 @@ class LicenseSettingsView extends ConsumerWidget {
           ),
         ],
       ),
-    );
-  }
-
-  Widget _buildFeatureBullet({required IconData icon, required String text}) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Icon(icon, size: 18, color: AppColors.primary),
-        const SizedBox(width: 10),
-        Expanded(
-          child: Text(text, style: const TextStyle(fontSize: 13, height: 1.35)),
-        ),
-      ],
     );
   }
 }

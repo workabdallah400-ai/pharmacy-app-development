@@ -1,0 +1,14 @@
+{
+  "projectRoot": "C:/Users/abdal/final",
+  "batchFiles": [
+    {
+      "path": ".gitattributes",
+      "language": "unknown",
+      "sizeLines": 24,
+      "fileCategory": "code"
+    }
+  ],
+  "batchImportData": {
+    ".gitattributes": []
+  }
+}

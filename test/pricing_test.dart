@@ -114,6 +114,7 @@ void main() {
       expect(s.withoutPrice, 1);
       expect(s.withoutBarcode, 1);
       expect(s.withoutCost, 1);
+      expect(s.withoutStock, 2);
       expect(s.isEmpty, isFalse);
       expect(PricingSummary.fromRows(const []).isEmpty, isTrue);
     });

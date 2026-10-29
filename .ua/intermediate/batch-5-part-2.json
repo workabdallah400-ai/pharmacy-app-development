@@ -1,0 +1,1066 @@
+{
+  "nodes": [
+    {
+      "id": "file:lib/features/sales/presentation/widgets/return_dialog.dart",
+      "type": "file",
+      "name": "return_dialog.dart",
+      "filePath": "lib/features/sales/presentation/widgets/return_dialog.dart",
+      "summary": "حوار المرتجع التفصيلي: اختيار البنود والكميات، تحديد ما يعود للمخزون، سبب الإرجاع وطريقة الاسترداد، مع تحذير مهلة الاسترجاع وتنفيذ المرتجع عبر SalesActions.",
+      "tags": ["ui", "dialog", "returns", "form", "widget"],
+      "complexity": "complex",
+      "languageNotes": "يدير حالة النموذج عبر خرائط معرّف البند → الكمية/إعادة التخزين، ويعرض الحساب المباشر للمبلغ المسترد باستخدام MoneyMath."
+    },
+    {
+      "id": "function:lib/features/sales/presentation/widgets/return_dialog.dart:showReturnDialog",
+      "type": "function",
+      "name": "showReturnDialog",
+      "filePath": "lib/features/sales/presentation/widgets/return_dialog.dart",
+      "lineRange": [16, 16],
+      "summary": "يفتح حوار المرتجع غير القابل للإغلاق بالنقر خارجه، ويعيد نتيجة المرتجع أو null عند الإلغاء.",
+      "tags": ["dialog", "entry-point", "returns"],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:lib/features/sales/presentation/widgets/return_dialog.dart:_ReturnDialogState",
+      "type": "class",
+      "name": "_ReturnDialogState",
+      "filePath": "lib/features/sales/presentation/widgets/return_dialog.dart",
+      "lineRange": [32, 521],
+      "summary": "حالة حوار المرتجع: خرائط الكميات وإعادة التخزين، حساب المبلغ المسترد لكل بند وإجماليه، أزرار التحديد والمسح، التحقق من الأخطاء وتنفيذ المرتجع ثم إغلاق الحوار بالنتيجة.",
+      "tags": ["state", "form", "returns", "validation"],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:lib/features/sales/presentation/widgets/sale_details_panel.dart",
+      "type": "file",
+      "name": "sale_details_panel.dart",
+      "filePath": "lib/features/sales/presentation/widgets/sale_details_panel.dart",
+      "summary": "لوحة تفاصيل الفاتورة: رأس بالرقم والحالة وطريقة الدفع وأزرار الطباعة والمرتجع، وتبويبان للبنود والمرتجعات مع الإجماليات.",
+      "tags": ["ui", "panel", "invoice", "details", "widget"],
+      "complexity": "complex"
+    },
+    {
+      "id": "class:lib/features/sales/presentation/widgets/sale_details_panel.dart:SaleDetailsPanel",
+      "type": "class",
+      "name": "SaleDetailsPanel",
+      "filePath": "lib/features/sales/presentation/widgets/sale_details_panel.dart",
+      "lineRange": [15, 71],
+      "summary": "ConsumerWidget يراقب saleDetailsProvider(saleId) ويعرض حالات التحميل والخطأ والبيانات داخل تبويبين للبنود والمرتجعات.",
+      "tags": ["widget", "provider-consumer", "details", "invoice"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:lib/features/sales/presentation/widgets/sale_details_panel.dart:_Header",
+      "type": "class",
+      "name": "_Header",
+      "filePath": "lib/features/sales/presentation/widgets/sale_details_panel.dart",
+      "lineRange": [75, 196],
+      "summary": "رأس لوحة التفاصيل: رقم الفاتورة وحالتها وطريقة الدفع والعميل والتاريخ، مع أزرار إعادة الطباعة وفتح المرتجع.",
+      "tags": ["widget", "header", "invoice", "actions"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:lib/features/sales/presentation/widgets/sale_details_panel.dart:_LineCard",
+      "type": "class",
+      "name": "_LineCard",
+      "filePath": "lib/features/sales/presentation/widgets/sale_details_panel.dart",
+      "lineRange": [217, 308],
+      "summary": "بطاقة بند في الفاتورة: اسم الصنف والتشغيلة وتاريخ الصلاحية والكمية والأسعار والمبالغ المرتجعة.",
+      "tags": ["widget", "line-item", "invoice"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:lib/features/sales/presentation/widgets/sale_details_panel.dart:_Totals",
+      "type": "class",
+      "name": "_Totals",
+      "filePath": "lib/features/sales/presentation/widgets/sale_details_panel.dart",
+      "lineRange": [310, 386],
+      "summary": "قسم الإجماليات في اللوحة: الإجمالي الفرعي وخصومات البنود والفاتورة والمدفوع والباقي والصافي بعد المرتجعات.",
+      "tags": ["widget", "totals", "invoice", "money"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:lib/features/sales/presentation/widgets/sale_details_panel.dart:_ReturnsTab",
+      "type": "class",
+      "name": "_ReturnsTab",
+      "filePath": "lib/features/sales/presentation/widgets/sale_details_panel.dart",
+      "lineRange": [390, 527],
+      "summary": "تبويب المرتجعات: يعرض كل عملية مرتجع بتاريخها ورقمها ومبلغها وطريقتها وبنودها، أو رسالة عند عدم وجود مرتجعات.",
+      "tags": ["widget", "returns", "tab", "invoice"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:lib/features/sales/presentation/widgets/sales_badges.dart",
+      "type": "file",
+      "name": "sales_badges.dart",
+      "filePath": "lib/features/sales/presentation/widgets/sales_badges.dart",
+      "summary": "شارات عرض المبيعات: أيقونة ولون واسم مختصر لطرق الدفع، شارة حالة الفاتورة، ونص رقم المستند باتجاه LTR للحفاظ على ترتيب أجزائه.",
+      "tags": ["ui", "widgets", "badges", "payment", "rtl"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:lib/features/sales/presentation/widgets/sales_badges.dart:PaymentMethodUi",
+      "type": "class",
+      "name": "PaymentMethodUi",
+      "filePath": "lib/features/sales/presentation/widgets/sales_badges.dart",
+      "lineRange": [7, 26],
+      "summary": "extension على PaymentMethod يضيف الأيقونة واللون والاسم المختصر المستخدمة في الجداول واللوحات.",
+      "tags": ["extension", "payment", "ui", "styling"],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:lib/features/sales/presentation/widgets/sales_badges.dart:PaymentBadge",
+      "type": "class",
+      "name": "PaymentBadge",
+      "filePath": "lib/features/sales/presentation/widgets/sales_badges.dart",
+      "lineRange": [28, 50],
+      "summary": "widget صغير يعرض أيقونة طريقة الدفع واسمها المختصر بلونها المميز.",
+      "tags": ["widget", "badge", "payment"],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:lib/features/sales/presentation/widgets/sales_badges.dart:SaleStateBadge",
+      "type": "class",
+      "name": "SaleStateBadge",
+      "filePath": "lib/features/sales/presentation/widgets/sales_badges.dart",
+      "lineRange": [52, 74],
+      "summary": "شارة دائرية تعرض حالة الفاتورة (مكتملة/جزئي/مرتجعة) بخلفية شفافة ولون مطابق للحالة.",
+      "tags": ["widget", "badge", "state", "invoice"],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:lib/features/sales/presentation/widgets/sales_badges.dart:DocNumber",
+      "type": "class",
+      "name": "DocNumber",
+      "filePath": "lib/features/sales/presentation/widgets/sales_badges.dart",
+      "lineRange": [77, 90],
+      "summary": "يعرض رقم المستند (INV-/RET-) باتجاه LTR دائماً لتفادي إعادة ترتيب أجزائه في واجهة عربية RTL.",
+      "tags": ["widget", "text", "rtl", "document"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:lib/features/sales/presentation/widgets/sales_summary_bar.dart",
+      "type": "file",
+      "name": "sales_summary_bar.dart",
+      "filePath": "lib/features/sales/presentation/widgets/sales_summary_bar.dart",
+      "summary": "شريط ملخص الفترة: صافي المبيعات وعدد الفواتير والمرتجعات والربح التقديري في بطاقات مؤشرات ملوّنة.",
+      "tags": ["ui", "widgets", "summary", "kpi"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:lib/features/sales/presentation/widgets/sales_summary_bar.dart:SalesSummaryBar",
+      "type": "class",
+      "name": "SalesSummaryBar",
+      "filePath": "lib/features/sales/presentation/widgets/sales_summary_bar.dart",
+      "lineRange": [9, 88],
+      "summary": "ConsumerWidget يقرأ salesTotalsProvider ويعرض بطاقات المؤشرات بما فيها هامش الربح المحسوب من صافي المبيعات والربح التقديري.",
+      "tags": ["widget", "kpi", "summary", "provider-consumer"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:lib/features/sales/presentation/widgets/sales_summary_bar.dart:_Card",
+      "type": "class",
+      "name": "_Card",
+      "filePath": "lib/features/sales/presentation/widgets/sales_summary_bar.dart",
+      "lineRange": [90, 176],
+      "summary": "بطاقة مؤشر واحدة: أيقونة ولون وتسمية وقيمة رئيسية وتفصيل مساعد اختياري بنسبة مرونة محددة.",
+      "tags": ["widget", "card", "kpi", "layout"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:lib/features/sales/presentation/widgets/sales_table.dart",
+      "type": "file",
+      "name": "sales_table.dart",
+      "filePath": "lib/features/sales/presentation/widgets/sales_table.dart",
+      "summary": "جدول الفواتير: رأس أعمدة يتكيف مع عرض النافذة، صفوف قابلة للتحديد مع قائمة إجراءات (طباعة/مرتجع)، حالات فارغة وتحميل، وتذييل بعدد الفواتير.",
+      "tags": ["ui", "table", "sales", "widgets"],
+      "complexity": "complex"
+    },
+    {
+      "id": "class:lib/features/sales/presentation/widgets/sales_table.dart:SalesTable",
+      "type": "class",
+      "name": "SalesTable",
+      "filePath": "lib/features/sales/presentation/widgets/sales_table.dart",
+      "lineRange": [15, 65],
+      "summary": "ConsumerWidget يراقب salesListProvider والفاتورة المحددة، ويبدّل بين التحميل والخطأ والبيانات بحسب العرض المضغوط للشاشة.",
+      "tags": ["widget", "table", "list", "responsive"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:lib/features/sales/presentation/widgets/sales_table.dart:_Header",
+      "type": "class",
+      "name": "_Header",
+      "filePath": "lib/features/sales/presentation/widgets/sales_table.dart",
+      "lineRange": [78, 112],
+      "summary": "رأس الجدول بأعمدة الفاتورة والتاريخ والعميل وطريقة الدفع والإجمالي والحالة، مع نسخة مختصرة للعرض الضيق.",
+      "tags": ["widget", "header", "table"],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:lib/features/sales/presentation/widgets/sales_table.dart:_Row",
+      "type": "class",
+      "name": "_Row",
+      "filePath": "lib/features/sales/presentation/widgets/sales_table.dart",
+      "lineRange": [114, 272],
+      "summary": "صف فاتورة في الجدول: يعرض البيانات ويحدد الصف عند النقر ويوفر قائمة إجراءات للطباعة والمرتجع وفتح التفاصيل.",
+      "tags": ["widget", "row", "actions", "sales"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:lib/features/sales/presentation/widgets/sales_table.dart:_Footer",
+      "type": "class",
+      "name": "_Footer",
+      "filePath": "lib/features/sales/presentation/widgets/sales_table.dart",
+      "lineRange": [304, 335],
+      "summary": "تذييل الجدول: يعرض عدد الفواتير المعروضة وإجمالي قيمها.",
+      "tags": ["widget", "footer", "table", "summary"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:lib/features/sales/presentation/widgets/sales_toolbar.dart",
+      "type": "file",
+      "name": "sales_toolbar.dart",
+      "filePath": "lib/features/sales/presentation/widgets/sales_toolbar.dart",
+      "summary": "شريط البحث والفلاتر: بحث مؤجل (debounce) بالكود أو رقم المستند، اختيار فترة جاهزة أو مخصصة، فلترة بطريقة الدفع والحالة، ومسح الفلاتر الإضافية.",
+      "tags": ["ui", "toolbar", "filter", "search", "widgets"],
+      "complexity": "complex",
+      "languageNotes": "يستخدم Timer لتأجيل البحث 250 مللي ثانية، وTextEditingController مع FocusNode مشترك من salesSearchFocusProvider."
+    },
+    {
+      "id": "class:lib/features/sales/presentation/widgets/sales_toolbar.dart:SalesToolbar",
+      "type": "class",
+      "name": "SalesToolbar",
+      "filePath": "lib/features/sales/presentation/widgets/sales_toolbar.dart",
+      "lineRange": [16, 21],
+      "summary": "StatefulWidget لشريط البحث والفلاتر يعتمد على Riverpod لإدارة حالة الاستعلام.",
+      "tags": ["widget", "toolbar", "search"],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:lib/features/sales/presentation/widgets/sales_toolbar.dart:_SalesToolbarState",
+      "type": "class",
+      "name": "_SalesToolbarState",
+      "filePath": "lib/features/sales/presentation/widgets/sales_toolbar.dart",
+      "lineRange": [23, 251],
+      "summary": "حالة الشريط: مؤقت debounce للبحث، حقل البحث، منتقي النطاق الزمني وتسمية الفترة، قوائم طريقة الدفع والحالة، وزر مسح الفلاتر.",
+      "tags": ["state", "search", "filter", "toolbar"],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:lib/features/sales/printing/receipt_pdf.dart",
+      "type": "file",
+      "name": "receipt_pdf.dart",
+      "filePath": "lib/features/sales/printing/receipt_pdf.dart",
+      "summary": "توليد إيصالات PDF عربية RTL بخط Cairo: فاتورة بيع (مع نسخة مكررة)، إيصال مرتجع، وتقرير وردية، بأحجام خط تتكيف مع عرض الورق (حراري أو A4).",
+      "tags": ["pdf", "printing", "receipt", "invoice", "rtl"],
+      "complexity": "complex",
+      "languageNotes": "يستخدم pdf/widgets مع ThemeData محمّل من assets، وRecord للأحجام (_Sizes)، وفروق عرض الورق لاختيار أحجام الخط."
+    },
+    {
+      "id": "class:lib/features/sales/printing/receipt_pdf.dart:PharmacyInfo",
+      "type": "class",
+      "name": "PharmacyInfo",
+      "filePath": "lib/features/sales/printing/receipt_pdf.dart",
+      "lineRange": [16, 49],
+      "summary": "بيانات الصيدلية المطبوعة على الإيصال (الاسم والعنوان والهاتف والتذييل والرقم الضريبي والسجل التجاري ومهلة الاسترجاع) مع تحميلها من جدول الإعدادات.",
+      "tags": ["data-model", "settings", "invoice", "printing"],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:lib/features/sales/printing/receipt_pdf.dart:ReceiptPdf",
+      "type": "class",
+      "name": "ReceiptPdf",
+      "filePath": "lib/features/sales/printing/receipt_pdf.dart",
+      "lineRange": [54, 518],
+      "summary": "فئة ثابتة تبني مستندات PDF: تحميل خط Cairo مرة واحدة، اختيار أحجام الخط حسب العرض، وبناء الرأس والتذييل والبنود والإجماليات والباركود.",
+      "tags": ["pdf", "generator", "receipt", "printing"],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:lib/features/sales/printing/receipt_pdf.dart:sale",
+      "type": "function",
+      "name": "sale",
+      "filePath": "lib/features/sales/printing/receipt_pdf.dart",
+      "lineRange": [89, 94],
+      "summary": "يبني مستند PDF لفاتورة بيع كاملة: بيانات الصيدلية والفاتورة والبنود المجمّعة والخصومات وطريقة الدفع والباركود، مع دعم وسم النسخة المكررة.",
+      "tags": ["pdf", "invoice", "sales", "printing"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:lib/features/sales/printing/receipt_pdf.dart:returnReceipt",
+      "type": "function",
+      "name": "returnReceipt",
+      "filePath": "lib/features/sales/printing/receipt_pdf.dart",
+      "lineRange": [164, 169],
+      "summary": "يبني مستند PDF لإيصال مرتجع: رقم المرتجع والفاتورة الأصلية وبنود المرتجع ومبلغ الاسترداد وطريقته.",
+      "tags": ["pdf", "returns", "receipt", "printing"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:lib/features/sales/printing/receipt_pdf.dart:shiftReport",
+      "type": "function",
+      "name": "shiftReport",
+      "filePath": "lib/features/sales/printing/receipt_pdf.dart",
+      "lineRange": [223, 229],
+      "summary": "يبني مستند PDF لتقرير الوردية (مرحلي X أو إغلاق Z) مع الإجماليات وتفصيل طرق الدفع والحركات النقدية.",
+      "tags": ["pdf", "shift", "report", "printing"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:lib/features/sales/printing/receipt_printer.dart",
+      "type": "file",
+      "name": "receipt_printer.dart",
+      "filePath": "lib/features/sales/printing/receipt_printer.dart",
+      "summary": "واجهة الطباعة الموحّدة: تحصل على ProviderContainer من أي BuildContext، تقرأ بيانات الصيدلية ومقاس الورق من الإعدادات، ثم تفتح معاينة الطباعة لفاتورة أو مرتجع أو تقرير وردية.",
+      "tags": ["printing", "entry-point", "receipt", "ui-actions"],
+      "complexity": "moderate",
+      "languageNotes": "يستخدم ProviderScope.containerOf للعمل من أي BuildContext دون WidgetRef، ويستدعي ReceiptPdf لتوليد المستند."
+    },
+    {
+      "id": "function:lib/features/sales/printing/receipt_printer.dart:printSaleReceipt",
+      "type": "function",
+      "name": "printSaleReceipt",
+      "filePath": "lib/features/sales/printing/receipt_printer.dart",
+      "lineRange": [26, 49],
+      "summary": "يقرأ تفاصيل الفاتورة وإعدادات الطباعة ويعرض معاينة طباعة فاتورة البيع، مع خيار طباعة نسخة مكررة.",
+      "tags": ["printing", "sales", "preview", "workflow"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:lib/features/sales/printing/receipt_printer.dart:printReturnReceipt",
+      "type": "function",
+      "name": "printReturnReceipt",
+      "filePath": "lib/features/sales/printing/receipt_printer.dart",
+      "lineRange": [52, 74],
+      "summary": "يجلب الفاتورة وإيصال المرتجع المطلوب ثم يعرض معاينة طباعته، أو رسالة خطأ إن لم يوجد.",
+      "tags": ["printing", "returns", "preview", "workflow"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:lib/features/sales/printing/receipt_printer.dart:printShiftReport",
+      "type": "function",
+      "name": "printShiftReport",
+      "filePath": "lib/features/sales/printing/receipt_printer.dart",
+      "lineRange": [77, 104],
+      "summary": "يجلب صف الوردية وإجمالياتها وحركاتها النقدية ثم يعرض معاينة تقرير الوردية (X أو Z).",
+      "tags": ["printing", "shift", "report", "preview"],
+      "complexity": "moderate"
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:lib/features/sales/presentation/widgets/return_dialog.dart",
+      "target": "file:lib/core/database/db_models.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/sales/presentation/widgets/return_dialog.dart",
+      "target": "file:lib/core/database/sales_dao.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/sales/presentation/widgets/return_dialog.dart",
+      "target": "file:lib/core/theme/app_colors.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/sales/presentation/widgets/return_dialog.dart",
+      "target": "file:lib/core/utils/formatters.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/sales/presentation/widgets/return_dialog.dart",
+      "target": "file:lib/core/utils/money_math.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/sales/presentation/widgets/return_dialog.dart",
+      "target": "file:lib/features/sales/application/sales_actions.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/sales/presentation/widgets/return_dialog.dart",
+      "target": "file:lib/features/sales/application/sales_providers.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/sales/presentation/widgets/return_dialog.dart",
+      "target": "file:lib/features/sales/domain/sales_models.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/sales/presentation/widgets/return_dialog.dart",
+      "target": "file:lib/features/sales/presentation/widgets/sales_badges.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/sales/presentation/widgets/sale_details_panel.dart",
+      "target": "file:lib/core/database/db_models.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/sales/presentation/widgets/sale_details_panel.dart",
+      "target": "file:lib/core/theme/app_colors.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/sales/presentation/widgets/sale_details_panel.dart",
+      "target": "file:lib/core/utils/formatters.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/sales/presentation/widgets/sale_details_panel.dart",
+      "target": "file:lib/features/sales/application/sales_providers.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/sales/presentation/widgets/sale_details_panel.dart",
+      "target": "file:lib/features/sales/domain/sales_models.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/sales/presentation/widgets/sale_details_panel.dart",
+      "target": "file:lib/features/sales/presentation/sales_ui_actions.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/sales/presentation/widgets/sale_details_panel.dart",
+      "target": "file:lib/features/sales/presentation/widgets/sales_badges.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/sales/presentation/widgets/sale_details_panel.dart",
+      "target": "file:lib/features/sales/printing/receipt_printer.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/sales/presentation/widgets/sales_badges.dart",
+      "target": "file:lib/core/database/db_models.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/sales/presentation/widgets/sales_badges.dart",
+      "target": "file:lib/core/theme/app_colors.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/sales/presentation/widgets/sales_badges.dart",
+      "target": "file:lib/features/sales/domain/sales_models.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/sales/presentation/widgets/sales_summary_bar.dart",
+      "target": "file:lib/core/theme/app_colors.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/sales/presentation/widgets/sales_summary_bar.dart",
+      "target": "file:lib/core/utils/formatters.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/sales/presentation/widgets/sales_summary_bar.dart",
+      "target": "file:lib/features/sales/application/sales_providers.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/sales/presentation/widgets/sales_table.dart",
+      "target": "file:lib/core/database/sales_dao.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/sales/presentation/widgets/sales_table.dart",
+      "target": "file:lib/core/theme/app_colors.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/sales/presentation/widgets/sales_table.dart",
+      "target": "file:lib/core/utils/formatters.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/sales/presentation/widgets/sales_table.dart",
+      "target": "file:lib/features/sales/application/sales_providers.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/sales/presentation/widgets/sales_table.dart",
+      "target": "file:lib/features/sales/domain/sales_models.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/sales/presentation/widgets/sales_table.dart",
+      "target": "file:lib/features/sales/presentation/sales_ui_actions.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/sales/presentation/widgets/sales_table.dart",
+      "target": "file:lib/features/sales/presentation/widgets/sales_badges.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/sales/presentation/widgets/sales_table.dart",
+      "target": "file:lib/features/sales/printing/receipt_printer.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/sales/presentation/widgets/sales_toolbar.dart",
+      "target": "file:lib/core/database/db_models.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/sales/presentation/widgets/sales_toolbar.dart",
+      "target": "file:lib/core/database/sales_dao.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/sales/presentation/widgets/sales_toolbar.dart",
+      "target": "file:lib/core/providers/core_providers.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/sales/presentation/widgets/sales_toolbar.dart",
+      "target": "file:lib/core/theme/app_colors.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/sales/presentation/widgets/sales_toolbar.dart",
+      "target": "file:lib/core/utils/formatters.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/sales/presentation/widgets/sales_toolbar.dart",
+      "target": "file:lib/features/sales/application/sales_providers.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/sales/presentation/widgets/sales_toolbar.dart",
+      "target": "file:lib/shared/widgets/app_snackbar.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/sales/printing/receipt_pdf.dart",
+      "target": "file:lib/core/database/db_models.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/sales/printing/receipt_pdf.dart",
+      "target": "file:lib/core/database/shifts_dao.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/sales/printing/receipt_pdf.dart",
+      "target": "file:lib/core/utils/formatters.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/sales/printing/receipt_pdf.dart",
+      "target": "file:lib/features/sales/domain/sales_models.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/sales/printing/receipt_pdf.dart",
+      "target": "file:lib/features/shifts/domain/shift_models.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/sales/printing/receipt_printer.dart",
+      "target": "file:lib/core/database/sales_dao.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/sales/printing/receipt_printer.dart",
+      "target": "file:lib/core/database/shifts_dao.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/sales/printing/receipt_printer.dart",
+      "target": "file:lib/core/providers/core_providers.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/sales/printing/receipt_printer.dart",
+      "target": "file:lib/features/sales/domain/sales_models.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/sales/printing/receipt_printer.dart",
+      "target": "file:lib/features/sales/printing/print_preview_dialog.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/sales/printing/receipt_printer.dart",
+      "target": "file:lib/features/sales/printing/receipt_pdf.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/sales/printing/receipt_printer.dart",
+      "target": "file:lib/features/shifts/domain/shift_models.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/sales/printing/receipt_printer.dart",
+      "target": "file:lib/shared/widgets/app_snackbar.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/sales/presentation/widgets/return_dialog.dart",
+      "target": "function:lib/features/sales/presentation/widgets/return_dialog.dart:showReturnDialog",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/sales/presentation/widgets/return_dialog.dart",
+      "target": "class:lib/features/sales/presentation/widgets/return_dialog.dart:_ReturnDialogState",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/sales/presentation/widgets/sale_details_panel.dart",
+      "target": "class:lib/features/sales/presentation/widgets/sale_details_panel.dart:SaleDetailsPanel",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/sales/presentation/widgets/sale_details_panel.dart",
+      "target": "class:lib/features/sales/presentation/widgets/sale_details_panel.dart:_Header",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/sales/presentation/widgets/sale_details_panel.dart",
+      "target": "class:lib/features/sales/presentation/widgets/sale_details_panel.dart:_LineCard",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/sales/presentation/widgets/sale_details_panel.dart",
+      "target": "class:lib/features/sales/presentation/widgets/sale_details_panel.dart:_Totals",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/sales/presentation/widgets/sale_details_panel.dart",
+      "target": "class:lib/features/sales/presentation/widgets/sale_details_panel.dart:_ReturnsTab",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/sales/presentation/widgets/sales_badges.dart",
+      "target": "class:lib/features/sales/presentation/widgets/sales_badges.dart:PaymentMethodUi",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/sales/presentation/widgets/sales_badges.dart",
+      "target": "class:lib/features/sales/presentation/widgets/sales_badges.dart:PaymentBadge",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/sales/presentation/widgets/sales_badges.dart",
+      "target": "class:lib/features/sales/presentation/widgets/sales_badges.dart:SaleStateBadge",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/sales/presentation/widgets/sales_badges.dart",
+      "target": "class:lib/features/sales/presentation/widgets/sales_badges.dart:DocNumber",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/sales/presentation/widgets/sales_summary_bar.dart",
+      "target": "class:lib/features/sales/presentation/widgets/sales_summary_bar.dart:SalesSummaryBar",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/sales/presentation/widgets/sales_summary_bar.dart",
+      "target": "class:lib/features/sales/presentation/widgets/sales_summary_bar.dart:_Card",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/sales/presentation/widgets/sales_table.dart",
+      "target": "class:lib/features/sales/presentation/widgets/sales_table.dart:SalesTable",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/sales/presentation/widgets/sales_table.dart",
+      "target": "class:lib/features/sales/presentation/widgets/sales_table.dart:_Header",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/sales/presentation/widgets/sales_table.dart",
+      "target": "class:lib/features/sales/presentation/widgets/sales_table.dart:_Row",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/sales/presentation/widgets/sales_table.dart",
+      "target": "class:lib/features/sales/presentation/widgets/sales_table.dart:_Footer",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/sales/presentation/widgets/sales_toolbar.dart",
+      "target": "class:lib/features/sales/presentation/widgets/sales_toolbar.dart:SalesToolbar",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/sales/presentation/widgets/sales_toolbar.dart",
+      "target": "class:lib/features/sales/presentation/widgets/sales_toolbar.dart:_SalesToolbarState",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/sales/printing/receipt_pdf.dart",
+      "target": "class:lib/features/sales/printing/receipt_pdf.dart:PharmacyInfo",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/sales/printing/receipt_pdf.dart",
+      "target": "class:lib/features/sales/printing/receipt_pdf.dart:ReceiptPdf",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/sales/printing/receipt_pdf.dart",
+      "target": "function:lib/features/sales/printing/receipt_pdf.dart:sale",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/sales/printing/receipt_pdf.dart",
+      "target": "function:lib/features/sales/printing/receipt_pdf.dart:returnReceipt",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/sales/printing/receipt_pdf.dart",
+      "target": "function:lib/features/sales/printing/receipt_pdf.dart:shiftReport",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/sales/printing/receipt_printer.dart",
+      "target": "function:lib/features/sales/printing/receipt_printer.dart:printSaleReceipt",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/sales/printing/receipt_printer.dart",
+      "target": "function:lib/features/sales/printing/receipt_printer.dart:printReturnReceipt",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/sales/printing/receipt_printer.dart",
+      "target": "function:lib/features/sales/printing/receipt_printer.dart:printShiftReport",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/sales/presentation/widgets/return_dialog.dart",
+      "target": "function:lib/features/sales/presentation/widgets/return_dialog.dart:showReturnDialog",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/sales/presentation/widgets/sale_details_panel.dart",
+      "target": "class:lib/features/sales/presentation/widgets/sale_details_panel.dart:SaleDetailsPanel",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/sales/presentation/widgets/sales_badges.dart",
+      "target": "class:lib/features/sales/presentation/widgets/sales_badges.dart:PaymentMethodUi",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/sales/presentation/widgets/sales_badges.dart",
+      "target": "class:lib/features/sales/presentation/widgets/sales_badges.dart:PaymentBadge",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/sales/presentation/widgets/sales_badges.dart",
+      "target": "class:lib/features/sales/presentation/widgets/sales_badges.dart:SaleStateBadge",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/sales/presentation/widgets/sales_badges.dart",
+      "target": "class:lib/features/sales/presentation/widgets/sales_badges.dart:DocNumber",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/sales/presentation/widgets/sales_summary_bar.dart",
+      "target": "class:lib/features/sales/presentation/widgets/sales_summary_bar.dart:SalesSummaryBar",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/sales/presentation/widgets/sales_table.dart",
+      "target": "class:lib/features/sales/presentation/widgets/sales_table.dart:SalesTable",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/sales/presentation/widgets/sales_toolbar.dart",
+      "target": "class:lib/features/sales/presentation/widgets/sales_toolbar.dart:SalesToolbar",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/sales/printing/receipt_pdf.dart",
+      "target": "class:lib/features/sales/printing/receipt_pdf.dart:PharmacyInfo",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/sales/printing/receipt_pdf.dart",
+      "target": "class:lib/features/sales/printing/receipt_pdf.dart:ReceiptPdf",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/sales/printing/receipt_printer.dart",
+      "target": "function:lib/features/sales/printing/receipt_printer.dart:printSaleReceipt",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/sales/printing/receipt_printer.dart",
+      "target": "function:lib/features/sales/printing/receipt_printer.dart:printReturnReceipt",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/sales/printing/receipt_printer.dart",
+      "target": "function:lib/features/sales/printing/receipt_printer.dart:printShiftReport",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:lib/features/sales/presentation/widgets/return_dialog.dart:_ReturnDialogState",
+      "target": "function:lib/features/sales/application/sales_actions.dart:processReturn",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:lib/features/sales/presentation/widgets/return_dialog.dart:_ReturnDialogState",
+      "target": "function:lib/core/utils/money_math.dart:refundFor",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:lib/features/sales/presentation/widgets/sale_details_panel.dart:_Header",
+      "target": "function:lib/features/sales/printing/receipt_printer.dart:printSaleReceipt",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:lib/features/sales/presentation/widgets/sale_details_panel.dart:_Header",
+      "target": "function:lib/features/sales/presentation/sales_ui_actions.dart:openReturnForSale",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:lib/features/sales/presentation/widgets/sales_table.dart:_Row",
+      "target": "function:lib/features/sales/printing/receipt_printer.dart:printSaleReceipt",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:lib/features/sales/presentation/widgets/sales_table.dart:_Row",
+      "target": "function:lib/features/sales/presentation/sales_ui_actions.dart:openReturnForSale",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:lib/features/sales/printing/receipt_printer.dart:printSaleReceipt",
+      "target": "function:lib/features/sales/printing/receipt_pdf.dart:sale",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:lib/features/sales/printing/receipt_printer.dart:printReturnReceipt",
+      "target": "function:lib/features/sales/printing/receipt_pdf.dart:returnReceipt",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:lib/features/sales/printing/receipt_printer.dart:printShiftReport",
+      "target": "function:lib/features/sales/printing/receipt_pdf.dart:shiftReport",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:lib/features/sales/presentation/widgets/sales_badges.dart:PaymentMethodUi",
+      "target": "class:lib/core/database/db_models.dart:PaymentMethod",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "nodes": [
+    {
+      "id": "file:.gitattributes",
+      "type": "file",
+      "name": ".gitattributes",
+      "filePath": ".gitattributes",
+      "summary": "ملف إعدادات Git يضبط طريقة التعامل مع نهايات الأسطر وأنواع الملفات في المستودع: يفرض LF على ملفات Dart وMarkdown وYAML وسكربتات Inno Setup، ويفرض CRLF على السكربتات والملفات النصية الخاصة بمُثبّت الويندوز، ويصنّف الأصول الثنائية (الصور والخطوط وقواعد البيانات وPDF وEXE) كـ binary.",
+      "tags": ["configuration", "git", "line-endings", "build-system", "installer"],
+      "complexity": "simple",
+      "languageNotes": "يستخدم صيغة gitattributes مع السمات text و eol=lf/eol=crlf و binary؛ ضبط eol=crlf على installer/*.txt ضروري لأن Notepad على ويندوز لا يعرض الأسطر بشكل صحيح مع LF."
+    }
+  ],
+  "edges": []
+}

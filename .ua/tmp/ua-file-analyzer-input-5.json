@@ -1,0 +1,216 @@
+{
+  "projectRoot": "C:/Users/abdal/final",
+  "batchFiles": [
+    {
+      "path": "lib/core/database/db_models.dart",
+      "language": "dart",
+      "sizeLines": 193,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/core/database/sales_dao.dart",
+      "language": "dart",
+      "sizeLines": 603,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/core/utils/money_math.dart",
+      "language": "dart",
+      "sizeLines": 45,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/sales/application/sales_actions.dart",
+      "language": "dart",
+      "sizeLines": 37,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/sales/application/sales_providers.dart",
+      "language": "dart",
+      "sizeLines": 188,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/sales/domain/sales_models.dart",
+      "language": "dart",
+      "sizeLines": 428,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/sales/presentation/sales_screen.dart",
+      "language": "dart",
+      "sizeLines": 100,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/sales/presentation/sales_ui_actions.dart",
+      "language": "dart",
+      "sizeLines": 105,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/sales/presentation/widgets/return_dialog.dart",
+      "language": "dart",
+      "sizeLines": 667,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/sales/presentation/widgets/sale_details_panel.dart",
+      "language": "dart",
+      "sizeLines": 527,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/sales/presentation/widgets/sales_badges.dart",
+      "language": "dart",
+      "sizeLines": 90,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/sales/presentation/widgets/sales_summary_bar.dart",
+      "language": "dart",
+      "sizeLines": 176,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/sales/presentation/widgets/sales_table.dart",
+      "language": "dart",
+      "sizeLines": 335,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/sales/presentation/widgets/sales_toolbar.dart",
+      "language": "dart",
+      "sizeLines": 251,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/sales/printing/receipt_pdf.dart",
+      "language": "dart",
+      "sizeLines": 518,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/sales/printing/receipt_printer.dart",
+      "language": "dart",
+      "sizeLines": 104,
+      "fileCategory": "code"
+    }
+  ],
+  "batchImportData": {
+    "lib/core/database/db_models.dart": [],
+    "lib/core/database/sales_dao.dart": [
+      "lib/core/database/database_helper.dart",
+      "lib/core/database/db_schema.dart",
+      "lib/core/utils/money_math.dart"
+    ],
+    "lib/core/utils/money_math.dart": [],
+    "lib/features/sales/application/sales_actions.dart": [
+      "lib/core/database/db_models.dart",
+      "lib/core/database/sales_dao.dart",
+      "lib/core/providers/core_providers.dart"
+    ],
+    "lib/features/sales/application/sales_providers.dart": [
+      "lib/core/database/db_models.dart",
+      "lib/core/database/sales_dao.dart",
+      "lib/core/providers/core_providers.dart",
+      "lib/features/sales/domain/sales_models.dart"
+    ],
+    "lib/features/sales/domain/sales_models.dart": [
+      "lib/core/database/db_models.dart",
+      "lib/core/database/sales_dao.dart",
+      "lib/core/theme/app_colors.dart",
+      "lib/core/utils/formatters.dart",
+      "lib/core/utils/money_math.dart"
+    ],
+    "lib/features/sales/presentation/sales_screen.dart": [
+      "lib/app/navigation.dart",
+      "lib/features/sales/application/sales_providers.dart",
+      "lib/features/sales/presentation/sales_ui_actions.dart",
+      "lib/features/sales/presentation/widgets/sale_details_panel.dart",
+      "lib/features/sales/presentation/widgets/sales_summary_bar.dart",
+      "lib/features/sales/presentation/widgets/sales_table.dart",
+      "lib/features/sales/presentation/widgets/sales_toolbar.dart",
+      "lib/features/sales/printing/receipt_printer.dart"
+    ],
+    "lib/features/sales/presentation/sales_ui_actions.dart": [
+      "lib/core/database/sales_dao.dart",
+      "lib/core/providers/core_providers.dart",
+      "lib/core/theme/app_colors.dart",
+      "lib/core/utils/formatters.dart",
+      "lib/features/sales/domain/sales_models.dart",
+      "lib/features/sales/presentation/widgets/return_dialog.dart",
+      "lib/features/sales/printing/receipt_printer.dart",
+      "lib/features/shifts/presentation/widgets/shift_dialogs.dart",
+      "lib/shared/widgets/app_snackbar.dart"
+    ],
+    "lib/features/sales/presentation/widgets/return_dialog.dart": [
+      "lib/core/database/db_models.dart",
+      "lib/core/database/sales_dao.dart",
+      "lib/core/theme/app_colors.dart",
+      "lib/core/utils/formatters.dart",
+      "lib/core/utils/money_math.dart",
+      "lib/features/sales/application/sales_actions.dart",
+      "lib/features/sales/application/sales_providers.dart",
+      "lib/features/sales/domain/sales_models.dart",
+      "lib/features/sales/presentation/widgets/sales_badges.dart"
+    ],
+    "lib/features/sales/presentation/widgets/sale_details_panel.dart": [
+      "lib/core/database/db_models.dart",
+      "lib/core/theme/app_colors.dart",
+      "lib/core/utils/formatters.dart",
+      "lib/features/sales/application/sales_providers.dart",
+      "lib/features/sales/domain/sales_models.dart",
+      "lib/features/sales/presentation/sales_ui_actions.dart",
+      "lib/features/sales/presentation/widgets/sales_badges.dart",
+      "lib/features/sales/printing/receipt_printer.dart"
+    ],
+    "lib/features/sales/presentation/widgets/sales_badges.dart": [
+      "lib/core/database/db_models.dart",
+      "lib/core/theme/app_colors.dart",
+      "lib/features/sales/domain/sales_models.dart"
+    ],
+    "lib/features/sales/presentation/widgets/sales_summary_bar.dart": [
+      "lib/core/theme/app_colors.dart",
+      "lib/core/utils/formatters.dart",
+      "lib/features/sales/application/sales_providers.dart"
+    ],
+    "lib/features/sales/presentation/widgets/sales_table.dart": [
+      "lib/core/database/sales_dao.dart",
+      "lib/core/theme/app_colors.dart",
+      "lib/core/utils/formatters.dart",
+      "lib/features/sales/application/sales_providers.dart",
+      "lib/features/sales/domain/sales_models.dart",
+      "lib/features/sales/presentation/sales_ui_actions.dart",
+      "lib/features/sales/presentation/widgets/sales_badges.dart",
+      "lib/features/sales/printing/receipt_printer.dart"
+    ],
+    "lib/features/sales/presentation/widgets/sales_toolbar.dart": [
+      "lib/core/database/db_models.dart",
+      "lib/core/database/sales_dao.dart",
+      "lib/core/providers/core_providers.dart",
+      "lib/core/theme/app_colors.dart",
+      "lib/core/utils/formatters.dart",
+      "lib/features/sales/application/sales_providers.dart",
+      "lib/shared/widgets/app_snackbar.dart"
+    ],
+    "lib/features/sales/printing/receipt_pdf.dart": [
+      "lib/core/database/db_models.dart",
+      "lib/core/database/shifts_dao.dart",
+      "lib/core/utils/formatters.dart",
+      "lib/features/sales/domain/sales_models.dart",
+      "lib/features/shifts/domain/shift_models.dart"
+    ],
+    "lib/features/sales/printing/receipt_printer.dart": [
+      "lib/core/database/sales_dao.dart",
+      "lib/core/database/shifts_dao.dart",
+      "lib/core/providers/core_providers.dart",
+      "lib/features/sales/domain/sales_models.dart",
+      "lib/features/sales/printing/print_preview_dialog.dart",
+      "lib/features/sales/printing/receipt_pdf.dart",
+      "lib/features/shifts/domain/shift_models.dart",
+      "lib/shared/widgets/app_snackbar.dart"
+    ]
+  }
+}

@@ -1,0 +1,155 @@
+{
+  "projectRoot": "C:/Users/abdal/final",
+  "batchFiles": [
+    {
+      "path": "lib/core/audit/audit_session.dart",
+      "language": "dart",
+      "sizeLines": 20,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/core/database/database_helper.dart",
+      "language": "dart",
+      "sizeLines": 3027,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/core/database/db_schema.dart",
+      "language": "dart",
+      "sizeLines": 658,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/core/database/reports_dao.dart",
+      "language": "dart",
+      "sizeLines": 210,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/core/database/seed_data.dart",
+      "language": "dart",
+      "sizeLines": 432,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/core/database/shifts_dao.dart",
+      "language": "dart",
+      "sizeLines": 350,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/core/utils/barcode_utils.dart",
+      "language": "dart",
+      "sizeLines": 29,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/inventory/presentation/widgets/inventory_stats_bar.dart",
+      "language": "dart",
+      "sizeLines": 193,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/shifts/application/shift_providers.dart",
+      "language": "dart",
+      "sizeLines": 112,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/shifts/domain/shift_models.dart",
+      "language": "dart",
+      "sizeLines": 137,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/shifts/presentation/widgets/close_shift_dialog.dart",
+      "language": "dart",
+      "sizeLines": 470,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/shifts/presentation/widgets/current_shift_view.dart",
+      "language": "dart",
+      "sizeLines": 480,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/shifts/presentation/widgets/shift_dialogs.dart",
+      "language": "dart",
+      "sizeLines": 342,
+      "fileCategory": "code"
+    }
+  ],
+  "batchImportData": {
+    "lib/core/audit/audit_session.dart": [],
+    "lib/core/database/database_helper.dart": [
+      "lib/core/audit/audit_session.dart",
+      "lib/core/database/db_models.dart",
+      "lib/core/database/db_schema.dart",
+      "lib/core/database/seed_data.dart",
+      "lib/core/utils/arabic_search.dart",
+      "lib/core/utils/barcode_utils.dart",
+      "lib/core/utils/money_math.dart"
+    ],
+    "lib/core/database/db_schema.dart": [],
+    "lib/core/database/reports_dao.dart": [
+      "lib/core/database/database_helper.dart",
+      "lib/core/database/db_schema.dart"
+    ],
+    "lib/core/database/seed_data.dart": [
+      "lib/core/database/db_schema.dart",
+      "lib/features/inventory/domain/drug_catalog.dart"
+    ],
+    "lib/core/database/shifts_dao.dart": [
+      "lib/core/database/database_helper.dart",
+      "lib/core/database/db_schema.dart"
+    ],
+    "lib/core/utils/barcode_utils.dart": [],
+    "lib/features/inventory/presentation/widgets/inventory_stats_bar.dart": [
+      "lib/core/database/database_helper.dart",
+      "lib/core/theme/app_colors.dart",
+      "lib/core/utils/formatters.dart",
+      "lib/features/inventory/application/inventory_providers.dart"
+    ],
+    "lib/features/shifts/application/shift_providers.dart": [
+      "lib/core/database/database_helper.dart",
+      "lib/core/database/shifts_dao.dart",
+      "lib/core/providers/core_providers.dart",
+      "lib/features/shifts/domain/shift_models.dart"
+    ],
+    "lib/features/shifts/domain/shift_models.dart": [
+      "lib/core/utils/formatters.dart"
+    ],
+    "lib/features/shifts/presentation/widgets/close_shift_dialog.dart": [
+      "lib/core/database/shifts_dao.dart",
+      "lib/core/theme/app_colors.dart",
+      "lib/core/utils/formatters.dart",
+      "lib/features/inventory/presentation/widgets/form_fields.dart",
+      "lib/features/shifts/application/shift_providers.dart",
+      "lib/features/shifts/domain/shift_models.dart"
+    ],
+    "lib/features/shifts/presentation/widgets/current_shift_view.dart": [
+      "lib/core/database/shifts_dao.dart",
+      "lib/core/providers/core_providers.dart",
+      "lib/core/theme/app_colors.dart",
+      "lib/core/utils/formatters.dart",
+      "lib/features/inventory/presentation/widgets/form_fields.dart",
+      "lib/features/sales/printing/receipt_printer.dart",
+      "lib/features/shifts/application/shift_providers.dart",
+      "lib/features/shifts/domain/shift_models.dart",
+      "lib/features/shifts/presentation/widgets/close_shift_dialog.dart",
+      "lib/features/shifts/presentation/widgets/shift_dialogs.dart",
+      "lib/shared/widgets/app_snackbar.dart",
+      "lib/shared/widgets/dashboard_cards.dart"
+    ],
+    "lib/features/shifts/presentation/widgets/shift_dialogs.dart": [
+      "lib/core/database/shifts_dao.dart",
+      "lib/core/providers/core_providers.dart",
+      "lib/core/theme/app_colors.dart",
+      "lib/core/utils/formatters.dart",
+      "lib/features/inventory/presentation/widgets/form_fields.dart",
+      "lib/features/shifts/application/shift_providers.dart",
+      "lib/features/shifts/domain/shift_models.dart"
+    ]
+  }
+}

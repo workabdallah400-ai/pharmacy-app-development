@@ -20,6 +20,11 @@ class InventoryTable extends ConsumerWidget {
     final query = ref.watch(inventoryQueryProvider);
 
     return Card(
+      elevation: 0,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: BorderSide(color: AppColors.border),
+      ),
       clipBehavior: Clip.antiAlias,
       child: LayoutBuilder(
         builder: (context, constraints) {
@@ -27,7 +32,7 @@ class InventoryTable extends ConsumerWidget {
           return Column(
             children: [
               _HeaderRow(compact: compact),
-              const Divider(),
+              const Divider(height: 1),
               Expanded(
                 child: list.when(
                   skipLoadingOnReload: true,
@@ -43,7 +48,7 @@ class InventoryTable extends ConsumerWidget {
                       ? _EmptyState(filtered: query.hasActiveFilters)
                       : ListView.builder(
                           itemCount: items.length,
-                          itemExtent: 64,
+                          itemExtent: 68,
                           itemBuilder: (context, i) => _ProductRow(
                             item: items[i],
                             compact: compact,
@@ -54,7 +59,7 @@ class InventoryTable extends ConsumerWidget {
                         ),
                 ),
               ),
-              const Divider(),
+              const Divider(height: 1),
               _Footer(count: list.value?.length),
             ],
           );

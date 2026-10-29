@@ -20,8 +20,11 @@ class InventoryStatsBar extends ConsumerWidget {
     void apply(InventoryFilter f) =>
         notifier.setFilter(filter == f ? InventoryFilter.all : f);
 
+    final textScale = MediaQuery.textScalerOf(context).scale(1.0);
+    final barHeight = (92.0 * textScale).clamp(92.0, 118.0);
+
     return SizedBox(
-      height: 92,
+      height: barHeight,
       child: Row(
         children: [
           _StatCard(
@@ -158,14 +161,16 @@ class _StatCard extends StatelessWidget {
                             color: AppColors.textSecondary,
                           ),
                         ),
-                        FittedBox(
-                          fit: BoxFit.scaleDown,
-                          alignment: AlignmentDirectional.centerStart,
-                          child: Text(
-                            value,
-                            style: const TextStyle(
-                              fontSize: 19,
-                              fontWeight: FontWeight.w700,
+                        Flexible(
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: AlignmentDirectional.centerStart,
+                            child: Text(
+                              value,
+                              style: const TextStyle(
+                                fontSize: 19,
+                                fontWeight: FontWeight.w700,
+                              ),
                             ),
                           ),
                         ),

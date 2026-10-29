@@ -1,0 +1,1038 @@
+{
+  "nodes": [
+    {
+      "id": "file:lib/features/reports/presentation/widgets/returns_tab.dart",
+      "type": "file",
+      "name": "returns_tab.dart",
+      "filePath": "lib/features/reports/presentation/widgets/returns_tab.dart",
+      "summary": "تبويب المرتجعات: مؤشرات إجمالية، مخطط أسباب الإرجاع، وجدول الأصناف الأكثر إرجاعاً مع تصدير Excel.",
+      "tags": [
+        "widget",
+        "reporting",
+        "returns",
+        "charts"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:lib/features/reports/presentation/widgets/stock_tab.dart",
+      "type": "file",
+      "name": "stock_tab.dart",
+      "filePath": "lib/features/reports/presentation/widgets/stock_tab.dart",
+      "summary": "تبويب المخزون: توزيع الصلاحية على دلاء زمنية، جدول دفعات قاربت الانتهاء، تقييم المخزون حسب الفئة، والأصناف الراكدة.",
+      "tags": [
+        "widget",
+        "inventory",
+        "expiry",
+        "reporting"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:lib/features/reports/presentation/widgets/tax_tab.dart",
+      "type": "file",
+      "name": "tax_tab.dart",
+      "filePath": "lib/features/reports/presentation/widgets/tax_tab.dart",
+      "summary": "تبويب الضريبة: ملخص الضريبة للفترة، جدول شهري، إعدادات النسبة، وتصدير Excel وطباعة تقرير PDF.",
+      "tags": [
+        "widget",
+        "tax",
+        "reporting",
+        "printing"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:lib/features/reports/printing/tax_report_pdf.dart",
+      "type": "file",
+      "name": "tax_report_pdf.dart",
+      "filePath": "lib/features/reports/printing/tax_report_pdf.dart",
+      "summary": "تقرير ضريبة القيمة المضافة بصيغة PDF بمقاس A4 مع ترويسة الصيدلية وجدول شهري وخط Cairo، جاهز للطباعة أو الحفظ مع الإقرار.",
+      "tags": [
+        "pdf",
+        "tax",
+        "printing",
+        "reporting"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:lib/features/sales/printing/print_preview_dialog.dart",
+      "type": "file",
+      "name": "print_preview_dialog.dart",
+      "filePath": "lib/features/sales/printing/print_preview_dialog.dart",
+      "summary": "حوار معاينة وطباعة PDF بواجهة عربية بالكامل، يخفي أزرار المكتبة الإنجليزية ويوفّر طباعة مباشرة أو حفظ الملف على القرص.",
+      "tags": [
+        "dialog",
+        "printing",
+        "pdf",
+        "preview"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:lib/features/shifts/presentation/widgets/shift_history_view.dart",
+      "type": "file",
+      "name": "shift_history_view.dart",
+      "filePath": "lib/features/shifts/presentation/widgets/shift_history_view.dart",
+      "summary": "عرض سجل الورديات: بطاقات ملخص، جدول الورديات المفتوحة والمغلقة مع الفروقات، وتصدير Excel وإعادة طباعة تقرير الوردية.",
+      "tags": [
+        "widget",
+        "shifts",
+        "history",
+        "reporting"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:lib/shared/export/xlsx_export.dart",
+      "type": "file",
+      "name": "xlsx_export.dart",
+      "filePath": "lib/shared/export/xlsx_export.dart",
+      "summary": "مُصدِّر Excel خفيف يبني ملف XLSX (حزمة ZIP من أجزاء XML) يدوياً دون حزم ثقيلة، مع أوراق متعددة وتنسيق أرقام وأزرار تصدير جاهزة.",
+      "tags": [
+        "export",
+        "xlsx",
+        "file-format",
+        "serialization"
+      ],
+      "complexity": "complex",
+      "languageNotes": "يبني بنية OOXML يدوياً (Content Types وRelationships وWorkbook وStyles وWorksheets) ثم يضغطها بـ archive/ZipEncoder."
+    },
+    {
+      "id": "file:lib/shared/widgets/charts.dart",
+      "type": "file",
+      "name": "charts.dart",
+      "filePath": "lib/shared/widgets/charts.dart",
+      "summary": "رسوم بيانية خفيفة مبنية من Widgets وCanvas مباشرة دون حزم خارجية: أعمدة رأسية وأفقية ومخطط دائري، مع دعم RTL وتلميحات عربية.",
+      "tags": [
+        "widget",
+        "charts",
+        "canvas",
+        "visualization"
+      ],
+      "complexity": "complex",
+      "languageNotes": "يعتمد CustomPainter لرسم المخطط الدائري، ما يتيح رسماً متجاوباً بلا اعتماد على حزم مخططات خارجية."
+    },
+    {
+      "id": "file:lib/shared/widgets/dashboard_cards.dart",
+      "type": "file",
+      "name": "dashboard_cards.dart",
+      "filePath": "lib/shared/widgets/dashboard_cards.dart",
+      "summary": "بطاقات لوحة المعلومات المشتركة: بطاقة قسم بعنوان وأيقونة، بطاقة مؤشر أداء مع مقارنة بالفترة السابقة، وشريحة نسبة التغيّر.",
+      "tags": [
+        "widget",
+        "dashboard",
+        "cards",
+        "shared"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:lib/features/reports/presentation/widgets/returns_tab.dart:ReturnsTab",
+      "type": "class",
+      "name": "ReturnsTab",
+      "filePath": "lib/features/reports/presentation/widgets/returns_tab.dart",
+      "lineRange": [
+        13,
+        237
+      ],
+      "summary": "يبني تبويب المرتجعات من بطاقات المؤشرات ومخطط أسباب الإرجاع وقائمة الأصناف الأعلى إرجاعاً.",
+      "tags": [
+        "widget",
+        "reporting",
+        "returns"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "class:lib/features/reports/presentation/widgets/stock_tab.dart:_StockTabState",
+      "type": "class",
+      "name": "_StockTabState",
+      "filePath": "lib/features/reports/presentation/widgets/stock_tab.dart",
+      "lineRange": [
+        24,
+        128
+      ],
+      "summary": "يدير حالة تبويب المخزون: الدلو المحدد للصلاحية وتحميل تقرير الصلاحية والتقييم وأصناف الركود.",
+      "tags": [
+        "state",
+        "widget",
+        "expiry"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "class:lib/features/reports/presentation/widgets/stock_tab.dart:_ExpiryRow",
+      "type": "class",
+      "name": "_ExpiryRow",
+      "filePath": "lib/features/reports/presentation/widgets/stock_tab.dart",
+      "lineRange": [
+        239,
+        337
+      ],
+      "summary": "صف دفعة في جدول الصلاحية يعرض الصنف والكمية وتاريخ الانتهاء والأيام المتبقية بتنبيه لوني.",
+      "tags": [
+        "widget",
+        "table-row",
+        "expiry"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:lib/features/reports/presentation/widgets/stock_tab.dart:_SlowMoversCard",
+      "type": "class",
+      "name": "_SlowMoversCard",
+      "filePath": "lib/features/reports/presentation/widgets/stock_tab.dart",
+      "lineRange": [
+        448,
+        572
+      ],
+      "summary": "بطاقة الأصناف الراكدة مع منتقي عدد أيام الركود وقائمة الأصناف وقيمة المخزون.",
+      "tags": [
+        "widget",
+        "slow-moving",
+        "inventory"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "class:lib/features/reports/presentation/widgets/tax_tab.dart:TaxTab",
+      "type": "class",
+      "name": "TaxTab",
+      "filePath": "lib/features/reports/presentation/widgets/tax_tab.dart",
+      "lineRange": [
+        19,
+        200
+      ],
+      "summary": "يبني تبويب الضريبة من إجماليات الفترة وإعدادات النسبة والجدول الشهري وأزرار التصدير والطباعة.",
+      "tags": [
+        "widget",
+        "tax",
+        "reporting"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "class:lib/features/reports/presentation/widgets/tax_tab.dart:_MonthRow",
+      "type": "class",
+      "name": "_MonthRow",
+      "filePath": "lib/features/reports/presentation/widgets/tax_tab.dart",
+      "lineRange": [
+        229,
+        275
+      ],
+      "summary": "صف شهر في جدول الضريبة يعرض صافي المبيعات والضريبة والوعاء الضريبي والإجمالي.",
+      "tags": [
+        "widget",
+        "table-row",
+        "tax"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:lib/features/reports/printing/tax_report_pdf.dart:buildTaxReportPdf",
+      "type": "function",
+      "name": "buildTaxReportPdf",
+      "filePath": "lib/features/reports/printing/tax_report_pdf.dart",
+      "lineRange": [
+        21,
+        28
+      ],
+      "summary": "يبني مستند PDF لتقرير الضريبة (الفترة والأشهر والإجماليات) بخط Cairo ويعيده كبايتات.",
+      "tags": [
+        "pdf-generation",
+        "tax",
+        "reporting"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:lib/features/sales/printing/print_preview_dialog.dart:showPrintPreviewDialog",
+      "type": "function",
+      "name": "showPrintPreviewDialog",
+      "filePath": "lib/features/sales/printing/print_preview_dialog.dart",
+      "lineRange": [
+        13,
+        19
+      ],
+      "summary": "يفتح حوار معاينة الطباعة لملف PDF يُولَّد عبر دالة بناء تُمرَّر كمعامل.",
+      "tags": [
+        "dialog",
+        "entry-point",
+        "printing"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:lib/features/sales/printing/print_preview_dialog.dart:_PrintPreviewDialogState",
+      "type": "class",
+      "name": "_PrintPreviewDialogState",
+      "filePath": "lib/features/sales/printing/print_preview_dialog.dart",
+      "lineRange": [
+        50,
+        196
+      ],
+      "summary": "يدير حالة المعاينة: مقاس الورق والطباعة وحفظ PDF وعرض رسائل النجاح أو الفشل.",
+      "tags": [
+        "state",
+        "widget",
+        "printing"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "class:lib/features/shifts/presentation/widgets/shift_history_view.dart:ShiftHistoryView",
+      "type": "class",
+      "name": "ShiftHistoryView",
+      "filePath": "lib/features/shifts/presentation/widgets/shift_history_view.dart",
+      "lineRange": [
+        14,
+        186
+      ],
+      "summary": "يقرأ سجل الورديات من المزوّد ويعرض ملخصاً وجدولاً مع إجراءات الطباعة والتصدير.",
+      "tags": [
+        "widget",
+        "shifts",
+        "history"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "class:lib/features/shifts/presentation/widgets/shift_history_view.dart:_Row",
+      "type": "class",
+      "name": "_Row",
+      "filePath": "lib/features/shifts/presentation/widgets/shift_history_view.dart",
+      "lineRange": [
+        236,
+        371
+      ],
+      "summary": "صف وردية في السجل يعرض المستخدم وأوقات الفتح والإغلاق والنقدية والفروقات وحالة الوردية.",
+      "tags": [
+        "widget",
+        "table-row",
+        "shifts"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:lib/shared/export/xlsx_export.dart:XlsxExport",
+      "type": "class",
+      "name": "XlsxExport",
+      "filePath": "lib/shared/export/xlsx_export.dart",
+      "lineRange": [
+        25,
+        545
+      ],
+      "summary": "يبني مصنّف XLSX كاملاً: أوراق وخلايا نصية ورقمية وأنماط وأجزاء علاقات ثم يحزمه في ملف ZIP.",
+      "tags": [
+        "export",
+        "xlsx",
+        "builder",
+        "file-format"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:lib/shared/export/xlsx_export.dart:exportExcel",
+      "type": "function",
+      "name": "exportExcel",
+      "filePath": "lib/shared/export/xlsx_export.dart",
+      "lineRange": [
+        548,
+        554
+      ],
+      "summary": "يفتح منتقي مسار الحفظ ويكتب ملف Excel الناتج على القرص مع إشعار بالنتيجة.",
+      "tags": [
+        "export",
+        "file-io",
+        "utility"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:lib/shared/export/xlsx_export.dart:ExportExcelButton",
+      "type": "class",
+      "name": "ExportExcelButton",
+      "filePath": "lib/shared/export/xlsx_export.dart",
+      "lineRange": [
+        582,
+        594
+      ],
+      "summary": "زر واجهة جاهز يشغّل تصدير Excel ويعرض حالة الانشغال.",
+      "tags": [
+        "widget",
+        "button",
+        "export"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:lib/shared/widgets/charts.dart:compactMoney",
+      "type": "function",
+      "name": "compactMoney",
+      "filePath": "lib/shared/widgets/charts.dart",
+      "lineRange": [
+        12,
+        12
+      ],
+      "summary": "يختصر المبالغ للعرض على المحاور (ألف/مليون) مع مراعاة إعداد الأرقام العربية.",
+      "tags": [
+        "formatting",
+        "chart",
+        "axis"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:lib/shared/widgets/charts.dart:SimpleBarChart",
+      "type": "class",
+      "name": "SimpleBarChart",
+      "filePath": "lib/shared/widgets/charts.dart",
+      "lineRange": [
+        41,
+        230
+      ],
+      "summary": "مخطط أعمدة رأسية مع محور مختصر وتلميحات وتحديد القيمة الأعلى وتدرّج لوني.",
+      "tags": [
+        "widget",
+        "chart",
+        "canvas"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "class:lib/shared/widgets/charts.dart:DonutChart",
+      "type": "class",
+      "name": "DonutChart",
+      "filePath": "lib/shared/widgets/charts.dart",
+      "lineRange": [
+        246,
+        271
+      ],
+      "summary": "مخطط دائري مجوّف يعرض توزيع القيم بألوان القطاعات مع مساحة مركزية للنص.",
+      "tags": [
+        "widget",
+        "chart",
+        "donut"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:lib/shared/widgets/charts.dart:HBarRow",
+      "type": "class",
+      "name": "HBarRow",
+      "filePath": "lib/shared/widgets/charts.dart",
+      "lineRange": [
+        321,
+        400
+      ],
+      "summary": "صف شريط أفقي يعرض التسمية والقيمة ونسبة من الأعلى مع تلوين مخصص.",
+      "tags": [
+        "widget",
+        "chart",
+        "bar"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:lib/shared/widgets/dashboard_cards.dart:percentChangeBp",
+      "type": "function",
+      "name": "percentChangeBp",
+      "filePath": "lib/shared/widgets/dashboard_cards.dart",
+      "lineRange": [
+        7,
+        7
+      ],
+      "summary": "يحسب نسبة التغيّر بين قيمتين بنقاط الأساس ويعيد null عند غياب قيمة سابقة.",
+      "tags": [
+        "utility",
+        "calculation",
+        "kpi"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:lib/shared/widgets/dashboard_cards.dart:SectionCard",
+      "type": "class",
+      "name": "SectionCard",
+      "filePath": "lib/shared/widgets/dashboard_cards.dart",
+      "lineRange": [
+        13,
+        78
+      ],
+      "summary": "بطاقة قسم بعنوان وأيقونة وأزرار جانبية تُستخدم لتغليف محتوى التقارير.",
+      "tags": [
+        "widget",
+        "card",
+        "layout"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:lib/shared/widgets/dashboard_cards.dart:KpiTile",
+      "type": "class",
+      "name": "KpiTile",
+      "filePath": "lib/shared/widgets/dashboard_cards.dart",
+      "lineRange": [
+        81,
+        182
+      ],
+      "summary": "بطاقة مؤشر أداء تعرض قيمة كبيرة وتسمية وأيقونة ومقارنة بالنسبة المئوية مع الفترة السابقة.",
+      "tags": [
+        "widget",
+        "kpi",
+        "dashboard"
+      ],
+      "complexity": "moderate"
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:lib/features/reports/presentation/widgets/returns_tab.dart",
+      "target": "file:lib/core/theme/app_colors.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/reports/presentation/widgets/returns_tab.dart",
+      "target": "file:lib/core/utils/formatters.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/reports/presentation/widgets/returns_tab.dart",
+      "target": "file:lib/features/reports/application/report_providers.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/reports/presentation/widgets/returns_tab.dart",
+      "target": "file:lib/features/reports/domain/report_models.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/reports/presentation/widgets/returns_tab.dart",
+      "target": "file:lib/shared/export/xlsx_export.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/reports/presentation/widgets/returns_tab.dart",
+      "target": "file:lib/shared/widgets/charts.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/reports/presentation/widgets/returns_tab.dart",
+      "target": "file:lib/shared/widgets/dashboard_cards.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/reports/presentation/widgets/stock_tab.dart",
+      "target": "file:lib/core/theme/app_colors.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/reports/presentation/widgets/stock_tab.dart",
+      "target": "file:lib/core/utils/formatters.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/reports/presentation/widgets/stock_tab.dart",
+      "target": "file:lib/features/reports/application/report_providers.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/reports/presentation/widgets/stock_tab.dart",
+      "target": "file:lib/features/reports/domain/report_models.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/reports/presentation/widgets/stock_tab.dart",
+      "target": "file:lib/shared/export/xlsx_export.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/reports/presentation/widgets/stock_tab.dart",
+      "target": "file:lib/shared/widgets/charts.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/reports/presentation/widgets/stock_tab.dart",
+      "target": "file:lib/shared/widgets/dashboard_cards.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/reports/presentation/widgets/tax_tab.dart",
+      "target": "file:lib/core/providers/core_providers.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/reports/presentation/widgets/tax_tab.dart",
+      "target": "file:lib/core/theme/app_colors.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/reports/presentation/widgets/tax_tab.dart",
+      "target": "file:lib/core/utils/formatters.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/reports/presentation/widgets/tax_tab.dart",
+      "target": "file:lib/features/reports/application/report_providers.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/reports/presentation/widgets/tax_tab.dart",
+      "target": "file:lib/features/reports/domain/tax_report.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/reports/presentation/widgets/tax_tab.dart",
+      "target": "file:lib/features/reports/printing/tax_report_pdf.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/reports/presentation/widgets/tax_tab.dart",
+      "target": "file:lib/features/sales/printing/print_preview_dialog.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/reports/presentation/widgets/tax_tab.dart",
+      "target": "file:lib/features/sales/printing/receipt_pdf.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/reports/presentation/widgets/tax_tab.dart",
+      "target": "file:lib/shared/export/xlsx_export.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/reports/presentation/widgets/tax_tab.dart",
+      "target": "file:lib/shared/widgets/dashboard_cards.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/reports/printing/tax_report_pdf.dart",
+      "target": "file:lib/core/utils/formatters.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/reports/printing/tax_report_pdf.dart",
+      "target": "file:lib/features/reports/domain/tax_report.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/reports/printing/tax_report_pdf.dart",
+      "target": "file:lib/features/sales/printing/receipt_pdf.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/sales/printing/print_preview_dialog.dart",
+      "target": "file:lib/core/theme/app_colors.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/sales/printing/print_preview_dialog.dart",
+      "target": "file:lib/shared/widgets/app_snackbar.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/shifts/presentation/widgets/shift_history_view.dart",
+      "target": "file:lib/core/theme/app_colors.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/shifts/presentation/widgets/shift_history_view.dart",
+      "target": "file:lib/core/utils/formatters.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/shifts/presentation/widgets/shift_history_view.dart",
+      "target": "file:lib/features/sales/printing/receipt_printer.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/shifts/presentation/widgets/shift_history_view.dart",
+      "target": "file:lib/features/shifts/application/shift_providers.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/shifts/presentation/widgets/shift_history_view.dart",
+      "target": "file:lib/features/shifts/domain/shift_models.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/shifts/presentation/widgets/shift_history_view.dart",
+      "target": "file:lib/shared/export/xlsx_export.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/shifts/presentation/widgets/shift_history_view.dart",
+      "target": "file:lib/shared/widgets/dashboard_cards.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/shared/export/xlsx_export.dart",
+      "target": "file:lib/shared/widgets/app_snackbar.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/shared/widgets/charts.dart",
+      "target": "file:lib/core/theme/app_colors.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/shared/widgets/charts.dart",
+      "target": "file:lib/core/utils/formatters.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/shared/widgets/dashboard_cards.dart",
+      "target": "file:lib/core/theme/app_colors.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/shared/widgets/dashboard_cards.dart",
+      "target": "file:lib/core/utils/formatters.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/reports/presentation/widgets/returns_tab.dart",
+      "target": "class:lib/features/reports/presentation/widgets/returns_tab.dart:ReturnsTab",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/features/reports/presentation/widgets/returns_tab.dart",
+      "target": "class:lib/features/reports/presentation/widgets/returns_tab.dart:ReturnsTab",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/reports/presentation/widgets/stock_tab.dart",
+      "target": "class:lib/features/reports/presentation/widgets/stock_tab.dart:_StockTabState",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/features/reports/presentation/widgets/stock_tab.dart",
+      "target": "class:lib/features/reports/presentation/widgets/stock_tab.dart:_ExpiryRow",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/features/reports/presentation/widgets/stock_tab.dart",
+      "target": "class:lib/features/reports/presentation/widgets/stock_tab.dart:_SlowMoversCard",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/features/reports/presentation/widgets/tax_tab.dart",
+      "target": "class:lib/features/reports/presentation/widgets/tax_tab.dart:TaxTab",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/features/reports/presentation/widgets/tax_tab.dart",
+      "target": "class:lib/features/reports/presentation/widgets/tax_tab.dart:TaxTab",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/reports/presentation/widgets/tax_tab.dart",
+      "target": "class:lib/features/reports/presentation/widgets/tax_tab.dart:_MonthRow",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/features/reports/printing/tax_report_pdf.dart",
+      "target": "function:lib/features/reports/printing/tax_report_pdf.dart:buildTaxReportPdf",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/features/reports/printing/tax_report_pdf.dart",
+      "target": "function:lib/features/reports/printing/tax_report_pdf.dart:buildTaxReportPdf",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/sales/printing/print_preview_dialog.dart",
+      "target": "function:lib/features/sales/printing/print_preview_dialog.dart:showPrintPreviewDialog",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/features/sales/printing/print_preview_dialog.dart",
+      "target": "function:lib/features/sales/printing/print_preview_dialog.dart:showPrintPreviewDialog",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/sales/printing/print_preview_dialog.dart",
+      "target": "class:lib/features/sales/printing/print_preview_dialog.dart:_PrintPreviewDialogState",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/features/shifts/presentation/widgets/shift_history_view.dart",
+      "target": "class:lib/features/shifts/presentation/widgets/shift_history_view.dart:ShiftHistoryView",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/features/shifts/presentation/widgets/shift_history_view.dart",
+      "target": "class:lib/features/shifts/presentation/widgets/shift_history_view.dart:ShiftHistoryView",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/shifts/presentation/widgets/shift_history_view.dart",
+      "target": "class:lib/features/shifts/presentation/widgets/shift_history_view.dart:_Row",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/shared/export/xlsx_export.dart",
+      "target": "class:lib/shared/export/xlsx_export.dart:XlsxExport",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/shared/export/xlsx_export.dart",
+      "target": "class:lib/shared/export/xlsx_export.dart:XlsxExport",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/shared/export/xlsx_export.dart",
+      "target": "function:lib/shared/export/xlsx_export.dart:exportExcel",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/shared/export/xlsx_export.dart",
+      "target": "function:lib/shared/export/xlsx_export.dart:exportExcel",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/shared/export/xlsx_export.dart",
+      "target": "class:lib/shared/export/xlsx_export.dart:ExportExcelButton",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/shared/export/xlsx_export.dart",
+      "target": "class:lib/shared/export/xlsx_export.dart:ExportExcelButton",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/shared/widgets/charts.dart",
+      "target": "function:lib/shared/widgets/charts.dart:compactMoney",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/shared/widgets/charts.dart",
+      "target": "function:lib/shared/widgets/charts.dart:compactMoney",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/shared/widgets/charts.dart",
+      "target": "class:lib/shared/widgets/charts.dart:SimpleBarChart",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/shared/widgets/charts.dart",
+      "target": "class:lib/shared/widgets/charts.dart:SimpleBarChart",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/shared/widgets/charts.dart",
+      "target": "class:lib/shared/widgets/charts.dart:DonutChart",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/shared/widgets/charts.dart",
+      "target": "class:lib/shared/widgets/charts.dart:DonutChart",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/shared/widgets/charts.dart",
+      "target": "class:lib/shared/widgets/charts.dart:HBarRow",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/shared/widgets/charts.dart",
+      "target": "class:lib/shared/widgets/charts.dart:HBarRow",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/shared/widgets/dashboard_cards.dart",
+      "target": "function:lib/shared/widgets/dashboard_cards.dart:percentChangeBp",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/shared/widgets/dashboard_cards.dart",
+      "target": "function:lib/shared/widgets/dashboard_cards.dart:percentChangeBp",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/shared/widgets/dashboard_cards.dart",
+      "target": "class:lib/shared/widgets/dashboard_cards.dart:SectionCard",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/shared/widgets/dashboard_cards.dart",
+      "target": "class:lib/shared/widgets/dashboard_cards.dart:SectionCard",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/shared/widgets/dashboard_cards.dart",
+      "target": "class:lib/shared/widgets/dashboard_cards.dart:KpiTile",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/shared/widgets/dashboard_cards.dart",
+      "target": "class:lib/shared/widgets/dashboard_cards.dart:KpiTile",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:lib/features/reports/presentation/widgets/tax_tab.dart:TaxTab",
+      "target": "function:lib/features/reports/printing/tax_report_pdf.dart:buildTaxReportPdf",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    }
+  ]
+}

@@ -129,7 +129,7 @@ flutter build macos --release
   python installer\win7shim\patch_imports.py
   # يجب وجود installer\redist\vc_redist.x64.exe و KexSetup_Release_1_2_2_2316.exe
   "%LOCALAPPDATA%\Programs\Inno Setup 6\ISCC.exe" installer\pharmacy_pos.iss
-  # الناتج: installer\output\PharmacyPOS-Setup-1.4.3.exe (ملف واحد يكفي)
+  # الناتج: installer\output\PharmacyPOS-Setup-1.4.4.exe (ملف واحد يكفي)
   dart run tool\generate_manifest.dart   # يعيد توليد version.json بالبصمة الجديدة
   ```
 - **الملف الواحد يحتوي**: ملفات البرنامج + طبقة توافق Windows 7 (`KEX*.dll`)
@@ -142,9 +142,24 @@ flutter build macos --release
   البرنامج بالوضعين:
   `<exe>` وبعد `set KEXSHIM_FORCE_FALLBACK=1`.
 - التثبيت الصامت للاختبار:
-  `PharmacyPOS-Setup-1.4.3.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART`
+  `PharmacyPOS-Setup-1.4.4.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART`
   (الافتراضي `%LOCALAPPDATA%\Programs\PharmacyPOS` بدون طلب صلاحيات مدير؛
   تثبيت VC++ وحده قد يطلب UAC).
+
+## 8.1) التحديث التلقائي (منذ 1.4.4)
+
+- انشر تحديثاً جديداً بنسخ **ملفين فقط** إلى مصدر التحديث:
+  `PharmacyPOS-Setup-<الإصدار>.exe` + `version.json` (من `installer\output`).
+  المصدر إما مجلد مشترك/محلي تحدده من الإعدادات، أو
+  `%APPDATA%\Saidaliti\Saidaliti Pharmacy POS\updates\`، أو جذر USB.
+- اختبر المسار كاملاً قبل التسليم:
+  1. ثبّت الإصدار السابق، ثم ضع الإصدار الجديد في مجلد المصدر.
+  2. افتح البرنامج ← يجب أن ينزل التحديث في الخلفية (بطاقة التحديث تعرض النسبة).
+  3. أغلق البرنامج ← يبدأ المثبّت صامتاً، وبعد ثوانٍ يصبح الإصدار الجديد هو
+     العامل (بدون أي تدخل). السجل في `%TEMP%\pharmacy_pos_update.log`.
+  4. تأكد أن قاعدة البيانات والفواتير سليمة بعد التحديث.
+- `version.json` يجب أن يُعاد توليده بعد **كل** `ISCC` (الاسم والحجم والبصمة
+  تتغير مع كل بناء)، وإلا سيُرفض التنزيل عند التحقق من SHA-256.
 - الترقية فوق 1.0 تستخدم نفس `AppId` وتحافظ على قاعدة البيانات في
   `%APPDATA%\Saidaliti\Saidaliti Pharmacy POS`؛ الترحيل v6 ← v10 تلقائي مع
   نسخة أمان قبل الترحيل.

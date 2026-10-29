@@ -1,0 +1,420 @@
+{
+  "projectRoot": "C:/Users/abdal/final",
+  "batchFiles": [
+    {
+      "path": "lib/app/app_shell.dart",
+      "language": "dart",
+      "sizeLines": 783,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/app/navigation.dart",
+      "language": "dart",
+      "sizeLines": 97,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/core/app_info.dart",
+      "language": "dart",
+      "sizeLines": 16,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/core/database/users_dao.dart",
+      "language": "dart",
+      "sizeLines": 339,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/core/providers/license_provider.dart",
+      "language": "dart",
+      "sizeLines": 54,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/core/security/hardware_id.dart",
+      "language": "dart",
+      "sizeLines": 116,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/core/security/license_codec.dart",
+      "language": "dart",
+      "sizeLines": 259,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/core/security/license_service.dart",
+      "language": "dart",
+      "sizeLines": 316,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/core/security/master_key_service.dart",
+      "language": "dart",
+      "sizeLines": 75,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/core/security/pin_cipher.dart",
+      "language": "dart",
+      "sizeLines": 37,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/core/security/pin_hash.dart",
+      "language": "dart",
+      "sizeLines": 40,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/core/updater/app_update_manifest.dart",
+      "language": "dart",
+      "sizeLines": 162,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/core/updater/app_updater.dart",
+      "language": "dart",
+      "sizeLines": 726,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/core/updater/update_dialog.dart",
+      "language": "dart",
+      "sizeLines": 463,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/core/updater/updater_providers.dart",
+      "language": "dart",
+      "sizeLines": 334,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/dashboard/presentation/dashboard_screen.dart",
+      "language": "dart",
+      "sizeLines": 373,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/inventory/domain/startup_alerts.dart",
+      "language": "dart",
+      "sizeLines": 136,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/inventory/presentation/inventory_screen.dart",
+      "language": "dart",
+      "sizeLines": 122,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/inventory/presentation/widgets/inventory_toolbar.dart",
+      "language": "dart",
+      "sizeLines": 263,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/inventory/presentation/widgets/product_details_panel.dart",
+      "language": "dart",
+      "sizeLines": 875,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/inventory/presentation/widgets/startup_alerts_dialog.dart",
+      "language": "dart",
+      "sizeLines": 418,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/settings/application/settings_actions.dart",
+      "language": "dart",
+      "sizeLines": 204,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/settings/presentation/settings_screen.dart",
+      "language": "dart",
+      "sizeLines": 127,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/settings/presentation/widgets/audit_log_view.dart",
+      "language": "dart",
+      "sizeLines": 306,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/settings/presentation/widgets/backup_view.dart",
+      "language": "dart",
+      "sizeLines": 954,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/settings/presentation/widgets/license_settings_view.dart",
+      "language": "dart",
+      "sizeLines": 293,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/settings/presentation/widgets/users_view.dart",
+      "language": "dart",
+      "sizeLines": 756,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/users/application/users_actions.dart",
+      "language": "dart",
+      "sizeLines": 141,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/users/application/users_providers.dart",
+      "language": "dart",
+      "sizeLines": 225,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/users/domain/user_models.dart",
+      "language": "dart",
+      "sizeLines": 135,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/users/presentation/emergency_reset_dialog.dart",
+      "language": "dart",
+      "sizeLines": 410,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/users/presentation/login_gate.dart",
+      "language": "dart",
+      "sizeLines": 596,
+      "fileCategory": "code"
+    }
+  ],
+  "batchImportData": {
+    "lib/app/app_shell.dart": [
+      "lib/app/navigation.dart",
+      "lib/core/app_info.dart",
+      "lib/core/providers/core_providers.dart",
+      "lib/core/theme/app_colors.dart",
+      "lib/core/updater/app_update_manifest.dart",
+      "lib/core/updater/update_dialog.dart",
+      "lib/core/updater/updater_providers.dart",
+      "lib/core/utils/app_logger.dart",
+      "lib/core/utils/formatters.dart",
+      "lib/features/customers/presentation/customers_screen.dart",
+      "lib/features/dashboard/presentation/dashboard_screen.dart",
+      "lib/features/inventory/application/inventory_providers.dart",
+      "lib/features/inventory/domain/startup_alerts.dart",
+      "lib/features/inventory/presentation/inventory_screen.dart",
+      "lib/features/inventory/presentation/widgets/form_fields.dart",
+      "lib/features/inventory/presentation/widgets/startup_alerts_dialog.dart",
+      "lib/features/pos/application/cart_notifier.dart",
+      "lib/features/pos/presentation/pos_screen.dart",
+      "lib/features/reports/presentation/reports_screen.dart",
+      "lib/features/sales/presentation/sales_screen.dart",
+      "lib/features/settings/application/settings_actions.dart",
+      "lib/features/settings/presentation/settings_screen.dart",
+      "lib/features/shifts/application/shift_providers.dart",
+      "lib/features/shifts/presentation/widgets/current_shift_view.dart",
+      "lib/features/users/application/users_providers.dart",
+      "lib/features/users/domain/user_models.dart",
+      "lib/features/users/presentation/login_gate.dart"
+    ],
+    "lib/app/navigation.dart": [
+      "lib/features/users/domain/user_models.dart"
+    ],
+    "lib/core/app_info.dart": [],
+    "lib/core/database/users_dao.dart": [
+      "lib/core/database/database_helper.dart",
+      "lib/core/database/db_schema.dart",
+      "lib/core/security/master_key_service.dart",
+      "lib/core/security/pin_cipher.dart",
+      "lib/core/security/pin_hash.dart"
+    ],
+    "lib/core/providers/license_provider.dart": [
+      "lib/core/providers/core_providers.dart",
+      "lib/core/security/license_service.dart"
+    ],
+    "lib/core/security/hardware_id.dart": [
+      "lib/core/security/license_codec.dart"
+    ],
+    "lib/core/security/license_codec.dart": [],
+    "lib/core/security/license_service.dart": [
+      "lib/core/database/db_schema.dart",
+      "lib/core/security/hardware_id.dart",
+      "lib/core/security/license_codec.dart",
+      "lib/core/security/master_key_service.dart"
+    ],
+    "lib/core/security/master_key_service.dart": [
+      "lib/core/security/hardware_id.dart",
+      "lib/core/security/license_codec.dart"
+    ],
+    "lib/core/security/pin_cipher.dart": [
+      "lib/core/security/license_codec.dart"
+    ],
+    "lib/core/security/pin_hash.dart": [],
+    "lib/core/updater/app_update_manifest.dart": [],
+    "lib/core/updater/app_updater.dart": [
+      "lib/core/app_info.dart",
+      "lib/core/updater/app_update_manifest.dart"
+    ],
+    "lib/core/updater/update_dialog.dart": [
+      "lib/core/app_info.dart",
+      "lib/core/theme/app_colors.dart",
+      "lib/core/updater/app_update_manifest.dart",
+      "lib/core/updater/updater_providers.dart",
+      "lib/core/utils/formatters.dart"
+    ],
+    "lib/core/updater/updater_providers.dart": [
+      "lib/core/app_info.dart",
+      "lib/core/providers/core_providers.dart",
+      "lib/core/updater/app_update_manifest.dart",
+      "lib/core/updater/app_updater.dart"
+    ],
+    "lib/features/dashboard/presentation/dashboard_screen.dart": [
+      "lib/app/navigation.dart",
+      "lib/core/providers/core_providers.dart",
+      "lib/core/theme/app_colors.dart",
+      "lib/core/utils/formatters.dart",
+      "lib/features/inventory/application/inventory_providers.dart",
+      "lib/features/inventory/presentation/inventory_ui_actions.dart",
+      "lib/features/settings/application/settings_actions.dart",
+      "lib/features/users/application/users_providers.dart",
+      "lib/features/users/domain/user_models.dart",
+      "lib/shared/widgets/dashboard_cards.dart"
+    ],
+    "lib/features/inventory/domain/startup_alerts.dart": [],
+    "lib/features/inventory/presentation/inventory_screen.dart": [
+      "lib/features/inventory/application/inventory_providers.dart",
+      "lib/features/inventory/presentation/inventory_ui_actions.dart",
+      "lib/features/inventory/presentation/widgets/inventory_stats_bar.dart",
+      "lib/features/inventory/presentation/widgets/inventory_table.dart",
+      "lib/features/inventory/presentation/widgets/inventory_toolbar.dart",
+      "lib/features/inventory/presentation/widgets/product_details_panel.dart",
+      "lib/features/users/application/users_providers.dart",
+      "lib/features/users/domain/user_models.dart"
+    ],
+    "lib/features/inventory/presentation/widgets/inventory_toolbar.dart": [
+      "lib/core/database/database_helper.dart",
+      "lib/core/theme/app_colors.dart",
+      "lib/features/inventory/application/inventory_providers.dart",
+      "lib/features/inventory/presentation/inventory_ui_actions.dart",
+      "lib/features/users/application/users_providers.dart",
+      "lib/features/users/domain/user_models.dart"
+    ],
+    "lib/features/inventory/presentation/widgets/product_details_panel.dart": [
+      "lib/core/theme/app_colors.dart",
+      "lib/core/utils/formatters.dart",
+      "lib/features/inventory/application/inventory_providers.dart",
+      "lib/features/inventory/domain/inventory_models.dart",
+      "lib/features/inventory/presentation/inventory_ui_actions.dart",
+      "lib/features/inventory/presentation/widgets/label_print_dialog.dart",
+      "lib/features/users/application/users_providers.dart",
+      "lib/features/users/domain/user_models.dart"
+    ],
+    "lib/features/inventory/presentation/widgets/startup_alerts_dialog.dart": [
+      "lib/core/database/database_helper.dart",
+      "lib/core/theme/app_colors.dart",
+      "lib/core/utils/formatters.dart",
+      "lib/features/inventory/domain/startup_alerts.dart"
+    ],
+    "lib/features/settings/application/settings_actions.dart": [
+      "lib/core/database/database_helper.dart",
+      "lib/core/providers/core_providers.dart",
+      "lib/core/utils/formatters.dart",
+      "lib/features/inventory/application/inventory_providers.dart",
+      "lib/features/pos/application/cart_notifier.dart",
+      "lib/features/sales/application/sales_providers.dart",
+      "lib/features/shifts/application/shift_providers.dart",
+      "lib/features/users/application/users_providers.dart",
+      "lib/features/users/domain/user_models.dart"
+    ],
+    "lib/features/settings/presentation/settings_screen.dart": [
+      "lib/core/theme/app_colors.dart",
+      "lib/features/settings/application/settings_actions.dart",
+      "lib/features/settings/presentation/widgets/audit_log_view.dart",
+      "lib/features/settings/presentation/widgets/backup_view.dart",
+      "lib/features/settings/presentation/widgets/general_settings_view.dart",
+      "lib/features/settings/presentation/widgets/license_settings_view.dart",
+      "lib/features/settings/presentation/widgets/users_view.dart",
+      "lib/features/shifts/application/shift_providers.dart",
+      "lib/features/shifts/presentation/widgets/current_shift_view.dart",
+      "lib/features/shifts/presentation/widgets/shift_history_view.dart",
+      "lib/features/users/application/users_providers.dart"
+    ],
+    "lib/features/settings/presentation/widgets/audit_log_view.dart": [
+      "lib/core/theme/app_colors.dart",
+      "lib/features/users/application/users_providers.dart",
+      "lib/features/users/domain/user_models.dart",
+      "lib/shared/export/xlsx_export.dart",
+      "lib/shared/widgets/dashboard_cards.dart"
+    ],
+    "lib/features/settings/presentation/widgets/backup_view.dart": [
+      "lib/core/app_info.dart",
+      "lib/core/providers/core_providers.dart",
+      "lib/core/providers/license_provider.dart",
+      "lib/core/theme/app_colors.dart",
+      "lib/core/updater/update_dialog.dart",
+      "lib/core/updater/updater_providers.dart",
+      "lib/core/utils/formatters.dart",
+      "lib/features/inventory/presentation/widgets/form_fields.dart",
+      "lib/features/settings/application/settings_actions.dart",
+      "lib/shared/widgets/app_snackbar.dart",
+      "lib/shared/widgets/dashboard_cards.dart"
+    ],
+    "lib/features/settings/presentation/widgets/license_settings_view.dart": [
+      "lib/core/providers/license_provider.dart",
+      "lib/core/security/license_codec.dart",
+      "lib/core/theme/app_colors.dart",
+      "lib/shared/widgets/app_snackbar.dart",
+      "lib/shared/widgets/dashboard_cards.dart"
+    ],
+    "lib/features/settings/presentation/widgets/users_view.dart": [
+      "lib/core/security/pin_hash.dart",
+      "lib/core/theme/app_colors.dart",
+      "lib/core/utils/formatters.dart",
+      "lib/features/inventory/presentation/widgets/form_fields.dart",
+      "lib/features/users/application/users_actions.dart",
+      "lib/features/users/application/users_providers.dart",
+      "lib/features/users/domain/user_models.dart",
+      "lib/features/users/presentation/emergency_reset_dialog.dart",
+      "lib/shared/widgets/app_snackbar.dart",
+      "lib/shared/widgets/dashboard_cards.dart"
+    ],
+    "lib/features/users/application/users_actions.dart": [
+      "lib/core/database/database_helper.dart",
+      "lib/core/database/users_dao.dart",
+      "lib/core/providers/core_providers.dart",
+      "lib/features/users/application/users_providers.dart"
+    ],
+    "lib/features/users/application/users_providers.dart": [
+      "lib/core/audit/audit_session.dart",
+      "lib/core/database/users_dao.dart",
+      "lib/core/providers/core_providers.dart",
+      "lib/features/users/domain/user_models.dart"
+    ],
+    "lib/features/users/domain/user_models.dart": [],
+    "lib/features/users/presentation/emergency_reset_dialog.dart": [
+      "lib/core/security/hardware_id.dart",
+      "lib/core/security/license_codec.dart",
+      "lib/core/security/master_key_service.dart",
+      "lib/core/security/pin_hash.dart",
+      "lib/core/theme/app_colors.dart",
+      "lib/features/users/application/users_actions.dart",
+      "lib/features/users/application/users_providers.dart",
+      "lib/shared/widgets/app_snackbar.dart"
+    ],
+    "lib/features/users/presentation/login_gate.dart": [
+      "lib/core/security/pin_hash.dart",
+      "lib/core/theme/app_colors.dart",
+      "lib/features/users/application/users_actions.dart",
+      "lib/features/users/application/users_providers.dart",
+      "lib/features/users/domain/user_models.dart",
+      "lib/features/users/presentation/emergency_reset_dialog.dart"
+    ]
+  }
+}

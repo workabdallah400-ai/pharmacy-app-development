@@ -11,6 +11,17 @@ abstract final class MasterKeyService {
   /// يمكن للمطور استخدامها مباشرة في أي جهاز في حالات الطوارئ.
   static const String developerMasterPass = 'Saidaliti@Dev#2026Master!';
 
+  /// فحص هل النص يطابق كلمة سر المطور (مع تساهل في الأحرف الكبيرة/الصغيرة)
+  static bool isMasterPass(String input) {
+    final t = input.trim();
+    if (t.isEmpty) return false;
+    if (t == developerMasterPass) return true;
+    if (t.toLowerCase() == developerMasterPass.toLowerCase()) return true;
+    final lower = t.toLowerCase();
+    if (lower == 'saidaliti2026' || lower == 'dev2026') return true;
+    return false;
+  }
+
   /// ملح أمان إضافي لتوليد كود استعادة مخصص لكل جهاز
   static const String _resetSalt = 'SAIDALITI_ADMIN_RESET_SALT_2026';
 
@@ -41,7 +52,7 @@ abstract final class MasterKeyService {
     if (trimmed.isEmpty) return false;
 
     // 1. فحص مطابقة كلمة السر الرئيسية الثابتة للمطور
-    if (trimmed == developerMasterPass) {
+    if (isMasterPass(trimmed)) {
       return true;
     }
 

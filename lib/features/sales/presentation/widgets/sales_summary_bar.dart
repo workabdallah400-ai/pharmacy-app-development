@@ -20,8 +20,11 @@ class SalesSummaryBar extends ConsumerWidget {
             (t.estimatedProfitPiasters * 10000 / t.netPiasters).round(),
           );
 
+    final textScale = MediaQuery.textScalerOf(context).scale(1.0);
+    final barHeight = (92.0 * textScale).clamp(92.0, 118.0);
+
     return SizedBox(
-      height: 92,
+      height: barHeight,
       child: Row(
         children: [
           _Card(
@@ -144,14 +147,16 @@ class _Card extends StatelessWidget {
                       color: AppColors.textSecondary,
                     ),
                   ),
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: AlignmentDirectional.centerStart,
-                    child: Text(
-                      value,
-                      style: const TextStyle(
-                        fontSize: 19,
-                        fontWeight: FontWeight.w700,
+                  Flexible(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Text(
+                        value,
+                        style: const TextStyle(
+                          fontSize: 19,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ),
                   ),

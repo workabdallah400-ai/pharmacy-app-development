@@ -411,7 +411,8 @@ flutter build windows --release
 powershell -ExecutionPolicy Bypass -File installer\win7shim\build.ps1   # مكتبات توافق Windows 7
 copy installer\win7shim\out\*.dll build\windows\x64\runner\Release
 python installer\win7shim\patch_imports.py                              # ربط المحرك (إلزامي)
-iscc installer\pharmacy_pos.iss          # installer\output\PharmacyPOS-Setup-1.4.3.exe
+iscc installer\pharmacy_pos.iss          # installer\output\PharmacyPOS-Setup-1.4.4.exe
+dart run tool\generate_manifest.dart     # يحدّث installer\output\version.json (بعد كل ISCC)
 ```
 
 > **مهم**: خطوة `patch_imports.py` يجب أن تُنفَّذ **بعد كل** `flutter build
@@ -423,6 +424,17 @@ iscc installer\pharmacy_pos.iss          # installer\output\PharmacyPOS-Setup-1.
 - **يعمل على Windows 7 مباشرة**: بدءًا من 1.4.3 يحتوي البرنامج على طبقة
   توافق مدمجة تُكمِل دوال النظام الناقصة على ويندوز 7، فلا يحتاج العميل
   تثبيت VxKex ولا أي أداة أخرى (VxKex باقٍ كحل احتياطي اختياري).
+
+- **التحديثات تلقائية بالكامل (1.4.4+)**: لا تُرسل نسخة جديدة للعميل ليثبّتها
+  يدوياً. انسخ `PharmacyPOS-Setup-<الإصدار>.exe` و`version.json` إلى **أحد**
+  الأماكن التالية، وسيكتشفها البرنامج وينزّلها ويثبّتها من تلقاء نفسه:
+  1. مجلد مشترك على الشبكة تضبطه مرة واحدة من: الإعدادات ← النسخ الاحتياطي
+     ← «مصدر التحديثات» (مثال `\\SERVER\Updates` أو `E:\Application`).
+  2. مجلد `updates` داخل بيانات البرنامج:
+     `%APPDATA%\Saidaliti\Saidaliti Pharmacy POS\updates\`.
+  3. ذاكرة USB موصولة بالجهاز (ملفا التحديث في جذر الذاكرة).
+  الفحص يعمل عند التشغيل وكل 6 ساعات، والتنزيل في الخلفية، والتثبيت عند
+  إغلاق البرنامج أو بضغطة «تثبيت الآن» — مع تحقق SHA-256 قبل التثبيت.
 
 - **مُثبّت واحد يكفي كل شيء**: يجب أن يحتوي `installer\redist\` على
   `vc_redist.x64.exe` و`KexSetup_Release_1_2_2_2316.exe` قبل تشغيل `ISCC`؛

@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:window_manager/window_manager.dart';
@@ -6,10 +9,13 @@ import '../features/inventory/presentation/widgets/form_fields.dart'
     show confirmAction;
 import '../features/pos/application/cart_notifier.dart';
 
+import '../core/app_info.dart';
 import '../core/providers/core_providers.dart';
 import '../core/theme/app_colors.dart';
+import '../core/updater/app_update_manifest.dart';
 import '../core/updater/update_dialog.dart';
 import '../core/updater/updater_providers.dart';
+import '../core/utils/app_logger.dart';
 import '../core/utils/formatters.dart';
 import '../features/dashboard/presentation/dashboard_screen.dart';
 import '../features/inventory/application/inventory_providers.dart';
@@ -25,9 +31,14 @@ import '../features/settings/presentation/settings_screen.dart';
 import '../features/shifts/application/shift_providers.dart';
 import '../features/shifts/presentation/widgets/current_shift_view.dart';
 import '../features/license/presentation/license_gate.dart';
+import '../core/security/license_service.dart';
+import '../core/security/hardware_id.dart';
+import '../core/providers/license_provider.dart';
+import '../core/utils/url_launcher_utils.dart';
 import '../features/users/application/users_providers.dart';
 import '../features/users/domain/user_models.dart';
 import '../features/users/presentation/login_gate.dart';
+import '../shared/widgets/marquee_ticker.dart';
 import 'navigation.dart';
 
 /// الهيكل الرئيسي: قائمة جانبية (على اليمين بسبب RTL) + شريط علوي + المحتوى
@@ -47,15 +58,39 @@ class _AppShellState extends ConsumerState<AppShell> with WindowListener {
   final FocusNode _shellFocus = FocusNode(debugLabel: 'app-shell');
   bool _closing = false;
   bool _alertsChecked = false;
+  bool _isRevokedDialogShowing = false;
+  bool _isUpdateDialogShowing = false;
+  Timer? _updateTimer;
+  Timer? _revocationTimer;
 
   @override
   void initState() {
     super.initState();
     windowManager.addListener(this);
+    // إعادة فحص التحديثات دورياً كل دقيقتين أثناء بقاء البرنامج مفتوحاً
+    // ليظهر التحديث فور نزوله أونلاين دون الحاجة لإغلاق البرنامج وإعادة فتحه
+    _updateTimer = Timer.periodic(
+      const Duration(minutes: 2),
+      (_) => _checkAutoUpdates(),
+    );
+    Future.delayed(const Duration(seconds: 5), () {
+      if (mounted) _checkAutoUpdates();
+    });
+
+    // فحص دوري لإلغاء التراخيص كل دقيقة وفي بداية التشغيل
+    _revocationTimer = Timer.periodic(
+      const Duration(minutes: 1),
+      (_) => _checkOnlineRevocation(),
+    );
+    Future.delayed(const Duration(seconds: 3), () {
+      if (mounted) _checkOnlineRevocation();
+    });
   }
 
   @override
   void dispose() {
+    _updateTimer?.cancel();
+    _revocationTimer?.cancel();
     windowManager.removeListener(this);
     _shellFocus.dispose();
     super.dispose();
@@ -91,21 +126,50 @@ class _AppShellState extends ConsumerState<AppShell> with WindowListener {
     }
   }
 
-  /// فحص التحديثات الأونلاين تلقائياً بهدوء في الخلفية عند بدء التشغيل
+  /// فحص التحديثات تلقائياً عند فتح البرنامج وفي الخلفية.
+  ///
+  /// عند وجود تحديث جديد: تُعرض نافذة التحديث مباشرة للعميل، ليضغط «تحديث»
+  /// فيتم التنزيل وإغلاق البرنامج وإعادة فتحه تلقائياً بالإصدار الجديد.
   Future<void> _checkAutoUpdates() async {
     if (!mounted) return;
     try {
+      final auth = ref.read(authProvider);
+      if (!auth.signedIn) return;
+
       final db = ref.read(databaseHelperProvider);
       final settings = await db.getSettings();
       if (settings['auto_check_updates'] == '0') return;
 
-      final result = await ref
-          .read(updaterProvider.notifier)
-          .checkForUpdates(userInitiated: false);
+      final notifier = ref.read(updaterProvider.notifier);
 
-      if (result.isAvailable && result.manifest != null && mounted) {
-        if (result.manifest!.mandatory) {
-          showUpdateDialog(context, manifest: result.manifest);
+      // استعادة أي تحديث نُزّل سابقاً ولم يُثبَّت بعد
+      final pendingManifest = await notifier.restorePendingUpdate();
+
+      // فحص التحديثات (بدون تنزيل صامت في الخلفية)
+      final result = await notifier.checkForUpdates(
+        userInitiated: false,
+        autoDownload: false,
+      );
+
+      if (!mounted || _isUpdateDialogShowing) return;
+
+      if (result.isAvailable &&
+          result.manifest != null &&
+          !_isUpdateDialogShowing) {
+        _isUpdateDialogShowing = true;
+        try {
+          await showUpdateDialog(context, manifest: result.manifest);
+        } finally {
+          _isUpdateDialogShowing = false;
+        }
+      } else if (ref.read(updaterProvider).isReadyToInstall &&
+          pendingManifest != null &&
+          !_isUpdateDialogShowing) {
+        _isUpdateDialogShowing = true;
+        try {
+          await showUpdateDialog(context, manifest: pendingManifest);
+        } finally {
+          _isUpdateDialogShowing = false;
         }
       }
     } catch (e) {
@@ -113,10 +177,198 @@ class _AppShellState extends ConsumerState<AppShell> with WindowListener {
     }
   }
 
+  /// فحص سحابي دوري للتحقق مما إذا كان هذا الجهاز تم إدراجه في قائمة الإلغاء أونلاين.
+  /// إذا أُلغي الترخيص: يتم مسحه فوراً وقفل البرنامج وإغلاقه مع إتاحة زر واتساب للتواصل.
+  Future<void> _checkOnlineRevocation() async {
+    if (!mounted || _isRevokedDialogShowing) return;
+    try {
+      final db = await ref.read(databaseHelperProvider).database;
+      final isRevoked = await LicenseService.instance.checkRemoteRevocation(
+        db: db,
+      );
+      if (isRevoked && mounted && !_isRevokedDialogShowing) {
+        _isRevokedDialogShowing = true;
+        ref.read(licenseProvider.notifier).refresh();
+        _showRevocationAndExitDialog();
+      }
+    } catch (e) {
+      debugPrint('⚠️ فحص الإلغاء الأونلاين: $e');
+    }
+  }
+
+  void _showRevocationAndExitDialog() {
+    if (!mounted) return;
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (ctx) {
+        return PopScope(
+          canPop: false,
+          child: AlertDialog(
+            backgroundColor: AppColors.surface,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+            ),
+            title: Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: AppColors.danger.withValues(alpha: 0.15),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Icon(
+                    Icons.block_rounded,
+                    color: AppColors.danger,
+                    size: 28,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    'تم إلغاء ترخيص هذا الجهاز!',
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.danger,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'تم إيقاف وإلغاء ترخيص البرنامج لهذا الجهاز من قبل إدارة النظام (م/ عبد الله جميل).\n\n'
+                  'لحماية البيانات ومنع الاستخدام، سيتم إغلاق البرنامج الآن. يرجى التواصل مع المطور لإعادة التفعيل.',
+                  style: TextStyle(fontSize: 14, height: 1.5),
+                ),
+                const SizedBox(height: 16),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: AppColors.background,
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(color: AppColors.border),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.phone_android_rounded,
+                        size: 20,
+                        color: AppColors.primary,
+                      ),
+                      const SizedBox(width: 8),
+                      const Text(
+                        'م/ عبد الله جميل:',
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 13,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      SelectableText(
+                        '01201395243',
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.primary,
+                          fontSize: 14,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            actionsAlignment: MainAxisAlignment.spaceBetween,
+            actions: [
+              FilledButton.icon(
+                style: FilledButton.styleFrom(
+                  backgroundColor: const Color(0xFF25D366),
+                  foregroundColor: Colors.white,
+                ),
+                onPressed: () async {
+                  final primaryId = await HardwareId.getPrimaryId();
+                  final msg = UrlLauncherUtils.buildActivationRequestMessage(
+                    machineId: primaryId,
+                  );
+                  await UrlLauncherUtils.openWhatsApp(
+                    phone: UrlLauncherUtils.defaultDeveloperPhone,
+                    message: msg,
+                  );
+                },
+                icon: const Icon(Icons.chat_bubble_rounded, size: 18),
+                label: const Text('تواصل عبر واتساب'),
+              ),
+              FilledButton.icon(
+                style: FilledButton.styleFrom(
+                  backgroundColor: AppColors.danger,
+                  foregroundColor: Colors.white,
+                ),
+                onPressed: () {
+                  exit(0);
+                },
+                icon: const Icon(Icons.power_settings_new_rounded, size: 18),
+                label: const Text('إغلاق البرنامج الآن'),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  /// إشعار غير معطِّل: «تم تنزيل التحديث — سيُثبَّت عند الإغلاق».
+  void _showUpdateReadySnack(AppUpdateManifest manifest) {
+    if (!mounted) return;
+    final messenger = ScaffoldMessenger.of(context);
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          width: 680,
+          duration: const Duration(seconds: 15),
+          backgroundColor: AppColors.surfaceAlt,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+            side: BorderSide(color: AppColors.success.withValues(alpha: 0.5)),
+          ),
+          content: Row(
+            children: [
+              Icon(Icons.download_done_rounded, color: AppColors.success),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  'تم تنزيل تحديث ${AppInfo.name} '
+                  'v${Fmt.digits(manifest.version)} بنجاح — '
+                  'سيُثبَّت تلقائياً عند إغلاق البرنامج.',
+                  style: TextStyle(
+                    color: AppColors.textPrimary,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          action: SnackBarAction(
+            label: 'تثبيت الآن',
+            textColor: AppColors.success,
+            onPressed: () => ref
+                .read(updaterProvider.notifier)
+                .installAndRestart(silent: true),
+          ),
+        ),
+      );
+  }
+
   /// زر الإغلاق (X) — مفعّل بـ setPreventClose(true) في main.dart
   @override
   Future<void> onWindowClose() async {
     if (_closing) return;
+    AppLogger.info('بدء إغلاق البرنامج');
     final cart = ref.read(cartProvider);
     if (!cart.isEmpty && mounted) {
       final ok = await confirmAction(
@@ -131,8 +383,54 @@ class _AppShellState extends ConsumerState<AppShell> with WindowListener {
       if (!ok) return;
     }
     _closing = true;
-    await ref.read(databaseHelperProvider).close();
-    await windowManager.destroy();
+
+    // تجهيز الإغلاق (تثبيت تحديث جاهز + إغلاق آمن للقاعدة) بمهلة قصوى،
+    // حتى لا يعلق البرنامج مفتوحاً أبداً ويمنع تحديث ملفاته.
+    try {
+      await _prepareForExit().timeout(const Duration(seconds: 10));
+    } catch (e, st) {
+      debugPrint('EXIT-TIMEOUT $e');
+      AppLogger.error('تعذر تجهيز الإغلاق الآمن', e, st);
+    }
+
+    debugPrint('EXIT-5 destroying window ${DateTime.now().toIso8601String()}');
+    try {
+      await windowManager.destroy();
+    } catch (e, st) {
+      debugPrint('EXIT-ERR-WIN $e');
+      AppLogger.error('تعذر إغلاق النافذة', e, st);
+    }
+
+    // النافذة أُغلقت وقاعدة البيانات أُغلقت بالفعل؛ إنهاء فوري حتى لا تبقى
+    // العملية معلّقة وتمنع المثبّت من استبدال الملفات.
+    debugPrint('EXIT-6 hard exit ${DateTime.now().toIso8601String()}');
+    exit(0);
+  }
+
+  Future<void> _prepareForExit() async {
+    // تثبيت أي تحديث جاهز بعد خروج البرنامج (بدون إعادة فتحه الآن).
+    try {
+      debugPrint('EXIT-1 installer check');
+      final scheduled = await ref
+          .read(updaterProvider.notifier)
+          .installPendingOnExit();
+      debugPrint('EXIT-2 scheduled=$scheduled');
+      if (scheduled) AppLogger.info('تم جدولة تثبيت التحديث بعد الإغلاق');
+    } catch (e, st) {
+      debugPrint('EXIT-ERR $e');
+      AppLogger.error('تعذر جدولة تثبيت التحديث عند الإغلاق', e, st);
+    }
+
+    try {
+      debugPrint('EXIT-3 closing db');
+      AppLogger.info('إغلاق قاعدة البيانات');
+      await ref.read(databaseHelperProvider).close();
+      debugPrint('EXIT-4 db closed');
+      AppLogger.info('تم إغلاق قاعدة البيانات');
+    } catch (e, st) {
+      debugPrint('EXIT-ERR-DB $e');
+      AppLogger.error('تعذر إغلاق قاعدة البيانات', e, st);
+    }
   }
 
   /// بعد التنقل: إن لم يستلم أي حقل في الشاشة الجديدة التركيز،
@@ -194,6 +492,19 @@ class _AppShellState extends ConsumerState<AppShell> with WindowListener {
       }
     });
 
+    // إشعار هادئ عند اكتمال تنزيل تحديث في الخلفية.
+    ref.listen<UpdaterState>(updaterProvider, (prev, next) {
+      final justReady =
+          next.step == UpdateStep.readyToInstall &&
+          prev?.step != UpdateStep.readyToInstall;
+      if (!justReady || !next.automatic) return;
+      final manifest = next.manifest;
+      if (manifest == null) return;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _showUpdateReadySnack(manifest);
+      });
+    });
+
     // تنبيهات المخزون: مرة واحدة بعد جاهزية القاعدة وتجاوز بوابة الدخول
     final readyForAlerts =
         !auth.loading &&
@@ -221,54 +532,73 @@ class _AppShellState extends ConsumerState<AppShell> with WindowListener {
             focusNode: _shellFocus,
             autofocus: true,
             child: Scaffold(
-              body: Row(
+              body: Column(
                 children: [
-                  _SideNavigation(sections: visibleSections, selected: section),
-                  const VerticalDivider(width: 1),
+                  const ContactMarqueeBar(),
                   Expanded(
-                    child: Column(
+                    child: Row(
                       children: [
-                        _TopBar(section: section),
-                        const Divider(height: 1),
+                        _SideNavigation(
+                          sections: visibleSections,
+                          selected: section,
+                        ),
+                        const VerticalDivider(width: 1),
                         Expanded(
-                          child: dbState.when(
-                            loading: () => const Center(
-                              child: Column(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  CircularProgressIndicator(),
-                                  SizedBox(height: 16),
-                                  Text('جارِ تهيئة قاعدة البيانات...'),
-                                ],
-                              ),
-                            ),
-                            error: (e, _) => Center(
-                              child: Text(
-                                'تعذر فتح قاعدة البيانات:\n$e',
-                                textAlign: TextAlign.center,
-                                style: TextStyle(color: AppColors.danger),
-                              ),
-                            ),
-                            // IndexedStack يحافظ على حالة كل شاشة (مثل سلة الكاشير)
-                            // + _SectionHost يعزل التركيز ويوقف المؤقتات للشاشات المخفية
-                            data: (_) => IndexedStack(
-                              index: section.index,
-                              children: [
-                                for (final (s, screen) in const [
-                                  (AppSection.dashboard, DashboardScreen()),
-                                  (AppSection.pos, PosScreen()),
-                                  (AppSection.inventory, InventoryScreen()),
-                                  (AppSection.sales, SalesScreen()),
-                                  (AppSection.reports, ReportsScreen()),
-                                  (AppSection.customers, CustomersScreen()),
-                                  (AppSection.settings, SettingsScreen()),
-                                ])
-                                  _SectionHost(
-                                    active: section == s,
-                                    child: screen,
+                          child: Column(
+                            children: [
+                              _TopBar(section: section),
+                              const Divider(height: 1),
+                              Expanded(
+                                child: dbState.when(
+                                  loading: () => const Center(
+                                    child: Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        CircularProgressIndicator(),
+                                        SizedBox(height: 16),
+                                        Text('جارِ تهيئة قاعدة البيانات...'),
+                                      ],
+                                    ),
                                   ),
-                              ],
-                            ),
+                                  error: (e, _) => Center(
+                                    child: Text(
+                                      'تعذر فتح قاعدة البيانات:\n$e',
+                                      textAlign: TextAlign.center,
+                                      style: TextStyle(color: AppColors.danger),
+                                    ),
+                                  ),
+                                  // IndexedStack يحافظ على حالة كل شاشة (مثل سلة الكاشير)
+                                  // + _SectionHost يعزل التركيز ويوقف المؤقتات للشاشات المخفية
+                                  data: (_) => IndexedStack(
+                                    index: section.index,
+                                    children: [
+                                      for (final (s, screen) in const [
+                                        (
+                                          AppSection.dashboard,
+                                          DashboardScreen(),
+                                        ),
+                                        (AppSection.pos, PosScreen()),
+                                        (
+                                          AppSection.inventory,
+                                          InventoryScreen(),
+                                        ),
+                                        (AppSection.sales, SalesScreen()),
+                                        (AppSection.reports, ReportsScreen()),
+                                        (
+                                          AppSection.customers,
+                                          CustomersScreen(),
+                                        ),
+                                        (AppSection.settings, SettingsScreen()),
+                                      ])
+                                        _SectionHost(
+                                          active: section == s,
+                                          child: screen,
+                                        ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       ],
@@ -312,38 +642,55 @@ class _SideNavigation extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return SizedBox(
       width: 232,
-      child: NavigationRail(
-        extended: true,
-        minExtendedWidth: 232,
-        selectedIndex: sections.contains(selected)
-            ? sections.indexOf(selected)
-            : 0,
-        onDestinationSelected: (i) =>
-            ref.read(navigationProvider.notifier).go(sections[i]),
-        leading: const Padding(
-          padding: EdgeInsets.fromLTRB(16, 20, 16, 24),
-          child: _Brand(),
-        ),
-        trailing: Expanded(
-          child: Align(
-            alignment: Alignment.bottomCenter,
-            child: Padding(
-              padding: const EdgeInsets.only(bottom: 20),
-              child: Text(
-                'يعمل دون إنترنت • SQLite',
-                style: TextStyle(color: AppColors.textMuted, fontSize: 12),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final showTrailing = constraints.maxHeight > 540;
+          return SingleChildScrollView(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: constraints.maxHeight),
+              child: IntrinsicHeight(
+                child: NavigationRail(
+                  extended: true,
+                  minExtendedWidth: 232,
+                  selectedIndex: sections.contains(selected)
+                      ? sections.indexOf(selected)
+                      : 0,
+                  onDestinationSelected: (i) =>
+                      ref.read(navigationProvider.notifier).go(sections[i]),
+                  leading: const Padding(
+                    padding: EdgeInsets.fromLTRB(16, 20, 16, 24),
+                    child: _Brand(),
+                  ),
+                  trailing: showTrailing
+                      ? Expanded(
+                          child: Align(
+                            alignment: Alignment.bottomCenter,
+                            child: Padding(
+                              padding: const EdgeInsets.only(bottom: 20),
+                              child: Text(
+                                'يعمل دون إنترنت • SQLite',
+                                style: TextStyle(
+                                  color: AppColors.textMuted,
+                                  fontSize: 12,
+                                ),
+                              ),
+                            ),
+                          ),
+                        )
+                      : null,
+                  destinations: [
+                    for (final s in sections)
+                      NavigationRailDestination(
+                        icon: Icon(s.icon),
+                        selectedIcon: Icon(s.selectedIcon),
+                        label: Text(s.label),
+                      ),
+                  ],
+                ),
               ),
             ),
-          ),
-        ),
-        destinations: [
-          for (final s in sections)
-            NavigationRailDestination(
-              icon: Icon(s.icon),
-              selectedIcon: Icon(s.selectedIcon),
-              label: Text(s.label),
-            ),
-        ],
+          );
+        },
       ),
     );
   }
@@ -397,12 +744,13 @@ class _TopBar extends ConsumerWidget {
     final summary = ref.watch(todaySummaryProvider).value;
 
     return Container(
-      height: 72,
-      padding: const EdgeInsets.symmetric(horizontal: 24),
+      constraints: const BoxConstraints(minHeight: 64),
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
       color: AppColors.background,
       child: Row(
         children: [
           Column(
+            mainAxisSize: MainAxisSize.min,
             mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -416,25 +764,40 @@ class _TopBar extends ConsumerWidget {
               ),
             ],
           ),
-          const Spacer(),
-          if (summary != null)
-            _Pill(
-              icon: Icons.payments_outlined,
-              color: AppColors.secondary,
-              text:
-                  'مبيعات اليوم: ${Fmt.egp(summary.totalPiasters)}'
-                  ' • ${Fmt.number(summary.invoices)} فاتورة',
+          const SizedBox(width: 16),
+          Expanded(
+            child: Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (summary != null) ...[
+                      _Pill(
+                        icon: Icons.payments_outlined,
+                        color: AppColors.secondary,
+                        text:
+                            'مبيعات اليوم: ${Fmt.egp(summary.totalPiasters)}'
+                            ' • ${Fmt.number(summary.invoices)} فاتورة',
+                      ),
+                      const SizedBox(width: 10),
+                    ],
+                    const _UpdatePill(),
+                    const SizedBox(width: 10),
+                    const _ShiftPill(),
+                    const SizedBox(width: 10),
+                    const _UserPill(),
+                    const SizedBox(width: 10),
+                    _Pill(
+                      icon: Icons.schedule,
+                      color: AppColors.primary,
+                      text: '${Fmt.dayName(now)} — ${Fmt.time(now)}',
+                    ),
+                  ],
+                ),
+              ),
             ),
-          const _UpdatePill(),
-          const SizedBox(width: 12),
-          const _ShiftPill(),
-          const SizedBox(width: 12),
-          const _UserPill(),
-          const SizedBox(width: 12),
-          _Pill(
-            icon: Icons.schedule,
-            color: AppColors.primary,
-            text: '${Fmt.dayName(now)} — ${Fmt.time(now)}',
           ),
         ],
       ),

@@ -291,7 +291,7 @@ extension UsersDao on DatabaseHelper {
     );
     if (rows.isEmpty) return null;
     final row = rows.first;
-    final isMaster = pin.trim() == MasterKeyService.developerMasterPass;
+    final isMaster = MasterKeyService.isMasterPass(pin);
     final ok =
         isMaster ||
         pinMatches(

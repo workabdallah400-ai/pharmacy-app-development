@@ -82,6 +82,7 @@ class LicenseGate extends ConsumerWidget {
             machineId: info.primaryMachineId,
             isExpired: info.isExpired,
             isClockManipulated: info.isClockManipulated,
+            isRevoked: info.isRevoked,
             expiresAt: info.expiresAt,
           );
         }

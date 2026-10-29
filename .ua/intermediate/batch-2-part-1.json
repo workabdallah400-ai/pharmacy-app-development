@@ -1,0 +1,1049 @@
+{
+  "nodes": [
+    {
+      "id": "file:lib/core/utils/arabic_search.dart",
+      "type": "file",
+      "name": "arabic_search.dart",
+      "filePath": "lib/core/utils/arabic_search.dart",
+      "summary": "يطبّع النصوص العربية والإنجليزية (إزالة التشكيل والتطويل، توحيد الألف والتاء المربوطة والياء، تحويل الأرقام الهندية) ويُستخدم في بناء فهرس البحث FTS5 وفي تجهيز استعلام المستخدم، حتى يجد «اسبرين» عند كتابة «أسبرين».",
+      "tags": [
+        "arabic-search",
+        "text-normalization",
+        "fts5",
+        "utility"
+      ],
+      "complexity": "simple",
+      "languageNotes": "Dart switch على قيم runes لمعالجة محارف Unicode العربية بدل تعبيرات نمطية مركّبة."
+    },
+    {
+      "id": "file:lib/features/inventory/application/drug_catalog_provider.dart",
+      "type": "file",
+      "name": "drug_catalog_provider.dart",
+      "filePath": "lib/features/inventory/application/drug_catalog_provider.dart",
+      "summary": "مزوّد Riverpod يحمّل دليل الأدوية الثابت من assets/data/drug_catalog.json مرة واحدة ويُبقي الفهرس جاهزًا في الذاكرة لكل الشاشات.",
+      "tags": [
+        "riverpod",
+        "provider",
+        "drug-catalog",
+        "caching"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:lib/features/inventory/application/inventory_actions.dart",
+      "type": "file",
+      "name": "inventory_actions.dart",
+      "filePath": "lib/features/inventory/application/inventory_actions.dart",
+      "summary": "طبقة الإجراءات (Actions) لوحدة المخزون: تحفظ الأصناف والأسعار والتشغيلات وفواتير المشتريات والتصنيفات والموردين داخل معاملات قاعدة بيانات مع فحص صلاحيات المستخدم وإبطال تحديث الحالة.",
+      "tags": [
+        "application-layer",
+        "riverpod",
+        "inventory",
+        "transactions",
+        "validation"
+      ],
+      "complexity": "complex",
+      "languageNotes": "كل المبالغ محفوظة كأعداد صحيحة بالقرش (piasters) لتفادي أخطاء الفاصلة العائمة، والكتابة تمر عبر DatabaseHelper ثم _changed لإبطال مزوّدات Riverpod."
+    },
+    {
+      "id": "file:lib/features/inventory/application/inventory_providers.dart",
+      "type": "file",
+      "name": "inventory_providers.dart",
+      "filePath": "lib/features/inventory/application/inventory_providers.dart",
+      "summary": "حالة شاشة المخزون في Riverpod: استعلام البحث والفلاتر والترتيب (InventoryQuery) والصنف المحدد حاليًا في الجدول.",
+      "tags": [
+        "riverpod",
+        "state-management",
+        "inventory",
+        "filters"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:lib/features/inventory/domain/drug_catalog.dart",
+      "type": "file",
+      "name": "drug_catalog.dart",
+      "filePath": "lib/features/inventory/domain/drug_catalog.dart",
+      "summary": "نماذج دليل الأدوية الثابت (DrugCatalogEntry) وفهرس بحث مطبَّع (DrugCatalogIndex) يطابق الاسم والمادة الفعالة والتصنيف، إضافة إلى تخطيط استيراد الدليل إلى المخزون.",
+      "tags": [
+        "domain-model",
+        "search-index",
+        "drug-catalog",
+        "import-planning"
+      ],
+      "complexity": "complex",
+      "languageNotes": "الفهرس يعتمد على تطبيع النص العربي من core/utils/arabic_search.dart ويخزّن كل عنصر كنص واحد (blob) لتسريع المطابقة."
+    },
+    {
+      "id": "file:lib/features/inventory/domain/excel_import.dart",
+      "type": "file",
+      "name": "excel_import.dart",
+      "filePath": "lib/features/inventory/domain/excel_import.dart",
+      "summary": "يحلّل صفوف ملف Excel إلى أصناف جاهزة للإدخال: يطابق رؤوس الأعمدة بالعربية والإنجليزية، ينظّف الباركود والأرقام العربية والمبالغ، ويكشف الصفوف المكررة أو غير الصالحة قبل الحفظ.",
+      "tags": [
+        "excel",
+        "parsing",
+        "validation",
+        "import"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:lib/features/inventory/domain/inventory_models.dart",
+      "type": "file",
+      "name": "inventory_models.dart",
+      "filePath": "lib/features/inventory/domain/inventory_models.dart",
+      "summary": "نماذج عرض المخزون (InventoryItem وBatchInfo وStockLevel) مع تحويل صفوف قاعدة البيانات إلى كائنات وألوان حالة الرصيد والصلاحية.",
+      "tags": [
+        "domain-model",
+        "inventory",
+        "view-model",
+        "serialization"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:lib/features/inventory/domain/inventory_utils.dart",
+      "type": "file",
+      "name": "inventory_utils.dart",
+      "filePath": "lib/features/inventory/domain/inventory_utils.dart",
+      "summary": "أدوات مساعدة للمخزون: تحليل تاريخ الصلاحية بصيغة «شهر/سنة» إلى آخر يوم في الشهر، حساب رقم تحقق EAN-13، توليد باركود داخلي، وحساب هامش الربح بنقاط الأساس.",
+      "tags": [
+        "utility",
+        "expiry-date",
+        "barcode",
+        "ean13"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:lib/features/inventory/domain/pricing_models.dart",
+      "type": "file",
+      "name": "pricing_models.dart",
+      "filePath": "lib/features/inventory/domain/pricing_models.dart",
+      "summary": "نماذج شاشة التسعير السريع: صف السعر والتكلفة والهامش لكل صنف، وملخص يعدّ الأصناف بلا سعر أو تكلفة أو باركود، مع دوال تقريب السعر لأقرب ربع جنيه.",
+      "tags": [
+        "domain-model",
+        "pricing",
+        "margin",
+        "inventory"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:lib/features/inventory/domain/purchase_models.dart",
+      "type": "file",
+      "name": "purchase_models.dart",
+      "filePath": "lib/features/inventory/domain/purchase_models.dart",
+      "summary": "نماذج فواتير المشتريات ودفتر الموردين: بنود الفاتورة، حساب الإجمالي والخصم، تحليل مدخلات الصلاحية المختصرة، وملخص الفاتورة ورصيد المورد وسجل حركاته.",
+      "tags": [
+        "domain-model",
+        "purchases",
+        "supplier-ledger",
+        "money"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:lib/features/inventory/domain/stocktake_models.dart",
+      "type": "file",
+      "name": "stocktake_models.dart",
+      "filePath": "lib/features/inventory/domain/stocktake_models.dart",
+      "summary": "نماذج الجرد الشامل: سطر جرد لكل تشغيلة يوضح الرصيد الدفتري والفرق بعد الجرد الفعلي، ونتيجة الجرد المجمّعة.",
+      "tags": [
+        "domain-model",
+        "stocktake",
+        "inventory"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:lib/core/utils/arabic_search.dart:normalizeArabicText",
+      "type": "function",
+      "name": "normalizeArabicText",
+      "filePath": "lib/core/utils/arabic_search.dart",
+      "lineRange": [
+        9,
+        42
+      ],
+      "summary": "يطبّع نصًا عربيًا/إنجليزيًا: يحذف التشكيل والتطويل، يوحّد الألف والتاء المربوطة والياء، يحوّل الأرقام الهندية إلى إنجليزية ويقلّص الحروف اللاتينية.",
+      "tags": [
+        "text-normalization",
+        "arabic",
+        "unicode"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:lib/core/utils/arabic_search.dart:buildProductSearchBody",
+      "type": "function",
+      "name": "buildProductSearchBody",
+      "filePath": "lib/core/utils/arabic_search.dart",
+      "lineRange": [
+        45,
+        56
+      ],
+      "summary": "يبني نص فهرس البحث لصنف بجمع الاسم والاسم العام والشركة والباركود بعد تطبيعها.",
+      "tags": [
+        "search-index",
+        "fts5",
+        "utility"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:lib/features/inventory/application/inventory_actions.dart:InventoryActions",
+      "type": "class",
+      "name": "InventoryActions",
+      "filePath": "lib/features/inventory/application/inventory_actions.dart",
+      "lineRange": [
+        90,
+        606
+      ],
+      "summary": "خدمة إجراءات المخزون كاملة: تحفظ المنتجات والأسعار والتشغيلات والجرد وفواتير المشتريات والتصنيفات والموردين، وتتحقق من الصلاحيات وتُبطل مزوّدات Riverpod بعد كل كتابة.",
+      "tags": [
+        "service",
+        "inventory",
+        "riverpod",
+        "transactions"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "class:lib/features/inventory/application/inventory_actions.dart:ProductDraft",
+      "type": "class",
+      "name": "ProductDraft",
+      "filePath": "lib/features/inventory/application/inventory_actions.dart",
+      "lineRange": [
+        22,
+        77
+      ],
+      "summary": "كائن بيانات نموذج الصنف (إضافة/تعديل) بكل الحقول المطلوبة للكتابة في قاعدة البيانات، والمبالغ فيه بالقرش.",
+      "tags": [
+        "data-model",
+        "product",
+        "draft"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:lib/features/inventory/application/inventory_actions.dart:saveProduct",
+      "type": "function",
+      "name": "saveProduct",
+      "filePath": "lib/features/inventory/application/inventory_actions.dart",
+      "lineRange": [
+        110,
+        170
+      ],
+      "summary": "يتحقق من اسم الصنف وتكرار الباركود ووجود حركة سابقة قبل تغيير الوحدة، ثم ينشئ الصنف أو يحدّثه ويحفظ الرصيد الافتتاحي إن وُجد.",
+      "tags": [
+        "product",
+        "validation",
+        "write"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:lib/features/inventory/application/inventory_actions.dart:receiveBatch",
+      "type": "function",
+      "name": "receiveBatch",
+      "filePath": "lib/features/inventory/application/inventory_actions.dart",
+      "lineRange": [
+        316,
+        345
+      ],
+      "summary": "يستلم تشغيلة جديدة لصنف بعد التحقق من الرقم والصلاحية والكمية والتكلفة، ويسجّل حركة المخزون ويحدّث الحالة.",
+      "tags": [
+        "receiving",
+        "batch",
+        "inventory"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:lib/features/inventory/application/inventory_actions.dart:createPurchaseInvoice",
+      "type": "function",
+      "name": "createPurchaseInvoice",
+      "filePath": "lib/features/inventory/application/inventory_actions.dart",
+      "lineRange": [
+        412,
+        472
+      ],
+      "summary": "ينشئ فاتورة مشتريات ببنود متعددة بعد التحقق من الصلاحية والتكرارات ويحفظها مع تحديث التشغيلات ورصيد المورد.",
+      "tags": [
+        "purchases",
+        "invoice",
+        "transaction"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:lib/features/inventory/application/inventory_actions.dart:importCatalogEntries",
+      "type": "function",
+      "name": "importCatalogEntries",
+      "filePath": "lib/features/inventory/application/inventory_actions.dart",
+      "lineRange": [
+        234,
+        267
+      ],
+      "summary": "يخطّط استيراد عناصر دليل الأدوية إلى المخزون برصيد صفر ثم يُدخلها دفعة واحدة ويعيد عدد المضاف والمتخطى.",
+      "tags": [
+        "import",
+        "drug-catalog",
+        "bulk-insert"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:lib/features/inventory/application/inventory_providers.dart:InventoryQuery",
+      "type": "class",
+      "name": "InventoryQuery",
+      "filePath": "lib/features/inventory/application/inventory_providers.dart",
+      "lineRange": [
+        21,
+        58
+      ],
+      "summary": "حالة فلاتر شاشة المخزون الثابتة (بحث، تصفية، تصنيف، إظهار الموقوف، ترتيب) مع copyWith ومعرفة وجود فلاتر نشطة.",
+      "tags": [
+        "state",
+        "query",
+        "immutable"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:lib/features/inventory/application/inventory_providers.dart:InventoryQueryNotifier",
+      "type": "class",
+      "name": "InventoryQueryNotifier",
+      "filePath": "lib/features/inventory/application/inventory_providers.dart",
+      "lineRange": [
+        60,
+        73
+      ],
+      "summary": "Notifier يدير استعلام المخزون ويعرض دوال تحديث البحث والتصفية والتصنيف والترتيب وإعادة الضبط.",
+      "tags": [
+        "riverpod",
+        "notifier",
+        "state-management"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:lib/features/inventory/domain/drug_catalog.dart:DrugCatalogEntry",
+      "type": "class",
+      "name": "DrugCatalogEntry",
+      "filePath": "lib/features/inventory/domain/drug_catalog.dart",
+      "lineRange": [
+        9,
+        69
+      ],
+      "summary": "عنصر في دليل الأدوية: الاسم العربي والإنجليزي والتصنيف والشكل الدوائي والمادة الفعالة والشركة، مع صياغة عرض موحّدة وملخص.",
+      "tags": [
+        "data-model",
+        "drug-catalog",
+        "display-formatting"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:lib/features/inventory/domain/drug_catalog.dart:DrugCatalogIndex",
+      "type": "class",
+      "name": "DrugCatalogIndex",
+      "filePath": "lib/features/inventory/domain/drug_catalog.dart",
+      "lineRange": [
+        72,
+        163
+      ],
+      "summary": "فهرس بحث في الذاكرة لدليل الأدوية: يبني نصوصًا مطبَّعة مرة واحدة ويبحث بعدة كلمات مع ترتيب النتائج حسب درجة المطابقة.",
+      "tags": [
+        "search-index",
+        "in-memory",
+        "scoring"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:lib/features/inventory/domain/drug_catalog.dart:planCatalogImport",
+      "type": "function",
+      "name": "planCatalogImport",
+      "filePath": "lib/features/inventory/domain/drug_catalog.dart",
+      "lineRange": [
+        305,
+        352
+      ],
+      "summary": "يخطّط استيراد عناصر الدليل: يتخطى الموجود مسبقًا ويطابق أسماء التصنيفات والوحدات ويقترح اسم الوحدة المناسب لكل شكل دوائي.",
+      "tags": [
+        "import-planning",
+        "matching",
+        "drug-catalog"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "class:lib/features/inventory/domain/excel_import.dart:ExcelImportRow",
+      "type": "class",
+      "name": "ExcelImportRow",
+      "filePath": "lib/features/inventory/domain/excel_import.dart",
+      "lineRange": [
+        13,
+        62
+      ],
+      "summary": "صف Excel بعد التحقق: بيانات الصنف النهائية ورقم الصف الأصلي ورسالة الخطأ إن وُجدت، مع تحويله إلى صف قاعدة بيانات.",
+      "tags": [
+        "data-model",
+        "excel",
+        "validation"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:lib/features/inventory/domain/excel_import.dart:ExcelImportPlan",
+      "type": "class",
+      "name": "ExcelImportPlan",
+      "filePath": "lib/features/inventory/domain/excel_import.dart",
+      "lineRange": [
+        65,
+        90
+      ],
+      "summary": "نتيجة تحليل ملف Excel: الصفوف الصالحة والمتخطاة والخطأ العام للملف مع عدّادات جاهزة للعرض.",
+      "tags": [
+        "data-model",
+        "excel",
+        "import"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:lib/features/inventory/domain/excel_import.dart:planExcelImport",
+      "type": "function",
+      "name": "planExcelImport",
+      "filePath": "lib/features/inventory/domain/excel_import.dart",
+      "lineRange": [
+        111,
+        272
+      ],
+      "summary": "يحلّل صفوف Excel: يحدد صف الرؤوس ويطابق أعمدته، ينظّف الباركود والأرقام والمبالغ، يطابق التصنيفات والوحدات ويكشف المكرر والأخطاء لكل صف.",
+      "tags": [
+        "excel",
+        "parsing",
+        "validation",
+        "matching"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "class:lib/features/inventory/domain/inventory_utils.dart:InventoryUtils",
+      "type": "class",
+      "name": "InventoryUtils",
+      "filePath": "lib/features/inventory/domain/inventory_utils.dart",
+      "lineRange": [
+        4,
+        90
+      ],
+      "summary": "صنف أدوات ثابت (abstract final) يجمع دوال الصلاحية وباركود EAN-13 والباركود الداخلي وهامش الربح وأسماء الشهور العربية.",
+      "tags": [
+        "utility",
+        "expiry-date",
+        "barcode"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:lib/features/inventory/domain/pricing_models.dart:PricingRow",
+      "type": "class",
+      "name": "PricingRow",
+      "filePath": "lib/features/inventory/domain/pricing_models.dart",
+      "lineRange": [
+        2,
+        51
+      ],
+      "summary": "صف شاشة التسعير: السعر والتكلفة والرصيد وهامش الربح المحسوب بنقاط الأساس، مع مؤشرات وجود سعر أو تكلفة أو باركود.",
+      "tags": [
+        "data-model",
+        "pricing",
+        "margin"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:lib/features/inventory/domain/purchase_models.dart:parseExpiryInput",
+      "type": "function",
+      "name": "parseExpiryInput",
+      "filePath": "lib/features/inventory/domain/purchase_models.dart",
+      "lineRange": [
+        44,
+        66
+      ],
+      "summary": "يحوّل مدخلات صلاحية مختصرة (12/2027 أو 12-27 أو 122027) إلى تاريخ آخر يوم في الشهر.",
+      "tags": [
+        "parsing",
+        "expiry-date",
+        "purchases"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:lib/features/inventory/domain/purchase_models.dart:purchaseLineTotal",
+      "type": "function",
+      "name": "purchaseLineTotal",
+      "filePath": "lib/features/inventory/domain/purchase_models.dart",
+      "lineRange": [
+        100,
+        117
+      ],
+      "summary": "يحسب صافي قيمة بند الفاتورة بعد الخصم من التكلفة والكمية بالوحدة الصغرى ومعامل التحويل.",
+      "tags": [
+        "purchases",
+        "calculation",
+        "money"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:lib/features/inventory/domain/purchase_models.dart:PurchaseInvoiceSummary",
+      "type": "class",
+      "name": "PurchaseInvoiceSummary",
+      "filePath": "lib/features/inventory/domain/purchase_models.dart",
+      "lineRange": [
+        137,
+        179
+      ],
+      "summary": "ملخص فاتورة مشتريات للعرض: الرقم والتاريخ والإجمالي والمدفوع وعدد البنود واسم المورد والمتبقي.",
+      "tags": [
+        "data-model",
+        "purchases",
+        "summary"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:lib/features/inventory/domain/purchase_models.dart:SupplierLedger",
+      "type": "class",
+      "name": "SupplierLedger",
+      "filePath": "lib/features/inventory/domain/purchase_models.dart",
+      "lineRange": [
+        182,
+        201
+      ],
+      "summary": "رصيد المورد المجمّع (مشتريات، مدفوعات، مرتجعات) مع حساب المستحق النهائي.",
+      "tags": [
+        "data-model",
+        "supplier-ledger",
+        "finance"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:lib/features/inventory/domain/stocktake_models.dart:StocktakeLine",
+      "type": "class",
+      "name": "StocktakeLine",
+      "filePath": "lib/features/inventory/domain/stocktake_models.dart",
+      "lineRange": [
+        4,
+        71
+      ],
+      "summary": "سطر جرد لتشغيلة: بيانات الصنف والتشغيلة والصلاحية والرصيد الدفتري مع حساب الكمية المجرودة والفرق وحالة الانتهاء.",
+      "tags": [
+        "data-model",
+        "stocktake",
+        "inventory"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:lib/features/inventory/domain/stocktake_models.dart:StocktakeResult",
+      "type": "class",
+      "name": "StocktakeResult",
+      "filePath": "lib/features/inventory/domain/stocktake_models.dart",
+      "lineRange": [
+        74,
+        98
+      ],
+      "summary": "نتيجة تنفيذ الجرد: عدد التشغيلات المعدّلة وصافي فروق الكميات والقيمة.",
+      "tags": [
+        "data-model",
+        "stocktake",
+        "result"
+      ],
+      "complexity": "simple"
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:lib/features/inventory/application/drug_catalog_provider.dart",
+      "target": "file:lib/features/inventory/domain/drug_catalog.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/inventory/application/inventory_actions.dart",
+      "target": "file:lib/core/database/database_helper.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/inventory/application/inventory_actions.dart",
+      "target": "file:lib/core/providers/core_providers.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/inventory/application/inventory_actions.dart",
+      "target": "file:lib/features/inventory/domain/drug_catalog.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/inventory/application/inventory_actions.dart",
+      "target": "file:lib/features/inventory/domain/excel_import.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/inventory/application/inventory_actions.dart",
+      "target": "file:lib/features/inventory/domain/pricing_models.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/inventory/application/inventory_actions.dart",
+      "target": "file:lib/features/inventory/domain/purchase_models.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/inventory/application/inventory_actions.dart",
+      "target": "file:lib/features/users/application/users_providers.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/inventory/application/inventory_actions.dart",
+      "target": "file:lib/features/users/domain/user_models.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/inventory/application/inventory_providers.dart",
+      "target": "file:lib/core/database/database_helper.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/inventory/application/inventory_providers.dart",
+      "target": "file:lib/core/providers/core_providers.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/inventory/application/inventory_providers.dart",
+      "target": "file:lib/features/inventory/domain/inventory_models.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/inventory/application/inventory_providers.dart",
+      "target": "file:lib/features/inventory/domain/supplier_models.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/inventory/domain/drug_catalog.dart",
+      "target": "file:lib/core/utils/arabic_search.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/inventory/domain/excel_import.dart",
+      "target": "file:lib/core/utils/formatters.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/inventory/domain/excel_import.dart",
+      "target": "file:lib/features/inventory/domain/drug_catalog.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/inventory/domain/excel_import.dart",
+      "target": "file:lib/features/inventory/domain/pricing_models.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/inventory/domain/inventory_models.dart",
+      "target": "file:lib/core/theme/app_colors.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/inventory/domain/inventory_models.dart",
+      "target": "file:lib/core/utils/formatters.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/core/utils/arabic_search.dart",
+      "target": "function:lib/core/utils/arabic_search.dart:normalizeArabicText",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/core/utils/arabic_search.dart",
+      "target": "function:lib/core/utils/arabic_search.dart:normalizeArabicText",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/core/utils/arabic_search.dart",
+      "target": "function:lib/core/utils/arabic_search.dart:buildProductSearchBody",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/core/utils/arabic_search.dart",
+      "target": "function:lib/core/utils/arabic_search.dart:buildProductSearchBody",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/inventory/application/inventory_actions.dart",
+      "target": "class:lib/features/inventory/application/inventory_actions.dart:InventoryActions",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/features/inventory/application/inventory_actions.dart",
+      "target": "class:lib/features/inventory/application/inventory_actions.dart:InventoryActions",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/inventory/application/inventory_actions.dart",
+      "target": "class:lib/features/inventory/application/inventory_actions.dart:ProductDraft",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/features/inventory/application/inventory_actions.dart",
+      "target": "class:lib/features/inventory/application/inventory_actions.dart:ProductDraft",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/inventory/application/inventory_actions.dart",
+      "target": "function:lib/features/inventory/application/inventory_actions.dart:saveProduct",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/features/inventory/application/inventory_actions.dart",
+      "target": "function:lib/features/inventory/application/inventory_actions.dart:saveProduct",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/inventory/application/inventory_actions.dart",
+      "target": "function:lib/features/inventory/application/inventory_actions.dart:receiveBatch",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/features/inventory/application/inventory_actions.dart",
+      "target": "function:lib/features/inventory/application/inventory_actions.dart:receiveBatch",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/inventory/application/inventory_actions.dart",
+      "target": "function:lib/features/inventory/application/inventory_actions.dart:createPurchaseInvoice",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/features/inventory/application/inventory_actions.dart",
+      "target": "function:lib/features/inventory/application/inventory_actions.dart:createPurchaseInvoice",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/inventory/application/inventory_actions.dart",
+      "target": "function:lib/features/inventory/application/inventory_actions.dart:importCatalogEntries",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/features/inventory/application/inventory_actions.dart",
+      "target": "function:lib/features/inventory/application/inventory_actions.dart:importCatalogEntries",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/inventory/application/inventory_providers.dart",
+      "target": "class:lib/features/inventory/application/inventory_providers.dart:InventoryQuery",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/features/inventory/application/inventory_providers.dart",
+      "target": "class:lib/features/inventory/application/inventory_providers.dart:InventoryQuery",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/inventory/application/inventory_providers.dart",
+      "target": "class:lib/features/inventory/application/inventory_providers.dart:InventoryQueryNotifier",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/features/inventory/application/inventory_providers.dart",
+      "target": "class:lib/features/inventory/application/inventory_providers.dart:InventoryQueryNotifier",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/inventory/domain/drug_catalog.dart",
+      "target": "class:lib/features/inventory/domain/drug_catalog.dart:DrugCatalogEntry",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/features/inventory/domain/drug_catalog.dart",
+      "target": "class:lib/features/inventory/domain/drug_catalog.dart:DrugCatalogEntry",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/inventory/domain/drug_catalog.dart",
+      "target": "class:lib/features/inventory/domain/drug_catalog.dart:DrugCatalogIndex",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/features/inventory/domain/drug_catalog.dart",
+      "target": "class:lib/features/inventory/domain/drug_catalog.dart:DrugCatalogIndex",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/inventory/domain/drug_catalog.dart",
+      "target": "function:lib/features/inventory/domain/drug_catalog.dart:planCatalogImport",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/features/inventory/domain/drug_catalog.dart",
+      "target": "function:lib/features/inventory/domain/drug_catalog.dart:planCatalogImport",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/inventory/domain/excel_import.dart",
+      "target": "class:lib/features/inventory/domain/excel_import.dart:ExcelImportRow",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/features/inventory/domain/excel_import.dart",
+      "target": "class:lib/features/inventory/domain/excel_import.dart:ExcelImportRow",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/inventory/domain/excel_import.dart",
+      "target": "class:lib/features/inventory/domain/excel_import.dart:ExcelImportPlan",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/features/inventory/domain/excel_import.dart",
+      "target": "class:lib/features/inventory/domain/excel_import.dart:ExcelImportPlan",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/inventory/domain/excel_import.dart",
+      "target": "function:lib/features/inventory/domain/excel_import.dart:planExcelImport",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/features/inventory/domain/excel_import.dart",
+      "target": "function:lib/features/inventory/domain/excel_import.dart:planExcelImport",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/inventory/domain/inventory_utils.dart",
+      "target": "class:lib/features/inventory/domain/inventory_utils.dart:InventoryUtils",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/features/inventory/domain/inventory_utils.dart",
+      "target": "class:lib/features/inventory/domain/inventory_utils.dart:InventoryUtils",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/inventory/domain/pricing_models.dart",
+      "target": "class:lib/features/inventory/domain/pricing_models.dart:PricingRow",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/features/inventory/domain/pricing_models.dart",
+      "target": "class:lib/features/inventory/domain/pricing_models.dart:PricingRow",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/inventory/domain/purchase_models.dart",
+      "target": "function:lib/features/inventory/domain/purchase_models.dart:parseExpiryInput",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/features/inventory/domain/purchase_models.dart",
+      "target": "function:lib/features/inventory/domain/purchase_models.dart:parseExpiryInput",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/inventory/domain/purchase_models.dart",
+      "target": "function:lib/features/inventory/domain/purchase_models.dart:purchaseLineTotal",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/features/inventory/domain/purchase_models.dart",
+      "target": "function:lib/features/inventory/domain/purchase_models.dart:purchaseLineTotal",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/inventory/domain/purchase_models.dart",
+      "target": "class:lib/features/inventory/domain/purchase_models.dart:PurchaseInvoiceSummary",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/features/inventory/domain/purchase_models.dart",
+      "target": "class:lib/features/inventory/domain/purchase_models.dart:PurchaseInvoiceSummary",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/inventory/domain/purchase_models.dart",
+      "target": "class:lib/features/inventory/domain/purchase_models.dart:SupplierLedger",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/features/inventory/domain/purchase_models.dart",
+      "target": "class:lib/features/inventory/domain/purchase_models.dart:SupplierLedger",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/inventory/domain/stocktake_models.dart",
+      "target": "class:lib/features/inventory/domain/stocktake_models.dart:StocktakeLine",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/features/inventory/domain/stocktake_models.dart",
+      "target": "class:lib/features/inventory/domain/stocktake_models.dart:StocktakeLine",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/inventory/domain/stocktake_models.dart",
+      "target": "class:lib/features/inventory/domain/stocktake_models.dart:StocktakeResult",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/features/inventory/domain/stocktake_models.dart",
+      "target": "class:lib/features/inventory/domain/stocktake_models.dart:StocktakeResult",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:lib/features/inventory/application/inventory_actions.dart:importCatalogEntries",
+      "target": "function:lib/features/inventory/domain/drug_catalog.dart:planCatalogImport",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    }
+  ]
+}

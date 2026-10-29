@@ -1,0 +1,915 @@
+{
+  "nodes": [
+    {
+      "id": "file:lib/features/inventory/presentation/widgets/purchase_invoice_dialog.dart",
+      "type": "file",
+      "name": "purchase_invoice_dialog.dart",
+      "filePath": "lib/features/inventory/presentation/widgets/purchase_invoice_dialog.dart",
+      "summary": "نموذج فاتورة مشتريات متعددة الأصناف من مورد واحد: بنود بكميات وخصومات وتواريخ صلاحية، ملخص للإجمالي والمدفوع والمتبقي، ثم الحفظ كمعاملة واحدة.",
+      "tags": [
+        "widget",
+        "dialog",
+        "purchases",
+        "invoice"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:lib/features/inventory/presentation/widgets/purchase_invoices_dialog.dart",
+      "type": "file",
+      "name": "purchase_invoices_dialog.dart",
+      "filePath": "lib/features/inventory/presentation/widgets/purchase_invoices_dialog.dart",
+      "summary": "سجل فواتير المشتريات: إنشاء فاتورة جديدة واستعراض قائمة الفواتير وتفاصيل بنود أي فاتورة.",
+      "tags": [
+        "widget",
+        "dialog",
+        "purchases",
+        "history"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:lib/features/inventory/presentation/widgets/quick_barcode_dialog.dart",
+      "type": "file",
+      "name": "quick_barcode_dialog.dart",
+      "filePath": "lib/features/inventory/presentation/widgets/quick_barcode_dialog.dart",
+      "summary": "حوار سريع لمسح أو كتابة باركود الصنف بجهاز الماسح، مع توليد باركود داخلي عند عدم توفّر باركود للمنتج.",
+      "tags": [
+        "widget",
+        "dialog",
+        "barcode",
+        "scanner"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:lib/features/inventory/presentation/widgets/receive_batch_dialog.dart",
+      "type": "file",
+      "name": "receive_batch_dialog.dart",
+      "filePath": "lib/features/inventory/presentation/widgets/receive_batch_dialog.dart",
+      "summary": "حوار استلام بضاعة: اختيار الصنف والمورد ورقم التشغيلة والصلاحية، الكمية والكمية الإضافية والتكلفة، ثم حفظ تشغيلة جديدة وإظهار ملخص التكلفة.",
+      "tags": [
+        "widget",
+        "dialog",
+        "receiving",
+        "inventory"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:lib/features/inventory/presentation/widgets/stocktake_sheet.dart",
+      "type": "file",
+      "name": "stocktake_sheet.dart",
+      "filePath": "lib/features/inventory/presentation/widgets/stocktake_sheet.dart",
+      "summary": "ورقة الجرد الشامل: إدخال الجرد الفعلي لكل تشغيلة، فروق فورية عن الرصيد الدفتري، تصفية الفروق، تصدير Excel، وحفظ الجميع في معاملة واحدة.",
+      "tags": [
+        "widget",
+        "dialog",
+        "stocktake",
+        "excel-export"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:lib/features/inventory/presentation/widgets/supplier_return_dialog.dart",
+      "type": "file",
+      "name": "supplier_return_dialog.dart",
+      "filePath": "lib/features/inventory/presentation/widgets/supplier_return_dialog.dart",
+      "summary": "حوار إرجاع كمية من تشغيلة إلى المورد (منتهية أو تالفة أو زيادة) مع خصمها من المخزون ومن مستحقات المورد.",
+      "tags": [
+        "widget",
+        "dialog",
+        "supplier-return",
+        "inventory"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:lib/features/inventory/presentation/widgets/supplier_statement_dialog.dart",
+      "type": "file",
+      "name": "supplier_statement_dialog.dart",
+      "filePath": "lib/features/inventory/presentation/widgets/supplier_statement_dialog.dart",
+      "summary": "كشف حساب مورد: المشتريات ناقص المدفوعات والمرتجعات تساوي المستحق، مع سجل الحركات وإضافة دفعة جديدة.",
+      "tags": [
+        "widget",
+        "dialog",
+        "supplier-ledger",
+        "finance"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:lib/features/inventory/presentation/widgets/suppliers_dialog.dart",
+      "type": "file",
+      "name": "suppliers_dialog.dart",
+      "filePath": "lib/features/inventory/presentation/widgets/suppliers_dialog.dart",
+      "summary": "حوار إدارة الموردين: بحث وإضافة وتعديل وحذف (إن لم تكن له توريدات) وعرض سجل آخر التوريدات وفتح كشف الحساب.",
+      "tags": [
+        "widget",
+        "dialog",
+        "suppliers",
+        "crud"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:lib/shared/import/xlsx_reader.dart",
+      "type": "file",
+      "name": "xlsx_reader.dart",
+      "filePath": "lib/shared/import/xlsx_reader.dart",
+      "summary": "قارئ ملفات .xlsx مبني على archive وxml: يقرأ أسماء الأوراق والنصوص المشتركة والأرقام والتواريخ حسب تنسيق الخلية ويعيد الصفوف كنصوص.",
+      "tags": [
+        "xlsx",
+        "excel",
+        "parser",
+        "utility"
+      ],
+      "complexity": "complex",
+      "languageNotes": "يفكّ ضغط ملف OOXML يدويًا ويحوّل أرقام التواريخ التسلسلية إلى yyyy-MM-dd دون مكتبات Excel كاملة."
+    },
+    {
+      "id": "file:lib/shared/widgets/app_snackbar.dart",
+      "type": "file",
+      "name": "app_snackbar.dart",
+      "filePath": "lib/shared/widgets/app_snackbar.dart",
+      "summary": "دالة موحّدة لعرض رسائل SnackBar بأربعة أنواع (معلومة/نجاح/تحذير/خطأ) بنفس الشكل والألوان في كل أنحاء التطبيق.",
+      "tags": [
+        "widget",
+        "snackbar",
+        "shared",
+        "ui"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:lib/features/inventory/presentation/widgets/purchase_invoice_dialog.dart:showPurchaseInvoiceDialog",
+      "type": "function",
+      "name": "showPurchaseInvoiceDialog",
+      "filePath": "lib/features/inventory/presentation/widgets/purchase_invoice_dialog.dart",
+      "lineRange": [
+        18,
+        29
+      ],
+      "summary": "يفتح نموذج فاتورة مشتريات جديدة ويعيد معرّف الفاتورة أو null عند الإلغاء.",
+      "tags": [
+        "dialog",
+        "entry-point",
+        "purchases"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:lib/features/inventory/presentation/widgets/purchase_invoices_dialog.dart:showPurchaseInvoicesDialog",
+      "type": "function",
+      "name": "showPurchaseInvoicesDialog",
+      "filePath": "lib/features/inventory/presentation/widgets/purchase_invoices_dialog.dart",
+      "lineRange": [
+        12,
+        20
+      ],
+      "summary": "يفتح سجل فواتير المشتريات مع إمكانية إنشاء فاتورة جديدة أو عرض تفاصيل فاتورة.",
+      "tags": [
+        "dialog",
+        "entry-point",
+        "purchases"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:lib/features/inventory/presentation/widgets/quick_barcode_dialog.dart:showQuickBarcodeDialog",
+      "type": "function",
+      "name": "showQuickBarcodeDialog",
+      "filePath": "lib/features/inventory/presentation/widgets/quick_barcode_dialog.dart",
+      "lineRange": [
+        11,
+        25
+      ],
+      "summary": "يفتح حوار مسح/كتابة باركود صنف ويعيد الباركود الجديد أو null.",
+      "tags": [
+        "dialog",
+        "entry-point",
+        "barcode"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:lib/features/inventory/presentation/widgets/receive_batch_dialog.dart:showReceiveBatchDialog",
+      "type": "function",
+      "name": "showReceiveBatchDialog",
+      "filePath": "lib/features/inventory/presentation/widgets/receive_batch_dialog.dart",
+      "lineRange": [
+        18,
+        31
+      ],
+      "summary": "يفتح حوار استلام بضاعة (اختياريًا لصنف محدد) ويعيد عدد التشغيلات المستلمة.",
+      "tags": [
+        "dialog",
+        "entry-point",
+        "receiving"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:lib/features/inventory/presentation/widgets/stocktake_sheet.dart:showStocktakeSheet",
+      "type": "function",
+      "name": "showStocktakeSheet",
+      "filePath": "lib/features/inventory/presentation/widgets/stocktake_sheet.dart",
+      "lineRange": [
+        15,
+        22
+      ],
+      "summary": "يفتح ورقة الجرد الشامل ويعيد true عند حفظ نتائج الجرد.",
+      "tags": [
+        "dialog",
+        "entry-point",
+        "stocktake"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:lib/features/inventory/presentation/widgets/supplier_return_dialog.dart:showSupplierReturnDialog",
+      "type": "function",
+      "name": "showSupplierReturnDialog",
+      "filePath": "lib/features/inventory/presentation/widgets/supplier_return_dialog.dart",
+      "lineRange": [
+        13,
+        24
+      ],
+      "summary": "يفتح حوار إرجاع كمية من تشغيلة إلى المورد ويعيد true عند تنفيذ الإرجاع.",
+      "tags": [
+        "dialog",
+        "entry-point",
+        "supplier-return"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:lib/features/inventory/presentation/widgets/supplier_statement_dialog.dart:showSupplierStatementDialog",
+      "type": "function",
+      "name": "showSupplierStatementDialog",
+      "filePath": "lib/features/inventory/presentation/widgets/supplier_statement_dialog.dart",
+      "lineRange": [
+        14,
+        25
+      ],
+      "summary": "يفتح كشف حساب مورد مع سجل الحركات وإمكانية إضافة دفعة.",
+      "tags": [
+        "dialog",
+        "entry-point",
+        "supplier-ledger"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:lib/features/inventory/presentation/widgets/suppliers_dialog.dart:showSuppliersDialog",
+      "type": "function",
+      "name": "showSuppliersDialog",
+      "filePath": "lib/features/inventory/presentation/widgets/suppliers_dialog.dart",
+      "lineRange": [
+        14,
+        19
+      ],
+      "summary": "يفتح حوار إدارة الموردين (بحث وإضافة وتعديل وحذف وعرض التوريدات).",
+      "tags": [
+        "dialog",
+        "entry-point",
+        "suppliers"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:lib/shared/import/xlsx_reader.dart:XlsxReader",
+      "type": "class",
+      "name": "XlsxReader",
+      "filePath": "lib/shared/import/xlsx_reader.dart",
+      "lineRange": [
+        24,
+        352
+      ],
+      "summary": "قارئ Excel ثابت: يفكّ ملف OOXML، يقرأ الأوراق والنصوص المشتركة وتنسيقات التواريخ ويحوّل الخلايا إلى نصوص وصفوف.",
+      "tags": [
+        "xlsx",
+        "parser",
+        "ooxml"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "class:lib/shared/import/xlsx_reader.dart:XlsxSheet",
+      "type": "class",
+      "name": "XlsxSheet",
+      "filePath": "lib/shared/import/xlsx_reader.dart",
+      "lineRange": [
+        8,
+        20
+      ],
+      "summary": "ورقة مقروءة من ملف Excel: الاسم والصفوف مع مؤشر isEmpty لورقة فارغة.",
+      "tags": [
+        "data-model",
+        "xlsx",
+        "sheet"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:lib/shared/widgets/app_snackbar.dart:showAppSnack",
+      "type": "function",
+      "name": "showAppSnack",
+      "filePath": "lib/shared/widgets/app_snackbar.dart",
+      "lineRange": [
+        8,
+        45
+      ],
+      "summary": "يعرض SnackBar موحّد العرض بعرض ثابت وأيقونة ولون حسب نوع الرسالة (معلومة/نجاح/تحذير/خطأ).",
+      "tags": [
+        "snackbar",
+        "ui",
+        "feedback"
+      ],
+      "complexity": "moderate"
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:lib/features/inventory/presentation/widgets/purchase_invoice_dialog.dart",
+      "target": "file:lib/core/providers/core_providers.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/inventory/presentation/widgets/purchase_invoice_dialog.dart",
+      "target": "file:lib/core/theme/app_colors.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/inventory/presentation/widgets/purchase_invoice_dialog.dart",
+      "target": "file:lib/core/utils/formatters.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/inventory/presentation/widgets/purchase_invoice_dialog.dart",
+      "target": "file:lib/features/inventory/application/inventory_actions.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/inventory/presentation/widgets/purchase_invoice_dialog.dart",
+      "target": "file:lib/features/inventory/application/inventory_providers.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/inventory/presentation/widgets/purchase_invoice_dialog.dart",
+      "target": "file:lib/features/inventory/domain/inventory_models.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/inventory/presentation/widgets/purchase_invoice_dialog.dart",
+      "target": "file:lib/features/inventory/domain/purchase_models.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/inventory/presentation/widgets/purchase_invoice_dialog.dart",
+      "target": "file:lib/features/inventory/presentation/widgets/form_fields.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/inventory/presentation/widgets/purchase_invoice_dialog.dart",
+      "target": "file:lib/features/inventory/presentation/widgets/product_picker_dialog.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/inventory/presentation/widgets/purchase_invoice_dialog.dart",
+      "target": "file:lib/features/inventory/presentation/widgets/quick_barcode_dialog.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/inventory/presentation/widgets/purchase_invoice_dialog.dart",
+      "target": "file:lib/shared/widgets/app_snackbar.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/inventory/presentation/widgets/purchase_invoices_dialog.dart",
+      "target": "file:lib/core/providers/core_providers.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/inventory/presentation/widgets/purchase_invoices_dialog.dart",
+      "target": "file:lib/core/theme/app_colors.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/inventory/presentation/widgets/purchase_invoices_dialog.dart",
+      "target": "file:lib/core/utils/formatters.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/inventory/presentation/widgets/purchase_invoices_dialog.dart",
+      "target": "file:lib/features/inventory/domain/purchase_models.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/inventory/presentation/widgets/purchase_invoices_dialog.dart",
+      "target": "file:lib/features/inventory/presentation/widgets/purchase_invoice_dialog.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/inventory/presentation/widgets/purchase_invoices_dialog.dart",
+      "target": "file:lib/shared/widgets/app_snackbar.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/inventory/presentation/widgets/quick_barcode_dialog.dart",
+      "target": "file:lib/core/theme/app_colors.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/inventory/presentation/widgets/quick_barcode_dialog.dart",
+      "target": "file:lib/core/utils/barcode_utils.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/inventory/presentation/widgets/quick_barcode_dialog.dart",
+      "target": "file:lib/features/inventory/application/inventory_actions.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/inventory/presentation/widgets/quick_barcode_dialog.dart",
+      "target": "file:lib/shared/widgets/app_snackbar.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/inventory/presentation/widgets/receive_batch_dialog.dart",
+      "target": "file:lib/core/providers/core_providers.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/inventory/presentation/widgets/receive_batch_dialog.dart",
+      "target": "file:lib/core/theme/app_colors.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/inventory/presentation/widgets/receive_batch_dialog.dart",
+      "target": "file:lib/core/utils/formatters.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/inventory/presentation/widgets/receive_batch_dialog.dart",
+      "target": "file:lib/features/inventory/application/inventory_actions.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/inventory/presentation/widgets/receive_batch_dialog.dart",
+      "target": "file:lib/features/inventory/application/inventory_providers.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/inventory/presentation/widgets/receive_batch_dialog.dart",
+      "target": "file:lib/features/inventory/domain/inventory_models.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/inventory/presentation/widgets/receive_batch_dialog.dart",
+      "target": "file:lib/features/inventory/domain/inventory_utils.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/inventory/presentation/widgets/receive_batch_dialog.dart",
+      "target": "file:lib/features/inventory/presentation/widgets/form_fields.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/inventory/presentation/widgets/receive_batch_dialog.dart",
+      "target": "file:lib/shared/widgets/app_snackbar.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/inventory/presentation/widgets/stocktake_sheet.dart",
+      "target": "file:lib/core/providers/core_providers.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/inventory/presentation/widgets/stocktake_sheet.dart",
+      "target": "file:lib/core/theme/app_colors.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/inventory/presentation/widgets/stocktake_sheet.dart",
+      "target": "file:lib/core/utils/formatters.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/inventory/presentation/widgets/stocktake_sheet.dart",
+      "target": "file:lib/features/inventory/application/inventory_actions.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/inventory/presentation/widgets/stocktake_sheet.dart",
+      "target": "file:lib/features/inventory/domain/stocktake_models.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/inventory/presentation/widgets/stocktake_sheet.dart",
+      "target": "file:lib/shared/export/xlsx_export.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/inventory/presentation/widgets/stocktake_sheet.dart",
+      "target": "file:lib/shared/widgets/app_snackbar.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/inventory/presentation/widgets/supplier_return_dialog.dart",
+      "target": "file:lib/core/theme/app_colors.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/inventory/presentation/widgets/supplier_return_dialog.dart",
+      "target": "file:lib/core/utils/formatters.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/inventory/presentation/widgets/supplier_return_dialog.dart",
+      "target": "file:lib/features/inventory/application/inventory_actions.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/inventory/presentation/widgets/supplier_return_dialog.dart",
+      "target": "file:lib/features/inventory/domain/inventory_models.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/inventory/presentation/widgets/supplier_return_dialog.dart",
+      "target": "file:lib/features/inventory/presentation/widgets/form_fields.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/inventory/presentation/widgets/supplier_return_dialog.dart",
+      "target": "file:lib/shared/widgets/app_snackbar.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/inventory/presentation/widgets/supplier_statement_dialog.dart",
+      "target": "file:lib/core/providers/core_providers.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/inventory/presentation/widgets/supplier_statement_dialog.dart",
+      "target": "file:lib/core/theme/app_colors.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/inventory/presentation/widgets/supplier_statement_dialog.dart",
+      "target": "file:lib/core/utils/formatters.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/inventory/presentation/widgets/supplier_statement_dialog.dart",
+      "target": "file:lib/features/inventory/application/inventory_actions.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/inventory/presentation/widgets/supplier_statement_dialog.dart",
+      "target": "file:lib/features/inventory/domain/purchase_models.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/inventory/presentation/widgets/supplier_statement_dialog.dart",
+      "target": "file:lib/features/inventory/presentation/widgets/form_fields.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/inventory/presentation/widgets/supplier_statement_dialog.dart",
+      "target": "file:lib/features/inventory/presentation/widgets/purchase_invoices_dialog.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/inventory/presentation/widgets/supplier_statement_dialog.dart",
+      "target": "file:lib/shared/widgets/app_snackbar.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/inventory/presentation/widgets/suppliers_dialog.dart",
+      "target": "file:lib/core/theme/app_colors.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/inventory/presentation/widgets/suppliers_dialog.dart",
+      "target": "file:lib/core/utils/formatters.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/inventory/presentation/widgets/suppliers_dialog.dart",
+      "target": "file:lib/features/inventory/application/inventory_actions.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/inventory/presentation/widgets/suppliers_dialog.dart",
+      "target": "file:lib/features/inventory/application/inventory_providers.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/inventory/presentation/widgets/suppliers_dialog.dart",
+      "target": "file:lib/features/inventory/domain/supplier_models.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/inventory/presentation/widgets/suppliers_dialog.dart",
+      "target": "file:lib/features/inventory/presentation/widgets/supplier_statement_dialog.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/inventory/presentation/widgets/suppliers_dialog.dart",
+      "target": "file:lib/shared/widgets/app_snackbar.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/shared/widgets/app_snackbar.dart",
+      "target": "file:lib/core/theme/app_colors.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/inventory/presentation/widgets/purchase_invoice_dialog.dart",
+      "target": "function:lib/features/inventory/presentation/widgets/purchase_invoice_dialog.dart:showPurchaseInvoiceDialog",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/features/inventory/presentation/widgets/purchase_invoice_dialog.dart",
+      "target": "function:lib/features/inventory/presentation/widgets/purchase_invoice_dialog.dart:showPurchaseInvoiceDialog",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/inventory/presentation/widgets/purchase_invoices_dialog.dart",
+      "target": "function:lib/features/inventory/presentation/widgets/purchase_invoices_dialog.dart:showPurchaseInvoicesDialog",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/features/inventory/presentation/widgets/purchase_invoices_dialog.dart",
+      "target": "function:lib/features/inventory/presentation/widgets/purchase_invoices_dialog.dart:showPurchaseInvoicesDialog",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/inventory/presentation/widgets/quick_barcode_dialog.dart",
+      "target": "function:lib/features/inventory/presentation/widgets/quick_barcode_dialog.dart:showQuickBarcodeDialog",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/features/inventory/presentation/widgets/quick_barcode_dialog.dart",
+      "target": "function:lib/features/inventory/presentation/widgets/quick_barcode_dialog.dart:showQuickBarcodeDialog",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/inventory/presentation/widgets/receive_batch_dialog.dart",
+      "target": "function:lib/features/inventory/presentation/widgets/receive_batch_dialog.dart:showReceiveBatchDialog",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/features/inventory/presentation/widgets/receive_batch_dialog.dart",
+      "target": "function:lib/features/inventory/presentation/widgets/receive_batch_dialog.dart:showReceiveBatchDialog",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/inventory/presentation/widgets/stocktake_sheet.dart",
+      "target": "function:lib/features/inventory/presentation/widgets/stocktake_sheet.dart:showStocktakeSheet",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/features/inventory/presentation/widgets/stocktake_sheet.dart",
+      "target": "function:lib/features/inventory/presentation/widgets/stocktake_sheet.dart:showStocktakeSheet",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/inventory/presentation/widgets/supplier_return_dialog.dart",
+      "target": "function:lib/features/inventory/presentation/widgets/supplier_return_dialog.dart:showSupplierReturnDialog",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/features/inventory/presentation/widgets/supplier_return_dialog.dart",
+      "target": "function:lib/features/inventory/presentation/widgets/supplier_return_dialog.dart:showSupplierReturnDialog",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/inventory/presentation/widgets/supplier_statement_dialog.dart",
+      "target": "function:lib/features/inventory/presentation/widgets/supplier_statement_dialog.dart:showSupplierStatementDialog",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/features/inventory/presentation/widgets/supplier_statement_dialog.dart",
+      "target": "function:lib/features/inventory/presentation/widgets/supplier_statement_dialog.dart:showSupplierStatementDialog",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/inventory/presentation/widgets/suppliers_dialog.dart",
+      "target": "function:lib/features/inventory/presentation/widgets/suppliers_dialog.dart:showSuppliersDialog",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/features/inventory/presentation/widgets/suppliers_dialog.dart",
+      "target": "function:lib/features/inventory/presentation/widgets/suppliers_dialog.dart:showSuppliersDialog",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/shared/import/xlsx_reader.dart",
+      "target": "class:lib/shared/import/xlsx_reader.dart:XlsxReader",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/shared/import/xlsx_reader.dart",
+      "target": "class:lib/shared/import/xlsx_reader.dart:XlsxReader",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/shared/import/xlsx_reader.dart",
+      "target": "class:lib/shared/import/xlsx_reader.dart:XlsxSheet",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/shared/import/xlsx_reader.dart",
+      "target": "class:lib/shared/import/xlsx_reader.dart:XlsxSheet",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/shared/widgets/app_snackbar.dart",
+      "target": "function:lib/shared/widgets/app_snackbar.dart:showAppSnack",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:lib/shared/widgets/app_snackbar.dart",
+      "target": "function:lib/shared/widgets/app_snackbar.dart:showAppSnack",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:lib/features/inventory/presentation/widgets/purchase_invoices_dialog.dart:showPurchaseInvoicesDialog",
+      "target": "function:lib/features/inventory/presentation/widgets/purchase_invoice_dialog.dart:showPurchaseInvoiceDialog",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:lib/features/inventory/presentation/widgets/suppliers_dialog.dart:showSuppliersDialog",
+      "target": "function:lib/features/inventory/presentation/widgets/supplier_statement_dialog.dart:showSupplierStatementDialog",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    }
+  ]
+}

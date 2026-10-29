@@ -1,0 +1,1085 @@
+{
+  "nodes": [
+    {
+      "id": "file:lib/core/database/db_models.dart",
+      "type": "file",
+      "name": "db_models.dart",
+      "filePath": "lib/core/database/db_models.dart",
+      "summary": "نماذج بيانات خفيفة تستخدمها طبقة قاعدة البيانات في عمليات البيع والصرف: طرق الدفع، بنود السلة الجاهزة للحفظ، تخصيص FEFO، نتيجة الفاتورة وإحصاءات المخزون — وكل المبالغ بالقرش كأعداد صحيحة.",
+      "tags": ["data-model", "database", "sales", "models", "money"],
+      "complexity": "moderate",
+      "languageNotes": "يعتمد نمط الأعداد الصحيحة (piasters) بدل double لتجنّب أخطاء التقريب في الحسابات المالية."
+    },
+    {
+      "id": "class:lib/core/database/db_models.dart:PaymentMethod",
+      "type": "class",
+      "name": "PaymentMethod",
+      "filePath": "lib/core/database/db_models.dart",
+      "lineRange": [5, 6],
+      "summary": "enum لطرق الدفع المدعومة (نقدي، بطاقة بنكية، محفظة إلكترونية) يحمل الكود النصي والتسمية العربية مع تحويل آمن من الكود القادم من قاعدة البيانات.",
+      "tags": ["enum", "payment", "domain", "lookup"],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:lib/core/database/db_models.dart:CheckoutLine",
+      "type": "class",
+      "name": "CheckoutLine",
+      "filePath": "lib/core/database/db_models.dart",
+      "lineRange": [23, 49],
+      "summary": "بند في سلة الكاشير جاهز للحفظ، يحفظ الإجمالي قبل الخصم ويشتق صافي البند وسعر الوحدة الصغرى لتسجيلها في بنود الفاتورة.",
+      "tags": ["data-model", "checkout", "pos", "money"],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:lib/core/database/db_models.dart:FefoAllocation",
+      "type": "class",
+      "name": "FefoAllocation",
+      "filePath": "lib/core/database/db_models.dart",
+      "lineRange": [52, 70],
+      "summary": "نتيجة تخصيص FEFO: الكمية التي ستُصرف من تشغيلة معينة مع رقم التشغيلة وتاريخ الصلاحية.",
+      "tags": ["data-model", "fefo", "batch", "inventory"],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:lib/core/database/db_models.dart:SaleResult",
+      "type": "class",
+      "name": "SaleResult",
+      "filePath": "lib/core/database/db_models.dart",
+      "lineRange": [73, 113],
+      "summary": "نتيجة عملية بيع مكتملة: رقم الفاتورة وتاريخها وطريقة الدفع والمبالغ والمدفوع والباقي والآجل مع تخصيصات FEFO للبنود.",
+      "tags": ["data-model", "sales", "invoice", "result"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:lib/core/database/db_models.dart:InventoryStats",
+      "type": "class",
+      "name": "InventoryStats",
+      "filePath": "lib/core/database/db_models.dart",
+      "lineRange": [137, 165],
+      "summary": "إحصاءات المخزون المجمّعة (أصناف نشطة، نواقص، قرب انتهاء الصلاحية، قيم التكلفة والبيع) مع خاصية لحساب الربح المتوقع.",
+      "tags": ["data-model", "inventory", "statistics", "reporting"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:lib/core/database/db_models.dart:InsufficientStockException",
+      "type": "class",
+      "name": "InsufficientStockException",
+      "filePath": "lib/core/database/db_models.dart",
+      "lineRange": [168, 184],
+      "summary": "استثناء يُرمى عند محاولة صرف كمية أكبر من المتاح، ويحمل اسم الصنف والكمية المطلوبة والمتاحة لتوضيح سبب الرفض.",
+      "tags": ["exception", "stock", "validation", "error"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:lib/core/database/sales_dao.dart",
+      "type": "file",
+      "name": "sales_dao.dart",
+      "filePath": "lib/core/database/sales_dao.dart",
+      "summary": "طبقة بيانات المبيعات على شكل extension على DatabaseHelper: البحث في الفواتير، ملخص الفترة، تفاصيل الفاتورة، وتنفيذ المرتجعات داخل Transaction واحدة مع إعادة الكميات لنفس التشغيلة.",
+      "tags": ["database", "dao", "sales", "returns", "sql"],
+      "complexity": "complex",
+      "languageNotes": "يستخدم Dart extension لإضافة الاستعلامات إلى DatabaseHelper، وtypedef Record للبيانات الخام، وTransaction واحدة تضمن سلامة المرتجع."
+    },
+    {
+      "id": "class:lib/core/database/sales_dao.dart:SalesDao",
+      "type": "class",
+      "name": "SalesDao",
+      "filePath": "lib/core/database/sales_dao.dart",
+      "lineRange": [138, 603],
+      "summary": "extension يضيف إلى DatabaseHelper كل عمليات المبيعات والمرتجعات: البحث، الملخصات، تفاصيل الفاتورة وتنفيذ المرتجع.",
+      "tags": ["extension", "dao", "sales", "database"],
+      "complexity": "complex"
+    },
+    {
+      "id": "class:lib/core/database/sales_dao.dart:SalesPeriodTotals",
+      "type": "class",
+      "name": "SalesPeriodTotals",
+      "filePath": "lib/core/database/sales_dao.dart",
+      "lineRange": [91, 136],
+      "summary": "ملخص فترة مالية: عدد الفواتير والمبيعات حسب طريقة الدفع والمرتجعات وتكلفة البضاعة، مع خصائص محسوبة للصافي والدرج والربح التقديري.",
+      "tags": ["data-model", "totals", "reporting", "money"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:lib/core/database/sales_dao.dart:ReturnLineInput",
+      "type": "class",
+      "name": "ReturnLineInput",
+      "filePath": "lib/core/database/sales_dao.dart",
+      "lineRange": [37, 51],
+      "summary": "بند مطلوب إرجاعه: معرّف بند البيع والكمية بالوحدة الصغرى وتحديد ما إذا كانت الكمية تعود للمخزون أم تُسجَّل تالفاً.",
+      "tags": ["data-model", "returns", "input"],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:lib/core/database/sales_dao.dart:ReturnResult",
+      "type": "class",
+      "name": "ReturnResult",
+      "filePath": "lib/core/database/sales_dao.dart",
+      "lineRange": [54, 72],
+      "summary": "نتيجة تنفيذ المرتجع: رقم المرتجع والفاتورة والمبلغ المسترد وهل أصبحت الفاتورة مرتجعة بالكامل.",
+      "tags": ["data-model", "returns", "result"],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:lib/core/database/sales_dao.dart:ReturnException",
+      "type": "class",
+      "name": "ReturnException",
+      "filePath": "lib/core/database/sales_dao.dart",
+      "lineRange": [74, 80],
+      "summary": "استثناء أعمال المرتجع يحمل رسالة عربية جاهزة للعرض للمستخدم عبر toString.",
+      "tags": ["exception", "returns", "validation"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:lib/core/database/sales_dao.dart:searchSales",
+      "type": "function",
+      "name": "searchSales",
+      "filePath": "lib/core/database/sales_dao.dart",
+      "lineRange": [146, 209],
+      "summary": "يبحث في الفواتير بنطاق تاريخي وكلمة بحث وطريقة دفع وحالة، ويتجاهل نطاق التاريخ عند مسح رقم مستند (INV-/RET-) ليجد الإيصال فوراً.",
+      "tags": ["query", "search", "sql", "sales"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:lib/core/database/sales_dao.dart:findSaleIdByDocumentNumber",
+      "type": "function",
+      "name": "findSaleIdByDocumentNumber",
+      "filePath": "lib/core/database/sales_dao.dart",
+      "lineRange": [212, 232],
+      "summary": "يجد رقم الفاتورة انطلاقاً من رقم فاتورة أو رقم مرتجع، وهو ما يستخدمه قارئ الباركود للوصول السريع للفاتورة.",
+      "tags": ["lookup", "barcode", "query"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:lib/core/database/sales_dao.dart:salesPeriodTotals",
+      "type": "function",
+      "name": "salesPeriodTotals",
+      "filePath": "lib/core/database/sales_dao.dart",
+      "lineRange": [238, 303],
+      "summary": "يحسب ملخص الفترة عبر أربعة استعلامات تجميع منفصلة (مبيعات، مرتجعات، تكلفة البضاعة المباعة، تكلفة المرتجع للمخزون) ثم يجمعها في SalesPeriodTotals.",
+      "tags": ["aggregation", "sql", "totals", "reporting"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:lib/core/database/sales_dao.dart:getSaleDetailsRaw",
+      "type": "function",
+      "name": "getSaleDetailsRaw",
+      "filePath": "lib/core/database/sales_dao.dart",
+      "lineRange": [309, 369],
+      "summary": "يجلب بيانات الفاتورة الخام (الرأس والبنود والمرتجعات وبنود المرتجعات) مع الكميات والمبالغ المرتجعة لكل بند وأسماء الأصناف والوحدات.",
+      "tags": ["query", "details", "sql", "invoice"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:lib/core/database/sales_dao.dart:processReturn",
+      "type": "function",
+      "name": "processReturn",
+      "filePath": "lib/core/database/sales_dao.dart",
+      "lineRange": [380, 592],
+      "summary": "ينفذ مرتجعاً جزئياً أو كلياً داخل Transaction: يتحقق من الكميات المتبقية، يوزع خصم الفاتورة على البنود، يحسب الاسترداد تراكمياً، يعيد الكمية لنفس التشغيلة أو يسجلها تالفاً ويحدث حالة الفاتورة.",
+      "tags": ["transaction", "returns", "business-logic", "inventory"],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:lib/core/utils/money_math.dart",
+      "type": "file",
+      "name": "money_math.dart",
+      "filePath": "lib/core/utils/money_math.dart",
+      "summary": "عمليات مالية دقيقة بالقرش على أعداد صحيحة: توزيع مبلغ على أوزان بالتناسب دون فقدان قرش واحد، وحساب الاسترداد التراكمي للمرتجعات الجزئية.",
+      "tags": ["utility", "money", "math", "precision"],
+      "complexity": "simple",
+      "languageNotes": "الحساب كله بأعداد صحيحة (~/) مع تجميع فرق التقريب في الجزء الأخير لضمان ثبات النتيجة."
+    },
+    {
+      "id": "class:lib/core/utils/money_math.dart:MoneyMath",
+      "type": "class",
+      "name": "MoneyMath",
+      "filePath": "lib/core/utils/money_math.dart",
+      "lineRange": [4, 45],
+      "summary": "فئة مجردة نهائية تجمع دوال الحساب المالي الدقيق المستخدمة في المرتجعات وتوزيع خصم الفاتورة.",
+      "tags": ["utility", "money", "static", "math"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:lib/core/utils/money_math.dart:splitProportionally",
+      "type": "function",
+      "name": "splitProportionally",
+      "filePath": "lib/core/utils/money_math.dart",
+      "lineRange": [7, 7],
+      "summary": "يوزع مبلغاً على أجزاء بالتناسب مع الأوزان ويضيف فرق التقريب للجزء الأخير ليكون مجموع الأجزاء مطابقاً للمبلغ بالضبط.",
+      "tags": ["utility", "allocation", "money", "rounding"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:lib/core/utils/money_math.dart:refundFor",
+      "type": "function",
+      "name": "refundFor",
+      "filePath": "lib/core/utils/money_math.dart",
+      "lineRange": [33, 38],
+      "summary": "يحسب قيمة الاسترداد لكمية مرتجعة بطريقة تراكمية، بحيث يساوي مجموع المرتجعات المدفوع بالضبط عند إرجاع كل الكمية.",
+      "tags": ["utility", "refund", "money", "returns"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:lib/features/sales/application/sales_actions.dart",
+      "type": "file",
+      "name": "sales_actions.dart",
+      "filePath": "lib/features/sales/application/sales_actions.dart",
+      "summary": "عمليات الكتابة في وحدة المبيعات: تنفيذ المرتجع عبر DAO مع مراعاة إعداد اشتراط الوردية، ثم تحديث حالة المخزون وإبطال ملخص اليوم في Riverpod.",
+      "tags": ["application", "riverpod", "returns", "write-path"],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:lib/features/sales/application/sales_actions.dart:SalesActions",
+      "type": "class",
+      "name": "SalesActions",
+      "filePath": "lib/features/sales/application/sales_actions.dart",
+      "lineRange": [8, 35],
+      "summary": "غلاف حول Ref يوفّر عمليات الكتابة في وحدة المبيعات (المرتجع) ويبطل الـ providers المتأثرة بعد التنفيذ.",
+      "tags": ["service", "riverpod", "actions", "returns"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:lib/features/sales/application/sales_actions.dart:processReturn",
+      "type": "function",
+      "name": "processReturn",
+      "filePath": "lib/features/sales/application/sales_actions.dart",
+      "lineRange": [13, 19],
+      "summary": "يقرأ الإعدادات لمعرفة اشتراط الوردية المفتوحة ثم ينفذ المرتجع ويحدّث stockRevision ويبطل ملخص اليوم.",
+      "tags": ["returns", "riverpod", "orchestration"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:lib/features/sales/application/sales_providers.dart",
+      "type": "file",
+      "name": "sales_providers.dart",
+      "filePath": "lib/features/sales/application/sales_providers.dart",
+      "summary": "حالة شاشة الفواتير في Riverpod: الفترة المختارة والبحث والفلاتر، قائمة الفواتير، ملخص الفترة، الفاتورة المحددة وتفاصيلها، ومهلة الاسترجاع من الإعدادات.",
+      "tags": ["riverpod", "state", "providers", "sales"],
+      "complexity": "moderate",
+      "languageNotes": "يستخدم NotifierProvider وFutureProvider مع family.autoDispose لتفاصيل الفاتورة، وref.listen لإعادة حساب الفترة عند تغيّر اليوم."
+    },
+    {
+      "id": "class:lib/features/sales/application/sales_providers.dart:DatePreset",
+      "type": "class",
+      "name": "DatePreset",
+      "filePath": "lib/features/sales/application/sales_providers.dart",
+      "lineRange": [10, 11],
+      "summary": "enum للفترات الجاهزة (اليوم، أمس، آخر 7 أيام، هذا الشهر، الشهر الماضي، مخصص) مع حساب DateTimeRange لكل فترة.",
+      "tags": ["enum", "date", "filter", "preset"],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:lib/features/sales/application/sales_providers.dart:SalesQuery",
+      "type": "class",
+      "name": "SalesQuery",
+      "filePath": "lib/features/sales/application/sales_providers.dart",
+      "lineRange": [46, 89],
+      "summary": "حالة غير قابلة للتعديل لفلاتر الشاشة (الفترة والتاريخ والبحث وطريقة الدفع والحالة) مع copyWith و hasExtraFilters.",
+      "tags": ["state", "filter", "immutable", "query"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:lib/features/sales/application/sales_providers.dart:SalesQueryNotifier",
+      "type": "class",
+      "name": "SalesQueryNotifier",
+      "filePath": "lib/features/sales/application/sales_providers.dart",
+      "lineRange": [91, 124],
+      "summary": "Notifier يدير SalesQuery، يعيد حساب الفترة تلقائياً عند تغيّر اليوم، ويوفر setters للفترة والبحث وطريقة الدفع والحالة ومسح الفلاتر.",
+      "tags": ["riverpod", "notifier", "state", "filter"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:lib/features/sales/domain/sales_models.dart",
+      "type": "file",
+      "name": "sales_models.dart",
+      "filePath": "lib/features/sales/domain/sales_models.dart",
+      "summary": "نماذج عرض المبيعات: ملخص الفاتورة، بنودها لكل تشغيلة، أسطر الإيصال المجمّعة، سجلات المرتجعات، والفاتورة الكاملة SaleDetails المحسوبة من البيانات الخام.",
+      "tags": ["domain", "models", "sales", "returns"],
+      "complexity": "complex",
+      "languageNotes": "يعتمد factory fromRow/fromRaw لتحويل صفوف قاعدة البيانات، ويجمع حسابات العرض (الكميات المتبقية، المبلغ القابل للاسترداد) داخل النماذج."
+    },
+    {
+      "id": "class:lib/features/sales/domain/sales_models.dart:SaleState",
+      "type": "class",
+      "name": "SaleState",
+      "filePath": "lib/features/sales/domain/sales_models.dart",
+      "lineRange": [15, 34],
+      "summary": "enum حالة الفاتورة (مكتملة، مرتجع جزئي، مرتجعة بالكامل) مع لون عرض لكل حالة واشتقاق الحالة من الحالة المخزنة وعدد المرتجعات.",
+      "tags": ["enum", "state", "domain", "styling"],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:lib/features/sales/domain/sales_models.dart:SaleSummary",
+      "type": "class",
+      "name": "SaleSummary",
+      "filePath": "lib/features/sales/domain/sales_models.dart",
+      "lineRange": [37, 86],
+      "summary": "صف في قائمة الفواتير: رقم الفاتورة وتاريخها والإجمالي والمرتجعات والخصومات وطريقة الدفع واسم العميل وعدد الأصناف وحالة الفاتورة.",
+      "tags": ["data-model", "summary", "sales", "list"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:lib/features/sales/domain/sales_models.dart:SaleLine",
+      "type": "class",
+      "name": "SaleLine",
+      "filePath": "lib/features/sales/domain/sales_models.dart",
+      "lineRange": [89, 171],
+      "summary": "بند بيع لكل تشغيلة صُرف منها الصنف، يحمل الكمية والأسعار والخصم والمبلغ المدفوع فعلياً والمرتجع، ويوفر الكمية المتبقية وتنسيق الكميات.",
+      "tags": ["data-model", "sales", "batch", "quantity"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:lib/features/sales/domain/sales_models.dart:ReceiptLine",
+      "type": "class",
+      "name": "ReceiptLine",
+      "filePath": "lib/features/sales/domain/sales_models.dart",
+      "lineRange": [174, 223],
+      "summary": "سطر في الإيصال المطبوع يجمع تشغيلات نفس الصنف في سطر واحد ويحسب نص الكمية مع الوحدة والوحدة الصغرى.",
+      "tags": ["data-model", "receipt", "aggregation"],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:lib/features/sales/domain/sales_models.dart:ReturnRecordItem",
+      "type": "class",
+      "name": "ReturnRecordItem",
+      "filePath": "lib/features/sales/domain/sales_models.dart",
+      "lineRange": [226, 267],
+      "summary": "بند في إيصال مرتجع: الصنف ورقم التشغيلة والكمية والمبلغ المسترد وهل أُعيدت الكمية للمخزون.",
+      "tags": ["data-model", "returns", "item"],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:lib/features/sales/domain/sales_models.dart:ReturnRecord",
+      "type": "class",
+      "name": "ReturnRecord",
+      "filePath": "lib/features/sales/domain/sales_models.dart",
+      "lineRange": [270, 290],
+      "summary": "عملية مرتجع مسجلة برقمها وتاريخها ومبلغها وطريقة الاسترداد والسبب والملاحظات وبنودها.",
+      "tags": ["data-model", "returns", "record"],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:lib/features/sales/domain/sales_models.dart:SaleDetails",
+      "type": "class",
+      "name": "SaleDetails",
+      "filePath": "lib/features/sales/domain/sales_models.dart",
+      "lineRange": [293, 428],
+      "summary": "الفاتورة الكاملة المحسوبة من البيانات الخام: الرأس والبنود والمرتجعات، مع توزيع خصم الفاتورة على البنود وحساب المبلغ القابل للاسترداد وأسطر الإيصال.",
+      "tags": ["data-model", "invoice", "aggregation", "returns"],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:lib/features/sales/presentation/sales_screen.dart",
+      "type": "file",
+      "name": "sales_screen.dart",
+      "filePath": "lib/features/sales/presentation/sales_screen.dart",
+      "summary": "شاشة المبيعات: تجمع شريط الملخص وأدوات البحث والجدول ولوحة التفاصيل، وتوفر اختصارات لوحة المفاتيح للبحث وإعادة الطباعة والمرتجع وإغلاق اللوحة.",
+      "tags": ["ui", "screen", "shortcuts", "sales"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:lib/features/sales/presentation/sales_screen.dart:SalesScreen",
+      "type": "class",
+      "name": "SalesScreen",
+      "filePath": "lib/features/sales/presentation/sales_screen.dart",
+      "lineRange": [21, 100],
+      "summary": "ConsumerWidget يبني شاشة الفواتير، يتابع التنقل لتركيز البحث، ويربط Ctrl+F/P/R وEsc بإجراءات البحث والطباعة والمرتجع والإغلاق.",
+      "tags": ["widget", "screen", "consumer", "shortcuts"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:lib/features/sales/presentation/sales_ui_actions.dart",
+      "type": "file",
+      "name": "sales_ui_actions.dart",
+      "filePath": "lib/features/sales/presentation/sales_ui_actions.dart",
+      "summary": "إجراءات واجهة المبيعات: فتح حوار المرتجع بعد قراءة أحدث نسخة من الفاتورة والتأكد من إمكانية الإرجاع ووجود وردية مفتوحة، ثم عرض النتيجة والسؤال عن طباعة إيصال المرتجع.",
+      "tags": ["ui-actions", "returns", "dialog", "workflow"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:lib/features/sales/presentation/sales_ui_actions.dart:openReturnForSale",
+      "type": "function",
+      "name": "openReturnForSale",
+      "filePath": "lib/features/sales/presentation/sales_ui_actions.dart",
+      "lineRange": [15, 19],
+      "summary": "يقرأ الفاتورة من قاعدة البيانات، يتحقق من إمكانية الإرجاع ويشترط وردية مفتوحة، يعرض حوار المرتجع ثم رسالة نجاح ويعرض خيار طباعة الإيصال.",
+      "tags": ["returns", "dialog", "workflow", "validation"],
+      "complexity": "moderate"
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:lib/core/database/sales_dao.dart",
+      "target": "file:lib/core/database/database_helper.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/core/database/sales_dao.dart",
+      "target": "file:lib/core/database/db_schema.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/core/database/sales_dao.dart",
+      "target": "file:lib/core/utils/money_math.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/sales/application/sales_actions.dart",
+      "target": "file:lib/core/database/db_models.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/sales/application/sales_actions.dart",
+      "target": "file:lib/core/database/sales_dao.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/sales/application/sales_actions.dart",
+      "target": "file:lib/core/providers/core_providers.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/sales/application/sales_providers.dart",
+      "target": "file:lib/core/database/db_models.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/sales/application/sales_providers.dart",
+      "target": "file:lib/core/database/sales_dao.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/sales/application/sales_providers.dart",
+      "target": "file:lib/core/providers/core_providers.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/sales/application/sales_providers.dart",
+      "target": "file:lib/features/sales/domain/sales_models.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/sales/domain/sales_models.dart",
+      "target": "file:lib/core/database/db_models.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/sales/domain/sales_models.dart",
+      "target": "file:lib/core/database/sales_dao.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/sales/domain/sales_models.dart",
+      "target": "file:lib/core/theme/app_colors.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/sales/domain/sales_models.dart",
+      "target": "file:lib/core/utils/formatters.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/sales/domain/sales_models.dart",
+      "target": "file:lib/core/utils/money_math.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/sales/presentation/sales_screen.dart",
+      "target": "file:lib/app/navigation.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/sales/presentation/sales_screen.dart",
+      "target": "file:lib/features/sales/application/sales_providers.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/sales/presentation/sales_screen.dart",
+      "target": "file:lib/features/sales/presentation/sales_ui_actions.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/sales/presentation/sales_screen.dart",
+      "target": "file:lib/features/sales/presentation/widgets/sale_details_panel.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/sales/presentation/sales_screen.dart",
+      "target": "file:lib/features/sales/presentation/widgets/sales_summary_bar.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/sales/presentation/sales_screen.dart",
+      "target": "file:lib/features/sales/presentation/widgets/sales_table.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/sales/presentation/sales_screen.dart",
+      "target": "file:lib/features/sales/presentation/widgets/sales_toolbar.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/sales/presentation/sales_screen.dart",
+      "target": "file:lib/features/sales/printing/receipt_printer.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/sales/presentation/sales_ui_actions.dart",
+      "target": "file:lib/core/database/sales_dao.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/sales/presentation/sales_ui_actions.dart",
+      "target": "file:lib/core/providers/core_providers.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/sales/presentation/sales_ui_actions.dart",
+      "target": "file:lib/core/theme/app_colors.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/sales/presentation/sales_ui_actions.dart",
+      "target": "file:lib/core/utils/formatters.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/sales/presentation/sales_ui_actions.dart",
+      "target": "file:lib/features/sales/domain/sales_models.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/sales/presentation/sales_ui_actions.dart",
+      "target": "file:lib/features/sales/presentation/widgets/return_dialog.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/sales/presentation/sales_ui_actions.dart",
+      "target": "file:lib/features/sales/printing/receipt_printer.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/sales/presentation/sales_ui_actions.dart",
+      "target": "file:lib/features/shifts/presentation/widgets/shift_dialogs.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/features/sales/presentation/sales_ui_actions.dart",
+      "target": "file:lib/shared/widgets/app_snackbar.dart",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:lib/core/database/db_models.dart",
+      "target": "class:lib/core/database/db_models.dart:PaymentMethod",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/core/database/db_models.dart",
+      "target": "class:lib/core/database/db_models.dart:CheckoutLine",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/core/database/db_models.dart",
+      "target": "class:lib/core/database/db_models.dart:FefoAllocation",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/core/database/db_models.dart",
+      "target": "class:lib/core/database/db_models.dart:SaleResult",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/core/database/db_models.dart",
+      "target": "class:lib/core/database/db_models.dart:InventoryStats",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/core/database/db_models.dart",
+      "target": "class:lib/core/database/db_models.dart:InsufficientStockException",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/core/database/sales_dao.dart",
+      "target": "class:lib/core/database/sales_dao.dart:SalesDao",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/core/database/sales_dao.dart",
+      "target": "class:lib/core/database/sales_dao.dart:SalesPeriodTotals",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/core/database/sales_dao.dart",
+      "target": "class:lib/core/database/sales_dao.dart:ReturnLineInput",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/core/database/sales_dao.dart",
+      "target": "class:lib/core/database/sales_dao.dart:ReturnResult",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/core/database/sales_dao.dart",
+      "target": "class:lib/core/database/sales_dao.dart:ReturnException",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/core/database/sales_dao.dart",
+      "target": "function:lib/core/database/sales_dao.dart:searchSales",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/core/database/sales_dao.dart",
+      "target": "function:lib/core/database/sales_dao.dart:findSaleIdByDocumentNumber",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/core/database/sales_dao.dart",
+      "target": "function:lib/core/database/sales_dao.dart:salesPeriodTotals",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/core/database/sales_dao.dart",
+      "target": "function:lib/core/database/sales_dao.dart:getSaleDetailsRaw",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/core/database/sales_dao.dart",
+      "target": "function:lib/core/database/sales_dao.dart:processReturn",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/core/utils/money_math.dart",
+      "target": "class:lib/core/utils/money_math.dart:MoneyMath",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/core/utils/money_math.dart",
+      "target": "function:lib/core/utils/money_math.dart:splitProportionally",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/core/utils/money_math.dart",
+      "target": "function:lib/core/utils/money_math.dart:refundFor",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/sales/application/sales_actions.dart",
+      "target": "class:lib/features/sales/application/sales_actions.dart:SalesActions",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/sales/application/sales_actions.dart",
+      "target": "function:lib/features/sales/application/sales_actions.dart:processReturn",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/sales/application/sales_providers.dart",
+      "target": "class:lib/features/sales/application/sales_providers.dart:DatePreset",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/sales/application/sales_providers.dart",
+      "target": "class:lib/features/sales/application/sales_providers.dart:SalesQuery",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/sales/application/sales_providers.dart",
+      "target": "class:lib/features/sales/application/sales_providers.dart:SalesQueryNotifier",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/sales/domain/sales_models.dart",
+      "target": "class:lib/features/sales/domain/sales_models.dart:SaleState",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/sales/domain/sales_models.dart",
+      "target": "class:lib/features/sales/domain/sales_models.dart:SaleSummary",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/sales/domain/sales_models.dart",
+      "target": "class:lib/features/sales/domain/sales_models.dart:SaleLine",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/sales/domain/sales_models.dart",
+      "target": "class:lib/features/sales/domain/sales_models.dart:ReceiptLine",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/sales/domain/sales_models.dart",
+      "target": "class:lib/features/sales/domain/sales_models.dart:ReturnRecordItem",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/sales/domain/sales_models.dart",
+      "target": "class:lib/features/sales/domain/sales_models.dart:ReturnRecord",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/sales/domain/sales_models.dart",
+      "target": "class:lib/features/sales/domain/sales_models.dart:SaleDetails",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/sales/presentation/sales_screen.dart",
+      "target": "class:lib/features/sales/presentation/sales_screen.dart:SalesScreen",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/features/sales/presentation/sales_ui_actions.dart",
+      "target": "function:lib/features/sales/presentation/sales_ui_actions.dart:openReturnForSale",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:lib/core/database/db_models.dart",
+      "target": "class:lib/core/database/db_models.dart:PaymentMethod",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/core/database/db_models.dart",
+      "target": "class:lib/core/database/db_models.dart:CheckoutLine",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/core/database/db_models.dart",
+      "target": "class:lib/core/database/db_models.dart:FefoAllocation",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/core/database/db_models.dart",
+      "target": "class:lib/core/database/db_models.dart:SaleResult",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/core/database/db_models.dart",
+      "target": "class:lib/core/database/db_models.dart:InventoryStats",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/core/database/db_models.dart",
+      "target": "class:lib/core/database/db_models.dart:InsufficientStockException",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/core/database/sales_dao.dart",
+      "target": "class:lib/core/database/sales_dao.dart:SalesDao",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/core/database/sales_dao.dart",
+      "target": "class:lib/core/database/sales_dao.dart:SalesPeriodTotals",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/core/database/sales_dao.dart",
+      "target": "class:lib/core/database/sales_dao.dart:ReturnLineInput",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/core/database/sales_dao.dart",
+      "target": "class:lib/core/database/sales_dao.dart:ReturnResult",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/core/database/sales_dao.dart",
+      "target": "class:lib/core/database/sales_dao.dart:ReturnException",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/core/utils/money_math.dart",
+      "target": "class:lib/core/utils/money_math.dart:MoneyMath",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/sales/application/sales_actions.dart",
+      "target": "class:lib/features/sales/application/sales_actions.dart:SalesActions",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/sales/application/sales_providers.dart",
+      "target": "class:lib/features/sales/application/sales_providers.dart:DatePreset",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/sales/application/sales_providers.dart",
+      "target": "class:lib/features/sales/application/sales_providers.dart:SalesQuery",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/sales/application/sales_providers.dart",
+      "target": "class:lib/features/sales/application/sales_providers.dart:SalesQueryNotifier",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/sales/domain/sales_models.dart",
+      "target": "class:lib/features/sales/domain/sales_models.dart:SaleState",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/sales/domain/sales_models.dart",
+      "target": "class:lib/features/sales/domain/sales_models.dart:SaleSummary",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/sales/domain/sales_models.dart",
+      "target": "class:lib/features/sales/domain/sales_models.dart:SaleLine",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/sales/domain/sales_models.dart",
+      "target": "class:lib/features/sales/domain/sales_models.dart:ReceiptLine",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/sales/domain/sales_models.dart",
+      "target": "class:lib/features/sales/domain/sales_models.dart:ReturnRecordItem",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/sales/domain/sales_models.dart",
+      "target": "class:lib/features/sales/domain/sales_models.dart:ReturnRecord",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/sales/domain/sales_models.dart",
+      "target": "class:lib/features/sales/domain/sales_models.dart:SaleDetails",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/sales/presentation/sales_screen.dart",
+      "target": "class:lib/features/sales/presentation/sales_screen.dart:SalesScreen",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:lib/features/sales/presentation/sales_ui_actions.dart",
+      "target": "function:lib/features/sales/presentation/sales_ui_actions.dart:openReturnForSale",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:lib/core/database/sales_dao.dart:processReturn",
+      "target": "function:lib/core/utils/money_math.dart:splitProportionally",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:lib/core/database/sales_dao.dart:processReturn",
+      "target": "function:lib/core/utils/money_math.dart:refundFor",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:lib/core/database/sales_dao.dart:searchSales",
+      "target": "function:lib/core/database/database_helper.dart:isoDate",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:lib/features/sales/domain/sales_models.dart:SaleDetails",
+      "target": "function:lib/core/utils/money_math.dart:splitProportionally",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:lib/features/sales/presentation/sales_screen.dart:SalesScreen",
+      "target": "function:lib/features/sales/printing/receipt_printer.dart:printSaleReceipt",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:lib/features/sales/presentation/sales_screen.dart:SalesScreen",
+      "target": "function:lib/features/sales/presentation/sales_ui_actions.dart:openReturnForSale",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    }
+  ]
+}

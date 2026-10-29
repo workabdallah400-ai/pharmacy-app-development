@@ -1,8 +1,8 @@
+import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/app_info.dart';
 import '../../../../core/providers/core_providers.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/theme_mode.dart';
@@ -330,10 +330,25 @@ class _PreferencesFormState extends ConsumerState<_PreferencesForm> {
   late String _themeMode = (widget.initial['theme_mode'] ?? 'dark') == 'light'
       ? 'light'
       : 'dark';
+  late String _uiFontScale = widget.initial['ui_font_scale'] ?? 'auto';
+  late bool _marqueeEnabled =
+      (widget.initial['contact_marquee_enabled'] ?? '1') == '1';
+  late final TextEditingController _marqueeText = TextEditingController(
+    text: (widget.initial['contact_marquee_text']?.trim().isNotEmpty ?? false)
+        ? widget.initial['contact_marquee_text']!
+        : 'للدعم الفني وتطوير وتراخيص النظام | م/ عبد الله جميل — هاتف / واتساب: 01201395243',
+  );
+  late final TextEditingController _marqueePhone = TextEditingController(
+    text: (widget.initial['contact_marquee_phone']?.trim().isNotEmpty ?? false)
+        ? widget.initial['contact_marquee_phone']!
+        : '01201395243',
+  );
   late bool _taxInclusive = (widget.initial['tax_inclusive'] ?? '1') == '1';
   late bool _startupAlerts = (widget.initial['startup_alerts'] ?? '1') == '1';
   late bool _autoCheckUpdates =
       (widget.initial['auto_check_updates'] ?? '1') == '1';
+  late bool _autoInstallUpdates =
+      (widget.initial['auto_install_updates'] ?? '1') == '1';
   late final TextEditingController _updateUrl = TextEditingController(
     text: widget.initial['update_manifest_url'] ?? '',
   );
@@ -349,6 +364,8 @@ class _PreferencesFormState extends ConsumerState<_PreferencesForm> {
 
   @override
   void dispose() {
+    _marqueePhone.dispose();
+    _marqueeText.dispose();
     _taxRate.dispose();
     _updateUrl.dispose();
     super.dispose();
@@ -374,6 +391,39 @@ class _PreferencesFormState extends ConsumerState<_PreferencesForm> {
     }
   }
 
+  /// تغيير مقياس الخط فوراً وتطبيقه على كل الواجهات مع حفظ الاختيار.
+  Future<void> _applyFontScale(String scale) async {
+    if (scale == _uiFontScale) return;
+    setState(() => _uiFontScale = scale);
+    ref.read(uiFontScaleProvider.notifier).set(scale);
+    try {
+      await ref.read(settingsActionsProvider).save({'ui_font_scale': scale});
+    } catch (e) {
+      if (mounted) {
+        showAppSnack(context, 'تعذر حفظ مقياس الخط: $e', kind: SnackKind.error);
+      }
+    }
+  }
+
+  Future<void> _pickUpdateFolder() async {
+    try {
+      final dir = await getDirectoryPath(
+        confirmButtonText: 'اختيار مجلد التحديثات',
+      );
+      if (dir == null || dir.isEmpty) return;
+      _updateUrl.text = dir;
+      setState(() {});
+    } catch (e) {
+      if (mounted) {
+        showAppSnack(
+          context,
+          'تعذر فتح نافذة اختيار المجلد: $e',
+          kind: SnackKind.error,
+        );
+      }
+    }
+  }
+
   Future<void> _save() async {
     setState(() => _saving = true);
     try {
@@ -390,10 +440,15 @@ class _PreferencesFormState extends ConsumerState<_PreferencesForm> {
         'auto_backup': _autoBackup ? '1' : '0',
         'backup_after_each_operation': _opBackup ? '1' : '0',
         'theme_mode': _themeMode,
+        'ui_font_scale': _uiFontScale,
+        'contact_marquee_enabled': _marqueeEnabled ? '1' : '0',
+        'contact_marquee_text': _marqueeText.text.trim(),
+        'contact_marquee_phone': _marqueePhone.text.trim(),
         'tax_rate_bp': '$rateBp',
         'tax_inclusive': _taxInclusive ? '1' : '0',
         'startup_alerts': _startupAlerts ? '1' : '0',
         'auto_check_updates': _autoCheckUpdates ? '1' : '0',
+        'auto_install_updates': _autoInstallUpdates ? '1' : '0',
         'update_manifest_url': _updateUrl.text.trim(),
       });
       if (mounted) {
@@ -613,6 +668,47 @@ class _PreferencesFormState extends ConsumerState<_PreferencesForm> {
                 ),
               ),
               const Divider(height: 24),
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text('حجم الخط وتكبير الواجهة'),
+                          const SizedBox(height: 2),
+                          Text(
+                            'يتكيف تلقائياً مع تكبير شاشة الويندوز مع حماية الواجهات من التداخل، أو اختر مقياساً ثابتاً يناسب شاشتك',
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: AppColors.textSecondary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    SegmentedButton<String>(
+                      showSelectedIcon: false,
+                      segments: const [
+                        ButtonSegment(
+                          value: 'auto',
+                          icon: Icon(Icons.desktop_windows_outlined),
+                          label: Text('تلقائي'),
+                        ),
+                        ButtonSegment(value: '0.90', label: Text('90%')),
+                        ButtonSegment(value: '1.00', label: Text('100%')),
+                        ButtonSegment(value: '1.10', label: Text('110%')),
+                        ButtonSegment(value: '1.20', label: Text('120%')),
+                      ],
+                      selected: {_uiFontScale},
+                      onSelectionChanged: (s) => _applyFontScale(s.first),
+                    ),
+                  ],
+                ),
+              ),
+              const Divider(height: 24),
               SwitchListTile(
                 value: _arabicDigits,
                 onChanged: (v) => setState(() => _arabicDigits = v),
@@ -643,20 +739,79 @@ class _PreferencesFormState extends ConsumerState<_PreferencesForm> {
         ),
         const SizedBox(height: 16),
         SectionCard(
-          title: 'التحديثات الأونلاين',
+          title: 'الشريط المتحرك للتواصل والدعم الفني',
+          icon: Icons.campaign_outlined,
+          subtitle:
+              'شريط متحرك يظهر في أعلى شاشة البرنامج ببياناتك ورقم التواصل للتراخيص والدعم الفني',
+          child: Column(
+            children: [
+              SwitchListTile(
+                value: _marqueeEnabled,
+                contentPadding: EdgeInsets.zero,
+                onChanged: (v) => setState(() => _marqueeEnabled = v),
+                title: const Text('تفعيل الشريط المتحرك في أعلى الشاشة'),
+                subtitle: const Text(
+                  'يعرض اسمك ورقم التواصل أعلى البرنامج بشكل مستمر وأنيق',
+                ),
+              ),
+              if (_marqueeEnabled) ...[
+                const SizedBox(height: 14),
+                TextField(
+                  controller: _marqueeText,
+                  decoration: const InputDecoration(
+                    labelText: 'نص الشريط المتحرك *',
+                    hintText:
+                        'مثال: للدعم الفني وتراخيص النظام | م/ فلان — 010xxxxxxxx',
+                    prefixIcon: Icon(Icons.title_rounded),
+                    helperText:
+                        'يمكنك كتابة اسمك، صفتك، ورسالة الترحيب أو الدعم الفني',
+                  ),
+                ),
+                const SizedBox(height: 14),
+                TextField(
+                  controller: _marqueePhone,
+                  keyboardType: TextInputType.phone,
+                  textDirection: TextDirection.ltr,
+                  decoration: const InputDecoration(
+                    labelText: 'رقم الهاتف / الواتساب للتواصل السريع',
+                    hintText: '01000000000',
+                    prefixIcon: Icon(Icons.phone_in_talk_outlined),
+                    helperText:
+                        'يظهر في زر النسخ السريع على جانب الشريط المتحرك',
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+        const SizedBox(height: 16),
+        SectionCard(
+          title: 'التحديثات التلقائية',
           icon: Icons.system_update_alt_outlined,
-          subtitle: 'التحكم في فحص وتنزيل تحديثات النظام تلقائياً عبر الإنترنت',
+          subtitle:
+              'تنزيل وتثبيت تحديثات النظام تلقائياً من الإنترنت أو من مجلد '
+              'مشترك/USB — دون أي تثبيت يدوي',
           child: Column(
             children: [
               SwitchListTile(
                 value: _autoCheckUpdates,
                 contentPadding: EdgeInsets.zero,
                 onChanged: (v) => setState(() => _autoCheckUpdates = v),
-                title: const Text(
-                  'التحقق التلقائي من التحديثات عند بدء التشغيل',
-                ),
+                title: const Text('التحقق التلقائي من التحديثات'),
                 subtitle: const Text(
-                  'فحص هادئ في الخلفية عند فتح البرنامج لإشعارك فور توفر إصدار أحدث',
+                  'فحص هادئ عند فتح البرنامج وكل 6 ساعات أثناء عمله',
+                ),
+              ),
+              SwitchListTile(
+                value: _autoInstallUpdates,
+                contentPadding: EdgeInsets.zero,
+                onChanged: _autoCheckUpdates
+                    ? (v) => setState(() => _autoInstallUpdates = v)
+                    : null,
+                title: const Text('تنزيل التحديث تلقائياً وتثبيته عند الإغلاق'),
+                subtitle: const Text(
+                  'ينزل التحديث في الخلفية بمجرد صدوره، ثم يُثبَّت تلقائياً '
+                  'عند إغلاق البرنامج — مع إمكانية التثبيت الفوري من الإشعار',
                 ),
               ),
               const SizedBox(height: 12),
@@ -664,21 +819,31 @@ class _PreferencesFormState extends ConsumerState<_PreferencesForm> {
                 controller: _updateUrl,
                 textDirection: TextDirection.ltr,
                 decoration: InputDecoration(
-                  labelText: 'رابط خادم التحديثات المخصص (اختياري)',
-                  hintText: AppInfo.defaultUpdateUrl,
+                  labelText: 'مصدر التحديثات (رابط إنترنت أو مجلد) — اختياري',
+                  hintText: r'\\SERVER\Updates  أو  E:\Application',
                   helperText:
-                      'اتركه فارغاً للاعتماد على الرابط الافتراضي الرسمي للبرنامج',
-                  prefixIcon: const Icon(Icons.link_outlined),
-                  suffixIcon: _updateUrl.text.isNotEmpty
-                      ? IconButton(
+                      'اتركه فارغاً للفحص التلقائي في مجلد "updates" داخل '
+                      'بيانات البرنامج وفي أقراص USB المتصلة',
+                  prefixIcon: const Icon(Icons.folder_shared_outlined),
+                  suffixIcon: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      IconButton(
+                        icon: const Icon(Icons.folder_open_outlined, size: 18),
+                        tooltip: 'اختيار مجلد التحديثات',
+                        onPressed: _pickUpdateFolder,
+                      ),
+                      if (_updateUrl.text.isNotEmpty)
+                        IconButton(
                           icon: const Icon(Icons.clear, size: 18),
                           onPressed: () {
                             _updateUrl.clear();
                             setState(() {});
                           },
-                          tooltip: 'استعادة الرابط الافتراضي',
-                        )
-                      : null,
+                          tooltip: 'استعادة الافتراضي',
+                        ),
+                    ],
+                  ),
                 ),
                 onChanged: (_) => setState(() {}),
               ),

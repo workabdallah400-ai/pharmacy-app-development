@@ -29,6 +29,29 @@ class _UpdateDialog extends ConsumerStatefulWidget {
 
 class _UpdateDialogState extends ConsumerState<_UpdateDialog> {
   bool _silentInstall = true;
+  bool _isInstalling = false;
+
+  Future<void> _startUpdateFlow() async {
+    final notifier = ref.read(updaterProvider.notifier);
+    await notifier.startDownload();
+    if (!mounted) return;
+
+    final updater = ref.read(updaterProvider);
+    if (updater.isReadyToInstall) {
+      setState(() => _isInstalling = true);
+      await Future<void>.delayed(const Duration(milliseconds: 1500));
+      if (!mounted) return;
+      await notifier.installAndRestart(silent: _silentInstall);
+    }
+  }
+
+  Future<void> _installNowFlow() async {
+    final notifier = ref.read(updaterProvider.notifier);
+    setState(() => _isInstalling = true);
+    await Future<void>.delayed(const Duration(milliseconds: 1200));
+    if (!mounted) return;
+    await notifier.installAndRestart(silent: _silentInstall);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -152,7 +175,8 @@ class _UpdateDialogState extends ConsumerState<_UpdateDialog> {
                       ],
                     ),
                   ),
-                  if (updater.step != UpdateStep.downloading &&
+                  if (!_isInstalling &&
+                      updater.step != UpdateStep.downloading &&
                       m?.mandatory != true)
                     IconButton(
                       icon: const Icon(Icons.close),
@@ -232,8 +256,10 @@ class _UpdateDialogState extends ConsumerState<_UpdateDialog> {
 
               const SizedBox(height: 14),
 
-              // منطقة حالة التنزيل والتقدم أو الأخطاء
-              if (updater.isDownloading) ...[
+              // منطقة حالة التنزيل والتقدم أو التثبيت أو الأخطاء
+              if (_isInstalling) ...[
+                _buildInstallingSection(),
+              ] else if (updater.isDownloading) ...[
                 _buildDownloadSection(updater),
               ] else if (updater.isReadyToInstall) ...[
                 _buildReadySection(),
@@ -278,21 +304,40 @@ class _UpdateDialogState extends ConsumerState<_UpdateDialog> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
-                  if (updater.isDownloading) ...[
+                  if (_isInstalling) ...[
+                    const SizedBox(width: 4),
+                    SizedBox(
+                      width: 16,
+                      height: 16,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: AppColors.success,
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Text(
+                      'جاري إغلاق البرنامج وإعادة التشغيل بالتحديث الجديد...',
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 13,
+                        color: AppColors.success,
+                      ),
+                    ),
+                  ] else if (updater.isDownloading) ...[
                     OutlinedButton.icon(
                       onPressed: () => notifier.cancelDownload(),
                       icon: const Icon(Icons.cancel_outlined, size: 18),
                       label: const Text('إلغاء التنزيل'),
                     ),
                   ] else if (updater.isReadyToInstall) ...[
-                    TextButton(
-                      onPressed: () => Navigator.of(context).pop(),
-                      child: const Text('تأجيل التثبيت'),
-                    ),
+                    if (m?.mandatory != true)
+                      TextButton(
+                        onPressed: () => Navigator.of(context).pop(),
+                        child: const Text('تأجيل التثبيت'),
+                      ),
                     const SizedBox(width: 10),
                     FilledButton.icon(
-                      onPressed: () =>
-                          notifier.installAndRestart(silent: _silentInstall),
+                      onPressed: _installNowFlow,
                       style: FilledButton.styleFrom(
                         backgroundColor: AppColors.success,
                       ),
@@ -307,9 +352,15 @@ class _UpdateDialogState extends ConsumerState<_UpdateDialog> {
                       ),
                     const SizedBox(width: 10),
                     FilledButton.icon(
-                      onPressed: () => notifier.startDownload(),
-                      icon: const Icon(Icons.download_rounded, size: 18),
-                      label: const Text('تنزيل التحديث الآن'),
+                      onPressed: _startUpdateFlow,
+                      style: FilledButton.styleFrom(
+                        backgroundColor: AppColors.primary,
+                      ),
+                      icon: const Icon(
+                        Icons.system_update_alt_rounded,
+                        size: 18,
+                      ),
+                      label: const Text('تحديث البرنامج الآن'),
                     ),
                   ],
                 ],
@@ -317,6 +368,53 @@ class _UpdateDialogState extends ConsumerState<_UpdateDialog> {
             ],
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _buildInstallingSection() {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: AppColors.success.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: AppColors.success.withValues(alpha: 0.35)),
+      ),
+      child: Row(
+        children: [
+          SizedBox(
+            width: 26,
+            height: 26,
+            child: CircularProgressIndicator(
+              strokeWidth: 2.8,
+              color: AppColors.success,
+            ),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'تم تنزيل التحديث بنجاح! جاري التثبيت الآن...',
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 13.5,
+                    color: AppColors.success,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  'سيتم إغلاق البرنامج وتطبيق التحديث وإعادة تشغيله تلقائياً بالإصدار الجديد خلال لحظات. بياناتك وفواتيرك محفوظة بالكامل.',
+                  style: TextStyle(
+                    color: AppColors.textSecondary,
+                    fontSize: 12,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

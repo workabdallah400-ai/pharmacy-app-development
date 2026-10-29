@@ -1,4 +1,4 @@
-﻿# =============================================================================
+# =============================================================================
 #  Complete Release Build: Format -> Analyze -> Test -> Build Release -> Installer
 # =============================================================================
 $ErrorActionPreference = 'Stop'
@@ -41,6 +41,7 @@ if (-not (Test-Path $shimBuild)) { throw "installer\win7shim\build.ps1 not found
 if ($LASTEXITCODE -ne 0) { throw "Windows 7 shim build failed" }
 $releaseShims = Join-Path $root "build\windows\x64\runner\Release"
 Copy-Item (Join-Path $root "installer\win7shim\out\*.dll") $releaseShims -Force
+Copy-Item (Join-Path $root "installer\win7shim\redist_dlls\*.dll") $releaseShims -Force
 python $shimPatch
 if ($LASTEXITCODE -ne 0) { throw "Windows 7 import patch failed" }
 
@@ -65,6 +66,13 @@ if ($isccPath) {
 
   # Generate online auto-update manifest (version.json)
   dart run (Join-Path $root "tool\generate_manifest.dart")
+  if (Test-Path "E:\Application") {
+    Copy-Item (Join-Path $root "installer\output\PharmacyPOS-Setup-*.exe") "E:\Application\" -Force
+    Copy-Item (Join-Path $root "installer\output\version.json") "E:\Application\" -Force
+    Copy-Item (Join-Path $root "developer_tools\*.html") "E:\Application\" -Force
+    Copy-Item (Join-Path $root "tool\*.bat") "E:\Application\" -Force
+    Copy-Item (Join-Path $root "tool\manage_licenses_online.py") "E:\Application\" -Force
+  }
 
   Get-ChildItem (Join-Path $root "installer\output") | Select-Object Name, Length, LastWriteTime | Format-Table -AutoSize
 } else {

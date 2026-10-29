@@ -8,6 +8,7 @@
 // =============================================================================
 
 import 'dart:async';
+import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -92,14 +93,15 @@ Future<void> main() async {
     await DatabaseHelper.instance.database;
 
     // -------------------------------------------------------------------------
-    // 4) إعدادات العرض (شكل الأرقام) + نسخة احتياطية تلقائية يومية في الخلفية
+    // 4) إعدادات العرض (شكل الأرقام) + مقياس الخط + نسخة احتياطية تلقائية
     // -------------------------------------------------------------------------
     final settings = await DatabaseHelper.instance.getSettings();
     Fmt.useArabicDigits = settings['use_arabic_digits'] == '1';
-    // وضع العرض (داكن/فاتح) + النسخ الاحتياطي بعد كل عملية
+    // وضع العرض (داكن/فاتح) + مقياس الخط التكيفي
     ThemeModeController.initial = ThemeModeController.parse(
       settings['theme_mode'],
     );
+    UiFontScaleController.initial = settings['ui_font_scale'] ?? 'auto';
     AppColors.brightness = ThemeModeController.initial == ThemeMode.light
         ? Brightness.light
         : Brightness.dark;
@@ -118,12 +120,50 @@ Future<void> main() async {
   );
 }
 
+/// سلوك التمرير لجميع شاشات وقوائم البرنامج:
+/// - شريط تمرير تفاعلي مرئي دائماً على جانب كل صفحة وقائمة
+/// - إمكانية السحب بالماوس + عجلة الماوس + اختصارات لوحة المفاتيح
+class AppScrollBehavior extends MaterialScrollBehavior {
+  const AppScrollBehavior();
+
+  @override
+  Set<PointerDeviceKind> get dragDevices => {
+    PointerDeviceKind.touch,
+    PointerDeviceKind.mouse,
+    PointerDeviceKind.stylus,
+    PointerDeviceKind.trackpad,
+  };
+
+  @override
+  Widget buildScrollbar(
+    BuildContext context,
+    Widget child,
+    ScrollableDetails details,
+  ) {
+    switch (axisDirectionToAxis(details.direction)) {
+      case Axis.horizontal:
+        return child;
+      case Axis.vertical:
+        return Scrollbar(
+          controller: details.controller,
+          thumbVisibility: true,
+          trackVisibility: true,
+          interactive: true,
+          thickness: 10,
+          radius: const Radius.circular(8),
+          child: child,
+        );
+    }
+  }
+}
+
 class PharmacyApp extends ConsumerWidget {
   const PharmacyApp({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final mode = ref.watch(themeModeProvider);
+    final fontScale = ref.watch(uiFontScaleProvider);
     // نضبط اللوحة النشطة قبل بناء أي واجهة تقرأ AppColors
     AppColors.brightness = mode == ThemeMode.light
         ? Brightness.light
@@ -132,6 +172,7 @@ class PharmacyApp extends ConsumerWidget {
     return MaterialApp(
       title: 'صيدليتي',
       debugShowCheckedModeBanner: false,
+      scrollBehavior: const AppScrollBehavior(),
 
       // ---------------- الثيم: داكن / فاتح ----------------
       theme: AppTheme.light,
@@ -144,20 +185,27 @@ class PharmacyApp extends ConsumerWidget {
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
       localeResolutionCallback: (_, _) => kArabicEgypt,
 
-      // ---------------- فرض RTL على كل الشاشات والحوارات ----------------
+      // ---------------- فرض RTL ومقياس الخط التكيفي على كل الشاشات والحوارات ----------------
       builder: (context, child) {
         final media = MediaQuery.of(context);
+
+        final TextScaler effectiveScaler;
+        final factor = UiFontScaleController.parseFactor(fontScale);
+        if (factor != null) {
+          effectiveScaler = TextScaler.linear(factor);
+        } else {
+          // الوضع التلقائي: يتكيف مع تكبير ويندوز مع حماية شاشات الكاشير والمخزون
+          // بحدود آمنة تمنع تداخل النصوص وانهيار التخطيط
+          effectiveScaler = media.textScaler.clamp(
+            minScaleFactor: 0.85,
+            maxScaleFactor: 1.15,
+          );
+        }
+
         return Directionality(
           textDirection: TextDirection.rtl,
           child: MediaQuery(
-            // نحترم تكبير الخط من نظام التشغيل (إتاحة) بحدٍّ أقصى يحمي تخطيط
-            // شاشة الكاشير — بدلًا من تثبيته على 1.0 سابقًا.
-            data: media.copyWith(
-              textScaler: media.textScaler.clamp(
-                minScaleFactor: 1.0,
-                maxScaleFactor: 1.2,
-              ),
-            ),
+            data: media.copyWith(textScaler: effectiveScaler),
             child: child ?? const SizedBox.shrink(),
           ),
         );

@@ -1,0 +1,414 @@
+{
+  "projectRoot": "C:/Users/abdal/final",
+  "batchFiles": [
+    {
+      "path": "lib/core/utils/arabic_search.dart",
+      "language": "dart",
+      "sizeLines": 72,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/inventory/application/drug_catalog_provider.dart",
+      "language": "dart",
+      "sizeLines": 11,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/inventory/application/inventory_actions.dart",
+      "language": "dart",
+      "sizeLines": 610,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/inventory/application/inventory_providers.dart",
+      "language": "dart",
+      "sizeLines": 225,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/inventory/domain/drug_catalog.dart",
+      "language": "dart",
+      "sizeLines": 353,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/inventory/domain/excel_import.dart",
+      "language": "dart",
+      "sizeLines": 419,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/inventory/domain/inventory_models.dart",
+      "language": "dart",
+      "sizeLines": 373,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/inventory/domain/inventory_utils.dart",
+      "language": "dart",
+      "sizeLines": 90,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/inventory/domain/pricing_models.dart",
+      "language": "dart",
+      "sizeLines": 115,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/inventory/domain/purchase_models.dart",
+      "language": "dart",
+      "sizeLines": 240,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/inventory/domain/stocktake_models.dart",
+      "language": "dart",
+      "sizeLines": 98,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/inventory/domain/supplier_models.dart",
+      "language": "dart",
+      "sizeLines": 82,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/inventory/presentation/inventory_ui_actions.dart",
+      "language": "dart",
+      "sizeLines": 254,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/inventory/presentation/widgets/batch_edit_dialog.dart",
+      "language": "dart",
+      "sizeLines": 331,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/inventory/presentation/widgets/categories_dialog.dart",
+      "language": "dart",
+      "sizeLines": 328,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/inventory/presentation/widgets/drug_catalog_dialog.dart",
+      "language": "dart",
+      "sizeLines": 258,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/inventory/presentation/widgets/drug_catalog_import_dialog.dart",
+      "language": "dart",
+      "sizeLines": 280,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/inventory/presentation/widgets/excel_import_dialog.dart",
+      "language": "dart",
+      "sizeLines": 652,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/inventory/presentation/widgets/form_fields.dart",
+      "language": "dart",
+      "sizeLines": 332,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/inventory/presentation/widgets/inventory_table.dart",
+      "language": "dart",
+      "sizeLines": 506,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/inventory/presentation/widgets/pricing_dialog.dart",
+      "language": "dart",
+      "sizeLines": 658,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/inventory/presentation/widgets/product_form_dialog.dart",
+      "language": "dart",
+      "sizeLines": 769,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/inventory/presentation/widgets/purchase_invoice_dialog.dart",
+      "language": "dart",
+      "sizeLines": 803,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/inventory/presentation/widgets/purchase_invoices_dialog.dart",
+      "language": "dart",
+      "sizeLines": 376,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/inventory/presentation/widgets/quick_barcode_dialog.dart",
+      "language": "dart",
+      "sizeLines": 277,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/inventory/presentation/widgets/receive_batch_dialog.dart",
+      "language": "dart",
+      "sizeLines": 809,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/inventory/presentation/widgets/stocktake_sheet.dart",
+      "language": "dart",
+      "sizeLines": 660,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/inventory/presentation/widgets/supplier_return_dialog.dart",
+      "language": "dart",
+      "sizeLines": 192,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/inventory/presentation/widgets/supplier_statement_dialog.dart",
+      "language": "dart",
+      "sizeLines": 436,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/inventory/presentation/widgets/suppliers_dialog.dart",
+      "language": "dart",
+      "sizeLines": 498,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/shared/import/xlsx_reader.dart",
+      "language": "dart",
+      "sizeLines": 352,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/shared/widgets/app_snackbar.dart",
+      "language": "dart",
+      "sizeLines": 49,
+      "fileCategory": "code"
+    }
+  ],
+  "batchImportData": {
+    "lib/core/utils/arabic_search.dart": [],
+    "lib/features/inventory/application/drug_catalog_provider.dart": [
+      "lib/features/inventory/domain/drug_catalog.dart"
+    ],
+    "lib/features/inventory/application/inventory_actions.dart": [
+      "lib/core/database/database_helper.dart",
+      "lib/core/providers/core_providers.dart",
+      "lib/features/inventory/domain/drug_catalog.dart",
+      "lib/features/inventory/domain/excel_import.dart",
+      "lib/features/inventory/domain/pricing_models.dart",
+      "lib/features/inventory/domain/purchase_models.dart",
+      "lib/features/users/application/users_providers.dart",
+      "lib/features/users/domain/user_models.dart"
+    ],
+    "lib/features/inventory/application/inventory_providers.dart": [
+      "lib/core/database/database_helper.dart",
+      "lib/core/providers/core_providers.dart",
+      "lib/features/inventory/domain/inventory_models.dart",
+      "lib/features/inventory/domain/supplier_models.dart"
+    ],
+    "lib/features/inventory/domain/drug_catalog.dart": [
+      "lib/core/utils/arabic_search.dart"
+    ],
+    "lib/features/inventory/domain/excel_import.dart": [
+      "lib/core/utils/formatters.dart",
+      "lib/features/inventory/domain/drug_catalog.dart",
+      "lib/features/inventory/domain/pricing_models.dart"
+    ],
+    "lib/features/inventory/domain/inventory_models.dart": [
+      "lib/core/theme/app_colors.dart",
+      "lib/core/utils/formatters.dart"
+    ],
+    "lib/features/inventory/domain/inventory_utils.dart": [],
+    "lib/features/inventory/domain/pricing_models.dart": [],
+    "lib/features/inventory/domain/purchase_models.dart": [],
+    "lib/features/inventory/domain/stocktake_models.dart": [],
+    "lib/features/inventory/domain/supplier_models.dart": [],
+    "lib/features/inventory/presentation/inventory_ui_actions.dart": [
+      "lib/core/utils/formatters.dart",
+      "lib/features/inventory/application/inventory_actions.dart",
+      "lib/features/inventory/application/inventory_providers.dart",
+      "lib/features/inventory/domain/inventory_models.dart",
+      "lib/features/inventory/presentation/widgets/batch_edit_dialog.dart",
+      "lib/features/inventory/presentation/widgets/categories_dialog.dart",
+      "lib/features/inventory/presentation/widgets/drug_catalog_import_dialog.dart",
+      "lib/features/inventory/presentation/widgets/excel_import_dialog.dart",
+      "lib/features/inventory/presentation/widgets/form_fields.dart",
+      "lib/features/inventory/presentation/widgets/pricing_dialog.dart",
+      "lib/features/inventory/presentation/widgets/product_form_dialog.dart",
+      "lib/features/inventory/presentation/widgets/purchase_invoices_dialog.dart",
+      "lib/features/inventory/presentation/widgets/quick_barcode_dialog.dart",
+      "lib/features/inventory/presentation/widgets/receive_batch_dialog.dart",
+      "lib/features/inventory/presentation/widgets/stocktake_sheet.dart",
+      "lib/features/inventory/presentation/widgets/suppliers_dialog.dart",
+      "lib/shared/widgets/app_snackbar.dart"
+    ],
+    "lib/features/inventory/presentation/widgets/batch_edit_dialog.dart": [
+      "lib/core/theme/app_colors.dart",
+      "lib/core/utils/formatters.dart",
+      "lib/features/inventory/application/inventory_actions.dart",
+      "lib/features/inventory/application/inventory_providers.dart",
+      "lib/features/inventory/domain/inventory_models.dart",
+      "lib/features/inventory/presentation/widgets/form_fields.dart",
+      "lib/features/inventory/presentation/widgets/supplier_return_dialog.dart"
+    ],
+    "lib/features/inventory/presentation/widgets/categories_dialog.dart": [
+      "lib/core/theme/app_colors.dart",
+      "lib/core/utils/formatters.dart",
+      "lib/features/inventory/application/inventory_actions.dart",
+      "lib/features/inventory/application/inventory_providers.dart",
+      "lib/features/inventory/domain/inventory_models.dart",
+      "lib/features/inventory/presentation/widgets/form_fields.dart",
+      "lib/shared/widgets/app_snackbar.dart"
+    ],
+    "lib/features/inventory/presentation/widgets/drug_catalog_dialog.dart": [
+      "lib/core/theme/app_colors.dart",
+      "lib/features/inventory/application/drug_catalog_provider.dart",
+      "lib/features/inventory/domain/drug_catalog.dart"
+    ],
+    "lib/features/inventory/presentation/widgets/drug_catalog_import_dialog.dart": [
+      "lib/core/theme/app_colors.dart",
+      "lib/core/utils/formatters.dart",
+      "lib/features/inventory/application/drug_catalog_provider.dart",
+      "lib/features/inventory/application/inventory_actions.dart",
+      "lib/features/inventory/application/inventory_providers.dart",
+      "lib/features/inventory/domain/drug_catalog.dart"
+    ],
+    "lib/features/inventory/presentation/widgets/excel_import_dialog.dart": [
+      "lib/core/theme/app_colors.dart",
+      "lib/core/utils/formatters.dart",
+      "lib/features/inventory/application/inventory_actions.dart",
+      "lib/features/inventory/application/inventory_providers.dart",
+      "lib/features/inventory/domain/excel_import.dart",
+      "lib/features/inventory/domain/inventory_models.dart",
+      "lib/shared/export/xlsx_export.dart",
+      "lib/shared/import/xlsx_reader.dart",
+      "lib/shared/widgets/app_snackbar.dart"
+    ],
+    "lib/features/inventory/presentation/widgets/form_fields.dart": [
+      "lib/core/theme/app_colors.dart",
+      "lib/core/utils/formatters.dart",
+      "lib/features/inventory/domain/inventory_models.dart",
+      "lib/features/inventory/domain/inventory_utils.dart"
+    ],
+    "lib/features/inventory/presentation/widgets/inventory_table.dart": [
+      "lib/core/theme/app_colors.dart",
+      "lib/core/utils/formatters.dart",
+      "lib/features/inventory/application/inventory_providers.dart",
+      "lib/features/inventory/domain/inventory_models.dart",
+      "lib/features/inventory/presentation/inventory_ui_actions.dart",
+      "lib/features/inventory/presentation/widgets/label_print_dialog.dart"
+    ],
+    "lib/features/inventory/presentation/widgets/pricing_dialog.dart": [
+      "lib/core/providers/core_providers.dart",
+      "lib/core/theme/app_colors.dart",
+      "lib/core/utils/formatters.dart",
+      "lib/features/inventory/application/inventory_actions.dart",
+      "lib/features/inventory/application/inventory_providers.dart",
+      "lib/features/inventory/domain/inventory_models.dart",
+      "lib/features/inventory/domain/pricing_models.dart",
+      "lib/features/inventory/presentation/widgets/form_fields.dart",
+      "lib/shared/widgets/app_snackbar.dart"
+    ],
+    "lib/features/inventory/presentation/widgets/product_form_dialog.dart": [
+      "lib/core/database/db_models.dart",
+      "lib/core/theme/app_colors.dart",
+      "lib/core/utils/formatters.dart",
+      "lib/features/inventory/application/inventory_actions.dart",
+      "lib/features/inventory/application/inventory_providers.dart",
+      "lib/features/inventory/domain/drug_catalog.dart",
+      "lib/features/inventory/domain/inventory_models.dart",
+      "lib/features/inventory/domain/inventory_utils.dart",
+      "lib/features/inventory/presentation/widgets/drug_catalog_dialog.dart",
+      "lib/features/inventory/presentation/widgets/form_fields.dart",
+      "lib/features/users/application/users_providers.dart",
+      "lib/features/users/domain/user_models.dart"
+    ],
+    "lib/features/inventory/presentation/widgets/purchase_invoice_dialog.dart": [
+      "lib/core/providers/core_providers.dart",
+      "lib/core/theme/app_colors.dart",
+      "lib/core/utils/formatters.dart",
+      "lib/features/inventory/application/inventory_actions.dart",
+      "lib/features/inventory/application/inventory_providers.dart",
+      "lib/features/inventory/domain/inventory_models.dart",
+      "lib/features/inventory/domain/purchase_models.dart",
+      "lib/features/inventory/presentation/widgets/form_fields.dart",
+      "lib/features/inventory/presentation/widgets/product_picker_dialog.dart",
+      "lib/features/inventory/presentation/widgets/quick_barcode_dialog.dart",
+      "lib/shared/widgets/app_snackbar.dart"
+    ],
+    "lib/features/inventory/presentation/widgets/purchase_invoices_dialog.dart": [
+      "lib/core/providers/core_providers.dart",
+      "lib/core/theme/app_colors.dart",
+      "lib/core/utils/formatters.dart",
+      "lib/features/inventory/domain/purchase_models.dart",
+      "lib/features/inventory/presentation/widgets/purchase_invoice_dialog.dart",
+      "lib/shared/widgets/app_snackbar.dart"
+    ],
+    "lib/features/inventory/presentation/widgets/quick_barcode_dialog.dart": [
+      "lib/core/theme/app_colors.dart",
+      "lib/core/utils/barcode_utils.dart",
+      "lib/features/inventory/application/inventory_actions.dart",
+      "lib/shared/widgets/app_snackbar.dart"
+    ],
+    "lib/features/inventory/presentation/widgets/receive_batch_dialog.dart": [
+      "lib/core/providers/core_providers.dart",
+      "lib/core/theme/app_colors.dart",
+      "lib/core/utils/formatters.dart",
+      "lib/features/inventory/application/inventory_actions.dart",
+      "lib/features/inventory/application/inventory_providers.dart",
+      "lib/features/inventory/domain/inventory_models.dart",
+      "lib/features/inventory/domain/inventory_utils.dart",
+      "lib/features/inventory/presentation/widgets/form_fields.dart",
+      "lib/shared/widgets/app_snackbar.dart"
+    ],
+    "lib/features/inventory/presentation/widgets/stocktake_sheet.dart": [
+      "lib/core/providers/core_providers.dart",
+      "lib/core/theme/app_colors.dart",
+      "lib/core/utils/formatters.dart",
+      "lib/features/inventory/application/inventory_actions.dart",
+      "lib/features/inventory/domain/stocktake_models.dart",
+      "lib/shared/export/xlsx_export.dart",
+      "lib/shared/widgets/app_snackbar.dart"
+    ],
+    "lib/features/inventory/presentation/widgets/supplier_return_dialog.dart": [
+      "lib/core/theme/app_colors.dart",
+      "lib/core/utils/formatters.dart",
+      "lib/features/inventory/application/inventory_actions.dart",
+      "lib/features/inventory/domain/inventory_models.dart",
+      "lib/features/inventory/presentation/widgets/form_fields.dart",
+      "lib/shared/widgets/app_snackbar.dart"
+    ],
+    "lib/features/inventory/presentation/widgets/supplier_statement_dialog.dart": [
+      "lib/core/providers/core_providers.dart",
+      "lib/core/theme/app_colors.dart",
+      "lib/core/utils/formatters.dart",
+      "lib/features/inventory/application/inventory_actions.dart",
+      "lib/features/inventory/domain/purchase_models.dart",
+      "lib/features/inventory/presentation/widgets/form_fields.dart",
+      "lib/features/inventory/presentation/widgets/purchase_invoices_dialog.dart",
+      "lib/shared/widgets/app_snackbar.dart"
+    ],
+    "lib/features/inventory/presentation/widgets/suppliers_dialog.dart": [
+      "lib/core/theme/app_colors.dart",
+      "lib/core/utils/formatters.dart",
+      "lib/features/inventory/application/inventory_actions.dart",
+      "lib/features/inventory/application/inventory_providers.dart",
+      "lib/features/inventory/domain/supplier_models.dart",
+      "lib/features/inventory/presentation/widgets/supplier_statement_dialog.dart",
+      "lib/shared/widgets/app_snackbar.dart"
+    ],
+    "lib/shared/import/xlsx_reader.dart": [],
+    "lib/shared/widgets/app_snackbar.dart": [
+      "lib/core/theme/app_colors.dart"
+    ]
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "projectRoot": "C:/Users/abdal/final",
+  "batchFiles": [
+    {
+      "path": "lib/core/theme/app_theme.dart",
+      "language": "dart",
+      "sizeLines": 286,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/core/theme/theme_mode.dart",
+      "language": "dart",
+      "sizeLines": 29,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/core/utils/app_logger.dart",
+      "language": "dart",
+      "sizeLines": 125,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/core/utils/window_placement.dart",
+      "language": "dart",
+      "sizeLines": 134,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/features/settings/presentation/widgets/general_settings_view.dart",
+      "language": "dart",
+      "sizeLines": 744,
+      "fileCategory": "code"
+    },
+    {
+      "path": "lib/main.dart",
+      "language": "dart",
+      "sizeLines": 169,
+      "fileCategory": "code"
+    }
+  ],
+  "batchImportData": {
+    "lib/core/theme/app_theme.dart": [
+      "lib/core/theme/app_colors.dart"
+    ],
+    "lib/core/theme/theme_mode.dart": [],
+    "lib/core/utils/app_logger.dart": [
+      "lib/core/app_info.dart"
+    ],
+    "lib/core/utils/window_placement.dart": [
+      "lib/core/utils/app_logger.dart"
+    ],
+    "lib/features/settings/presentation/widgets/general_settings_view.dart": [
+      "lib/core/providers/core_providers.dart",
+      "lib/core/theme/app_colors.dart",
+      "lib/core/theme/theme_mode.dart",
+      "lib/core/utils/formatters.dart",
+      "lib/features/settings/application/settings_actions.dart",
+      "lib/shared/widgets/app_snackbar.dart",
+      "lib/shared/widgets/dashboard_cards.dart"
+    ],
+    "lib/main.dart": [
+      "lib/app/app_shell.dart",
+      "lib/core/database/database_helper.dart",
+      "lib/core/theme/app_colors.dart",
+      "lib/core/theme/app_theme.dart",
+      "lib/core/theme/theme_mode.dart",
+      "lib/core/utils/app_logger.dart",
+      "lib/core/utils/formatters.dart",
+      "lib/core/utils/window_placement.dart"
+    ]
+  }
+}
