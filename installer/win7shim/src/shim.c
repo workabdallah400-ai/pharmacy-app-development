@@ -558,3 +558,29 @@ int WINAPI VariantCompare(REFVARIANT var1, REFVARIANT var2) {
     }
   }
 }
+
+/* ------------------------------------------------------------------ */
+/*  GetCurrentThreadStackLimits (KEXKRNL.dll)                        */
+/* ------------------------------------------------------------------ */
+
+typedef VOID(WINAPI* PFN_GetCurrentThreadStackLimits)(ULONG_PTR*, ULONG_PTR*);
+
+VOID WINAPI GetCurrentThreadStackLimits(ULONG_PTR* lowLimit, ULONG_PTR* highLimit) {
+  static PFN_GetCurrentThreadStackLimits native = NULL;
+  static BOOL resolved = FALSE;
+  if (!resolved) {
+    native = (PFN_GetCurrentThreadStackLimits)KexNative(L"kernel32.dll",
+                                                       "GetCurrentThreadStackLimits");
+    resolved = TRUE;
+  }
+  if (native) {
+    native(lowLimit, highLimit);
+    return;
+  }
+
+  /* على Windows 7 نقرأ حدود الـ Stack مباشرة من هيكل NT_TIB داخل الـ TEB */
+  PNT_TIB tib = (PNT_TIB)NtCurrentTeb();
+  if (lowLimit)  *lowLimit  = (ULONG_PTR)tib->StackLimit;
+  if (highLimit) *highLimit = (ULONG_PTR)tib->StackBase;
+}
+

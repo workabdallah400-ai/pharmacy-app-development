@@ -24,6 +24,7 @@ REPLACEMENTS = {
     "PROPSYS.dll": "KEXPSYS.dll",
     "api-ms-win-core-path-l1-1-0.dll": "KEXPATH.dll",
     "api-ms-win-core-synch-l1-2-0.dll": "KEXSYNC.dll",
+    "KERNEL32.dll": "KEXKRNL.dll",
 }
 
 DEFAULT_DLL = (

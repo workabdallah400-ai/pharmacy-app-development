@@ -16,7 +16,12 @@ $vcvars = @(
 if (-not $vcvars) { throw "vcvars64.bat not found (Visual Studio C++ tools required)." }
 New-Item -ItemType Directory -Force -Path $OutDir | Out-Null
 
-$targets = @("KEXPATH", "KEXSYNC", "KEXWS2", "KEXNT", "KEXPSYS")
+$genKrnl = Join-Path $PSScriptRoot "gen_krnl_def.py"
+if (Test-Path $genKrnl) {
+  python $genKrnl
+}
+
+$targets = @("KEXPATH", "KEXSYNC", "KEXWS2", "KEXNT", "KEXPSYS", "KEXKRNL")
 $src = Join-Path $PSScriptRoot "src\shim.c"
 $obj = Join-Path $OutDir "shim.obj"
 $pdb = Join-Path $OutDir "shim.pdb"

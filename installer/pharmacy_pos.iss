@@ -17,7 +17,7 @@
 
 #define AppName "صيدليتي"
 #define AppNameEn "Pharmacy POS"
-#define AppVersion "1.4.12"
+#define AppVersion "1.4.13"
 #define AppPublisher "صيدليتي"
 #define AppExe "pharmacy_pos.exe"
 #define BuildDir "..\build\windows\x64\runner\Release"

@@ -1,4 +1,4 @@
-﻿@echo off
+@echo off
 chcp 65001 >nul
 title فحص تشغيل برنامج صيدليتي على Windows 7
 color 0B
@@ -58,7 +58,7 @@ echo [+] حزمة Visual C++ 2015-2022 مثبتة.
 :vc_done
 
 rem ---------- 4) ملفات طبقة التوافق ----------
-for %%f in (KEXPATH.dll KEXSYNC.dll KEXWS2.dll KEXNT.dll KEXPSYS.dll) do call :checkfile "%%f"
+for %%f in (KEXPATH.dll KEXSYNC.dll KEXWS2.dll KEXNT.dll KEXPSYS.dll KEXKRNL.dll) do call :checkfile "%%f"
 if "%MISSING%"=="0" goto :files_done
 echo.
 echo     أحد ملفات طبقة التوافق مفقود. أعد تثبيت البرنامج فوق نفسه،

@@ -3,6 +3,14 @@
 يتبع هذا الملف صيغة [Keep a Changelog](https://keepachangelog.com/ar/1.1.0/)
 والإصدارات تتبع [Semantic Versioning](https://semver.org/lang/ar/).
 
+## [1.4.13] — 2026-10-30
+
+### تم الإصلاح
+- **حل نهائي لرسالة خطأ Windows 7 (GetCurrentThreadStackLimits)**:
+  - إضافة مكتبة التوافق المحلية `KEXKRNL.dll` وتوفير دالة `GetCurrentThreadStackLimits` بدقة من هيكل TEB (NT_TIB) الداخلي لويندوز.
+  - تمرير كافة وظائف `KERNEL32.dll` الـ 215 عبر DLL Forwarding عالي الأداء مع الحفاظ على التوافق التام مع Windows 7 64-bit دون الحاجة إلى أدوات خارجية.
+  - البرنامج الآن يفتح ويعمل فورياً ومباشرة على أجهزة Windows 7 القديمة بدون أي رسائل نقص دوال DLL.
+
 ## [1.4.12] — 2026-10-30
 
 ### أُضيف
