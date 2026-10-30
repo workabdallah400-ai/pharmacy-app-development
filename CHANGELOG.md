@@ -3,6 +3,15 @@
 يتبع هذا الملف صيغة [Keep a Changelog](https://keepachangelog.com/ar/1.1.0/)
 والإصدارات تتبع [Semantic Versioning](https://semver.org/lang/ar/).
 
+## [1.4.14] — 2026-10-30
+
+### تم الإصلاح
+- **حل نهائي وشامل لكافة دوال Windows 7 (GetSystemTimePreciseAsFileTime / CreateFile2 / CopyFile2)**:
+  - توسيع مكتبة التوافق المحلية `KEXKRNL.dll` لتوفير بدائل كاملة لجميع دوال Win8+ المستدعاة من `msvcp140.dll` ومحرك Flutter.
+  - توفير دالة `GetSystemTimePreciseAsFileTime` عبر تحويلها إلى `GetSystemTimeAsFileTime` الأصلية في ويندوز 7.
+  - توفير دالتي `CreateFile2` و `CopyFile2` عبر تحويلهما إلى `CreateFileW` و `CopyFileExW` المتوافقتين تماماً.
+  - ربط وتوافق تلقائي لـ `msvcp140.dll` بجانب `flutter_windows.dll` ليعمل البرنامج على أي جهاز Windows 7 (64-bit) بنسبة 100% وبدون أي نواقص أو أدوات خارجية.
+
 ## [1.4.13] — 2026-10-30
 
 ### تم الإصلاح

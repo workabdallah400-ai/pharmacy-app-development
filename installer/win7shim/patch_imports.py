@@ -175,19 +175,30 @@ def report_leftovers(path: Path) -> None:
 
 
 def main() -> None:
-    target = Path(sys.argv[1]) if len(sys.argv) > 1 else DEFAULT_DLL
-    if not target.exists():
-        raise SystemExit(f"لم يتم العثور على الملف: {target}\nشغّل: flutter build windows --release")
-
-    print(f"ربط توافق ويندوز 7: {target}")
-    patched, sub_changed = patch(target)
-    if patched:
-        print(f"تم ربط {patched} مكتبة/مكتبات بالبدائل المحلية.")
+    targets = []
+    if len(sys.argv) > 1:
+        targets.append(Path(sys.argv[1]))
     else:
-        print("جدول الاستيراد مربوط بالبدائل بالفعل (أو غير محتاج) — لا تغيير.")
-    if not sub_changed:
-        print("نسخة الـ subsystem متوافقة مع ويندوز 7 بالفعل.")
-    report_leftovers(target)
+        targets.append(DEFAULT_DLL)
+        release_msvcp = DEFAULT_DLL.parent / "msvcp140.dll"
+        if release_msvcp.exists():
+            targets.append(release_msvcp)
+        redist_msvcp = Path(__file__).resolve().parent / "redist_dlls" / "msvcp140.dll"
+        if redist_msvcp.exists():
+            targets.append(redist_msvcp)
+
+    for target in targets:
+        if not target.exists():
+            continue
+        print(f"ربط توافق ويندوز 7: {target}")
+        patched, sub_changed = patch(target)
+        if patched:
+            print(f"  تم ربط {patched} مكتبة/مكتبات بالبدائل المحلية.")
+        else:
+            print("  جدول الاستيراد مربوط بالبدائل بالفعل — لا تغيير.")
+        if not sub_changed:
+            print("  نسخة الـ subsystem متوافقة مع ويندوز 7 بالفعل.")
+        report_leftovers(target)
 
 
 if __name__ == "__main__":

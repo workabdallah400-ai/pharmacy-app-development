@@ -560,9 +560,10 @@ int WINAPI VariantCompare(REFVARIANT var1, REFVARIANT var2) {
 }
 
 /* ------------------------------------------------------------------ */
-/*  GetCurrentThreadStackLimits (KEXKRNL.dll)                        */
+/*  KEXKRNL.dll — توافق Windows 7 لنواة KERNEL32                      */
 /* ------------------------------------------------------------------ */
 
+/* 1. GetCurrentThreadStackLimits */
 typedef VOID(WINAPI* PFN_GetCurrentThreadStackLimits)(ULONG_PTR*, ULONG_PTR*);
 
 VOID WINAPI GetCurrentThreadStackLimits(ULONG_PTR* lowLimit, ULONG_PTR* highLimit) {
@@ -573,14 +574,99 @@ VOID WINAPI GetCurrentThreadStackLimits(ULONG_PTR* lowLimit, ULONG_PTR* highLimi
                                                        "GetCurrentThreadStackLimits");
     resolved = TRUE;
   }
-  if (native) {
+  if (native && !KexForceFallback()) {
     native(lowLimit, highLimit);
     return;
   }
 
-  /* على Windows 7 نقرأ حدود الـ Stack مباشرة من هيكل NT_TIB داخل الـ TEB */
+  /* على Windows 7: قراءة حدود الـ Stack مباشرة من هيكل NT_TIB داخل الـ TEB */
   PNT_TIB tib = (PNT_TIB)NtCurrentTeb();
   if (lowLimit)  *lowLimit  = (ULONG_PTR)tib->StackLimit;
   if (highLimit) *highLimit = (ULONG_PTR)tib->StackBase;
+}
+
+/* 2. GetSystemTimePreciseAsFileTime */
+typedef VOID(WINAPI* PFN_GetSystemTimePreciseAsFileTime)(LPFILETIME);
+
+VOID WINAPI GetSystemTimePreciseAsFileTime(LPFILETIME lpSystemTimeAsFileTime) {
+  static PFN_GetSystemTimePreciseAsFileTime native = NULL;
+  static BOOL resolved = FALSE;
+  if (!resolved) {
+    native = (PFN_GetSystemTimePreciseAsFileTime)KexNative(L"kernel32.dll",
+                                                          "GetSystemTimePreciseAsFileTime");
+    resolved = TRUE;
+  }
+  if (native && !KexForceFallback()) {
+    native(lpSystemTimeAsFileTime);
+    return;
+  }
+
+  /* على Windows 7: GetSystemTimeAsFileTime كبديل مباشر */
+  GetSystemTimeAsFileTime(lpSystemTimeAsFileTime);
+}
+
+/* 3. CreateFile2 */
+typedef HANDLE(WINAPI* PFN_CreateFile2)(LPCWSTR, DWORD, DWORD, DWORD, LPCREATEFILE2_EXTENDED_PARAMETERS);
+
+HANDLE WINAPI CreateFile2(LPCWSTR lpFileName, DWORD dwDesiredAccess,
+                         DWORD dwShareMode, DWORD dwCreationDisposition,
+                         LPCREATEFILE2_EXTENDED_PARAMETERS pCreateExParams) {
+  static PFN_CreateFile2 native = NULL;
+  static BOOL resolved = FALSE;
+  if (!resolved) {
+    native = (PFN_CreateFile2)KexNative(L"kernel32.dll", "CreateFile2");
+    resolved = TRUE;
+  }
+  if (native && !KexForceFallback()) {
+    return native(lpFileName, dwDesiredAccess, dwShareMode, dwCreationDisposition, pCreateExParams);
+  }
+
+  DWORD dwFlagsAndAttributes = 0;
+  LPSECURITY_ATTRIBUTES lpSec = NULL;
+  HANDLE hTemplate = NULL;
+
+  if (pCreateExParams) {
+    dwFlagsAndAttributes = pCreateExParams->dwFileAttributes |
+                           pCreateExParams->dwFileFlags |
+                           pCreateExParams->dwSecurityQosFlags;
+    lpSec = pCreateExParams->lpSecurityAttributes;
+    hTemplate = pCreateExParams->hTemplateFile;
+  }
+
+  return CreateFileW(lpFileName, dwDesiredAccess, dwShareMode, lpSec,
+                     dwCreationDisposition, dwFlagsAndAttributes, hTemplate);
+}
+
+/* 4. CopyFile2 */
+typedef HRESULT(WINAPI* PFN_CopyFile2)(PCWSTR, PCWSTR, COPYFILE2_EXTENDED_PARAMETERS*);
+
+HRESULT WINAPI CopyFile2(PCWSTR pwszExistingFileName, PCWSTR pwszNewFileName,
+                        COPYFILE2_EXTENDED_PARAMETERS* pExtendedParameters) {
+  static PFN_CopyFile2 native = NULL;
+  static BOOL resolved = FALSE;
+  if (!resolved) {
+    native = (PFN_CopyFile2)KexNative(L"kernel32.dll", "CopyFile2");
+    resolved = TRUE;
+  }
+  if (native && !KexForceFallback()) {
+    return native(pwszExistingFileName, pwszNewFileName, pExtendedParameters);
+  }
+
+  DWORD dwCopyFlags = 0;
+  LPBOOL pfCancel = NULL;
+  LPPROGRESS_ROUTINE pProg = NULL;
+  LPVOID pvData = NULL;
+
+  if (pExtendedParameters) {
+    dwCopyFlags = pExtendedParameters->dwCopyFlags;
+    pfCancel = pExtendedParameters->pfCancel;
+    pProg = (LPPROGRESS_ROUTINE)pExtendedParameters->pProgressRoutine;
+    pvData = pExtendedParameters->pvCallbackContext;
+  }
+
+  if (CopyFileExW(pwszExistingFileName, pwszNewFileName, pProg, pvData, pfCancel, dwCopyFlags)) {
+    return S_OK;
+  }
+  return HRESULT_FROM_WIN32(GetLastError());
 }
 

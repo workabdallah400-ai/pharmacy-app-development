@@ -1,57 +1,72 @@
 # -*- coding: utf-8 -*-
-"""يولّد def/KEXKRNL.def من جدول استيراد KERNEL32 في flutter_windows.dll.
+"""يولّد def/KEXKRNL.def لجميع استيرادات KERNEL32 عبر ملفات التطبيق (المحرك و msvcp140).
 
 الوظيفة:
-يمرر جميع دوال KERNEL32 الـ 216 إلى KERNEL32 الأصلية عبر DLL Forwarding،
-ما عدا GetCurrentThreadStackLimits التي نوفرها بأنفسنا داخل KEXKRNL.dll
-لتوفير التوافق الكامل مع Windows 7 64-bit.
+يمرر كافة دوال KERNEL32 إلى KERNEL32 الأصلية عبر DLL Forwarding،
+ما عدا الدوال الأربع الخاصة بويندوز 8+ التي نوفرها بأنفسنا داخل KEXKRNL.dll:
+  - GetCurrentThreadStackLimits (Win 8.1)
+  - GetSystemTimePreciseAsFileTime (Win 8)
+  - CreateFile2 (Win 8)
+  - CopyFile2 (Win 8)
+لتوفير التوافق الكامل مع Windows 7 (64-bit).
 """
 
 from __future__ import annotations
 
+import os
 import pathlib
 import sys
 
-# نستخدم فئة PE من patch_imports
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from patch_imports import PE
 
-DEFAULT_ENGINE = (
+RELEASE_DIR = (
     pathlib.Path(__file__).resolve().parents[2]
     / "build"
     / "windows"
     / "x64"
     / "runner"
     / "Release"
-    / "flutter_windows.dll"
 )
+REDIST_DIR = pathlib.Path(__file__).resolve().parent / "redist_dlls"
 OUT = pathlib.Path(__file__).resolve().parent / "def" / "KEXKRNL.def"
 
-OWN = {"GetCurrentThreadStackLimits"}
+OWN = {
+    "GetCurrentThreadStackLimits",
+    "GetSystemTimePreciseAsFileTime",
+    "CreateFile2",
+    "CopyFile2",
+}
 
 
 def main() -> None:
-    engine_path = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else DEFAULT_ENGINE
-    if not engine_path.exists():
-        raise SystemExit(f"flutter_windows.dll not found at: {engine_path}")
-
-    pe = PE(engine_path.read_bytes())
     kernel_funcs: set[str] = set()
 
-    for mod, entries in pe.imports():
-        if mod.lower() in ("kernel32.dll", "kexkrnl.dll"):
-            for kind, val in entries:
-                if kind == "name":
-                    kernel_funcs.add(val)
+    search_dirs = [RELEASE_DIR, REDIST_DIR]
+    for d in search_dirs:
+        if not d.exists():
+            continue
+        for item in d.glob("*"):
+            if item.suffix.lower() in (".dll", ".exe") and not item.name.startswith("KEX"):
+                try:
+                    pe = PE(item.read_bytes())
+                    for mod, entries in pe.imports():
+                        if mod.lower() in ("kernel32.dll", "kexkrnl.dll"):
+                            for kind, val in entries:
+                                if kind == "name":
+                                    kernel_funcs.add(val)
+                except Exception:
+                    pass
 
     if not kernel_funcs:
-        raise SystemExit("لم يتم العثور على أي استيراد لـ KERNEL32 في المحرك!")
+        raise SystemExit("لم يتم العثور على أي استيراد لـ KERNEL32!")
 
     lines = [
         "LIBRARY KEXKRNL",
         "EXPORTS",
-        "    GetCurrentThreadStackLimits",
     ]
+    for own_fn in sorted(OWN):
+        lines.append(f"    {own_fn}")
 
     for name in sorted(kernel_funcs):
         if name in OWN:
@@ -59,7 +74,9 @@ def main() -> None:
         lines.append(f"    {name}=KERNEL32.{name}")
 
     OUT.write_text("\r\n".join(lines) + "\r\n", encoding="ascii")
-    print(f"تم توليد {OUT} بنجاح: {len(lines) - 3} دالة مُمرَّرة إلى KERNEL32 + GetCurrentThreadStackLimits محلياً.")
+    print(
+        f"تم توليد {OUT} بنجاح: {len(lines) - 2 - len(OWN)} دالة مُمرَّرة إلى KERNEL32 + {len(OWN)} دوال بديلة محلياً."
+    )
 
 
 if __name__ == "__main__":
