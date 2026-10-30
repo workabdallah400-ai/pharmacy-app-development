@@ -1,9 +1,11 @@
+import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/database/db_models.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/drug_image_resolver.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../users/application/users_providers.dart';
 import '../../../users/domain/user_models.dart';
@@ -44,7 +46,9 @@ class _ProductFormDialogState extends ConsumerState<_ProductFormDialog> {
   late final TextEditingController _barcode;
   late final TextEditingController _perUnit;
   late final TextEditingController _price;
+  late final TextEditingController _subUnitPrice;
   late final TextEditingController _reorder;
+  String? _imagePath;
 
   int? _categoryId;
   int? _unitId;
@@ -84,9 +88,20 @@ class _ProductFormDialogState extends ConsumerState<_ProductFormDialog> {
     _price = TextEditingController(
       text: p == null ? '' : Fmt.editableAmount(p.sellPricePiasters),
     );
+    final initialSub =
+        p?.subUnitPricePiasters ??
+        (p != null && p.perUnit > 1
+            ? (p.sellPricePiasters / p.perUnit).round()
+            : null);
+    _subUnitPrice = TextEditingController(
+      text: initialSub != null && initialSub > 0
+          ? Fmt.editableAmount(initialSub)
+          : '',
+    );
     _reorder = TextEditingController(
       text: p == null ? '0' : '${(p.reorderLevel / p.perUnit).ceil()}',
     );
+    _imagePath = p?.imagePath;
     _categoryId = p?.categoryId;
     _unitId = p?.unitId;
     _subUnitId = p?.hasSubUnit == true ? p!.subUnitId : null;
@@ -104,6 +119,7 @@ class _ProductFormDialogState extends ConsumerState<_ProductFormDialog> {
       _barcode,
       _perUnit,
       _price,
+      _subUnitPrice,
       _reorder,
       _openBatch,
       _openUnits,
@@ -125,6 +141,49 @@ class _ProductFormDialogState extends ConsumerState<_ProductFormDialog> {
 
   String _unitName(InventoryLookups l, int? id) =>
       l.units.where((u) => u.id == id).map((u) => u.name).firstOrNull ?? 'وحدة';
+
+  void _onBoxPriceChanged(String v) {
+    final boxPiasters = Fmt.parseEgp(v);
+    final per = _perUnitValue;
+    if (_subUnitId != null && per > 1 && boxPiasters > 0) {
+      final stripPiasters = (boxPiasters / per).round();
+      _subUnitPrice.text = Fmt.editableAmount(stripPiasters);
+    }
+    setState(() {});
+  }
+
+  void _onStripPriceChanged(String v) {
+    final stripPiasters = Fmt.parseEgp(v);
+    final per = _perUnitValue;
+    if (_subUnitId != null && per > 1 && stripPiasters > 0) {
+      final boxPiasters = stripPiasters * per;
+      _price.text = Fmt.editableAmount(boxPiasters);
+    }
+    setState(() {});
+  }
+
+  void _onPerUnitChanged(String v) {
+    final per = Fmt.parseInt(v) ?? 1;
+    final boxPiasters = Fmt.parseEgp(_price.text);
+    if (_subUnitId != null && per > 1 && boxPiasters > 0) {
+      final stripPiasters = (boxPiasters / per).round();
+      _subUnitPrice.text = Fmt.editableAmount(stripPiasters);
+    }
+    setState(() {});
+  }
+
+  Future<void> _pickImage() async {
+    try {
+      const typeGroup = XTypeGroup(
+        label: 'images',
+        extensions: ['jpg', 'png', 'jpeg', 'webp'],
+      );
+      final file = await openFile(acceptedTypeGroups: [typeGroup]);
+      if (file != null && mounted) {
+        setState(() => _imagePath = file.path);
+      }
+    } catch (_) {}
+  }
 
   // ---------------------------------------------------------------------------
   //  دليل الأدوية
@@ -168,6 +227,14 @@ class _ProductFormDialogState extends ConsumerState<_ProductFormDialog> {
     if (!(_formKey.currentState?.validate() ?? false)) return;
 
     final per = _perUnitValue;
+    final hasSub = _subUnitId != null && per > 1;
+    final subUnitPrice =
+        (hasSub && _allowSubSale && _subUnitPrice.text.trim().isNotEmpty)
+        ? Fmt.parseEgp(_subUnitPrice.text)
+        : (hasSub && _allowSubSale && _pricePiasters > 0
+              ? (_pricePiasters / per).round()
+              : null);
+
     final draft = ProductDraft(
       id: widget.product?.id,
       name: _name.text,
@@ -179,6 +246,8 @@ class _ProductFormDialogState extends ConsumerState<_ProductFormDialog> {
       subUnitId: _subUnitId,
       perUnit: per,
       sellPricePiasters: _pricePiasters,
+      subUnitPricePiasters: subUnitPrice,
+      imagePath: _imagePath,
       allowSubUnitSale: _allowSubSale,
       reorderLevel: (Fmt.parseInt(_reorder.text) ?? 0) * per,
       requiresPrescription: _rx,
@@ -335,7 +404,96 @@ class _ProductFormDialogState extends ConsumerState<_ProductFormDialog> {
         ),
       ],
     ),
-    const SizedBox(height: 12),
+    const SizedBox(height: 10),
+    // معاينة وتعديل صورة الدواء (أوفلاين)
+    Builder(
+      builder: (context) {
+        final imgProvider = DrugImageResolver.resolveImage(
+          imagePath: _imagePath,
+          productName: _name.text,
+        );
+        final hasCustom = _imagePath != null && _imagePath!.trim().isNotEmpty;
+        return Container(
+          margin: const EdgeInsets.only(bottom: 12),
+          padding: const EdgeInsets.all(10),
+          decoration: BoxDecoration(
+            color: AppColors.background,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: AppColors.border),
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 58,
+                height: 58,
+                decoration: BoxDecoration(
+                  color: AppColors.surface,
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: AppColors.border),
+                ),
+                clipBehavior: Clip.antiAlias,
+                child: imgProvider != null
+                    ? Image(image: imgProvider, fit: BoxFit.contain)
+                    : Icon(
+                        Icons.medication_outlined,
+                        size: 30,
+                        color: AppColors.textMuted,
+                      ),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      imgProvider != null
+                          ? (hasCustom
+                                ? 'صورة مخصصة من الجهاز'
+                                : 'صورة الدواء مدمجة أوفلاين في التطبيق')
+                          : 'لا توجد صورة محددة',
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w700,
+                        fontSize: 13,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      'تظهر صورة العلبة في شاشة البيع وتعمل أوفلاين بالكامل داخل الصيدلية',
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              OutlinedButton.icon(
+                onPressed: _saving ? null : _pickImage,
+                icon: const Icon(Icons.photo_library_outlined, size: 16),
+                label: Text(
+                  imgProvider != null ? 'تغيير الصورة' : 'إضافة صورة',
+                ),
+              ),
+              if (hasCustom) ...[
+                const SizedBox(width: 6),
+                IconButton(
+                  tooltip: 'إزالة الصورة المخصصة',
+                  onPressed: _saving
+                      ? null
+                      : () => setState(() => _imagePath = ''),
+                  icon: Icon(
+                    Icons.delete_outline,
+                    color: AppColors.danger,
+                    size: 20,
+                  ),
+                ),
+              ],
+            ],
+          ),
+        );
+      },
+    ),
     Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -376,18 +534,10 @@ class _ProductFormDialogState extends ConsumerState<_ProductFormDialog> {
             inputFormatters: [
               FilteringTextInputFormatter.allow(RegExp(r'[0-9A-Za-z\-]')),
             ],
-            decoration: InputDecoration(
+            decoration: const InputDecoration(
               labelText: 'الباركود',
-              hintText: 'امسح الباركود أو أنشئ واحداً',
-              prefixIcon: const Icon(Icons.qr_code_2),
-              suffixIcon: IconButton(
-                tooltip: 'إنشاء باركود داخلي (EAN-13)',
-                icon: Icon(Icons.auto_awesome, color: AppColors.primary),
-                onPressed: () => setState(
-                  () =>
-                      _barcode.text = InventoryUtils.generateInternalBarcode(),
-                ),
-              ),
+              hintText: 'امسح بجهاز القارئ أو اكتب يدويًا',
+              prefixIcon: Icon(Icons.qr_code_2),
             ),
             onFieldSubmitted:
                 (_) {}, // قارئ الباركود يرسل Enter — لا نحفظ تلقائياً
@@ -498,6 +648,12 @@ class _ProductFormDialogState extends ConsumerState<_ProductFormDialog> {
                 if (v != null && (Fmt.parseInt(_perUnit.text) ?? 1) < 2) {
                   _perUnit.text = '2';
                 }
+                final per = _perUnitValue;
+                if (v != null && per > 1 && _pricePiasters > 0) {
+                  _subUnitPrice.text = Fmt.editableAmount(
+                    (_pricePiasters / per).round(),
+                  );
+                }
               }),
             ),
           ),
@@ -516,7 +672,7 @@ class _ProductFormDialogState extends ConsumerState<_ProductFormDialog> {
                 final n = Fmt.parseInt(v ?? '') ?? 0;
                 return n < 2 ? 'يجب أن يكون 2 أو أكثر' : null;
               },
-              onChanged: (_) => setState(() {}),
+              onChanged: _onPerUnitChanged,
             ),
           ),
         ],
@@ -532,7 +688,7 @@ class _ProductFormDialogState extends ConsumerState<_ProductFormDialog> {
                     label: 'سعر الجمهور للـ${_unitName(l, _unitId)} *',
                     validator: (v) =>
                         Fmt.parseEgp(v ?? '') <= 0 ? 'أدخل سعر البيع' : null,
-                    onChanged: (_) => setState(() {}),
+                    onChanged: _onBoxPriceChanged,
                   )
                 : InputDecorator(
                     decoration: InputDecoration(
@@ -550,12 +706,23 @@ class _ProductFormDialogState extends ConsumerState<_ProductFormDialog> {
           ),
           const SizedBox(width: 12),
           Expanded(
-            child: _InfoTile(
-              label: hasSub
-                  ? 'سعر الـ${_unitName(l, _subUnitId)}'
-                  : 'سعر التجزئة',
-              value: hasSub && price > 0 ? Fmt.egp((price / per).round()) : '—',
-            ),
+            child: hasSub && canPrice
+                ? MoneyField(
+                    controller: _subUnitPrice,
+                    label: 'سعر الـ${_unitName(l, _subUnitId)}',
+                    helper: per > 1 && price > 0 ? 'سعر العلبة ÷ $per' : null,
+                    onChanged: _onStripPriceChanged,
+                  )
+                : _InfoTile(
+                    label: hasSub
+                        ? 'سعر الـ${_unitName(l, _subUnitId)}'
+                        : 'سعر التجزئة',
+                    value: hasSub && price > 0
+                        ? (_subUnitPrice.text.trim().isNotEmpty
+                              ? '${_subUnitPrice.text} ج.م'
+                              : Fmt.egp((price / per).round()))
+                        : '—',
+                  ),
           ),
           const SizedBox(width: 12),
           Expanded(

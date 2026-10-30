@@ -6,7 +6,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/providers/core_providers.dart';
 import '../../../../core/theme/app_colors.dart';
-import '../../../../core/utils/barcode_utils.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../shared/widgets/app_snackbar.dart';
 import '../../application/inventory_actions.dart';
@@ -307,34 +306,6 @@ class _PricingDialogState extends ConsumerState<_PricingDialog> {
     }
   }
 
-  void _generateBarcodesForMissing() {
-    var generated = 0;
-    for (final row in _rows) {
-      final ctrl = _barcodeCtrls[row.id];
-      if (ctrl != null && ctrl.text.trim().isEmpty) {
-        final code = internalBarcodeFor(row.id);
-        if (code != null) {
-          ctrl.text = code;
-          generated++;
-        }
-      }
-    }
-    if (generated > 0) {
-      setState(() {});
-      showAppSnack(
-        context,
-        'تم توليد باركود لـ $generated صنف ناقص في الجدول — اضغط حفظ لاعتمادها',
-        kind: SnackKind.info,
-      );
-    } else {
-      showAppSnack(
-        context,
-        'جميع الأصناف المعروضة لها باركود مسجل بالفعل',
-        kind: SnackKind.info,
-      );
-    }
-  }
-
   void _applyMarkup() {
     final bp = Fmt.parsePercentBp(_markup.text.trim());
     if (bp <= -10000 || bp > 100000) {
@@ -607,13 +578,6 @@ class _PricingDialogState extends ConsumerState<_PricingDialog> {
                           qtyController: _qtyCtrls[_rows[i].id]!,
                           changed: changedIds.contains(_rows[i].id),
                           onRowChanged: () => setState(() {}),
-                          onGenerateBarcode: () {
-                            final code = internalBarcodeFor(_rows[i].id);
-                            if (code != null) {
-                              _barcodeCtrls[_rows[i].id]?.text = code;
-                              setState(() {});
-                            }
-                          },
                         ),
                       ),
                     ),
@@ -631,12 +595,6 @@ class _PricingDialogState extends ConsumerState<_PricingDialog> {
         ),
       ),
       actions: [
-        TextButton.icon(
-          onPressed: _busy || _loading ? null : _generateBarcodesForMissing,
-          icon: const Icon(Icons.qr_code_2, size: 18),
-          label: const Text('توليد باركود للأصناف الناقصة'),
-        ),
-        const SizedBox(width: 8),
         TextButton(
           onPressed: _busy ? null : () => Navigator.of(context).pop(),
           child: const Text('إلغاء (Esc)'),
@@ -724,7 +682,6 @@ class _PricingRowTile extends StatelessWidget {
     required this.qtyController,
     required this.changed,
     required this.onRowChanged,
-    required this.onGenerateBarcode,
   });
 
   final PricingRow row;
@@ -734,7 +691,6 @@ class _PricingRowTile extends StatelessWidget {
   final TextEditingController qtyController;
   final bool changed;
   final VoidCallback onRowChanged;
-  final VoidCallback onGenerateBarcode;
 
   @override
   Widget build(BuildContext context) {
@@ -810,7 +766,7 @@ class _PricingRowTile extends StatelessWidget {
               ),
               decoration: InputDecoration(
                 isDense: true,
-                hintText: 'بلا باركود',
+                hintText: 'امسح أو اكتب',
                 hintStyle: TextStyle(
                   fontSize: 11,
                   color: AppColors.textMuted,
@@ -825,25 +781,6 @@ class _PricingRowTile extends StatelessWidget {
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(6),
                   borderSide: BorderSide(color: AppColors.border),
-                ),
-                suffixIconConstraints: const BoxConstraints(
-                  minWidth: 26,
-                  minHeight: 26,
-                ),
-                suffixIcon: IconButton(
-                  icon: Icon(
-                    Icons.auto_awesome,
-                    size: 14,
-                    color: AppColors.primary,
-                  ),
-                  padding: EdgeInsets.zero,
-                  constraints: const BoxConstraints(
-                    minWidth: 26,
-                    minHeight: 26,
-                  ),
-                  splashRadius: 14,
-                  tooltip: 'توليد باركود تلقائي',
-                  onPressed: onGenerateBarcode,
                 ),
               ),
               onChanged: (_) => onRowChanged(),

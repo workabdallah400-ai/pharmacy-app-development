@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/drug_image_resolver.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../application/cart_notifier.dart';
 import '../../application/pos_providers.dart';
@@ -31,7 +32,7 @@ class ProductGrid extends ConsumerWidget {
           return const _EmptyResults();
         }
         final textScale = MediaQuery.textScalerOf(context).scale(1.0);
-        final cardHeight = (186.0 * textScale).clamp(186.0, 240.0);
+        final cardHeight = (275.0 * textScale).clamp(265.0, 315.0);
         return GridView.builder(
           padding: const EdgeInsets.only(bottom: 12),
           gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
@@ -128,9 +129,14 @@ class _ProductCardState extends State<ProductCard> {
         ? AppColors.warning
         : AppColors.success;
 
+    final imgProvider = DrugImageResolver.resolveImage(
+      imagePath: p.imagePath,
+      productName: p.name,
+    );
+
     return AnimatedOpacity(
       duration: const Duration(milliseconds: 150),
-      opacity: out ? 0.55 : 1,
+      opacity: out ? 0.6 : 1,
       child: MouseRegion(
         onEnter: (_) => setState(() => _hover = true),
         onExit: (_) => setState(() => _hover = false),
@@ -149,174 +155,348 @@ class _ProductCardState extends State<ProductCard> {
             type: MaterialType.transparency,
             child: InkWell(
               borderRadius: BorderRadius.circular(14),
-              onTap: () => widget.onAdd(),
-              child: Padding(
-                padding: const EdgeInsets.all(12),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // ---------------- التصنيف + الروشتة ----------------
-                    Row(
-                      children: [
-                        Container(
-                          width: 8,
-                          height: 8,
+              onTap: out ? null : () => widget.onAdd(),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  // ---------------- صورة الصنف المدمجة + الشارات ----------------
+                  Stack(
+                    children: [
+                      Container(
+                        height: 80,
+                        width: double.infinity,
+                        decoration: BoxDecoration(
+                          color: AppColors.surfaceHover.withValues(alpha: 0.4),
+                          borderRadius: const BorderRadius.vertical(
+                            top: Radius.circular(13),
+                          ),
+                        ),
+                        clipBehavior: Clip.antiAlias,
+                        child: imgProvider != null
+                            ? Padding(
+                                padding: const EdgeInsets.all(4),
+                                child: Image(
+                                  image: imgProvider,
+                                  fit: BoxFit.contain,
+                                ),
+                              )
+                            : Center(
+                                child: Icon(
+                                  Icons.medication_outlined,
+                                  size: 38,
+                                  color: AppColors.textMuted.withValues(
+                                    alpha: 0.35,
+                                  ),
+                                ),
+                              ),
+                      ),
+                      PositionedDirectional(
+                        top: 6,
+                        start: 6,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 6,
+                            vertical: 2,
+                          ),
                           decoration: BoxDecoration(
-                            color: p.categoryColor,
-                            shape: BoxShape.circle,
+                            color: AppColors.surface.withValues(alpha: 0.92),
+                            borderRadius: BorderRadius.circular(999),
+                            border: Border.all(
+                              color: AppColors.border.withValues(alpha: 0.6),
+                            ),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Container(
+                                width: 7,
+                                height: 7,
+                                decoration: BoxDecoration(
+                                  color: p.categoryColor,
+                                  shape: BoxShape.circle,
+                                ),
+                              ),
+                              const SizedBox(width: 4),
+                              ConstrainedBox(
+                                constraints: const BoxConstraints(maxWidth: 80),
+                                child: Text(
+                                  p.categoryName ?? 'بدون تصنيف',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: 10,
+                                    color: AppColors.textSecondary,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
                         ),
-                        const SizedBox(width: 6),
-                        Expanded(
-                          child: Text(
-                            p.categoryName ?? 'بدون تصنيف',
-                            maxLines: 1,
+                      ),
+                      PositionedDirectional(
+                        top: 6,
+                        end: 6,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            if (nearExpiry)
+                              Tooltip(
+                                message:
+                                    'أقرب صلاحية: ${Fmt.expiry(p.nearestExpiry!)} (${Fmt.number(days)} يوم)',
+                                child: Container(
+                                  margin: const EdgeInsetsDirectional.only(
+                                    end: 4,
+                                  ),
+                                  padding: const EdgeInsets.all(3),
+                                  decoration: BoxDecoration(
+                                    color: AppColors.surface.withValues(
+                                      alpha: 0.9,
+                                    ),
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: Icon(
+                                    Icons.hourglass_bottom,
+                                    size: 13,
+                                    color: AppColors.warning,
+                                  ),
+                                ),
+                              ),
+                            if (p.requiresPrescription) const _RxBadge(),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+
+                  // ---------------- تفاصيل الصنف وأزرار البيع ----------------
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(10, 8, 10, 10),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          // اسم الصنف التجاري
+                          Text(
+                            p.name,
+                            maxLines: 2,
                             overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 11,
-                              color: AppColors.textSecondary,
+                            style: const TextStyle(
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w700,
+                              height: 1.25,
                             ),
                           ),
-                        ),
-                        if (nearExpiry)
-                          Tooltip(
-                            message:
-                                'أقرب صلاحية: ${Fmt.expiry(p.nearestExpiry!)} (${Fmt.number(days)} يوم)',
-                            child: Padding(
-                              padding: const EdgeInsetsDirectional.only(
-                                start: 4,
-                              ),
-                              child: Icon(
-                                Icons.hourglass_bottom,
-                                size: 16,
-                                color: AppColors.warning,
-                              ),
-                            ),
-                          ),
-                        if (p.requiresPrescription)
-                          const Tooltip(
-                            message: 'يُصرف بروشتة طبية',
-                            child: Padding(
-                              padding: EdgeInsetsDirectional.only(start: 4),
-                              child: _RxBadge(),
-                            ),
-                          ),
-                      ],
-                    ),
-                    const SizedBox(height: 8),
-
-                    // ---------------- الاسم ----------------
-                    Text(
-                      p.name,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 14.5,
-                        fontWeight: FontWeight.w700,
-                        height: 1.35,
-                      ),
-                    ),
-                    if (p.genericName != null)
-                      Text(
-                        p.genericName!,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 11.5,
-                          color: AppColors.textMuted,
-                        ),
-                      ),
-                    const Expanded(child: SizedBox(height: 4)),
-
-                    // ---------------- السعر ----------------
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        Text(
-                          Fmt.egp(p.sellPricePiasters),
-                          style: TextStyle(
-                            fontSize: 17,
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.primary,
-                          ),
-                        ),
-                        const SizedBox(width: 4),
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: 2),
-                          child: Text(
-                            '/ ${p.unitName}',
-                            style: TextStyle(
-                              fontSize: 11,
-                              color: AppColors.textSecondary,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 6),
-
-                    // ---------------- الرصيد + زر الشريط ----------------
-                    Row(
-                      children: [
-                        Flexible(
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 3,
-                            ),
-                            decoration: BoxDecoration(
-                              color: stockColor.withValues(alpha: 0.12),
-                              borderRadius: BorderRadius.circular(999),
-                            ),
-                            child: Text(
-                              out ? 'نفد' : p.formatQuantity(available),
+                          if (p.genericName != null &&
+                              p.genericName!.trim().isNotEmpty) ...[
+                            const SizedBox(height: 2),
+                            Text(
+                              p.genericName!,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
                                 fontSize: 11,
-                                color: stockColor,
-                                fontWeight: FontWeight.w700,
+                                color: AppColors.textMuted,
                               ),
                             ),
-                          ),
-                        ),
-                        if (p.canSellSubUnit && !out) ...[
-                          const SizedBox(width: 6),
-                          Tooltip(
-                            message:
-                                'إضافة ${p.subUnitName} واحد بسعر ${Fmt.egp(p.subUnitPricePiasters)}',
-                            child: InkWell(
-                              borderRadius: BorderRadius.circular(8),
-                              onTap: () => widget.onAdd(bySubUnit: true),
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 8,
-                                  vertical: 3,
+                          ],
+                          const Spacer(),
+
+                          // سعر العلبة + سعر الشريط
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.baseline,
+                            textBaseline: TextBaseline.alphabetic,
+                            children: [
+                              Text(
+                                Fmt.egp(p.sellPricePiasters),
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w800,
+                                  color: AppColors.primary,
                                 ),
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(8),
-                                  border: Border.all(
-                                    color: AppColors.primary.withValues(
-                                      alpha: 0.5,
-                                    ),
-                                  ),
+                              ),
+                              const SizedBox(width: 3),
+                              Text(
+                                '/ ${p.unitName}',
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  color: AppColors.textSecondary,
                                 ),
-                                child: Text(
-                                  '+ ${p.subUnitName}',
+                              ),
+                              if (p.canSellSubUnit) ...[
+                                const Spacer(),
+                                Text(
+                                  '${p.subUnitDisplayName}: ${Fmt.egp(p.subUnitPricePiasters)}',
                                   style: TextStyle(
                                     fontSize: 11,
-                                    color: AppColors.primary,
+                                    fontWeight: FontWeight.w700,
+                                    color: AppColors.textSecondary,
+                                  ),
+                                ),
+                              ],
+                            ],
+                          ),
+                          const SizedBox(height: 4),
+
+                          // الرصيد
+                          Row(
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 7,
+                                  vertical: 2,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: stockColor.withValues(alpha: 0.12),
+                                  borderRadius: BorderRadius.circular(999),
+                                ),
+                                child: Text(
+                                  out ? 'نفد' : p.formatQuantity(available),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: 10.5,
+                                    color: stockColor,
                                     fontWeight: FontWeight.w700,
                                   ),
                                 ),
                               ),
-                            ),
+                              if (p.canSellSubUnit) ...[
+                                const SizedBox(width: 4),
+                                Text(
+                                  '(${p.perUnit} ${p.subUnitDisplayName}/علبة)',
+                                  style: TextStyle(
+                                    fontSize: 10,
+                                    color: AppColors.textMuted,
+                                  ),
+                                ),
+                              ],
+                            ],
                           ),
+                          const SizedBox(height: 8),
+
+                          // أزرار البيع السريع (علبة / شريط)
+                          if (out)
+                            Container(
+                              width: double.infinity,
+                              padding: const EdgeInsets.symmetric(vertical: 5),
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
+                                color: AppColors.danger.withValues(alpha: 0.08),
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: Text(
+                                'غير متوفر بالمخزن',
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  color: AppColors.danger,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            )
+                          else if (p.canSellSubUnit)
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: InkWell(
+                                    borderRadius: BorderRadius.circular(8),
+                                    onTap: () => widget.onAdd(bySubUnit: false),
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        vertical: 5,
+                                      ),
+                                      alignment: Alignment.center,
+                                      decoration: BoxDecoration(
+                                        color: AppColors.primary.withValues(
+                                          alpha: 0.12,
+                                        ),
+                                        borderRadius: BorderRadius.circular(8),
+                                        border: Border.all(
+                                          color: AppColors.primary.withValues(
+                                            alpha: 0.4,
+                                          ),
+                                        ),
+                                      ),
+                                      child: Text(
+                                        '+ علبة',
+                                        style: TextStyle(
+                                          fontSize: 11.5,
+                                          fontWeight: FontWeight.w700,
+                                          color: AppColors.primary,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 6),
+                                Expanded(
+                                  child: InkWell(
+                                    borderRadius: BorderRadius.circular(8),
+                                    onTap: () => widget.onAdd(bySubUnit: true),
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        vertical: 5,
+                                      ),
+                                      alignment: Alignment.center,
+                                      decoration: BoxDecoration(
+                                        color: AppColors.surface,
+                                        borderRadius: BorderRadius.circular(8),
+                                        border: Border.all(
+                                          color: AppColors.primary.withValues(
+                                            alpha: 0.7,
+                                          ),
+                                          width: 1.2,
+                                        ),
+                                      ),
+                                      child: Text(
+                                        '+ ${p.subUnitDisplayName}',
+                                        style: TextStyle(
+                                          fontSize: 11.5,
+                                          fontWeight: FontWeight.w700,
+                                          color: AppColors.primary,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            )
+                          else
+                            InkWell(
+                              borderRadius: BorderRadius.circular(8),
+                              onTap: () => widget.onAdd(bySubUnit: false),
+                              child: Container(
+                                width: double.infinity,
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 5,
+                                ),
+                                alignment: Alignment.center,
+                                decoration: BoxDecoration(
+                                  color: AppColors.primary.withValues(
+                                    alpha: 0.12,
+                                  ),
+                                  borderRadius: BorderRadius.circular(8),
+                                  border: Border.all(
+                                    color: AppColors.primary.withValues(
+                                      alpha: 0.4,
+                                    ),
+                                  ),
+                                ),
+                                child: Text(
+                                  '+ إضافة للسلة',
+                                  style: TextStyle(
+                                    fontSize: 11.5,
+                                    fontWeight: FontWeight.w700,
+                                    color: AppColors.primary,
+                                  ),
+                                ),
+                              ),
+                            ),
                         ],
-                      ],
+                      ),
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
           ),

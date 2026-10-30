@@ -130,7 +130,7 @@ class CartItemTile extends ConsumerWidget {
                           ButtonSegment(value: false, label: Text(p.unitName)),
                           ButtonSegment(
                             value: true,
-                            label: Text(p.subUnitName!),
+                            label: Text(p.subUnitDisplayName),
                           ),
                         ],
                         selected: {item.bySubUnit},

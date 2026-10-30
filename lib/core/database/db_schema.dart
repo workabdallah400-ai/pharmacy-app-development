@@ -24,7 +24,8 @@ abstract final class DbSchema {
   ///   - لا تعدّل أبداً ترحيلاً سبق إصداره — أضف إصداراً جديداً
   /// v12: دعم خصم بنود المشتريات وإجمالي الفاتورة وتصفير الباركود الافتراضي
   /// v13: حفظ الأرقام السرية المشفرة للمطور + تواريخ الترخيص المؤقت
-  static const int version = 13;
+  /// v14: دعم صور الأدوية (image_path) + سعر مخصص لبيع الشريط (sub_unit_price_piasters)
+  static const int version = 14;
 
   /// ترحيلات الإصدارات — المفتاح = رقم الإصدار الجديد
   static const Map<int, List<String>> migrations = {
@@ -160,6 +161,12 @@ abstract final class DbSchema {
       'ALTER TABLE $users ADD COLUMN pin_encrypted TEXT',
       "INSERT OR IGNORE INTO $settings (key, value) VALUES ('license_expires_at', '')",
       "INSERT OR IGNORE INTO $settings (key, value) VALUES ('license_last_seen', '')",
+    ],
+    14: [
+      'ALTER TABLE $products ADD COLUMN image_path TEXT',
+      'ALTER TABLE $products ADD COLUMN sub_unit_price_piasters INTEGER',
+      'DROP VIEW IF EXISTS $vProductStock',
+      _createVProductStock,
     ],
   };
 
@@ -497,6 +504,8 @@ abstract final class DbSchema {
       allow_sub_unit_sale    INTEGER NOT NULL DEFAULT 0,    -- السماح ببيع الشريط
       reorder_level          INTEGER NOT NULL DEFAULT 0,    -- حد إعادة الطلب (بالوحدة الصغرى)
       requires_prescription  INTEGER NOT NULL DEFAULT 0,    -- يصرف بروشتة
+      sub_unit_price_piasters INTEGER,                       -- سعر بيع الوحدة الصغرى (الشريط) المخصص
+      image_path             TEXT,                          -- مسار أو رابط صورة الصنف
       is_active              INTEGER NOT NULL DEFAULT 1,
       created_at             TEXT NOT NULL DEFAULT (datetime('now','localtime')),
       updated_at             TEXT NOT NULL DEFAULT (datetime('now','localtime'))
@@ -631,7 +640,11 @@ abstract final class DbSchema {
     ''',
 
     // ---------------- View: رصيد الأصناف المجمّع ----------------
-    '''
+    _createVProductStock,
+  ];
+
+  static const String _createVProductStock =
+      '''
     CREATE VIEW $vProductStock AS
     SELECT
       p.*,
@@ -653,6 +666,5 @@ abstract final class DbSchema {
     LEFT JOIN $units     su ON su.id = p.sub_unit_id
     LEFT JOIN $batches    b ON b.product_id = p.id
     GROUP BY p.id
-    ''',
-  ];
+  ''';
 }

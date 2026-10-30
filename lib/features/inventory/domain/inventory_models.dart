@@ -54,6 +54,8 @@ class InventoryItem {
     this.categoryColorIndex,
     this.subUnitId,
     this.subUnitName,
+    this.subUnitPricePiasters,
+    this.imagePath,
     this.allowSubUnitSale = false,
     this.requiresPrescription = false,
     this.nearestExpiry,
@@ -72,6 +74,8 @@ class InventoryItem {
     unitName: (r['unit_name'] as String?) ?? 'وحدة',
     subUnitId: _intOrNull(r['sub_unit_id']),
     subUnitName: r['sub_unit_name'] as String?,
+    subUnitPricePiasters: _intOrNull(r['sub_unit_price_piasters']),
+    imagePath: r['image_path'] as String?,
     perUnit: math.max(1, _int(r['sub_units_per_unit'])),
     sellPricePiasters: _int(r['sell_price_piasters']),
     allowSubUnitSale: _int(r['allow_sub_unit_sale']) == 1,
@@ -96,6 +100,8 @@ class InventoryItem {
   final String unitName;
   final int? subUnitId;
   final String? subUnitName;
+  final int? subUnitPricePiasters;
+  final String? imagePath;
   final int perUnit;
   final int sellPricePiasters;
   final bool allowSubUnitSale;

@@ -21,6 +21,8 @@ class PosProduct {
     this.categoryName,
     this.categoryColorIndex,
     this.subUnitName,
+    this.customSubUnitPricePiasters,
+    this.imagePath,
     this.allowSubUnitSale = false,
     this.reorderLevel = 0,
     this.requiresPrescription = false,
@@ -39,8 +41,11 @@ class PosProduct {
       categoryId: (r['category_id'] as num?)?.toInt(),
       categoryName: r['category_name'] as String?,
       categoryColorIndex: (r['category_color'] as num?)?.toInt(),
-      unitName: (r['unit_name'] as String?) ?? 'وحدة',
+      unitName: (r['unit_name'] as String?) ?? 'علبة',
       subUnitName: r['sub_unit_name'] as String?,
+      customSubUnitPricePiasters: (r['sub_unit_price_piasters'] as num?)
+          ?.toInt(),
+      imagePath: r['image_path'] as String?,
       perUnit: math.max(1, asInt('sub_units_per_unit')),
       sellPricePiasters: asInt('sell_price_piasters'),
       allowSubUnitSale: asInt('allow_sub_unit_sale') == 1,
@@ -63,6 +68,8 @@ class PosProduct {
   /// الوحدة الكبرى (علبة) والصغرى (شريط)
   final String unitName;
   final String? subUnitName;
+  final int? customSubUnitPricePiasters;
+  final String? imagePath;
 
   /// عدد الوحدات الصغرى في الوحدة الكبرى
   final int perUnit;
@@ -79,13 +86,22 @@ class PosProduct {
   /// أقرب تاريخ انتهاء لتشغيلة صالحة (YYYY-MM-DD)
   final String? nearestExpiry;
 
-  /// هل يمكن البيع بالوحدة الصغرى (الشريط)؟
-  bool get canSellSubUnit =>
-      allowSubUnitSale && perUnit > 1 && subUnitName != null;
+  /// هل يمكن البيع بالوحدة الصغرى (الشريط)؟ متاح لأي صنف به أكثر من شريط
+  bool get canSellSubUnit => perUnit > 1;
 
-  /// سعر الوحدة الصغرى = سعر العلبة ÷ عدد الشرائط (مقرّب لأقرب قرش)
-  int get subUnitPricePiasters =>
-      perUnit <= 1 ? sellPricePiasters : (sellPricePiasters / perUnit).round();
+  /// اسم الوحدة الصغرى (الافتراضي "شريط")
+  String get subUnitDisplayName =>
+      (subUnitName?.trim().isNotEmpty ?? false) ? subUnitName! : 'شريط';
+
+  /// سعر الوحدة الصغرى = إما سعر مخصص أو (سعر العلبة ÷ عدد الشرائط)
+  int get subUnitPricePiasters {
+    if (customSubUnitPricePiasters != null && customSubUnitPricePiasters! > 0) {
+      return customSubUnitPricePiasters!;
+    }
+    return perUnit <= 1
+        ? sellPricePiasters
+        : (sellPricePiasters / perUnit).round();
+  }
 
   bool get isOutOfStock => sellableQuantity <= 0;
 

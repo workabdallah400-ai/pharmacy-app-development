@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' hide TextDirection;
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/drug_image_resolver.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../users/application/users_providers.dart';
 import '../../../users/domain/user_models.dart';
@@ -123,6 +124,10 @@ class _Header extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final p = product;
     final days = p.daysToExpiry;
+    final imgProvider = DrugImageResolver.resolveImage(
+      imagePath: p.imagePath,
+      productName: p.name,
+    );
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 12, 8, 14),
@@ -132,6 +137,24 @@ class _Header extends ConsumerWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              Container(
+                width: 48,
+                height: 48,
+                margin: const EdgeInsetsDirectional.only(end: 12),
+                decoration: BoxDecoration(
+                  color: AppColors.surface,
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: AppColors.border),
+                ),
+                clipBehavior: Clip.antiAlias,
+                child: imgProvider != null
+                    ? Image(image: imgProvider, fit: BoxFit.contain)
+                    : Icon(
+                        Icons.medication_outlined,
+                        size: 26,
+                        color: AppColors.textMuted,
+                      ),
+              ),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -249,7 +272,7 @@ class _Header extends ConsumerWidget {
                 label: 'سعر ${p.unitName}',
                 value: Fmt.egp(p.sellPricePiasters),
                 hint: p.hasSubUnit && p.allowSubUnitSale
-                    ? '${p.subUnitName}: ${Fmt.egp((p.sellPricePiasters / p.perUnit).round())}'
+                    ? '${p.subUnitName}: ${Fmt.egp(p.subUnitPricePiasters ?? (p.sellPricePiasters / p.perUnit).round())}'
                     : null,
               ),
               _MiniStat(

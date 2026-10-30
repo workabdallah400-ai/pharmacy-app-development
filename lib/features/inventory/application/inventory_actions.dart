@@ -31,6 +31,8 @@ class ProductDraft {
     this.manufacturer = '',
     this.categoryId,
     this.subUnitId,
+    this.subUnitPricePiasters,
+    this.imagePath,
     this.allowSubUnitSale = false,
     this.reorderLevel = 0,
     this.requiresPrescription = false,
@@ -47,6 +49,8 @@ class ProductDraft {
   final int? subUnitId;
   final int perUnit;
   final int sellPricePiasters;
+  final int? subUnitPricePiasters;
+  final String? imagePath;
   final bool allowSubUnitSale;
 
   /// بالوحدة الصغرى
@@ -68,6 +72,12 @@ class ProductDraft {
       'sub_unit_id': hasSub ? subUnitId : null,
       'sub_units_per_unit': hasSub ? perUnit : 1,
       'sell_price_piasters': sellPricePiasters,
+      'sub_unit_price_piasters': (hasSub && allowSubUnitSale)
+          ? subUnitPricePiasters
+          : null,
+      'image_path': (imagePath?.trim().isEmpty ?? true)
+          ? null
+          : imagePath!.trim(),
       'allow_sub_unit_sale': hasSub && allowSubUnitSale ? 1 : 0,
       'reorder_level': reorderLevel,
       'requires_prescription': requiresPrescription ? 1 : 0,
