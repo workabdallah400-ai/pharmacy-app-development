@@ -205,10 +205,18 @@ void main() {
       expect(plan.skippedExisting, 0);
       for (final row in plan.rows) {
         expect(row['sell_price_piasters'], 0);
-        expect(row['sub_units_per_unit'], 1);
-        expect(row['allow_sub_unit_sale'], 0);
         expect(row['is_active'], 1);
       }
+      // العلب تباع بالشريط تلقائياً (افتراضي شريطين)
+      expect(plan.rows[0]['sub_units_per_unit'], 2);
+      expect(plan.rows[0]['allow_sub_unit_sale'], 1);
+      expect(plan.rows[1]['sub_units_per_unit'], 2);
+      expect(plan.rows[1]['allow_sub_unit_sale'], 1);
+      // الوحدات الأخرى لا تباع بالشريط
+      expect(plan.rows[2]['sub_units_per_unit'], 1);
+      expect(plan.rows[2]['allow_sub_unit_sale'], 0);
+      expect(plan.rows[3]['sub_units_per_unit'], 1);
+      expect(plan.rows[3]['allow_sub_unit_sale'], 0);
       expect(plan.rows.map((r) => r['category_id']), [1, 2, 1, 3]);
       expect(plan.rows.map((r) => r['unit_id']), [10, 10, 11, 12]);
       expect(plan.rows.first['generic_name'], 'Paracetamol 500 mg');

@@ -86,21 +86,33 @@ class PosProduct {
   /// أقرب تاريخ انتهاء لتشغيلة صالحة (YYYY-MM-DD)
   final String? nearestExpiry;
 
-  /// هل يمكن البيع بالوحدة الصغرى (الشريط)؟ متاح لأي صنف به أكثر من شريط
-  bool get canSellSubUnit => perUnit > 1;
+  /// هل الوحدة الكبرى علبة؟
+  bool get isBox =>
+      unitName == 'علبة' ||
+      unitName.contains('علبة') ||
+      unitName.toLowerCase().contains('box');
 
-  /// اسم الوحدة الصغرى (الافتراضي "شريط")
+  /// هل يمكن البيع بالوحدة الصغرى (الشريط)؟ متاح لأي علبة أو أي صنف به أكثر من شريط
+  bool get canSellSubUnit => isBox || perUnit > 1 || allowSubUnitSale;
+
+  /// اسم الوحدة الصغرى (الافتراضي "شريط" لأي علبة)
   String get subUnitDisplayName =>
       (subUnitName?.trim().isNotEmpty ?? false) ? subUnitName! : 'شريط';
+
+  /// عدد الشرائط الفعلي في العلبة
+  int get stripsPerBox {
+    if (perUnit > 1) return perUnit;
+    if (isBox) return 2;
+    return 1;
+  }
 
   /// سعر الوحدة الصغرى = إما سعر مخصص أو (سعر العلبة ÷ عدد الشرائط)
   int get subUnitPricePiasters {
     if (customSubUnitPricePiasters != null && customSubUnitPricePiasters! > 0) {
       return customSubUnitPricePiasters!;
     }
-    return perUnit <= 1
-        ? sellPricePiasters
-        : (sellPricePiasters / perUnit).round();
+    final count = stripsPerBox;
+    return count <= 1 ? sellPricePiasters : (sellPricePiasters / count).round();
   }
 
   bool get isOutOfStock => sellableQuantity <= 0;
@@ -117,8 +129,8 @@ class PosProduct {
   /// عرض كمية بالوحدتين: "3 علبة + 1 شريط"
   String formatQuantity(int subUnits) => Fmt.quantity(
     subUnits,
-    perUnit: perUnit,
+    perUnit: stripsPerBox,
     unitName: unitName,
-    subUnitName: subUnitName,
+    subUnitName: isBox ? subUnitDisplayName : subUnitName,
   );
 }

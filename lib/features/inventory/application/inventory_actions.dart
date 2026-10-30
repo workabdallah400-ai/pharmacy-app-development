@@ -214,6 +214,7 @@ class InventoryActions {
         int sellPricePiasters,
         int? costPiasters,
         int? quantity,
+        int? stripsPerBox,
         int reorderLevel,
         String? barcode,
         bool updateBarcode,

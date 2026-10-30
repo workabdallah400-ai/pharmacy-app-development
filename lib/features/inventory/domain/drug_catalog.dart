@@ -282,6 +282,57 @@ String? suggestedUnitName(String form) => switch (form) {
   _ => null,
 };
 
+/// استنتاج ذكي لعدد الشرائط داخل علبة الدواء
+int detectStripsPerBox(String name) {
+  final clean = name.toLowerCase();
+
+  // 1. تحديد صريح لعدد الشرائط
+  final stripMatch = RegExp(
+    r'(\d+)\s*(?:شريط|شرائط|أشرطة|اشرطة|strips?|strip)',
+  ).firstMatch(clean);
+  if (stripMatch != null) {
+    final n = int.tryParse(stripMatch.group(1)!);
+    if (n != null && n >= 1 && n <= 20) return n;
+  }
+
+  // 2. عدد الأقراص أو الكبسولات الشائعة
+  final countMatch = RegExp(
+    r'(\d+)\s*(?:قرص|أقراص|اقراص|كبسولة|كبسولات|حبة|حبات|f\.?c\.?\s*tabs?|tabs?|caps?|caplets?|tablets?|capsules?)',
+  ).firstMatch(clean);
+  if (countMatch != null) {
+    final count = int.tryParse(countMatch.group(1)!);
+    if (count != null) {
+      if (count == 30 || count == 21 || count == 15) return 3;
+      if (count == 20 ||
+          count == 24 ||
+          count == 14 ||
+          count == 12 ||
+          count == 16 ||
+          count == 28) {
+        return 2;
+      }
+      if (count == 10 || count == 6 || count == 7 || count == 8) return 1;
+      if (count >= 40) return count ~/ 10;
+    }
+  }
+
+  // 3. أدوية شائعة جداً في مصر بـ 3 شرائط
+  if (clean.contains('بروفين') ||
+      clean.contains('brufen') ||
+      clean.contains('جلوكوفاج') ||
+      clean.contains('glucophage') ||
+      clean.contains('كونكور') ||
+      clean.contains('concor') ||
+      clean.contains('الفينترن') ||
+      clean.contains('ألفينترن') ||
+      clean.contains('alphintern')) {
+    return 3;
+  }
+
+  // الافتراضي القياسي للعلبة في مصر شريطان
+  return 2;
+}
+
 /// خطة إضافة أصناف الدليل إلى المخزون (برصيد صفر).
 class CatalogImportPlan {
   const CatalogImportPlan({required this.rows, required this.skippedExisting});
@@ -331,6 +382,15 @@ CatalogImportPlan planCatalogImport({
       skipped++;
       continue;
     }
+    final suggestedUnit = suggestedUnitName(entry.form) ?? '';
+    final isBox =
+        suggestedUnit == 'علبة' ||
+        entry.form == 'أقراص' ||
+        entry.form == 'كبسولات' ||
+        entry.form == 'لبوس';
+    final perUnit = isBox ? detectStripsPerBox(combinedName) : 1;
+    final subUnitId = isBox ? unitIdsByName['شريط'] : null;
+
     rows.add({
       'name': combinedName,
       'generic_name': entry.activeIngredient.isNotEmpty
@@ -338,12 +398,11 @@ CatalogImportPlan planCatalogImport({
           : entry.genericLine,
       'manufacturer': entry.manufacturer.isNotEmpty ? entry.manufacturer : null,
       'category_id': categoryIdsByName[entry.category],
-      'unit_id':
-          unitIdsByName[suggestedUnitName(entry.form) ?? ''] ?? fallbackUnit,
-      'sub_unit_id': null,
-      'sub_units_per_unit': 1,
+      'unit_id': unitIdsByName[suggestedUnit] ?? fallbackUnit,
+      'sub_unit_id': subUnitId,
+      'sub_units_per_unit': perUnit,
       'sell_price_piasters': 0,
-      'allow_sub_unit_sale': 0,
+      'allow_sub_unit_sale': isBox ? 1 : 0,
       'reorder_level': 0,
       'requires_prescription': 0,
       'is_active': 1,

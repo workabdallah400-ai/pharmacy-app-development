@@ -40,6 +40,7 @@ class _PricingDialogState extends ConsumerState<_PricingDialog> {
   final Map<int, TextEditingController> _costCtrls = {};
   final Map<int, TextEditingController> _qtyCtrls = {};
   final Map<int, TextEditingController> _barcodeCtrls = {};
+  final Map<int, TextEditingController> _stripsCtrls = {};
 
   List<PricingRow> _rows = const [];
   final Map<int, int> _originalPrice = {};
@@ -47,6 +48,7 @@ class _PricingDialogState extends ConsumerState<_PricingDialog> {
   final Map<int, int> _originalQty = {};
   final Map<int, int> _originalReorder = {};
   final Map<int, String?> _originalBarcode = {};
+  final Map<int, int> _originalStrips = {};
 
   bool _loading = true;
   bool _busy = false;
@@ -78,6 +80,9 @@ class _PricingDialogState extends ConsumerState<_PricingDialog> {
       c.dispose();
     }
     for (final c in _barcodeCtrls.values) {
+      c.dispose();
+    }
+    for (final c in _stripsCtrls.values) {
       c.dispose();
     }
     super.dispose();
@@ -112,6 +117,9 @@ class _PricingDialogState extends ConsumerState<_PricingDialog> {
         c.dispose();
       }
       for (final c in _barcodeCtrls.values) {
+        c.dispose();
+      }
+      for (final c in _stripsCtrls.values) {
         c.dispose();
       }
 
@@ -162,6 +170,13 @@ class _PricingDialogState extends ConsumerState<_PricingDialog> {
               MapEntry(r.id, TextEditingController(text: r.barcode ?? '')),
           ]);
 
+        _stripsCtrls
+          ..clear()
+          ..addEntries([
+            for (final r in parsed)
+              MapEntry(r.id, TextEditingController(text: '${r.perUnit}')),
+          ]);
+
         _originalPrice
           ..clear()
           ..addEntries(parsed.map((r) => MapEntry(r.id, r.sellPricePiasters)));
@@ -177,6 +192,9 @@ class _PricingDialogState extends ConsumerState<_PricingDialog> {
         _originalBarcode
           ..clear()
           ..addEntries(parsed.map((r) => MapEntry(r.id, r.barcode)));
+        _originalStrips
+          ..clear()
+          ..addEntries(parsed.map((r) => MapEntry(r.id, r.perUnit)));
 
         _loading = false;
       });
@@ -208,12 +226,16 @@ class _PricingDialogState extends ConsumerState<_PricingDialog> {
 
   String _barcodeOf(PricingRow row) => _barcodeCtrls[row.id]?.text.trim() ?? '';
 
+  int _stripsOf(PricingRow row) =>
+      int.tryParse(_stripsCtrls[row.id]?.text.trim() ?? '') ?? row.perUnit;
+
   List<
     ({
       int id,
       int sellPricePiasters,
       int? costPiasters,
       int? quantity,
+      int? stripsPerBox,
       int reorderLevel,
       String? barcode,
       bool updateBarcode,
@@ -227,6 +249,7 @@ class _PricingDialogState extends ConsumerState<_PricingDialog> {
             int sellPricePiasters,
             int? costPiasters,
             int? quantity,
+            int? stripsPerBox,
             int reorderLevel,
             String? barcode,
             bool updateBarcode,
@@ -238,29 +261,34 @@ class _PricingDialogState extends ConsumerState<_PricingDialog> {
       final currentCost = _costOf(row);
       final currentQty = _qtyOf(row);
       final currentBarcode = _barcodeOf(row);
+      final currentStrips = _stripsOf(row);
 
       final origPrice = _originalPrice[row.id] ?? row.sellPricePiasters;
       final origCost = _originalCost[row.id] ?? row.costPiasters;
       final origQty = _originalQty[row.id] ?? row.stockQuantity;
       final origBarcode = (_originalBarcode[row.id] ?? row.barcode ?? '')
           .trim();
+      final origStrips = _originalStrips[row.id] ?? row.perUnit;
       final reorder = _originalReorder[row.id] ?? row.reorderLevel;
 
       final priceChanged = currentPrice != origPrice;
       final costChanged = currentCost != origCost;
       final qtyChanged = currentQty != origQty;
       final barcodeChanged = currentBarcode != origBarcode;
+      final stripsChanged = currentStrips != origStrips;
 
       if (priceChanged ||
           costChanged ||
           qtyChanged ||
           barcodeChanged ||
+          stripsChanged ||
           reorder != row.reorderLevel) {
         out.add((
           id: row.id,
           sellPricePiasters: currentPrice,
           costPiasters: costChanged ? currentCost : null,
           quantity: qtyChanged ? currentQty : null,
+          stripsPerBox: stripsChanged ? currentStrips : null,
           reorderLevel: reorder,
           barcode: barcodeChanged ? currentBarcode : null,
           updateBarcode: barcodeChanged,
@@ -576,6 +604,7 @@ class _PricingDialogState extends ConsumerState<_PricingDialog> {
                           priceController: _priceCtrls[_rows[i].id]!,
                           costController: _costCtrls[_rows[i].id]!,
                           qtyController: _qtyCtrls[_rows[i].id]!,
+                          stripsController: _stripsCtrls[_rows[i].id]!,
                           changed: changedIds.contains(_rows[i].id),
                           onRowChanged: () => setState(() {}),
                         ),
@@ -632,21 +661,22 @@ class _HeaderRow extends StatelessWidget {
         children: [
           Expanded(flex: 4, child: Text('اسم الصنف والتصنيف', style: style)),
           SizedBox(
-            width: 140,
+            width: 130,
             child: Text('الباركود', style: style, textAlign: TextAlign.center),
           ),
           const SizedBox(width: 8),
           SizedBox(
-            width: 90,
-            child: Text(
-              'الكمية (الرصيد)',
-              style: style,
-              textAlign: TextAlign.center,
-            ),
+            width: 75,
+            child: Text('الكمية', style: style, textAlign: TextAlign.center),
           ),
           const SizedBox(width: 8),
           SizedBox(
-            width: 105,
+            width: 65,
+            child: Text('الشرائط', style: style, textAlign: TextAlign.center),
+          ),
+          const SizedBox(width: 8),
+          SizedBox(
+            width: 95,
             child: Text(
               'سعر الشراء',
               style: style,
@@ -655,16 +685,16 @@ class _HeaderRow extends StatelessWidget {
           ),
           const SizedBox(width: 8),
           SizedBox(
-            width: 110,
+            width: 120,
             child: Text(
-              'سعر البيع للعميل',
+              'سعر البيع (والشريط)',
               style: style,
               textAlign: TextAlign.center,
             ),
           ),
           const SizedBox(width: 8),
           SizedBox(
-            width: 85,
+            width: 75,
             child: Text('الهامش %', style: style, textAlign: TextAlign.center),
           ),
         ],
@@ -680,6 +710,7 @@ class _PricingRowTile extends StatelessWidget {
     required this.priceController,
     required this.costController,
     required this.qtyController,
+    required this.stripsController,
     required this.changed,
     required this.onRowChanged,
   });
@@ -689,6 +720,7 @@ class _PricingRowTile extends StatelessWidget {
   final TextEditingController priceController;
   final TextEditingController costController;
   final TextEditingController qtyController;
+  final TextEditingController stripsController;
   final bool changed;
   final VoidCallback onRowChanged;
 
@@ -704,6 +736,7 @@ class _PricingRowTile extends StatelessWidget {
         : margin < 1000
         ? AppColors.warning
         : AppColors.success;
+    final currentStrips = int.tryParse(stripsController.text) ?? row.perUnit;
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
@@ -753,7 +786,7 @@ class _PricingRowTile extends StatelessWidget {
 
           // ---------------- الباركود ----------------
           SizedBox(
-            width: 140,
+            width: 130,
             child: TextField(
               controller: barcodeController,
               textAlign: TextAlign.center,
@@ -791,7 +824,7 @@ class _PricingRowTile extends StatelessWidget {
 
           // ---------------- الكمية (الرصيد) ----------------
           SizedBox(
-            width: 90,
+            width: 75,
             child: TextField(
               controller: qtyController,
               textAlign: TextAlign.center,
@@ -817,9 +850,45 @@ class _PricingRowTile extends StatelessWidget {
           ),
           const SizedBox(width: 8),
 
+          // ---------------- الشرائط / العلبة ----------------
+          SizedBox(
+            width: 65,
+            child: TextField(
+              controller: stripsController,
+              textAlign: TextAlign.center,
+              keyboardType: TextInputType.number,
+              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+              style: const TextStyle(
+                fontSize: 12.5,
+                fontWeight: FontWeight.bold,
+              ),
+              decoration: InputDecoration(
+                isDense: true,
+                hintText: '1',
+                suffixText: 'ش',
+                suffixStyle: TextStyle(
+                  fontSize: 10,
+                  color: AppColors.textMuted,
+                ),
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 4,
+                  vertical: 8,
+                ),
+                fillColor: AppColors.surface,
+                filled: true,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(6),
+                  borderSide: BorderSide(color: AppColors.border),
+                ),
+              ),
+              onChanged: (_) => onRowChanged(),
+            ),
+          ),
+          const SizedBox(width: 8),
+
           // ---------------- سعر الشراء (التكلفة) ----------------
           SizedBox(
-            width: 105,
+            width: 95,
             child: TextField(
               controller: costController,
               textAlign: TextAlign.center,
@@ -852,61 +921,78 @@ class _PricingRowTile extends StatelessWidget {
           ),
           const SizedBox(width: 8),
 
-          // ---------------- سعر البيع للجمهور/العميل ----------------
+          // ---------------- سعر البيع للجمهور/العميل + سعر الشريط ----------------
           SizedBox(
-            width: 110,
-            child: TextField(
-              controller: priceController,
-              textAlign: TextAlign.center,
-              keyboardType: const TextInputType.numberWithOptions(
-                decimal: true,
-              ),
-              inputFormatters: moneyInputFormatters,
-              style: TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.bold,
-                color: AppColors.primary,
-              ),
-              decoration: InputDecoration(
-                isDense: true,
-                hintText: '0.00',
-                prefixText: 'ج.م ',
-                prefixStyle: TextStyle(
-                  fontSize: 10,
-                  color: AppColors.textMuted,
+            width: 120,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextField(
+                  controller: priceController,
+                  textAlign: TextAlign.center,
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  inputFormatters: moneyInputFormatters,
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.primary,
+                  ),
+                  decoration: InputDecoration(
+                    isDense: true,
+                    hintText: '0.00',
+                    prefixText: 'ج.م ',
+                    prefixStyle: TextStyle(
+                      fontSize: 10,
+                      color: AppColors.textMuted,
+                    ),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 6,
+                      vertical: 8,
+                    ),
+                    fillColor: AppColors.surface,
+                    filled: true,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(6),
+                      borderSide: BorderSide(color: AppColors.border),
+                    ),
+                  ),
+                  onChanged: (_) => onRowChanged(),
                 ),
-                contentPadding: const EdgeInsets.symmetric(
-                  horizontal: 6,
-                  vertical: 8,
-                ),
-                fillColor: AppColors.surface,
-                filled: true,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(6),
-                  borderSide: BorderSide(color: AppColors.border),
-                ),
-              ),
-              onChanged: (_) => onRowChanged(),
+                if (row.canSellSubUnit) ...[
+                  const SizedBox(height: 2),
+                  Text(
+                    'الشريط: ${Fmt.egp(row.stripPriceFor(price, currentStrips))}',
+                    style: TextStyle(
+                      fontSize: 10,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.primary,
+                    ),
+                  ),
+                ],
+              ],
             ),
           ),
           const SizedBox(width: 8),
 
           // ---------------- الهامش ----------------
           SizedBox(
-            width: 85,
-            child: Container(
-              padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 4),
-              decoration: BoxDecoration(
-                color: marginColor.withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(6),
-              ),
-              child: Text(
-                margin == null ? '—' : Fmt.percent(margin),
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.bold,
-                  color: marginColor,
+            width: 75,
+            child: Center(
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+                decoration: BoxDecoration(
+                  color: marginColor.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(6),
+                ),
+                child: Text(
+                  margin == null ? '—' : Fmt.percent(margin),
+                  style: TextStyle(
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.bold,
+                    color: marginColor,
+                  ),
                 ),
               ),
             ),

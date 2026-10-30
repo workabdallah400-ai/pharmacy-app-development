@@ -28,14 +28,14 @@ class CartItem {
   String get key => keyFor(product.id, bySubUnit: bySubUnit);
 
   /// الكمية بالوحدة الصغرى (لخصم المخزون)
-  int get subQuantity => bySubUnit ? quantity : quantity * product.perUnit;
+  int get subQuantity => bySubUnit ? quantity : quantity * product.stripsPerBox;
 
   /// سعر وحدة البيع المختارة
   int get unitPricePiasters =>
       bySubUnit ? product.subUnitPricePiasters : product.sellPricePiasters;
 
   String get unitLabel =>
-      bySubUnit ? (product.subUnitName ?? product.unitName) : product.unitName;
+      bySubUnit ? product.subUnitDisplayName : product.unitName;
 
   int get grossPiasters => quantity * unitPricePiasters;
   int get discountPiasters => discount.applyTo(grossPiasters);

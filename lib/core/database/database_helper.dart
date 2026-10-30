@@ -1881,7 +1881,9 @@ class DatabaseHelper {
     return db.rawQuery(
       '''
       SELECT p.id, p.name, p.barcode, p.generic_name, p.sell_price_piasters,
-             p.reorder_level, p.is_active, c.name AS category_name,
+             p.reorder_level, p.is_active, p.sub_units_per_unit, p.sub_unit_price_piasters,
+             u.name AS unit_name, su.name AS sub_unit_name,
+             c.name AS category_name,
              COALESCE(v.sellable_quantity, 0)   AS sellable_quantity,
              COALESCE(
                (SELECT b.cost_piasters FROM ${DbSchema.batches} b
@@ -1889,6 +1891,8 @@ class DatabaseHelper {
                 ORDER BY b.id DESC LIMIT 1), 0) AS last_cost
       FROM ${DbSchema.products} p
       LEFT JOIN ${DbSchema.categories} c ON c.id = p.category_id
+      LEFT JOIN ${DbSchema.units} u ON u.id = p.unit_id
+      LEFT JOIN ${DbSchema.units} su ON su.id = p.sub_unit_id
       LEFT JOIN ${DbSchema.vProductStock} v ON v.id = p.id
       WHERE ${where.join(' AND ')}
       ORDER BY (p.sell_price_piasters <= 0) DESC, p.name COLLATE NOCASE
@@ -1936,6 +1940,7 @@ class DatabaseHelper {
         int sellPricePiasters,
         int? costPiasters,
         int? quantity,
+        int? stripsPerBox,
         int reorderLevel,
         String? barcode,
         bool updateBarcode,
@@ -1952,16 +1957,34 @@ class DatabaseHelper {
 
     await db.transaction((txn) async {
       for (final r in rows) {
-        // 1) تحديث سعر البيع وحد الطلب على الصنف (والباركود إن تم تعديله)
+        final strips = r.stripsPerBox;
+        // 1) تحديث سعر البيع وحد الطلب على الصنف (والباركود وعدد الشرائط إن تم تعديلها)
         if (r.updateBarcode) {
           final cleanBarcode = (r.barcode?.trim().isEmpty ?? true)
               ? null
               : r.barcode!.trim();
-          await txn.rawUpdate(
-            'UPDATE ${DbSchema.products} SET sell_price_piasters = ?, '
-            'reorder_level = ?, barcode = ?, updated_at = ? WHERE id = ?',
-            [r.sellPricePiasters, r.reorderLevel, cleanBarcode, stamp, r.id],
-          );
+          if (strips != null && strips > 0) {
+            await txn.rawUpdate(
+              'UPDATE ${DbSchema.products} SET sell_price_piasters = ?, '
+              'reorder_level = ?, sub_units_per_unit = ?, '
+              'sub_unit_id = COALESCE(sub_unit_id, (SELECT id FROM ${DbSchema.units} WHERE name = "شريط" LIMIT 1)), '
+              'allow_sub_unit_sale = 1, barcode = ?, updated_at = ? WHERE id = ?',
+              [
+                r.sellPricePiasters,
+                r.reorderLevel,
+                strips,
+                cleanBarcode,
+                stamp,
+                r.id,
+              ],
+            );
+          } else {
+            await txn.rawUpdate(
+              'UPDATE ${DbSchema.products} SET sell_price_piasters = ?, '
+              'reorder_level = ?, barcode = ?, updated_at = ? WHERE id = ?',
+              [r.sellPricePiasters, r.reorderLevel, cleanBarcode, stamp, r.id],
+            );
+          }
           await _indexProduct(txn, r.id);
           await recordAudit(
             action: 'product_barcode_update',
@@ -1971,11 +1994,21 @@ class DatabaseHelper {
             executor: txn,
           );
         } else {
-          await txn.rawUpdate(
-            'UPDATE ${DbSchema.products} SET sell_price_piasters = ?, '
-            'reorder_level = ?, updated_at = ? WHERE id = ?',
-            [r.sellPricePiasters, r.reorderLevel, stamp, r.id],
-          );
+          if (strips != null && strips > 0) {
+            await txn.rawUpdate(
+              'UPDATE ${DbSchema.products} SET sell_price_piasters = ?, '
+              'reorder_level = ?, sub_units_per_unit = ?, '
+              'sub_unit_id = COALESCE(sub_unit_id, (SELECT id FROM ${DbSchema.units} WHERE name = "شريط" LIMIT 1)), '
+              'allow_sub_unit_sale = 1, updated_at = ? WHERE id = ?',
+              [r.sellPricePiasters, r.reorderLevel, strips, stamp, r.id],
+            );
+          } else {
+            await txn.rawUpdate(
+              'UPDATE ${DbSchema.products} SET sell_price_piasters = ?, '
+              'reorder_level = ?, updated_at = ? WHERE id = ?',
+              [r.sellPricePiasters, r.reorderLevel, stamp, r.id],
+            );
+          }
         }
 
         // 2) تحديث التكلفة والكمية إن وُجدت

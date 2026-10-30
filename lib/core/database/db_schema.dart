@@ -25,7 +25,8 @@ abstract final class DbSchema {
   /// v12: دعم خصم بنود المشتريات وإجمالي الفاتورة وتصفير الباركود الافتراضي
   /// v13: حفظ الأرقام السرية المشفرة للمطور + تواريخ الترخيص المؤقت
   /// v14: دعم صور الأدوية (image_path) + سعر مخصص لبيع الشريط (sub_unit_price_piasters)
-  static const int version = 14;
+  /// v15: تحويل تلقائي شامل لأي علبة أدوية لتباع بالشريط تلقائياً وتحديد عدد الشرائط الذكي
+  static const int version = 15;
 
   /// ترحيلات الإصدارات — المفتاح = رقم الإصدار الجديد
   static const Map<int, List<String>> migrations = {
@@ -165,6 +166,41 @@ abstract final class DbSchema {
     14: [
       'ALTER TABLE $products ADD COLUMN image_path TEXT',
       'ALTER TABLE $products ADD COLUMN sub_unit_price_piasters INTEGER',
+      'DROP VIEW IF EXISTS $vProductStock',
+      _createVProductStock,
+    ],
+    15: [
+      // 1. تعيين الوحدة الصغرى (شريط) والسماح بالبيع بالتجزئة لأي صنف وحدته الكبرى علبة
+      '''
+      UPDATE $products
+      SET sub_unit_id = (SELECT id FROM $units WHERE name = 'شريط' LIMIT 1),
+          allow_sub_unit_sale = 1
+      WHERE unit_id = (SELECT id FROM $units WHERE name = 'علبة' LIMIT 1)
+        AND (sub_unit_id IS NULL OR allow_sub_unit_sale = 0);
+      ''',
+      // 2. ضبط عدد الشرائط = 3 للأصناف التي تحتوي على 3 شرائط أو 30 قرص أو 21 قرص
+      '''
+      UPDATE $products
+      SET sub_units_per_unit = 3
+      WHERE unit_id = (SELECT id FROM $units WHERE name = 'علبة' LIMIT 1)
+        AND (sub_units_per_unit <= 1)
+        AND (name LIKE '%30%' OR name LIKE '%3 شريط%' OR name LIKE '%3 شرائط%' OR name LIKE '%21%' OR name LIKE '%15%');
+      ''',
+      // 3. ضبط عدد الشرائط = 4 للأصناف التي تحتوي على 4 شرائط أو 40 قرص
+      '''
+      UPDATE $products
+      SET sub_units_per_unit = 4
+      WHERE unit_id = (SELECT id FROM $units WHERE name = 'علبة' LIMIT 1)
+        AND (sub_units_per_unit <= 1)
+        AND (name LIKE '%40%' OR name LIKE '%4 شريط%' OR name LIKE '%4 شرائط%');
+      ''',
+      // 4. ضبط شريطين كافتراضي قياسي لجميع العلب الأخرى التي لم يُحدد عدد شرائطها
+      '''
+      UPDATE $products
+      SET sub_units_per_unit = 2
+      WHERE unit_id = (SELECT id FROM $units WHERE name = 'علبة' LIMIT 1)
+        AND (sub_units_per_unit <= 1);
+      ''',
       'DROP VIEW IF EXISTS $vProductStock',
       _createVProductStock,
     ],

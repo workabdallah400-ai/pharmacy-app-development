@@ -214,6 +214,16 @@ class _ProductFormDialogState extends ConsumerState<_ProductFormDialog> {
               .firstOrNull;
         }
       }
+      final isBox = lookups != null && _unitName(lookups, _unitId) == 'علبة';
+      if (isBox) {
+        final stripId = lookups.units
+            .where((u) => u.name == 'شريط')
+            .map((u) => u.id)
+            .firstOrNull;
+        if (stripId != null) _subUnitId = stripId;
+        _perUnit.text = '${detectStripsPerBox(entry.arabicName)}';
+        _allowSubSale = true;
+      }
     });
   }
 
@@ -594,6 +604,22 @@ class _ProductFormDialogState extends ConsumerState<_ProductFormDialog> {
 
   // ---------------- الوحدات والتسعير ----------------
   List<Widget> _unitsSection(InventoryLookups l) {
+    if (_unitId == null && _isNew) {
+      final boxUnit = l.units.where((u) => u.name == 'علبة').firstOrNull;
+      if (boxUnit != null) _unitId = boxUnit.id;
+    }
+    final isBox = _unitName(l, _unitId) == 'علبة';
+    if (isBox && _subUnitId == null) {
+      final strip = l.units.where((u) => u.name == 'شريط').firstOrNull;
+      if (strip != null) {
+        _subUnitId = strip.id;
+        if ((Fmt.parseInt(_perUnit.text) ?? 1) < 2) {
+          _perUnit.text = '${detectStripsPerBox(_name.text)}';
+        }
+        _allowSubSale = true;
+      }
+    }
+
     final per = _perUnitValue;
     final price = _pricePiasters;
     final hasSub = _subUnitId != null;
@@ -619,12 +645,32 @@ class _ProductFormDialogState extends ConsumerState<_ProductFormDialog> {
                   DropdownMenuItem(value: u.id, child: Text(u.name)),
               ],
               validator: (v) => v == null ? 'اختر الوحدة' : null,
-              onChanged: (v) => setState(() => _unitId = v),
+              onChanged: (v) => setState(() {
+                _unitId = v;
+                final isBox = _unitName(l, v) == 'علبة';
+                if (isBox) {
+                  final strip = l.units
+                      .where((u) => u.name == 'شريط')
+                      .firstOrNull;
+                  if (strip != null) _subUnitId = strip.id;
+                  if ((Fmt.parseInt(_perUnit.text) ?? 1) < 2) {
+                    _perUnit.text = '${detectStripsPerBox(_name.text)}';
+                  }
+                  _allowSubSale = true;
+                  final pVal = _perUnitValue;
+                  if (pVal > 1 && _pricePiasters > 0) {
+                    _subUnitPrice.text = Fmt.editableAmount(
+                      (_pricePiasters / pVal).round(),
+                    );
+                  }
+                }
+              }),
             ),
           ),
           const SizedBox(width: 12),
           Expanded(
             child: DropdownButtonFormField<int?>(
+              key: ValueKey('sub-unit-$_subUnitId'),
               initialValue: _subUnitId,
               isExpanded: true,
               decoration: const InputDecoration(
@@ -646,7 +692,7 @@ class _ProductFormDialogState extends ConsumerState<_ProductFormDialog> {
               onChanged: (v) => setState(() {
                 _subUnitId = v;
                 if (v != null && (Fmt.parseInt(_perUnit.text) ?? 1) < 2) {
-                  _perUnit.text = '2';
+                  _perUnit.text = '${detectStripsPerBox(_name.text)}';
                 }
                 final per = _perUnitValue;
                 if (v != null && per > 1 && _pricePiasters > 0) {
@@ -664,8 +710,11 @@ class _ProductFormDialogState extends ConsumerState<_ProductFormDialog> {
               enabled: hasSub,
               inputFormatters: intInputFormatters,
               decoration: InputDecoration(
-                labelText: 'عدد الصغرى في الكبرى',
+                labelText: isBox
+                    ? 'عدد الشرائط في العلبة *'
+                    : 'عدد الصغرى في الكبرى',
                 suffixText: hasSub ? _unitName(l, _subUnitId) : null,
+                helperText: isBox ? 'متاح بيع كل شريط منفرداً' : null,
               ),
               validator: (v) {
                 if (!hasSub) return null;
