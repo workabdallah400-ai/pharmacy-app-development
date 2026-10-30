@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/providers/core_providers.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/barcode_utils.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../shared/widgets/app_snackbar.dart';
 import '../../application/inventory_actions.dart';
@@ -14,7 +15,7 @@ import '../../domain/inventory_models.dart';
 import '../../domain/pricing_models.dart';
 import 'form_fields.dart';
 
-/// فتح شاشة التسعير السريع الشامل (سعر البيع + سعر الشراء + الرصيد).
+/// فتح شاشة التسعير السريع الشامل (سعر البيع + سعر الشراء + الرصيد + الباركود).
 /// يعيد عدد الأصناف التي حُفظت (0 عند الإلغاء).
 Future<int?> showPricingDialog(BuildContext context) {
   return showDialog<int>(
@@ -39,12 +40,14 @@ class _PricingDialogState extends ConsumerState<_PricingDialog> {
   final Map<int, TextEditingController> _priceCtrls = {};
   final Map<int, TextEditingController> _costCtrls = {};
   final Map<int, TextEditingController> _qtyCtrls = {};
+  final Map<int, TextEditingController> _barcodeCtrls = {};
 
   List<PricingRow> _rows = const [];
   final Map<int, int> _originalPrice = {};
   final Map<int, int> _originalCost = {};
   final Map<int, int> _originalQty = {};
   final Map<int, int> _originalReorder = {};
+  final Map<int, String?> _originalBarcode = {};
 
   bool _loading = true;
   bool _busy = false;
@@ -73,6 +76,9 @@ class _PricingDialogState extends ConsumerState<_PricingDialog> {
       c.dispose();
     }
     for (final c in _qtyCtrls.values) {
+      c.dispose();
+    }
+    for (final c in _barcodeCtrls.values) {
       c.dispose();
     }
     super.dispose();
@@ -104,6 +110,9 @@ class _PricingDialogState extends ConsumerState<_PricingDialog> {
         c.dispose();
       }
       for (final c in _qtyCtrls.values) {
+        c.dispose();
+      }
+      for (final c in _barcodeCtrls.values) {
         c.dispose();
       }
 
@@ -147,6 +156,13 @@ class _PricingDialogState extends ConsumerState<_PricingDialog> {
               ),
           ]);
 
+        _barcodeCtrls
+          ..clear()
+          ..addEntries([
+            for (final r in parsed)
+              MapEntry(r.id, TextEditingController(text: r.barcode ?? '')),
+          ]);
+
         _originalPrice
           ..clear()
           ..addEntries(parsed.map((r) => MapEntry(r.id, r.sellPricePiasters)));
@@ -159,6 +175,9 @@ class _PricingDialogState extends ConsumerState<_PricingDialog> {
         _originalReorder
           ..clear()
           ..addEntries(parsed.map((r) => MapEntry(r.id, r.reorderLevel)));
+        _originalBarcode
+          ..clear()
+          ..addEntries(parsed.map((r) => MapEntry(r.id, r.barcode)));
 
         _loading = false;
       });
@@ -188,6 +207,8 @@ class _PricingDialogState extends ConsumerState<_PricingDialog> {
   int _qtyOf(PricingRow row) =>
       int.tryParse(_qtyCtrls[row.id]?.text.trim() ?? '') ?? 0;
 
+  String _barcodeOf(PricingRow row) => _barcodeCtrls[row.id]?.text.trim() ?? '';
+
   List<
     ({
       int id,
@@ -195,6 +216,8 @@ class _PricingDialogState extends ConsumerState<_PricingDialog> {
       int? costPiasters,
       int? quantity,
       int reorderLevel,
+      String? barcode,
+      bool updateBarcode,
     })
   >
   _changes() {
@@ -206,6 +229,8 @@ class _PricingDialogState extends ConsumerState<_PricingDialog> {
             int? costPiasters,
             int? quantity,
             int reorderLevel,
+            String? barcode,
+            bool updateBarcode,
           })
         >[];
 
@@ -213,19 +238,24 @@ class _PricingDialogState extends ConsumerState<_PricingDialog> {
       final currentPrice = _priceOf(row);
       final currentCost = _costOf(row);
       final currentQty = _qtyOf(row);
+      final currentBarcode = _barcodeOf(row);
 
       final origPrice = _originalPrice[row.id] ?? row.sellPricePiasters;
       final origCost = _originalCost[row.id] ?? row.costPiasters;
       final origQty = _originalQty[row.id] ?? row.stockQuantity;
+      final origBarcode = (_originalBarcode[row.id] ?? row.barcode ?? '')
+          .trim();
       final reorder = _originalReorder[row.id] ?? row.reorderLevel;
 
       final priceChanged = currentPrice != origPrice;
       final costChanged = currentCost != origCost;
       final qtyChanged = currentQty != origQty;
+      final barcodeChanged = currentBarcode != origBarcode;
 
       if (priceChanged ||
           costChanged ||
           qtyChanged ||
+          barcodeChanged ||
           reorder != row.reorderLevel) {
         out.add((
           id: row.id,
@@ -233,6 +263,8 @@ class _PricingDialogState extends ConsumerState<_PricingDialog> {
           costPiasters: costChanged ? currentCost : null,
           quantity: qtyChanged ? currentQty : null,
           reorderLevel: reorder,
+          barcode: barcodeChanged ? currentBarcode : null,
+          updateBarcode: barcodeChanged,
         ));
       }
     }
@@ -256,7 +288,7 @@ class _PricingDialogState extends ConsumerState<_PricingDialog> {
       if (!mounted) return;
       showAppSnack(
         context,
-        'تم حفظ وتحديث $saved صنف (الأسعار، التكلفة، والرصيد) بنجاح',
+        'تم حفظ وتحديث $saved صنف (الأسعار، التكلفة، الرصيد، والباركود) بنجاح',
         kind: SnackKind.success,
       );
       Navigator.of(context).pop(saved);
@@ -275,31 +307,31 @@ class _PricingDialogState extends ConsumerState<_PricingDialog> {
     }
   }
 
-  Future<void> _generateBarcodes() async {
-    setState(() {
-      _busy = true;
-      _error = null;
-    });
-    try {
-      final added = await ref
-          .read(inventoryActionsProvider)
-          .fillMissingBarcodes();
-      if (!mounted) return;
+  void _generateBarcodesForMissing() {
+    var generated = 0;
+    for (final row in _rows) {
+      final ctrl = _barcodeCtrls[row.id];
+      if (ctrl != null && ctrl.text.trim().isEmpty) {
+        final code = internalBarcodeFor(row.id);
+        if (code != null) {
+          ctrl.text = code;
+          generated++;
+        }
+      }
+    }
+    if (generated > 0) {
+      setState(() {});
       showAppSnack(
         context,
-        added == 0
-            ? 'كل الأصناف المعروضة لها باركود بالفعل'
-            : 'تم توليد ${Fmt.number(added)} باركود داخلي',
-        kind: added == 0 ? SnackKind.info : SnackKind.success,
+        'تم توليد باركود لـ $generated صنف ناقص في الجدول — اضغط حفظ لاعتمادها',
+        kind: SnackKind.info,
       );
-      await _load();
-      if (mounted) setState(() => _busy = false);
-    } catch (e) {
-      if (!mounted) return;
-      setState(() {
-        _busy = false;
-        _error = 'تعذّر توليد الباركود: $e';
-      });
+    } else {
+      showAppSnack(
+        context,
+        'جميع الأصناف المعروضة لها باركود مسجل بالفعل',
+        kind: SnackKind.info,
+      );
     }
   }
 
@@ -360,12 +392,12 @@ class _PricingDialogState extends ConsumerState<_PricingDialog> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const Text(
-                'التسعير السريع وضبط الأرصدة والتكلفة',
+                'التسعير السريع وضبط الأرصدة والباركود والتكلفة',
                 style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 2),
               Text(
-                'أدخل كمية المخزون، وسعر الشراء، وسعر البيع للعميل مباشرة في جدول واحد',
+                'أدخل أو امسح الباركود، وكمية المخزون، وسعر الشراء، وسعر البيع للعميل مباشرة في جدول واحد',
                 style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
               ),
             ],
@@ -390,7 +422,7 @@ class _PricingDialogState extends ConsumerState<_PricingDialog> {
         ],
       ),
       content: SizedBox(
-        width: 1100,
+        width: 1160,
         height: 620,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -569,23 +601,19 @@ class _PricingDialogState extends ConsumerState<_PricingDialog> {
                         itemCount: _rows.length,
                         itemBuilder: (context, i) => _PricingRowTile(
                           row: _rows[i],
+                          barcodeController: _barcodeCtrls[_rows[i].id]!,
                           priceController: _priceCtrls[_rows[i].id]!,
                           costController: _costCtrls[_rows[i].id]!,
                           qtyController: _qtyCtrls[_rows[i].id]!,
                           changed: changedIds.contains(_rows[i].id),
                           onRowChanged: () => setState(() {}),
-                          onGenerateBarcode: _busy
-                              ? null
-                              : () async {
-                                  setState(() => _busy = true);
-                                  await ref
-                                      .read(inventoryActionsProvider)
-                                      .fillMissingBarcodes(
-                                        productId: _rows[i].id,
-                                      );
-                                  await _load();
-                                  if (mounted) setState(() => _busy = false);
-                                },
+                          onGenerateBarcode: () {
+                            final code = internalBarcodeFor(_rows[i].id);
+                            if (code != null) {
+                              _barcodeCtrls[_rows[i].id]?.text = code;
+                              setState(() {});
+                            }
+                          },
                         ),
                       ),
                     ),
@@ -604,7 +632,7 @@ class _PricingDialogState extends ConsumerState<_PricingDialog> {
       ),
       actions: [
         TextButton.icon(
-          onPressed: _busy || _loading ? null : _generateBarcodes,
+          onPressed: _busy || _loading ? null : _generateBarcodesForMissing,
           icon: const Icon(Icons.qr_code_2, size: 18),
           label: const Text('توليد باركود للأصناف الناقصة'),
         ),
@@ -645,7 +673,11 @@ class _HeaderRow extends StatelessWidget {
       child: Row(
         children: [
           Expanded(flex: 4, child: Text('اسم الصنف والتصنيف', style: style)),
-          SizedBox(width: 115, child: Text('الباركود', style: style)),
+          SizedBox(
+            width: 140,
+            child: Text('الباركود', style: style, textAlign: TextAlign.center),
+          ),
+          const SizedBox(width: 8),
           SizedBox(
             width: 90,
             child: Text(
@@ -686,6 +718,7 @@ class _HeaderRow extends StatelessWidget {
 class _PricingRowTile extends StatelessWidget {
   const _PricingRowTile({
     required this.row,
+    required this.barcodeController,
     required this.priceController,
     required this.costController,
     required this.qtyController,
@@ -695,12 +728,13 @@ class _PricingRowTile extends StatelessWidget {
   });
 
   final PricingRow row;
+  final TextEditingController barcodeController;
   final TextEditingController priceController;
   final TextEditingController costController;
   final TextEditingController qtyController;
   final bool changed;
   final VoidCallback onRowChanged;
-  final VoidCallback? onGenerateBarcode;
+  final VoidCallback onGenerateBarcode;
 
   @override
   Widget build(BuildContext context) {
@@ -763,31 +797,60 @@ class _PricingRowTile extends StatelessWidget {
 
           // ---------------- الباركود ----------------
           SizedBox(
-            width: 115,
-            child: row.hasBarcode
-                ? Text(
-                    row.barcode!,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 11.5,
-                      color: AppColors.textSecondary,
-                      fontFeatures: const [FontFeature.tabularFigures()],
-                    ),
-                  )
-                : TextButton(
-                    onPressed: onGenerateBarcode,
-                    style: TextButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(horizontal: 6),
-                      minimumSize: const Size(0, 30),
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    ),
-                    child: const Text(
-                      'توليد باركود',
-                      style: TextStyle(fontSize: 11),
-                    ),
+            width: 140,
+            child: TextField(
+              controller: barcodeController,
+              textAlign: TextAlign.center,
+              keyboardType: TextInputType.text,
+              textInputAction: TextInputAction.next,
+              style: const TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                letterSpacing: 0.5,
+              ),
+              decoration: InputDecoration(
+                isDense: true,
+                hintText: 'بلا باركود',
+                hintStyle: TextStyle(
+                  fontSize: 11,
+                  color: AppColors.textMuted,
+                  fontStyle: FontStyle.italic,
+                ),
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 6,
+                  vertical: 8,
+                ),
+                fillColor: AppColors.surface,
+                filled: true,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(6),
+                  borderSide: BorderSide(color: AppColors.border),
+                ),
+                suffixIconConstraints: const BoxConstraints(
+                  minWidth: 26,
+                  minHeight: 26,
+                ),
+                suffixIcon: IconButton(
+                  icon: Icon(
+                    Icons.auto_awesome,
+                    size: 14,
+                    color: AppColors.primary,
                   ),
+                  padding: EdgeInsets.zero,
+                  constraints: const BoxConstraints(
+                    minWidth: 26,
+                    minHeight: 26,
+                  ),
+                  splashRadius: 14,
+                  tooltip: 'توليد باركود تلقائي',
+                  onPressed: onGenerateBarcode,
+                ),
+              ),
+              onChanged: (_) => onRowChanged(),
+              onSubmitted: (_) => onRowChanged(),
+            ),
           ),
+          const SizedBox(width: 8),
 
           // ---------------- الكمية (الرصيد) ----------------
           SizedBox(

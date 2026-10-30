@@ -196,7 +196,7 @@ class InventoryActions {
     return saved;
   }
 
-  /// حفظ تعديلات شاشة التسعير السريع الشاملة (سعر البيع + سعر الشراء/التكلفة + الكمية/الرصيد).
+  /// حفظ تعديلات شاشة التسعير السريع الشاملة (سعر البيع + سعر الشراء/التكلفة + الكمية/الرصيد + الباركود).
   Future<int> saveQuickPricing(
     List<
       ({
@@ -205,11 +205,14 @@ class InventoryActions {
         int? costPiasters,
         int? quantity,
         int reorderLevel,
+        String? barcode,
+        bool updateBarcode,
       })
     >
     rows,
   ) async {
     _require(AppPermission.pricing, 'تعديل الأسعار متاح لحساب المدير فقط');
+    final seenBarcodes = <String, int>{};
     for (final r in rows) {
       if (r.sellPricePiasters < 0 ||
           r.sellPricePiasters > maxSellPricePiasters) {
@@ -230,6 +233,24 @@ class InventoryActions {
       }
       if (r.reorderLevel < 0) {
         throw const InventoryValidationException('حد التنبيه لا يكون سالبًا');
+      }
+
+      if (r.updateBarcode &&
+          r.barcode != null &&
+          r.barcode!.trim().isNotEmpty) {
+        final code = r.barcode!.trim();
+        if (seenBarcodes.containsKey(code)) {
+          throw InventoryValidationException(
+            'الباركود "$code" مكرر لأكثر من صنف في القائمة',
+          );
+        }
+        seenBarcodes[code] = r.id;
+
+        if (await _db.barcodeExists(code, excludeProductId: r.id)) {
+          throw InventoryValidationException(
+            'الباركود "$code" مستخدم بالفعل لصنف آخر',
+          );
+        }
       }
     }
     final saved = await _db.updateQuickPricingBulk(rows);

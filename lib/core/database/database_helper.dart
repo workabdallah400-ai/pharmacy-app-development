@@ -1927,7 +1927,7 @@ class DatabaseHelper {
     return rows.length;
   }
 
-  /// تحديث التسعير السريع الشامل: سعر البيع، وسعر الشراء (التكلفة)، والكمية (الرصيد)
+  /// تحديث التسعير السريع الشامل: سعر البيع، وسعر الشراء (التكلفة)، والكمية (الرصيد)، والباركود
   /// لعدة أصناف في Transaction واحدة موثقة.
   Future<int> updateQuickPricingBulk(
     List<
@@ -1937,6 +1937,8 @@ class DatabaseHelper {
         int? costPiasters,
         int? quantity,
         int reorderLevel,
+        String? barcode,
+        bool updateBarcode,
       })
     >
     rows,
@@ -1950,12 +1952,31 @@ class DatabaseHelper {
 
     await db.transaction((txn) async {
       for (final r in rows) {
-        // 1) تحديث سعر البيع وحد الطلب على الصنف
-        await txn.rawUpdate(
-          'UPDATE ${DbSchema.products} SET sell_price_piasters = ?, '
-          'reorder_level = ?, updated_at = ? WHERE id = ?',
-          [r.sellPricePiasters, r.reorderLevel, stamp, r.id],
-        );
+        // 1) تحديث سعر البيع وحد الطلب على الصنف (والباركود إن تم تعديله)
+        if (r.updateBarcode) {
+          final cleanBarcode = (r.barcode?.trim().isEmpty ?? true)
+              ? null
+              : r.barcode!.trim();
+          await txn.rawUpdate(
+            'UPDATE ${DbSchema.products} SET sell_price_piasters = ?, '
+            'reorder_level = ?, barcode = ?, updated_at = ? WHERE id = ?',
+            [r.sellPricePiasters, r.reorderLevel, cleanBarcode, stamp, r.id],
+          );
+          await _indexProduct(txn, r.id);
+          await recordAudit(
+            action: 'product_barcode_update',
+            entity: 'product',
+            entityId: r.id,
+            details: cleanBarcode ?? '(حذف الباركود)',
+            executor: txn,
+          );
+        } else {
+          await txn.rawUpdate(
+            'UPDATE ${DbSchema.products} SET sell_price_piasters = ?, '
+            'reorder_level = ?, updated_at = ? WHERE id = ?',
+            [r.sellPricePiasters, r.reorderLevel, stamp, r.id],
+          );
+        }
 
         // 2) تحديث التكلفة والكمية إن وُجدت
         if (r.costPiasters != null || r.quantity != null) {
