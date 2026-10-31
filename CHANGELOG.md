@@ -3,6 +3,15 @@
 يتبع هذا الملف صيغة [Keep a Changelog](https://keepachangelog.com/ar/1.1.0/)
 والإصدارات تتبع [Semantic Versioning](https://semver.org/lang/ar/).
 
+## [1.4.15] — 2026-10-31
+
+### تم الإصلاح
+- **حل مشكلة الإغلاق الصامت عند بدء التشغيل على Windows 7 (Fix Silent Exit / 0xC000007B & Entry Points)**:
+  - فحص وتعديل ترويسات PE لكافة ملفات الـ DLL وحزم Universal CRT وخفض نسخة الـ Subsystem من 10.00 إلى 6.01 لتتوافق مع مُحمِّل Windows 7 NT Loader وتمنع الانهيار الصامت.
+  - دمج كافة مكتبات `api-ms-win-core-*.dll` (30 مكتبة) بجانب `api-ms-win-crt-*.dll` لتشغيل UCRT ذاتياً دون الاعتماد على تحديثات النظام المسبقة.
+  - إضافة تمرير دوال `Sleep` و `SleepEx` و `SignalObjectAndWait` داخل `KEXSYNC.dll` لمنع أخطاء Missing Entry Point عند استدعاء UCRT لـ Sleep.
+  - إضافة معالجة استثناءات ونافذة تشخيص أخطاء واضحة في `main.cpp` لمنع الإغلاق الصامت في حال حدوث أي خطأ في تهيئة الرسوميات.
+
 ## [1.4.14] — 2026-10-30
 
 ### تم الإصلاح

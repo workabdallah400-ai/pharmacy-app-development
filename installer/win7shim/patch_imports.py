@@ -125,32 +125,41 @@ def patch_subsystem(pe: PE) -> bool:
 
 def patch(path: Path) -> tuple[int, bool]:
     pe = PE(path.read_bytes())
-    if pe.import_rva == 0:
-        raise SystemExit("لا يوجد جدول استيراد في الملف")
-
-    base = pe.rva_to_offset(pe.import_rva)
     patched = 0
-    index = 0
-    while True:
-        desc = base + index * 20
-        entry = struct.unpack_from("<IIIII", pe.data, desc)
-        if entry == (0, 0, 0, 0, 0):
-            break
-        name_rva = entry[3]
-        old = pe.read_cstr(name_rva)
-        new = REPLACEMENTS.get(old)
-        if new:
-            if len(new) > len(old):
-                raise SystemExit(f"الاسم الجديد أطول من القديم: {old} -> {new}")
-            off = pe.rva_to_offset(name_rva)
-            pe.data[off : off + len(old) + 1] = new.encode("ascii").ljust(len(old) + 1, b"\0")
-            print(f"  {old} -> {new}")
-            patched += 1
-        index += 1
-        if index > 4096:
-            raise SystemExit("جدول استيراد غير منطقي")
+    if pe.import_rva != 0:
+        base = pe.rva_to_offset(pe.import_rva)
+        index = 0
+        while True:
+            desc = base + index * 20
+            entry = struct.unpack_from("<IIIII", pe.data, desc)
+            if entry == (0, 0, 0, 0, 0):
+                break
+            name_rva = entry[3]
+            old = pe.read_cstr(name_rva)
+            new = REPLACEMENTS.get(old)
+            if new:
+                # KERNEL32 يُستبدل فقط للملفات التي تستدعي دوال ويندوز 8+
+                if old.lower() == "kernel32.dll" and path.name.lower() not in (
+                    "flutter_windows.dll",
+                    "msvcp140.dll",
+                ):
+                    pass
+                else:
+                    if len(new) > len(old):
+                        raise SystemExit(f"الاسم الجديد أطول من القديم: {old} -> {new}")
+                    off = pe.rva_to_offset(name_rva)
+                    pe.data[off : off + len(old) + 1] = new.encode("ascii").ljust(
+                        len(old) + 1, b"\0"
+                    )
+                    print(f"  [{path.name}] {old} -> {new}")
+                    patched += 1
+            index += 1
+            if index > 4096:
+                raise SystemExit("جدول استيراد غير منطقي")
 
     sub_changed = patch_subsystem(pe)
+    if sub_changed:
+        print(f"  [{path.name}] تم خفض الـ subsystem إلى 6.01")
 
     if patched or sub_changed:
         path.write_bytes(bytes(pe.data))
@@ -179,26 +188,39 @@ def main() -> None:
     if len(sys.argv) > 1:
         targets.append(Path(sys.argv[1]))
     else:
-        targets.append(DEFAULT_DLL)
-        release_msvcp = DEFAULT_DLL.parent / "msvcp140.dll"
-        if release_msvcp.exists():
-            targets.append(release_msvcp)
-        redist_msvcp = Path(__file__).resolve().parent / "redist_dlls" / "msvcp140.dll"
-        if redist_msvcp.exists():
-            targets.append(redist_msvcp)
+        rel_dir = DEFAULT_DLL.parent
+        if rel_dir.exists():
+            for item in rel_dir.glob("*"):
+                if item.suffix.lower() in (".dll", ".exe"):
+                    targets.append(item)
+        redist_dir = Path(__file__).resolve().parent / "redist_dlls"
+        if redist_dir.exists():
+            for item in redist_dir.glob("*"):
+                if item.suffix.lower() in (".dll", ".exe"):
+                    targets.append(item)
 
+    seen = set()
+    total_patched = 0
+    total_sub_changed = 0
     for target in targets:
-        if not target.exists():
+        resolved = target.resolve()
+        if resolved in seen or not resolved.exists():
             continue
-        print(f"ربط توافق ويندوز 7: {target}")
-        patched, sub_changed = patch(target)
-        if patched:
-            print(f"  تم ربط {patched} مكتبة/مكتبات بالبدائل المحلية.")
-        else:
-            print("  جدول الاستيراد مربوط بالبدائل بالفعل — لا تغيير.")
-        if not sub_changed:
-            print("  نسخة الـ subsystem متوافقة مع ويندوز 7 بالفعل.")
-        report_leftovers(target)
+        seen.add(resolved)
+        try:
+            p, s = patch(resolved)
+            if p:
+                total_patched += 1
+            if s:
+                total_sub_changed += 1
+        except Exception as e:
+            print(f"تخطي {target.name}: {e}")
+
+    print(
+        f"اكتمل الفحص والربط: تم تعديل استيرادات {total_patched} ملف، وخفض subsystem لـ {total_sub_changed} ملف."
+    )
+    if DEFAULT_DLL.exists():
+        report_leftovers(DEFAULT_DLL)
 
 
 if __name__ == "__main__":

@@ -43,7 +43,9 @@ def get_github_token():
 def main():
     repo_owner = "workabdallah400-ai"
     repo_name = "pharmacy-pos-updates"
-    version_file = r"E:\Application\version.json"
+    version_file = r"installer\output\version.json"
+    if not os.path.exists(version_file):
+        version_file = r"E:\Application\version.json"
 
     if not os.path.exists(version_file):
         raise FileNotFoundError(f"Missing {version_file}")

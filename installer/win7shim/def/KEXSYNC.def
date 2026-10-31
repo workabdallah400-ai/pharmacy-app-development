@@ -3,3 +3,7 @@ EXPORTS
     WaitOnAddress
     WakeByAddressSingle
     WakeByAddressAll
+    Sleep=KERNEL32.Sleep
+    SleepEx=KERNEL32.SleepEx
+    SignalObjectAndWait=KERNEL32.SignalObjectAndWait
+

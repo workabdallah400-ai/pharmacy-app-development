@@ -30,7 +30,7 @@ $commands = @()
 foreach ($t in $targets) {
   $def = Join-Path $PSScriptRoot "def\$t.def"
   $dll = Join-Path $OutDir "$t.dll"
-  $commands += "cl /nologo /LD /MT /O2 /W3 /DUNICODE /D_UNICODE `"$src`" /Fo:`"$obj`" /Fd:`"$pdb`" /Fe:`"$dll`" /link /DEF:`"$def`" /MACHINE:X64 /NOLOGO ws2_32.lib propsys.lib ole32.lib"
+  $commands += "cl /nologo /LD /MT /O2 /W3 /DUNICODE /D_UNICODE `"$src`" /Fo:`"$obj`" /Fd:`"$pdb`" /Fe:`"$dll`" /link /DEF:`"$def`" /MACHINE:X64 /SUBSYSTEM:WINDOWS,6.01 /NOLOGO ws2_32.lib propsys.lib ole32.lib"
 }
 
 $batch = Join-Path $OutDir "_build.cmd"
