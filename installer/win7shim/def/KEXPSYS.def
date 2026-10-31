@@ -1,3 +1,5 @@
 LIBRARY KEXPSYS
 EXPORTS
     VariantCompare
+    PropVariantCompareEx=PROPSYS.PropVariantCompareEx
+    VariantToPropVariant=PROPSYS.VariantToPropVariant

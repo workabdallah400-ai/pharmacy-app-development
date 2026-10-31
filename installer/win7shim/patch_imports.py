@@ -126,7 +126,14 @@ def patch_subsystem(pe: PE) -> bool:
 def patch(path: Path) -> tuple[int, bool]:
     pe = PE(path.read_bytes())
     patched = 0
-    if pe.import_rva != 0:
+    # مكتبات التوافق (KEX*.dll) والـ forwarders يجب ألا تُعدل استيراداتها نهائياً
+    # حتى تستدعي مكتبات النظام الحقيقية في System32
+    allow_import_patch = path.name.lower() in (
+        "flutter_windows.dll",
+        "msvcp140.dll",
+        "ucrtbase.dll",
+    )
+    if allow_import_patch and pe.import_rva != 0:
         base = pe.rva_to_offset(pe.import_rva)
         index = 0
         while True:

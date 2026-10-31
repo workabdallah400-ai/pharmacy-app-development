@@ -3,6 +3,13 @@
 يتبع هذا الملف صيغة [Keep a Changelog](https://keepachangelog.com/ar/1.1.0/)
 والإصدارات تتبع [Semantic Versioning](https://semver.org/lang/ar/).
 
+## [1.4.16] — 2026-10-31
+
+### تم الإصلاح
+- **حل خطأ نقطة الدخول PropVariantCompareEx في KEXPSYS.dll**:
+  - منع سكربت `patch_imports.py` من استبدال استيرادات مكتبات التوافق (`KEX*.dll`) نفسها لمنع الاستدعاءات الدائرية وضمان اتصالها المباشر بمكتبات نظام ويندوز في `System32`.
+  - إضافة تمرير دوال `PropVariantCompareEx` و `VariantToPropVariant` داخل `KEXPSYS.dll` إلى `PROPSYS.dll` الأصلية لضمان توافق تام وكامل.
+
 ## [1.4.15] — 2026-10-31
 
 ### تم الإصلاح

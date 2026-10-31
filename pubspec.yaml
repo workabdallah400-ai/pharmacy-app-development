@@ -1,7 +1,7 @@
 name: pharmacy_pos
 description: "صيدليتي — نظام إدارة الصيدليات ونقاط البيع لسطح المكتب (Windows / Linux / macOS)"
 publish_to: "none"
-version: 1.4.15+20
+version: 1.4.16+21
 
 environment:
   sdk: ^3.9.0
